@@ -56,6 +56,7 @@ export const revisar = (pg, veh, t) =>
           rally.paso1(c, inp);
           c.golpes.length = 0;
           if (!isFinite(c.P.x)) return 'NaN';
+          if (!gasFijo && Math.abs(c.d) < 3 && c.vel > 3) return 'bien'; // ya está en el camino y rodando
           if (gasFijo && c.cae > 0) return 'cae';
           if (gasFijo && !c.air && i > 60 && c.s > gasFijo) return 'bien';
         }

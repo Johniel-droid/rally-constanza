@@ -442,9 +442,11 @@ test('fuera de la pista y trabado siempre se ofrece volver, y funciona', async (
         rally.b.s = c.s;
         rally.b.d = c.d;
         const v = document.getElementById('volv');
+        rally.keys.gas = true; // el jugador intenta salir a gas
         let i = 0;
         while (v.hidden && Math.abs(rally.b.d) > 5 && i++ < 60 * 12) rally.tick(1 / 60);
         const visto = !v.hidden;
+        rally.keys.gas = false;
         if (visto) v.click();
         rally.tick(1 / 60);
         return [visto || Math.abs(rally.b.d) <= 5, Math.abs(rally.b.d) < 2.5, i];

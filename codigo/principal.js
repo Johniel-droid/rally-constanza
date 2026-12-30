@@ -1,3 +1,4 @@
+import * as T from 'three';
 import { agarre, pisoEn, sectores } from './pistas/piso.js';
 import { separar } from './vehiculos/fusion.js';
 import { censo } from './render/recursos.js';
@@ -241,6 +242,22 @@ window.rally = {
     }
     q.m.g = max(1, marchaPara(v));
     return q;
+  },
+  /* ¿hay algo dibujado por encima del suelo en este sitio? Rayos hacia abajo dentro del radio */
+  dibujado: (x, z, r) => {
+    const R0 = new T.Raycaster(),
+      ab = new T.Vector3(0, -1, 0),
+      L = EST.W.children.filter((o) => o.material !== landM && o.material !== roadM && !o.isLine);
+    for (let k = 0; k < 17; k++) {
+      const a = k * 2.4,
+        q = r * (k / 17) ** 0.5,
+        px = x + cos(a) * q,
+        pz = z + sin(a) * q,
+        y = Y(px, pz);
+      R0.set(new T.Vector3(px, y + 60, pz), ab);
+      if (R0.intersectObjects(L, true).some((h) => h.point.y > y + 0.12)) return true;
+    }
+    return false;
   },
   sectores: () => sectores.map((q) => [q.s, q.p.n]),
   agarre: (s, d) => ({ ...agarre(s, d, {}) }),

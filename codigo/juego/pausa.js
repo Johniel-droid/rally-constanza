@@ -1,3 +1,4 @@
+import { pisoEn } from '../pistas/piso.js';
 import { audio } from '../audio/mezcla.js';
 import { cineOff } from '../camara/meta.js';
 import { pil } from '../camara/piloto.js';
@@ -10,7 +11,7 @@ import { restaurar } from '../mundo/pacas.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { $, fmt } from '../nucleo/mate.js';
-import { ST, START, TH } from '../pistas/pista.js';
+import { ST, START } from '../pistas/pista.js';
 import { reparar } from '../vehiculos/taller.js';
 
 let held;
@@ -20,7 +21,7 @@ export function pause() {
   EST.state = 'pause';
   cuadro(
     'Pausa',
-    ST.name + ', ' + TH.sup.toLowerCase() + '.',
+    ST.name + ', sobre ' + pisoEn(EST.b.s, EST.b.d).n + '.',
     [
       ['Tiempo', fmt(EST.t)],
       ['Caja', CAJAS[sv.caja][0]],

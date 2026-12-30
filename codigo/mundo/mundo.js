@@ -551,8 +551,8 @@ function mundo1() {
       for (const a of [-2, 2])
         for (const c of [-2, 2])
           obstacles.push({
-            x: w.x + a,
-            z: w.z + c,
+            x: w.x + a * cos(w.h + 0.3) + c * sin(w.h + 0.3),
+            z: w.z - a * sin(w.h + 0.3) + c * cos(w.h + 0.3),
             s: near(w.x, w.z).s,
             y: Y(w.x, w.z),
             alto: 2.4,
@@ -719,7 +719,14 @@ function mundo1() {
         c: th.night ? cc.setRGB(t * 0.75, t * 0.92, t).clone() : new T.Color(t, t, t * 0.92),
       });
       if (a < 34)
-        obstacles.push({ x: w.x, z: w.z, s: n.s, y, rr: k === 'cactus' ? 0.3 : k === 'dry' ? 0.22 : 0.33, k: 'arbol' });
+        obstacles.push({
+          x: w.x,
+          z: w.z,
+          s: n.s,
+          y,
+          rr: k === 'cactus' ? 0.3 : k === 'dry' ? 0.22 : k === 'bambu' ? 0.8 : 0.33,
+          k: 'arbol',
+        });
     }
     for (const q in list) {
       const [a, h] = treeGeo[list[q].k][list[q].v];
@@ -810,6 +817,9 @@ function mundo1() {
   {
     // arcos de salida y meta: torres de andamio
     const arco = (s, txt, bg, fg) => {
+      // el arco abarca el ancho real del camino en ese punto
+      const an = hypot(place(s, 5.9).x - place(s, 0).x, place(s, 5.9).z - place(s, 0).z),
+        ta = min(10.4, an * 1.76);
       for (const e of [-5.9, 5.9]) {
         const v = place(s, e);
         obstacles.push({ x: v.x, z: v.z, s, y: surf(s, e), rr: 0.75, k: 'torre' });
@@ -819,7 +829,7 @@ function mundo1() {
         P = [],
         m = 0xcfd4d6;
       for (const e of [-1, 1]) {
-        const x = e * 5.9;
+        const x = e * an;
         for (const a of [-0.35, 0.35])
           for (const b of [-0.35, 0.35]) P.push({ g: cyl([x + a, -1, b], [x + a, 6.6, b], 0.05, 0.05, 6), c: m });
         for (let k = 0; k < 8; k++) {
@@ -832,13 +842,13 @@ function mundo1() {
         P.push({ g: box(1.7, 0.5, 1.7, x, 0.1, 0), c: 0x2a3138 });
       }
       for (const a of [5, 6.6])
-        for (const b of [-0.35, 0.35]) P.push({ g: cyl([-5.9, a, b], [5.9, a, b], 0.05, 0.05, 6), c: m });
+        for (const b of [-0.35, 0.35]) P.push({ g: cyl([-an, a, b], [an, a, b], 0.05, 0.05, 6), c: m });
       const o = new T.Mesh(merge(P), std({ roughness: 0.45, metalness: 0.55, envMapIntensity: 0.8, envMap: EST.env }));
       o.castShadow = o.receiveShadow = true;
       const g = new T.Group();
       g.add(o);
-      const mt = new T.MeshStandardMaterial({ map: letrero(10.4, 1.7, txt, bg, fg, 192), roughness: 0.75 });
-      const b = new T.Mesh(new T.BoxGeometry(10.4, 1.7, 0.78), [M0(bg), mt]);
+      const mt = new T.MeshStandardMaterial({ map: letrero(ta, 1.7, txt, bg, fg, 192), roughness: 0.75 });
+      const b = new T.Mesh(new T.BoxGeometry(ta, 1.7, 0.78), [M0(bg), mt]);
       b.geometry.clearGroups();
       b.geometry.addGroup(0, 24, 0);
       b.geometry.addGroup(24, 12, 1);

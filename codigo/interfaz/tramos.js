@@ -1,3 +1,4 @@
+import { PISOS } from '../datos/pisos.js';
 import { TEMAS } from '../datos/temas.js';
 import { mapa } from './ficha.js';
 import { cambiar } from '../juego/preparar.js';
@@ -5,6 +6,12 @@ import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { $ } from '../nucleo/mate.js';
 
+/* «Tierra, grava y barro», en el orden en que aparecen */
+const pisosDe = (st) => {
+  const l = [...new Set(st.pisos.map(([, p]) => PISOS[p].n.split(' ')[0]))],
+    t = l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0];
+  return t[0].toUpperCase() + t.slice(1);
+};
 export const tarjetas = () => {
   $('stages').replaceChildren();
   EST.STAGES.forEach((st, i) => {
@@ -12,7 +19,7 @@ export const tarjetas = () => {
     q.className = 'st';
     q.innerHTML =
       mapa(st) +
-      `<div><b class="k">${st.name}</b><span>${TEMAS[st.tema].sup}${TEMAS[st.tema].night ? ', de noche' : ''}</span></div>`;
+      `<div><b class="k">${st.name}</b><span>${pisosDe(st)}${TEMAS[st.tema].night ? '. De noche' : ''}</span></div>`;
     q.onclick = () => {
       if (sv.stage !== i) cambiar(i);
     };
