@@ -1,0 +1,28 @@
+import { placeCam } from '../camara/camara.js';
+import { recolocar } from '../fisica/base.js';
+import { cambiar_ } from '../fisica/carro.js';
+import { say } from '../interfaz/avisos.js';
+import { EST } from '../nucleo/estado.js';
+import { sv } from '../nucleo/guardado.js';
+import { $ } from '../nucleo/mate.js';
+import { limpiarRotura } from '../vehiculos/rotura.js';
+
+export const marcha = (dg) => {
+  if ((EST.state === 'run' && sv.caja !== 'auto') || (EST.state === 'count' && sv.caja === 'manual'))
+    cambiar_(EST.b, dg);
+};
+export const volver = () => {
+  if (EST.state !== 'run' || EST.b.muerto) return;
+  recolocar(EST.b);
+  EST.b.xT = null;
+  EST.avT = 0;
+  $('volv').hidden = true;
+  limpiarRotura(EST.me);
+  EST.golpeT = 99;
+  $('golpeV').style.opacity = 0;
+  EST.t += 5;
+  EST.b.pen += 5;
+  say('De vuelta a la pista  +5 s', 1.5);
+  EST.avT = 0;
+  placeCam(1);
+};

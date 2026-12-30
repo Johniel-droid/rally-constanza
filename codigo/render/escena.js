@@ -1,0 +1,28 @@
+import * as T from 'three';
+import { EST } from '../nucleo/estado.js';
+import { $, coarse, min } from '../nucleo/mate.js';
+
+export const R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
+R.setPixelRatio(min(devicePixelRatio || 1, coarse ? 1.5 : 2));
+R.shadowMap.enabled = true;
+R.shadowMap.type = T.PCFSoftShadowMap;
+R.outputEncoding = T.sRGBEncoding;
+R.toneMapping = T.ACESFilmicToneMapping;
+export const S = new T.Scene();
+export const cam = new T.PerspectiveCamera(60, 1, 0.1, 2200);
+S.fog = new T.Fog(0, 50, 400);
+S.background = new T.Color(0);
+export const hemi = new T.HemisphereLight(0, 0, 1);
+export const sun = new T.DirectionalLight(0, 1);
+export const lamp = new T.SpotLight(0xfff0d0, 0, 75, 0.5, 0.6, 1.1);
+S.add(hemi, sun, sun.target, lamp, lamp.target);
+EST.SR = coarse ? 30 : 38;
+sun.castShadow = true;
+sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -EST.SR, right: EST.SR, top: EST.SR, bottom: -EST.SR, near: 1, far: 240 });
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.05;
+export const anim = { value: 0 };
+export const cc = new T.Color();
+export const col = (h) => new T.Color(h).convertSRGBToLinear();
+export const mix = (a, b, t) => col(a).lerp(col(b), t);

@@ -1,0 +1,141 @@
+import * as T from 'three';
+import { sfx } from '../audio/mezcla.js';
+import { CGY, qa, vA } from '../fisica/base.js';
+import { abs, hsh, hypot, min, rr } from '../nucleo/mate.js';
+import { ground } from '../pistas/pista.js';
+import { S, col } from '../render/escena.js';
+import { BM } from './pintura.js';
+
+/* ── abolladuras: hunde los vértices cercanos al golpe y suelta las piezas que ya no aguantan ── */
+export const trozos = [];
+export function abollar(m, g, c) {
+  const p = vA.copy(g.p);
+  p.y += CGY;
+  const R0 = 0.5 + g.sev * 0.95,
+    am = 0.07 + g.sev * 0.42;
+  for (const o of m.defs) {
+    const G = o.geometry,
+      a = G.attributes.position,
+      A = a.array,
+      Bs = G.userData.base;
+    let toc = false;
+    for (let i = 0; i < A.length; i += 3) {
+      const d = hypot(A[i] - p.x, (A[i + 1] - p.y) * 0.75, A[i + 2] - p.z);
+      if (d >= R0) continue;
+      const q = hsh(Math.round(Bs[i] * 40) + 7, Math.round(Bs[i + 1] * 40) * 3 + Math.round(Bs[i + 2] * 40) * 11),
+        f = am * (1 - d / R0) ** 1.3 * (0.55 + 0.9 * q);
+      let x = A[i] + g.n.x * f + (q - 0.5) * f * 0.5,
+        y =
+          A[i + 1] +
+          g.n.y * f * 0.6 +
+          (hsh(Math.round(Bs[i + 1] * 40) + 31, Math.round(Bs[i + 2] * 40) * 5 + Math.round(Bs[i] * 40)) - 0.5) *
+            f *
+            0.5 *
+            (q > 0.5 ? 1 : 0.6),
+        z = A[i + 2] + g.n.z * f;
+      const dx = x - Bs[i],
+        dy = y - Bs[i + 1],
+        dz = z - Bs[i + 2],
+        L = hypot(dx, dy, dz),
+        k = L > 0.46 ? 0.46 / L : 1;
+      A[i] = Bs[i] + dx * k;
+      A[i + 1] = Bs[i + 1] + dy * k;
+      A[i + 2] = Bs[i + 2] + dz * k;
+      toc = true;
+    }
+    if (toc) {
+      a.needsUpdate = true;
+      if (o === m.cuerpo) m.abo = true;
+      if (o.material === BM.g) o.material = BM.gf;
+    }
+  }
+  if (g.rueda >= 0) {
+    m.chueca = m.chueca || [0, 0, 0, 0];
+    m.chueca[g.rueda] = 1;
+    const r = m.rus[g.rueda];
+    if (g.fuera && r.G.visible) {
+      r.G.visible = false;
+      m.root.updateMatrixWorld(true);
+      const k = r.G.clone();
+      S.add(k);
+      const w = new T.Vector3();
+      r.G.matrixWorld.decompose(w, k.quaternion, k.scale);
+      trozos.push({
+        G: k,
+        cen: w,
+        off: new T.Vector3(),
+        dueno: m,
+        v: new T.Vector3(c.V.x * 0.7 + rr(5), 3 + g.sev * 3, c.V.z * 0.7 + rr(5)),
+        w: new T.Vector3(rr(16), rr(6), rr(16)),
+        t: 0,
+        i: c.i,
+      });
+    }
+  }
+  for (const id in m.piezas) {
+    const q = m.piezas[id];
+    if (!q.on) continue;
+    const d = q.anc.distanceTo(p);
+    if (d < 1.5) {
+      q.hp -= g.sev * (1 - d / 1.6);
+      if (q.hp <= 0 && !(id === 'capo' && m.mio)) soltarPieza(m, id, c, g);
+    }
+  }
+  if (g.sev > 0.3 && g.p.z > 0.8 && m.faros.length) m.faros[g.p.x > 0 ? 0 : 1].material.color.setRGB(0.05, 0.05, 0.05);
+  if (g.sev > 0.42 && !m.roto) {
+    m.roto = true;
+    m.vid.material = vidrioRoto;
+    sfx('vidrio', { v: 0.8, eco: 0.2 });
+  }
+}
+const vidrioRoto = new T.MeshStandardMaterial({
+  color: col(0xcfdadd),
+  roughness: 0.5,
+  transparent: true,
+  opacity: 0.42,
+  side: T.DoubleSide,
+  flatShading: true,
+});
+function soltarPieza(m, id, c, g) {
+  const q = m.piezas[id];
+  q.on = false;
+  m.root.updateMatrixWorld(true);
+  const w = q.G.matrixWorld.clone();
+  q.pad = q.G.parent;
+  S.attach(q.G);
+  const cen = q.anc.clone().applyMatrix4(w);
+  trozos.push({
+    G: q.G,
+    cen,
+    off: q.anc,
+    v: new T.Vector3(c.V.x * 0.6 + rr(4), 3 + g.sev * 4, c.V.z * 0.6 + rr(4)),
+    w: new T.Vector3(rr(12), rr(8), rr(12)),
+    t: 0,
+    i: c.i,
+  });
+  sfx('chapa', { v: 0.7, r: 0.9 + Math.random() * 0.4, eco: 0.25 });
+}
+export const moverTrozos = (dt) => {
+  for (const q of trozos) {
+    q.t += dt;
+    if (q.t > 9) {
+      q.G.visible = false;
+      continue;
+    }
+    q.v.y -= 9.81 * dt;
+    q.cen.addScaledVector(q.v, dt);
+    const g = ground(q.cen.x, q.cen.z, q.i);
+    q.i = g.i;
+    if (q.cen.y < g.y + 0.12) {
+      q.cen.y = g.y + 0.12;
+      if (q.v.y < -1.5 && q.t < 4) sfx('chapa', { v: min(0.4, -q.v.y * 0.06), r: 1.2 + Math.random() * 0.5 });
+      q.v.y = abs(q.v.y) * 0.3;
+      q.v.x *= 0.72;
+      q.v.z *= 0.72;
+      q.w.multiplyScalar(0.6);
+    }
+    const a = q.w.length() * dt;
+    if (a > 1e-5) q.G.quaternion.premultiply(qa.setFromAxisAngle(vA.copy(q.w).normalize(), a));
+    q.G.position.copy(q.cen).sub(vA.copy(q.off).applyQuaternion(q.G.quaternion));
+  }
+};

@@ -1,0 +1,147 @@
+import { audio, mezclar, sfx } from '../audio/mezcla.js';
+import { hablar } from '../audio/voz.js';
+import { CN, camara } from '../camara/cambiar.js';
+import { cineSalta } from '../camara/meta.js';
+import { CV, VOL } from '../datos/ajustes.js';
+import { GN, GUIA, LV } from '../datos/reglas.js';
+import { show } from './paneles.js';
+import { inicio } from '../juego/pausa.js';
+import { EST } from '../nucleo/estado.js';
+import { save, sv } from '../nucleo/guardado.js';
+import { $ } from '../nucleo/mate.js';
+import { CAL, calidad } from '../render/calidad.js';
+
+EST.camM = (sv.cam | 0) % 4;
+$('cam').onclick = $('cmo').onclick = camara;
+$('cmo').firstElementChild.textContent = CN[EST.camM];
+$('cbt').onclick = () => show('camp');
+Object.assign(CV, sv.cv || {});
+[
+  ['dist', 'Distancia', 0.65, 1.6],
+  ['alt', 'Altura', 0.6, 1.7],
+  ['vib', 'Vibración', 0, 1],
+].forEach(([k, n, a, z]) => {
+  const l = document.createElement('label'),
+    i = document.createElement('input');
+  l.textContent = n;
+  l.htmlFor = i.id = 'c-' + k;
+  i.type = 'range';
+  i.min = a;
+  i.max = z;
+  i.step = 0.05;
+  i.value = CV[k];
+  i.oninput = () => {
+    CV[k] = +i.value;
+    sv.cv = { ...CV };
+    save();
+  };
+  $('cvs').append(l, i);
+});
+$('crs').onclick = () => {
+  Object.assign(CV, { dist: 1, alt: 1, vib: 0.5 });
+  sv.cv = { ...CV };
+  save();
+  for (const k in CV) $('c-' + k).value = CV[k];
+};
+const sD = () => ($('dan').firstElementChild.textContent = sv.dano === 'real' ? 'Reales' : 'Suaves');
+sD();
+$('dan').onclick = () => {
+  sv.dano = sv.dano === 'real' ? 'suave' : 'real';
+  save();
+  sD();
+};
+const sG = () => ($('cal').firstElementChild.textContent = sv.cal == null ? 'Auto' : CAL[sv.cal].n);
+sG();
+const sF = () => {
+  $('fpb').firstElementChild.textContent = sv.fps ? 'Sí' : 'No';
+  $('fps').hidden = !sv.fps;
+};
+sF();
+$('fpb').onclick = () => {
+  sv.fps = !sv.fps;
+  save();
+  sF();
+};
+$('cal').onclick = () => {
+  sv.cal = sv.cal == null ? 0 : sv.cal >= 4 ? null : sv.cal + 1;
+  save();
+  calidad(sv.cal ?? sv.aut2 ?? 2);
+  sG();
+};
+const sA = () => ($('gui').firstElementChild.textContent = GN[sv.guia ?? 0]);
+sA();
+$('gui').onclick = () => {
+  sv.guia = ((sv.guia ?? 0) + 1) % 3;
+  save();
+  sA();
+  EST.b.guia = GUIA[sv.guia];
+};
+$('lvl').onclick = () => {
+  sv.level = (sv.level + 1) % 3;
+  save();
+  $('lvl').firstElementChild.textContent = LV[sv.level];
+};
+$('lvl').firstElementChild.textContent = LV[sv.level];
+const sC = () => ($('coa').firstElementChild.textContent = sv.coach ? 'Activados' : 'Apagados');
+sC();
+$('coa').onclick = () => {
+  sv.coach = !sv.coach;
+  save();
+  sC();
+};
+const sT = () => {
+  $('mute').firstElementChild.textContent = EST.sound ? 'Silenciar todo' : 'Activar sonido';
+  mezclar();
+};
+sT();
+$('snd').onclick = () => show('sonido');
+$('mute').onclick = () => {
+  EST.sound = sv.snd = !EST.sound;
+  save();
+  sT();
+};
+[
+  ['motor', 'Motor'],
+  ['efectos', 'Efectos'],
+  ['ambiente', 'Ambiente'],
+  ['musica', 'Música'],
+  ['voz', 'Copiloto'],
+].forEach(([k, n]) => {
+  const l = document.createElement('label'),
+    i = document.createElement('input');
+  l.textContent = n;
+  l.htmlFor = i.id = 'v-' + k;
+  i.type = 'range';
+  i.min = 0;
+  i.max = 1;
+  i.step = 0.05;
+  i.value = VOL[k];
+  i.oninput = () => {
+    VOL[k] = +i.value;
+    sv.vol = { ...VOL };
+    save();
+    mezclar();
+  };
+  i.onchange = () => {
+    if (k === 'motor') {
+      sfx('pop', { v: 0.6, bus: 'motor' });
+    } else if (k === 'efectos') sfx('golpe');
+    else if (k === 'ambiente') sfx('cencerro', { bus: 'ambiente', v: 0.6 });
+    else if (k === 'voz') hablar('Izquierda 3');
+  };
+  $('vols').append(l, i);
+});
+addEventListener('pointerdown', () => {
+  audio();
+  if (EST.state === 'done' && !EST.panel) cineSalta();
+});
+addEventListener(
+  'click',
+  (e) => {
+    if (e.target.closest && e.target.closest('button') && EST.panel) sfx('clic', { v: 0.6, eco: 0 });
+  },
+  true,
+);
+$('gar').onclick = () => show('garage');
+$('how').onclick = () => show('help');
+document.querySelectorAll('[data-home]').forEach((q) => (q.onclick = inicio));
