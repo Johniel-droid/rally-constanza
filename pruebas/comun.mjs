@@ -86,6 +86,7 @@ export const huella = (pg, veh, tramo, modo, seg = 45) =>
       if ((document.body.dataset.veh === 'moto') !== !!veh) rally.ponerVeh(veh);
       rally.cambiar(tramo);
       window.semilla(7 + tramo);
+      rally.semilla = 7 + tramo; // la carrera tiene su propio azar
       rally.start(modo);
       window.semilla(99);
       rally.D.auto = 0.93;

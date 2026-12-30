@@ -75,6 +75,9 @@ window.rally = {
   nuevo: (s, d, o) => fresh(s, d, o),
   calidad,
   censo,
+  set semilla(v) {
+    EST.semilla = v;
+  },
   separar,
   get rm() {
     return EST.rm;
