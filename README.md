@@ -41,8 +41,6 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - Todo lo que se cuelga de la escena se libera con `soltar()`; lo compartido se marca con `comun()` (`render/recursos.js`).
 - Un cambio en los datos guardados sube `VERSION` y agrega su paso en `MIG` (`nucleo/guardado.js`).
 
-La versión anterior a la Fase B está en la etiqueta `linea-base`.
-
 ## Créditos
 
 Trazados: © colaboradores de OpenStreetMap (ODbL). Relieve: SRTM. Letra: Kanit (SIL OFL 1.1). Motor gráfico: Three.js (MIT).
