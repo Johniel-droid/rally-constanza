@@ -77,7 +77,7 @@ export function finish() {
     old = sv.t[ST.id],
     race = EST.mode === 'race',
     pos = EST.order,
-    won = !old || tt < old.t;
+    won = isFinite(tt) && (!old || tt < old.t);
   if (won) sv.t[ST.id] = { t: tt, rec: EST.rec, spl: EST.spl };
   Object.keys(sv.t)
     .filter((k) => k.startsWith('hoy-') && !k.startsWith(STC[0].id) && !k.startsWith(STM[0].id))

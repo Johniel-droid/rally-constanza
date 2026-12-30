@@ -1,38 +1,35 @@
-import { azar, sembrar } from "../nucleo/azar.js";
-import { audio } from "../audio/mezcla.js";
-import { placeCam } from "../camara/camara.js";
-import { cineOff } from "../camara/meta.js";
-import { pil } from "../camara/piloto.js";
-import { GUIA, PACE, RIV } from "../datos/reglas.js";
-import { MOD, MOTOS } from "../datos/vehiculos.js";
-import { DANO, fresh } from "../fisica/base.js";
-import { show } from "../interfaz/paneles.js";
-import { ESP, claveP } from "./garaje.js";
-import { pintarDano } from "./golpes.js";
-import { preparar } from "./preparar.js";
-import { restaurar } from "../mundo/pacas.js";
-import { EST } from "../nucleo/estado.js";
-import { sv } from "../nucleo/guardado.js";
-import { $, floor, fmt } from "../nucleo/mate.js";
-import { SP, ST, START, TH } from "../pistas/pista.js";
-import { borrarHuella } from "../render/clima.js";
-import { S } from "../render/escena.js";
-import { hacerCarro } from "../vehiculos/modelo_carro.js";
-import { hacerMoto } from "../vehiculos/modelo_moto.js";
-import { limpiarParabrisas } from "../vehiculos/parabrisas.js";
-import { reparar } from "../vehiculos/taller.js";
+import { azar, sembrar } from '../nucleo/azar.js';
+import { audio } from '../audio/mezcla.js';
+import { placeCam } from '../camara/camara.js';
+import { cineOff } from '../camara/meta.js';
+import { pil } from '../camara/piloto.js';
+import { GUIA, PACE, RIV } from '../datos/reglas.js';
+import { MOD, MOTOS } from '../datos/vehiculos.js';
+import { DANO, fresh } from '../fisica/base.js';
+import { show } from '../interfaz/paneles.js';
+import { ESP, claveP } from './garaje.js';
+import { pintarDano } from './golpes.js';
+import { preparar } from './preparar.js';
+import { restaurar } from '../mundo/pacas.js';
+import { EST } from '../nucleo/estado.js';
+import { sv } from '../nucleo/guardado.js';
+import { $, floor, fmt } from '../nucleo/mate.js';
+import { SP, ST, START, TH } from '../pistas/pista.js';
+import { borrarHuella } from '../render/clima.js';
+import { S } from '../render/escena.js';
+import { hacerCarro } from '../vehiculos/modelo_carro.js';
+import { hacerMoto } from '../vehiculos/modelo_moto.js';
+import { limpiarParabrisas } from '../vehiculos/parabrisas.js';
+import { reparar } from '../vehiculos/taller.js';
 
 export let sps = [];
 export function start(m) {
-  if (typeof m === "string") EST.mode = m;
+  if (typeof m === 'string') EST.mode = m;
   if (claveP() !== EST.pistaK) preparar(sv.stage);
   sembrar(EST.semilla ?? (Math.random() * 2 ** 31) | 0);
   audio();
-  const race = EST.mode === "race",
-    pos = (i) =>
-      ST.mx
-        ? [START - 3, -3.15 + 0.9 * i]
-        : [START - 3 - 6.2 * floor(i / 2), i % 2 ? 1.85 : -1.85];
+  const race = EST.mode === 'race',
+    pos = (i) => (ST.mx ? [START - 3, -3.15 + 0.9 * i] : [START - 3 - 6.2 * floor(i / 2), i % 2 ? 1.85 : -1.85]);
   if (race && !EST.rm.length)
     EST.rm = RIV.map((q, i) => {
       const o = EST.VEH
@@ -63,7 +60,7 @@ export function start(m) {
       return o;
     });
   restaurar();
-  DANO.real = sv.dano === "real";
+  DANO.real = sv.dano === 'real';
   EST.fueraT = 0;
   EST.b = fresh(...(race ? pos(6) : [START - 3, 0]), {
     modo: sv.caja,
@@ -76,10 +73,7 @@ export function start(m) {
       ? {
           ...ESP(),
           pow: 1,
-          muK:
-            ST.tema === "lodo" || ST.tema === "escarcha"
-              ? MOTOS[sv.mm].ba
-              : MOTOS[sv.mm].ti,
+          muK: ST.tema === 'lodo' || ST.tema === 'escarcha' ? MOTOS[sv.mm].ba : MOTOS[sv.mm].ti,
           duro: undefined,
         }
       : {}),
@@ -92,8 +86,7 @@ export function start(m) {
           duro: 0.55,
           ...(EST.VEH ? { moto: 1, mm: i % 5, guia: 1 } : {}),
           rt: 0.05 + azar() * 0.3,
-          pace:
-            PACE[sv.level] + [0.02, -0.01, 0.0, -0.03, -0.045, -0.02, -0.06][i],
+          pace: PACE[sv.level] + [0.02, -0.01, 0.0, -0.03, -0.045, -0.02, -0.06][i],
         }),
       )
     : [];
@@ -107,25 +100,25 @@ export function start(m) {
     pil.G.visible = false;
   }
   limpiarParabrisas(EST.me);
-  EST.me.pb.col = "";
+  EST.me.pb.col = '';
   EST.golpeT = 99;
-  $("golpeV").style.opacity = 0;
+  $('golpeV').style.opacity = 0;
   EST.rm.forEach((m) => (m.root.visible = race));
   borrarHuella();
   EST.rrec = race ? RIV.map(() => []) : [];
   EST.gol = [];
   EST.zona = [0, 0, 0, 0];
   pintarDano();
-  $("rep").hidden = true;
+  $('rep').hidden = true;
   EST.t = 0;
   EST.cd = 4.7;
   EST.said = 4;
   EST.rec = [];
   EST.spl = [];
-  EST.state = "count";
+  EST.state = 'count';
   EST.vtA = 1;
-  $("vta").hidden = !ST.mx;
-  $("vta").textContent = "Vuelta 1 de 2";
+  $('vta').hidden = !ST.mx;
+  $('vta').textContent = 'Vuelta 1 de 2';
   EST.camH = EST.b.h;
   EST.acc = 0;
   EST.order = race ? RIV.length + 1 : 1;
@@ -136,17 +129,16 @@ export function start(m) {
   EST.recS = null;
   EST.cals = 0;
   EST.stS = 0;
-  $("pos").hidden = !race && !EST.cp;
-  if (EST.cp)
-    EST.order = 1 + EST.cp.T.slice(1).filter((x) => x < EST.cp.T[0]).length;
-  show("");
-  $("hud").hidden = false;
-  document.body.classList.add("run");
+  $('pos').hidden = !race && !EST.cp;
+  if (EST.cp) EST.order = 1 + EST.cp.T.slice(1).filter((x) => x < EST.cp.T[0]).length;
+  show('');
+  $('hud').hidden = false;
+  document.body.classList.add('run');
   document.activeElement && document.activeElement.blur();
-  $("clock").textContent = fmt(0);
-  $("delta").textContent = "";
-  $("clock").style.opacity = 0;
-  $("note").style.opacity = 0;
+  $('clock').textContent = fmt(0);
+  $('delta').textContent = '';
+  $('clock').style.opacity = 0;
+  $('note').style.opacity = 0;
   placeCam(1);
   EST.gaS = EST.frS = 0;
 }

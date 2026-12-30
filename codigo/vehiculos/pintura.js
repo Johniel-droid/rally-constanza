@@ -1,3 +1,4 @@
+import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { col } from '../render/escena.js';
 
@@ -55,3 +56,4 @@ export const GM = new T.MeshBasicMaterial({
   depthWrite: false,
 });
 export const LUZ = (c) => new T.MeshBasicMaterial({ color: new T.Color(...c) });
+comun([BM, GM]);

@@ -1,3 +1,4 @@
+import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { MOD, VID } from '../datos/vehiculos.js';
 import { CGY, RU } from '../fisica/base.js';
@@ -101,64 +102,68 @@ const Tri = () => {
     },
   };
 };
-const ruedaG = (() => {
-  const a = [],
-    b2 = [],
-    r = (L, c, g) => L.push({ c, g: g.rotateZ(PI / 2) });
-  r(a, 0x1b1a19, new T.CylinderGeometry(0.32, 0.32, 0.15, 22));
-  for (const e of [-1, 1])
-    r(
-      a,
-      0x232120,
-      new T.CylinderGeometry(e > 0 ? 0.285 : 0.32, e > 0 ? 0.32 : 0.285, 0.035, 22).translate(0, e * 0.092, 0),
-    );
-  for (let i = 0; i < 22; i++)
-    a.push({ c: 0x100f0f, g: box(0.17, 0.018, 0.03, 0, 0.322, 0).rotateX((i / 22) * 2 * PI) });
-  return [merge(a)];
-})();
+const ruedaG = comun(
+  (() => {
+    const a = [],
+      b2 = [],
+      r = (L, c, g) => L.push({ c, g: g.rotateZ(PI / 2) });
+    r(a, 0x1b1a19, new T.CylinderGeometry(0.32, 0.32, 0.15, 22));
+    for (const e of [-1, 1])
+      r(
+        a,
+        0x232120,
+        new T.CylinderGeometry(e > 0 ? 0.285 : 0.32, e > 0 ? 0.32 : 0.285, 0.035, 22).translate(0, e * 0.092, 0),
+      );
+    for (let i = 0; i < 22; i++)
+      a.push({ c: 0x100f0f, g: box(0.17, 0.018, 0.03, 0, 0.322, 0).rotateX((i / 22) * 2 * PI) });
+    return [merge(a)];
+  })(),
+);
 /* rines: cinco estilos, cualquier color */
 const RIN = {};
 const rin = (est, c) =>
   RIN[est + '-' + c] ||
-  (RIN[est + '-' + c] = (() => {
-    const b2 = [];
-    for (const e of [-1, 1]) {
-      b2.push({ c, g: new T.TorusGeometry(0.21, 0.017, 6, 24).rotateY(PI / 2).translate(e * 0.108, 0, 0) });
-      if (est === 1)
-        for (let i = 0; i < 5; i++)
-          b2.push({ c, g: box(0.032, 0.21, 0.085, e * 0.113, 0.105, 0).rotateX((i / 5) * 2 * PI) });
-      else if (est === 2) {
-        b2.push({ c, g: new T.CylinderGeometry(0.2, 0.2, 0.02, 24).rotateZ(PI / 2).translate(e * 0.113, 0, 0) });
-        for (let i = 0; i < 8; i++)
-          b2.push({
-            c: 0x15171a,
-            g: new T.CylinderGeometry(0.026, 0.026, 0.012, 8)
-              .rotateZ(PI / 2)
-              .translate(e * 0.124, 0.135, 0)
-              .rotateX((i / 8) * 2 * PI),
-          });
-      } else if (est === 3)
-        for (let i = 0; i < 6; i++)
-          for (const q of [-0.16, 0.16])
-            b2.push({ c, g: box(0.026, 0.2, 0.022, e * 0.113, 0.11, 0).rotateX((i / 6) * 2 * PI + q) });
-      else if (est === 4)
-        for (let i = 0; i < 3; i++)
-          b2.push({ c, g: box(0.034, 0.2, 0.15, e * 0.113, 0.105, 0).rotateX((i / 3) * 2 * PI) });
-      else
-        for (let i = 0; i < 7; i++)
-          b2.push({ c, g: box(0.03, 0.2, 0.042, e * 0.113, 0.11, 0).rotateX((i / 7) * 2 * PI) });
-      b2.push({
-        c: 0xbfc4c8,
-        g: new T.CylinderGeometry(0.045, 0.045, 0.03, 10).rotateZ(PI / 2).translate(e * 0.125, 0, 0),
-      });
-      b2.push({
-        c: 0x1a1c1e,
-        g: new T.CylinderGeometry(0.2, 0.2, 0.006, 22).rotateZ(PI / 2).translate(e * 0.108, 0, 0),
-      });
-    }
-    b2.push({ c: 0x6c7074, g: new T.CylinderGeometry(0.16, 0.16, 0.03, 20).rotateZ(PI / 2) });
-    return merge(b2);
-  })());
+  (RIN[est + '-' + c] = comun(
+    (() => {
+      const b2 = [];
+      for (const e of [-1, 1]) {
+        b2.push({ c, g: new T.TorusGeometry(0.21, 0.017, 6, 24).rotateY(PI / 2).translate(e * 0.108, 0, 0) });
+        if (est === 1)
+          for (let i = 0; i < 5; i++)
+            b2.push({ c, g: box(0.032, 0.21, 0.085, e * 0.113, 0.105, 0).rotateX((i / 5) * 2 * PI) });
+        else if (est === 2) {
+          b2.push({ c, g: new T.CylinderGeometry(0.2, 0.2, 0.02, 24).rotateZ(PI / 2).translate(e * 0.113, 0, 0) });
+          for (let i = 0; i < 8; i++)
+            b2.push({
+              c: 0x15171a,
+              g: new T.CylinderGeometry(0.026, 0.026, 0.012, 8)
+                .rotateZ(PI / 2)
+                .translate(e * 0.124, 0.135, 0)
+                .rotateX((i / 8) * 2 * PI),
+            });
+        } else if (est === 3)
+          for (let i = 0; i < 6; i++)
+            for (const q of [-0.16, 0.16])
+              b2.push({ c, g: box(0.026, 0.2, 0.022, e * 0.113, 0.11, 0).rotateX((i / 6) * 2 * PI + q) });
+        else if (est === 4)
+          for (let i = 0; i < 3; i++)
+            b2.push({ c, g: box(0.034, 0.2, 0.15, e * 0.113, 0.105, 0).rotateX((i / 3) * 2 * PI) });
+        else
+          for (let i = 0; i < 7; i++)
+            b2.push({ c, g: box(0.03, 0.2, 0.042, e * 0.113, 0.11, 0).rotateX((i / 7) * 2 * PI) });
+        b2.push({
+          c: 0xbfc4c8,
+          g: new T.CylinderGeometry(0.045, 0.045, 0.03, 10).rotateZ(PI / 2).translate(e * 0.125, 0, 0),
+        });
+        b2.push({
+          c: 0x1a1c1e,
+          g: new T.CylinderGeometry(0.2, 0.2, 0.006, 22).rotateZ(PI / 2).translate(e * 0.108, 0, 0),
+        });
+      }
+      b2.push({ c: 0x6c7074, g: new T.CylinderGeometry(0.16, 0.16, 0.03, 20).rotateZ(PI / 2) });
+      return merge(b2);
+    })(),
+  ));
 const embT = (k) =>
   tex(256, 256, (g, w) => {
     g.clearRect(0, 0, w, w);

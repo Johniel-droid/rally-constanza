@@ -1,3 +1,4 @@
+import { comun } from '../render/recursos.js';
 import CARTELES from '../../arte/carteles.jpg';
 import * as T from 'three';
 import { band, inst } from './bandas.js';
@@ -93,3 +94,4 @@ export const rayas = () => {
   inst(merge([{ g: box(0.09, 1, 0.12), c: 0x8d9496 }]), M.world, ps);
 };
 const RI = std({ side: T.DoubleSide, roughness: 0.4, metalness: 0.55, flatShading: false });
+comun([RI, CART]);

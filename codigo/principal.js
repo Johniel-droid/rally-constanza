@@ -1,3 +1,4 @@
+import { censo } from './render/recursos.js';
 import { B, Motor, mezclar, montarAudio, sfx } from './audio/mezcla.js';
 import { rev, sonar } from './audio/motor.js';
 import { Mu, Qm, paso } from './audio/musica.js';
@@ -13,7 +14,7 @@ import { marchaPara } from './interfaz/consejo.js';
 import { ESC } from './interfaz/escuela.js';
 import { pinV } from './interfaz/menu.js';
 import { show } from './interfaz/paneles.js';
-import { migrar, serie } from './interfaz/taller.js';
+import { serie } from './interfaz/taller.js';
 import { tarjetas } from './interfaz/tramos.js';
 import { volver } from './juego/acciones.js';
 import { adaptar, loop, paso0, ritmo } from './juego/bucle.js';
@@ -28,7 +29,25 @@ import { D, EST } from './nucleo/estado.js';
 import { sv } from './nucleo/guardado.js';
 import { $, abs, ang, atan2, clamp, cos, max, min, sin } from './nucleo/mate.js';
 import { frase } from './pistas/notas.js';
-import { H, K, START, X, Y, Z, anc, at, base, bump, cargarTrazo, chA, cre, lad, lag, obstacles, per } from './pistas/pista.js';
+import {
+  H,
+  K,
+  START,
+  X,
+  Y,
+  Z,
+  anc,
+  at,
+  base,
+  bump,
+  cargarTrazo,
+  chA,
+  cre,
+  lad,
+  lag,
+  obstacles,
+  per,
+} from './pistas/pista.js';
 import { cal, calidad } from './render/calidad.js';
 import { R, S, cam, sun } from './render/escena.js';
 import { M, asfM, landM, roadM } from './render/materiales.js';
@@ -53,8 +72,10 @@ window.rally = {
   paso1: (q, i) => step(q, i),
   nuevo: (s, d, o) => fresh(s, d, o),
   calidad,
+  censo,
   K: (s) => at(K, s),
-  arreglos: () => Object.fromEntries(Object.entries({ X, Z, H, K, bump, base, anc, cre, chA, per }).map(([k, v]) => [k, [...v]])),
+  arreglos: () =>
+    Object.fromEntries(Object.entries({ X, Z, H, K, bump, base, anc, cre, chA, per }).map(([k, v]) => [k, [...v]])),
   perf: (a, z) => {
     const o = [];
     for (let i = a; i < z; i += 6)
@@ -264,7 +285,6 @@ const go = () => {
   EST.VEH = sv.veh ? 1 : 0;
   EST.STAGES = EST.VEH ? STM : STC;
   tarjetas();
-  migrar();
   document.body.dataset.veh = EST.VEH ? 'moto' : 'carro';
   pinV();
   vestir();

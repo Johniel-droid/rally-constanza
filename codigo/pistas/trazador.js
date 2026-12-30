@@ -1,24 +1,13 @@
-import { real } from "../datos/reales.js";
-import { TEMAS } from "../datos/temas.js";
-import {
-  PI,
-  abs,
-  clamp,
-  cos,
-  floor,
-  max,
-  rng,
-  sin,
-  ss,
-  barajar,
-} from "../nucleo/mate.js";
+import { real } from '../datos/reales.js';
+import { TEMAS } from '../datos/temas.js';
+import { PI, abs, clamp, cos, floor, max, rng, sin, ss, barajar } from '../nucleo/mate.js';
 
 const MIXM = {
-  tierra: ["mesa", "dubis", "rampa", "doble", "vado", "mesa", "rampa"],
-  arena: ["dubis", "mesa", "doble", "rampa", "dubis"],
-  lodo: ["mesa", "rampa", "vado", "dubis", "doble"],
-  escarcha: ["rampa", "mesa", "vado", "doble", "dubis"],
-  asfalto: ["mesa", "rampa", "dubis", "mesa"],
+  tierra: ['mesa', 'dubis', 'rampa', 'doble', 'vado', 'mesa', 'rampa'],
+  arena: ['dubis', 'mesa', 'doble', 'rampa', 'dubis'],
+  lodo: ['mesa', 'rampa', 'vado', 'dubis', 'doble'],
+  escarcha: ['rampa', 'mesa', 'vado', 'doble', 'dubis'],
+  asfalto: ['mesa', 'rampa', 'dubis', 'mesa'],
 };
 export const LARGO = {
   cresta: 66,
@@ -32,59 +21,52 @@ export const LARGO = {
   vado: 58,
 };
 /* saltos de motocross: cara cóncava, labio seco y recepción en bajada */
-const cara = (u, a, b, h) =>
-  u <= a ? 0 : u >= b ? h : h * Math.pow((u - a) / (b - a), 1.55);
+const cara = (u, a, b, h) => (u <= a ? 0 : u >= b ? h : h * Math.pow((u - a) / (b - a), 1.55));
 const LABM = { salto: [28], rampa: [22], mesa: [25], doble: [27, 75] };
 const obstM = (f, u) =>
-  f === "salto"
+  f === 'salto'
     ? u <= 28
       ? cara(u, 15, 28, 1.6)
       : 1.6 * (1 - ss(28, 54, u))
-    : f === "rampa"
+    : f === 'rampa'
       ? u <= 22
         ? cara(u, 12, 22, 1.05)
         : 1.05 * (1 - ss(22, 42, u))
-      : f === "mesa"
+      : f === 'mesa'
         ? u <= 25
           ? cara(u, 12, 25, 1.75)
           : 1.75 * (1 - ss(38, 56, u))
-        : f === "dubis"
+        : f === 'dubis'
           ? u > 4 && u < 53
             ? 0.25 * (1 - cos(((u - 4) / 7) * 2 * PI))
             : 0
-          : f === "doble"
+          : f === 'doble'
             ? u <= 27
               ? cara(u, 14, 27, 1.55)
               : u < 75
-                ? max(
-                    1.55 * (1 - ss(27, 36, u)),
-                    1.4 * ss(37, 45, u) * (1 - ss(46, 60, u)),
-                    cara(u, 62, 75, 1.5),
-                  )
+                ? max(1.55 * (1 - ss(27, 36, u)), 1.4 * ss(37, 45, u) * (1 - ss(46, 60, u)), cara(u, 62, 75, 1.5))
                 : 1.5 * (1 - ss(75, 100, u))
             : obst(f, u);
 const obst = (f, u) =>
-  f === "cresta"
+  f === 'cresta'
     ? 1.25 * ss(4, 30, u) * (1 - ss(33, 58, u))
-    : f === "salto"
+    : f === 'salto'
       ? 1.5 * ss(6, 28, u) * (1 - ss(29.5, 47, u))
-      : f === "mesa"
+      : f === 'mesa'
         ? 1.95 * ss(3, 17, u) * (1 - ss(28, 44, u))
-        : f === "dubis"
+        : f === 'dubis'
           ? u > 4 && u < 53
             ? 0.24 * (1 - cos(((u - 4) / 7) * 2 * PI))
             : 0
-          : f === "rampa"
+          : f === 'rampa'
             ? 1.15 * ss(2, 20, u) * (1 - ss(21, 35, u))
-            : f === "doble"
-              ? 1.35 *
-                (ss(4, 26, u) * (1 - ss(28, 45, u)) +
-                  ss(54, 76, u) * (1 - ss(78, 96, u)))
-              : f === "ondas"
+            : f === 'doble'
+              ? 1.35 * (ss(4, 26, u) * (1 - ss(28, 45, u)) + ss(54, 76, u) * (1 - ss(78, 96, u)))
+              : f === 'ondas'
                 ? u > 8 && u < 50
                   ? 0.11 * (1 - cos(((u - 8) / 7) * 2 * PI))
                   : 0
-                : f === "lomas"
+                : f === 'lomas'
                   ? u > 10 && u < 70
                     ? 0.29 * (1 - cos(((u - 10) / 20) * 2 * PI))
                     : 0
@@ -94,8 +76,8 @@ function piezas(seed, tema) {
   if (seed === -1) return [{ l: 3000 }]; // recta de pruebas
   const r = rng(seed * 7919 + 13),
     out = [{ l: 104 }],
-    puerto = tema === "asfalto",
-    rapido = tema === "arena";
+    puerto = tema === 'asfalto',
+    rapido = tema === 'arena';
   let h = 0,
     bag = [],
     va = puerto,
@@ -103,20 +85,18 @@ function piezas(seed, tema) {
     last = 0;
   const goal = 2250 + r() * 250;
   while (len < goal) {
-    if (!bag.length)
-      bag = barajar(["cresta", "lomas", "ondas", "salto", "cresta"], r);
+    if (!bag.length) bag = barajar(['cresta', 'lomas', 'ondas', 'salto', 'cresta'], r);
     let f = r() < (puerto ? 0.28 : 0.5) ? bag.pop() : null;
-    if (puerto && f === "ondas") f = null;
+    if (puerto && f === 'ondas') f = null;
     if (!va && len > goal * 0.45) {
-      f = "vado";
+      f = 'vado';
       va = true;
     }
     if (f) {
       out.push({ l: LARGO[f], f });
       len += LARGO[f];
     }
-    const q =
-      r() < (rapido ? 0.4 : 0.22) ? 55 + floor(r() * 70) : 8 + floor(r() * 24);
+    const q = r() < (rapido ? 0.4 : 0.22) ? 55 + floor(r() * 70) : 8 + floor(r() * 24);
     out.push({ l: q });
     len += q;
     const n = 2 + floor(r() * 3.4);
@@ -136,8 +116,7 @@ function piezas(seed, tema) {
         a = 16 + r() * 36;
         R = 48 + r() * 52;
       }
-      if (abs(h + s * a) > 78)
-        a = max(20, 78 + (Math.sign(h) === -s ? abs(h) : -abs(h)));
+      if (abs(h + s * a) > 78) a = max(20, 78 + (Math.sign(h) === -s ? abs(h) : -abs(h)));
       const l = max(18, Math.round(((a * PI) / 180) * R));
       h += s * a;
       last = s;
@@ -187,15 +166,12 @@ export function trazar(seed, tema, re) {
         T.notes.push({ s, l: g.l, a: g.a, r: 1 / abs(k) });
       }
       if (g.f) T.notes.push({ s: s + 10, f: g.f });
-      if (g.f === "cresta" || g.f === "salto")
-        T.lips.push({ s: s + 33, f: g.f });
-      if (g.f === "vado") T.lag = s + 31;
+      if (g.f === 'cresta' || g.f === 'salto') T.lips.push({ s: s + 33, f: g.f });
+      if (g.f === 'vado') T.lag = s + 31;
       for (let i = 0; i < g.l; i++) {
         K0.push(k);
         T.bump.push(obst(g.f, i));
-        T.hole.push(
-          g.f === "vado" ? 1.05 * ss(12, 25, i) * (1 - ss(37, 50, i)) : 0,
-        );
+        T.hole.push(g.f === 'vado' ? 1.05 * ss(12, 25, i) * (1 - ss(37, 50, i)) : 0);
       }
     }
   const n = (T.N = K0.length);
@@ -263,17 +239,10 @@ export function trazar(seed, tema, re) {
       us = -200;
     while (u < n - 250) {
       let f =
-        sj < 7 &&
-        u - us > (TEMAS[tema].liso ? 520 : 235) &&
-        ok(u, 70) &&
-        !caida(u + 50, 46, 0.022)
-          ? sj % 3 === 1 &&
-            !TEMAS[tema].liso &&
-            u + 170 < n - 250 &&
-            ok(u, 100) &&
-            !caida(u + 92, 46, 0.022)
-            ? "doble"
-            : "salto"
+        sj < 7 && u - us > (TEMAS[tema].liso ? 520 : 235) && ok(u, 70) && !caida(u + 50, 46, 0.022)
+          ? sj % 3 === 1 && !TEMAS[tema].liso && u + 170 < n - 250 && ok(u, 100) && !caida(u + 92, 46, 0.022)
+            ? 'doble'
+            : 'salto'
           : null;
       if (f) {
         sj++;
@@ -281,12 +250,12 @@ export function trazar(seed, tema, re) {
       }
       for (let z = 0; z < M.length && !f; z++) {
         const c = M[(q + z) % M.length];
-        if ((c === "vado" && vd) || (c === "doble" && !ok(u, 100))) continue;
+        if ((c === 'vado' && vd) || (c === 'doble' && !ok(u, 100))) continue;
         if (
-          ok(u, LARGO[c] - (c === "ondas" || c === "dubis" ? 4 : 6)) &&
-          !(c === "lomas" && caida(u + 60, 45, 0.03)) &&
-          !((c === "rampa" || c === "mesa") && caida(u + 34, 34, 0.027)) &&
-          !(c === "cresta" && caida(u + 36, 50, 0.03))
+          ok(u, LARGO[c] - (c === 'ondas' || c === 'dubis' ? 4 : 6)) &&
+          !(c === 'lomas' && caida(u + 60, 45, 0.03)) &&
+          !((c === 'rampa' || c === 'mesa') && caida(u + 34, 34, 0.027)) &&
+          !(c === 'cresta' && caida(u + 36, 50, 0.03))
         ) {
           f = c;
           q += z + 1;
@@ -298,19 +267,17 @@ export function trazar(seed, tema, re) {
       }
       for (let i = 0; i < LARGO[f]; i++) {
         T.bump[u + i] = (MT ? obstM : obst)(f, i);
-        if (f === "vado")
-          T.hole[u + i] = 1.05 * ss(12, 25, i) * (1 - ss(37, 50, i));
+        if (f === 'vado') T.hole[u + i] = 1.05 * ss(12, 25, i) * (1 - ss(37, 50, i));
       }
       T.notes.push({ s: u + 10, f });
       if (MT && LABM[f]) for (const l of LABM[f]) T.lips.push({ s: u + l, f });
-      else if (f === "cresta" || f === "salto" || f === "rampa" || f === "mesa")
-        T.lips.push({ s: u + 33, f });
-      if (f === "doble" && !MT) T.lips.push({ s: u + 29, f }, { s: u + 79, f });
-      if (f === "vado") {
+      else if (f === 'cresta' || f === 'salto' || f === 'rampa' || f === 'mesa') T.lips.push({ s: u + 33, f });
+      if (f === 'doble' && !MT) T.lips.push({ s: u + 29, f }, { s: u + 79, f });
+      if (f === 'vado') {
         T.lag = u + 31;
         vd = 1;
       }
-      u += LARGO[f] + (f === "salto" || f === "doble" ? 70 : 62);
+      u += LARGO[f] + (f === 'salto' || f === 'doble' ? 70 : 62);
     }
     T.notes.sort((a, b) => a.s - b.s);
   }

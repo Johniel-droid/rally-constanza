@@ -1,3 +1,4 @@
+import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { sfx } from '../audio/mezcla.js';
 import { CGY, qa, vA } from '../fisica/base.js';
@@ -88,14 +89,16 @@ export function abollar(m, g, c) {
     sfx('vidrio', { v: 0.8, eco: 0.2 });
   }
 }
-const vidrioRoto = new T.MeshStandardMaterial({
-  color: col(0xcfdadd),
-  roughness: 0.5,
-  transparent: true,
-  opacity: 0.42,
-  side: T.DoubleSide,
-  flatShading: true,
-});
+const vidrioRoto = comun(
+  new T.MeshStandardMaterial({
+    color: col(0xcfdadd),
+    roughness: 0.5,
+    transparent: true,
+    opacity: 0.42,
+    side: T.DoubleSide,
+    flatShading: true,
+  }),
+);
 function soltarPieza(m, id, c, g) {
   const q = m.piezas[id];
   q.on = false;

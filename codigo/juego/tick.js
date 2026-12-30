@@ -297,7 +297,9 @@ export function tick(dt) {
   if (EST.state === 'run' && EST.mode === 'race') EST.order = 1 + EST.riv.filter((q) => q.s > EST.b.s).length;
   // carros en pantalla
   const G =
-      EST.mode === 'tt' && (EST.state === 'run' || EST.state === 'count') && (sv.t[ST.id] ? sv.t[ST.id].rec : EST.oroR),
+      EST.mode === 'tt' &&
+      (EST.state === 'run' || EST.state === 'count') &&
+      ((sv.t[ST.id] && sv.t[ST.id].rec) || EST.oroR),
     gi = EST.t * 10;
   pose(EST.me, EST.b, EST.b.fre, dt);
   EST.me.root.visible = true;

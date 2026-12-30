@@ -1,3 +1,4 @@
+import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { MOTOS } from '../datos/vehiculos.js';
 import { PI, abs, cos, lerp, max, min, sin } from '../nucleo/mate.js';
@@ -107,7 +108,7 @@ export function hacerMoto({ c1, c2, c3 = 0xf4efe4, rc = 0x2b2d30, n, ghost, mm =
     skin = 0x9a6544,
     al = tb ? c1 : mm === 0 ? 0xc4c9cd : 0x9ca2a8;
   const fin = (G, P) => {
-    if (!BM.gl) BM.gl = BM.g.clone();
+    if (!BM.gl) BM.gl = comun(BM.g.clone());
     for (const k of ['g', 'gl', 'm', 'c']) {
       const q = P.filter((p) => p.k === k);
       if (!q.length) continue;

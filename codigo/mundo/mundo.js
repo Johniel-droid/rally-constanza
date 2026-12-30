@@ -1,3 +1,4 @@
+import { soltar } from '../render/recursos.js';
 import * as T from 'three';
 import { O, band, far, inst } from './bandas.js';
 import { AGI, campo, caserios, horq, orillas, senales } from './decorado.js';
@@ -104,17 +105,7 @@ export function mundo() {
     }
 }
 function mundo1() {
-  if (EST.W) {
-    S.remove(EST.W);
-    EST.W.traverse((o) => {
-      if (o.isInstancedMesh) o.dispose();
-      else if (o.geometry && !o.userData.keep) o.geometry.dispose();
-      if (o.userData.own) {
-        o.material.map && o.material.map.dispose();
-        o.material.dispose();
-      }
-    });
-  }
+  soltar(EST.W);
   EST.W = new T.Group();
   S.add(EST.W);
   EST.bands = [];
@@ -345,13 +336,7 @@ function mundo1() {
       }
   }
   // cielo y lomas lejanas
-  while (far.children.length) {
-    const o = far.children[0];
-    far.remove(o);
-    o.geometry && o.geometry.dispose();
-    o.material.map && o.material.map.dispose();
-    o.material.dispose();
-  }
+  while (far.children.length) soltar(far.children[0]);
   {
     const sk = tex(1024, 512, (g, w, h) => {
       const q = g.createLinearGradient(0, 0, 0, h * 0.5),
@@ -941,7 +926,8 @@ function mundo1() {
     (EST.obIdx[b] = EST.obIdx[b] || []).push(o);
   }
 }
-const pm = new T.PMREMGenerator(R);
+let pm = new T.PMREMGenerator(R);
+let lienzo = null;
 export function reflejos() {
   const s = new T.Scene(),
     g = new T.SphereGeometry(20, 24, 16),
@@ -970,7 +956,9 @@ export function reflejos() {
     .normalize()
     .multiplyScalar(17);
   s.add(l);
-  if (EST.env) EST.env.dispose();
-  EST.env = pm.fromScene(s, 0.03).texture;
-  g.dispose();
+  // hay que soltar el lienzo entero: soltar solo su textura dejaba un lienzo perdido por tramo
+  if (lienzo) lienzo.dispose();
+  lienzo = pm.fromScene(s, 0.03);
+  EST.env = lienzo.texture;
+  s.children.slice().forEach(soltar);
 }

@@ -1,3 +1,4 @@
+import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { PI, abs, coarse, cos, floor, hsh, max, rng, sin, sqrt, ss, vn } from '../nucleo/mate.js';
 import { ST } from '../pistas/pista.js';
@@ -211,7 +212,7 @@ const lamina = (map, am) => {
   });
   return m;
 };
-Object.assign(M, { pino: lamina(pinoT, '.007'), hoja: lamina(hojasT, '.01'), yerba: lamina(yerbaT, '.14') });
+comun(Object.assign(M, { pino: lamina(pinoT, '.007'), hoja: lamina(hojasT, '.01'), yerba: lamina(yerbaT, '.14') }));
 /* láminas: [centro, eje largo, eje ancho, claro]; las normales salen del centro de la copa para que la luz la envuelva */
 const laminas = (L, ce, arr = 0.5, ti = 0xffffff) => {
   const TI = col(ti),
@@ -342,3 +343,4 @@ export const tuftG = laminas(
   const u = tuftG.attributes.uv;
   for (let i = 0; i < u.count; i++) u.setY(i, 1 - u.getY(i));
 }
+comun([rockG, flowG, treeGeo, bushG, tuftG]);

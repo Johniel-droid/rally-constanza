@@ -1,3 +1,4 @@
+import { soltar } from '../render/recursos.js';
 import * as T from 'three';
 import { sfx } from '../audio/mezcla.js';
 import { DT, EY, vA } from '../fisica/base.js';
@@ -57,8 +58,7 @@ const HP = [
 export let pil = null;
 export const armarPiloto = () => {
   if (pil) {
-    S.remove(pil.G);
-    pil.G.traverse((o) => o.geometry && o.geometry.dispose());
+    soltar(pil.G);
   }
   const G = new T.Group(),
     c1 = sv.c1,

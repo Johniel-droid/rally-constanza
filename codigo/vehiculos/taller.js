@@ -1,3 +1,4 @@
+import { soltar } from '../render/recursos.js';
 import { S } from '../render/escena.js';
 import { trozos } from './danos.js';
 import { montarM } from './modelo_moto.js';
@@ -7,29 +8,10 @@ import { limpiarRotura } from './rotura.js';
 export const tirar = (m) => {
   if (m.moto) {
     montarM(m);
-    S.remove(m.root);
-    m.root.traverse((o) => {
-      if (o.geometry) o.geometry.dispose();
-    });
-    (m.root.userData.mats || []).forEach((q) => {
-      q.map.dispose();
-      q.dispose();
-    });
-    if (m.pb) {
-      S.remove(m.pb.o);
-      m.pb.t.dispose();
-      m.pb.o.material.dispose();
-    }
-    if (m.gu) S.remove(m.gu);
-    return;
-  }
-  reparar(m);
-  S.remove(m.root);
-  m.defs.forEach((o) => o.geometry.dispose());
-  m.mats.forEach((q) => {
-    q.map.dispose();
-    q.dispose();
-  });
+    if (m.pb) soltar(m.pb.o);
+    soltar(m.gu);
+  } else reparar(m);
+  soltar(m.root);
 };
 export function reparar(m) {
   if (m.moto) {

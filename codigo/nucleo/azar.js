@@ -1,4 +1,4 @@
-import { rng } from "./mate.js";
+import { rng } from './mate.js';
 
 /* Azar de la carrera, separado del de las partículas: con la misma semilla, la misma carrera */
 let gen = rng(1);

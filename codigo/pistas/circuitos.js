@@ -1,18 +1,4 @@
-import {
-  PI,
-  abs,
-  atan2,
-  clamp,
-  cos,
-  hypot,
-  lerp,
-  max,
-  min,
-  rng,
-  sin,
-  ss,
-  barajar,
-} from "../nucleo/mate.js";
+import { PI, abs, atan2, clamp, cos, hypot, lerp, max, min, rng, sin, ss, barajar } from '../nucleo/mate.js';
 
 /* ───────── CIRCUITOS DE MOTOCROSS: trazados cerrados, inventados para el juego. Recta de salida, dos vueltas y meta ───────── */
 const CIRC = [
@@ -105,36 +91,29 @@ const LABX = {
   dubis: [],
 };
 const perfilMX = (f, u) => {
-  const c = (a, b, h) =>
-      u <= a || u > b
-        ? 0
-        : h * ((u - a) / (b - a)) * Math.sqrt((u - a) / (b - a)),
+  const c = (a, b, h) => (u <= a || u > b ? 0 : h * ((u - a) / (b - a)) * Math.sqrt((u - a) / (b - a))),
     m = (a, b, d, e, h) => h * ss(a, b, u) * (1 - ss(d, e, u));
-  return f === "mesa"
+  return f === 'mesa'
     ? u <= 10
       ? c(0, 10, 1.9)
       : 1.9 * (1 - ss(20, 34, u))
-    : f === "doble"
+    : f === 'doble'
       ? u <= 9
         ? c(0, 9, 1.65)
         : max(1.65 * (1 - ss(9, 14, u)), m(13, 19, 20, 34, 1.55))
-      : f === "salto"
+      : f === 'salto'
         ? u <= 9
           ? c(0, 9, 1.55)
           : 1.55 * (1 - ss(9, 26, u))
-        : f === "triple"
+        : f === 'triple'
           ? u <= 10
             ? c(0, 10, 1.95)
-            : max(
-                1.95 * (1 - ss(10, 14.5, u)),
-                m(12.5, 16.5, 17, 21, 1),
-                m(20, 26, 27, 45, 1.6),
-              )
-          : f === "dubis"
+            : max(1.95 * (1 - ss(10, 14.5, u)), m(12.5, 16.5, 17, 21, 1), m(20, 26, 27, 45, 1.6))
+          : f === 'dubis'
             ? u > 1 && u < 41
               ? 0.27 * (1 - cos(((u - 1) / 5) * 2 * PI))
               : 0
-            : f === "ritmo"
+            : f === 'ritmo'
               ? u > 2 && u < 52
                 ? 0.46 * (1 - cos(((u - 2) / 10) * 2 * PI))
                 : 0
@@ -142,11 +121,7 @@ const perfilMX = (f, u) => {
 };
 export const SMX = 112;
 export function trazarMX(st) {
-  const P = CIRC[st.mx - 1].map((p) => [
-      p[0] * (st.esp ? -1 : 1),
-      p[1],
-      p[2] || 11,
-    ]),
+  const P = CIRC[st.mx - 1].map((p) => [p[0] * (st.esp ? -1 : 1), p[1], p[2] || 11]),
     n = P.length,
     A = [],
     C = [];
@@ -228,7 +203,7 @@ export function trazarMX(st) {
     J = [],
     fv = L - 84;
   let bag = [],
-    ult = "";
+    ult = '';
   for (const [s0, l] of R0) {
     let u = s0 + (s0 < 1 ? 26 : 9);
     const fin = s0 + l - 15;
@@ -237,41 +212,20 @@ export function trazarMX(st) {
         u = fv + 30;
         continue;
       }
-      if (!bag.length)
-        bag = barajar(
-          [
-            "mesa",
-            "doble",
-            "ritmo",
-            "triple",
-            "dubis",
-            "mesa",
-            "salto",
-            "doble",
-          ],
-          r,
-        );
+      if (!bag.length) bag = barajar(['mesa', 'doble', 'ritmo', 'triple', 'dubis', 'mesa', 'salto', 'doble'], r);
       let k = bag.findIndex(
-        (f) =>
-          LMX[f] <= fin - u &&
-          f !== ult &&
-          !(u < fv - 20 && u + LMX[f] > fv - 20 && u < fv + 30),
+        (f) => LMX[f] <= fin - u && f !== ult && !(u < fv - 20 && u + LMX[f] > fv - 20 && u < fv + 30),
       );
       if (k < 0) {
-        if (
-          27 <= fin - u &&
-          ult !== "salto" &&
-          !(u + 27 > fv - 20 && u < fv + 30)
-        ) {
-          bag.push("salto");
+        if (27 <= fin - u && ult !== 'salto' && !(u + 27 > fv - 20 && u < fv + 30)) {
+          bag.push('salto');
           k = bag.length - 1;
         } else break;
       }
       const f = bag.splice(k, 1)[0],
         a = Math.round(u);
       ult = f;
-      for (let i = 0; i <= LMX[f]; i++)
-        B[(a + i) % L] = max(B[(a + i) % L], perfilMX(f, i));
+      for (let i = 0; i <= LMX[f]; i++) B[(a + i) % L] = max(B[(a + i) % L], perfilMX(f, i));
       J.push({ s: a, f });
       u = a + LMX[f] + 7 + r() * 6;
     }
@@ -316,9 +270,7 @@ export function trazarMX(st) {
     ph = h;
     T.H.push(h);
   }
-  const k0 = T.H.map(
-    (h, i) => (T.H[min(N2 - 1, i + 1)] - T.H[max(0, i - 1)]) / 2,
-  );
+  const k0 = T.H.map((h, i) => (T.H[min(N2 - 1, i + 1)] - T.H[max(0, i - 1)]) / 2);
   T.K = k0.map((_, i) => {
     let t = 0;
     for (let j = -3; j <= 3; j++) t += k0[clamp(i + j, 0, N2 - 1)];
@@ -332,8 +284,7 @@ export function trazarMX(st) {
       T.curves.push({ s, l: c.l, a: c.a });
       T.notes.push({ s, l: c.l, a: c.a, r: c.r });
       if (!c.fin && abs(c.a) > 38)
-        for (let i = s - 1; i < s + c.l + 2; i++)
-          if (i < N2) pp[i] = Math.sign(c.a) * min(1, abs(c.a) / 75);
+        for (let i = s - 1; i < s + c.l + 2; i++) if (i < N2) pp[i] = Math.sign(c.a) * min(1, abs(c.a) / 75);
     }
     for (const q of J) {
       T.notes.push({ s: o + q.s - 1, f: q.f });

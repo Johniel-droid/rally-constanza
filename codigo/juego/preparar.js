@@ -22,7 +22,7 @@ let cal0 = 0;
 export let oroP = [];
 export const ritmoG = () => {
   const r = sv.t[ST.id];
-  if (!r) return EST.oroS;
+  if (!r || !r.rec) return EST.oroS;
   if (EST.recS) return EST.recS;
   let i = START;
   return (EST.recS = r.rec.map((f) => {

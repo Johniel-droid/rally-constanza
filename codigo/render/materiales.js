@@ -1,3 +1,4 @@
+import { comun } from './recursos.js';
 import * as T from 'three';
 import { PI, abs, coarse, cos, exp, floor, hsh, hypot, lerp, rng, sin, ss } from '../nucleo/mate.js';
 import { anim } from './escena.js';
@@ -309,3 +310,4 @@ for (const m of [roadM, asfM]) {
   };
   m.customProgramCacheKey = () => 'suelo';
 }
+comun([M, roadM, asfM, landM]);

@@ -1,3 +1,4 @@
+import { soltar } from './recursos.js';
 import * as T from 'three';
 import { EST } from '../nucleo/estado.js';
 import { coarse, cos, hypot, min, sin } from '../nucleo/mate.js';
@@ -14,11 +15,7 @@ const CLI = {
   escarcha: { n: 1700, v: [0.9, -1.5, 0.5], c: 0xf2f7ff, z: 0.065, a: 0.9 },
 };
 export const armarClima = () => {
-  if (clima) {
-    S.remove(clima);
-    clima.geometry.dispose();
-    clima.material.dispose();
-  }
+  soltar(clima);
   const k = CLI[ST.tema],
     n = coarse ? k.n >> 1 : k.n,
     p = [],

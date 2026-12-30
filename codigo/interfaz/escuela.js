@@ -1,3 +1,4 @@
+import { ESCUELA } from '../nucleo/estado.js';
 import { audio, sfx } from '../audio/mezcla.js';
 import { AUTO, CAJA, DT, RPS, RR, VMAX, motorNuevo, tren } from '../fisica/base.js';
 import { ponerCaja } from './caja.js';
@@ -11,7 +12,7 @@ import { $, PI, abs, clamp, cos, hypot, lerp, max, min, sin } from '../nucleo/ma
    Un banco de pruebas con el mismo motor, embrague y caja de la pista. Se aprende haciendo: cada paso se
    marca solo cuando lo logras, y cada error explica qué pasó. */
 export const ESC = (() => {
-  const q = {
+  const q = (ESCUELA.q = {
     on: false,
     les: sv.les || 0,
     paso: 0,
@@ -23,7 +24,7 @@ export const ESC = (() => {
     vis: 0,
     road: 0,
     max: 0,
-  };
+  });
   const kmh = () => q.m.om * RR * 3.6,
     rpm = () => q.m.we * RPS,
     g = () => q.m.g;

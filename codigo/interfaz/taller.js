@@ -160,27 +160,3 @@ $('azar').onclick = () => {
   vestir();
 };
 $('ser').onclick = serie;
-export const migrar = () => {
-  if (sv.fab === 2) return;
-  if (sv.mm === 2) sv.mm = 5;
-  const viejo = deSerie();
-  sv.fab = 2;
-  if (viejo) {
-    if (EST.VEH) {
-      sv.pc = { 0: MOD[sv.mod].col.slice(0, 3) };
-      [sv.c1, sv.c2, sv.c3, sv.rcm] = MOTOS[sv.mm].col;
-    } else {
-      const m = MOD[sv.mod];
-      [sv.c1, sv.c2, sv.c3, sv.rc] = m.col;
-      sv.dis = m.ds;
-      sv.rn = m.rs;
-      sv.ale = 1;
-    }
-  }
-  save();
-  pinG();
-  document
-    .querySelectorAll('#gmo .fil')
-    .forEach((d, k) => (d.querySelector('output').textContent = k ? MOTOS[sv.mm].n : MOD[sv.mod].n));
-  barras();
-};

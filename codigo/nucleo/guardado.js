@@ -1,51 +1,224 @@
-import { VOL } from "../datos/ajustes.js";
-import { EST } from "./estado.js";
+import { VOL } from '../datos/ajustes.js';
+import { ALE, CASC, DIS, DISM, EMB, MOD, MOTOS, RINN, VID } from '../datos/vehiculos.js';
+import { EST } from './estado.js';
 
-const KEY = "rally-constanza-2";
-export let sv = {};
-try {
-  sv = JSON.parse(localStorage.getItem(KEY));
-  if (!sv) {
-    sv = JSON.parse(localStorage.getItem("rally-constanza-1")) || {};
-    sv.t = {};
+/* ═════════ GUARDADO ═════════
+   Lo que hay en el navegador puede venir de otra versión, estar a medias o traer cualquier cosa. Se lee así:
+   texto → objeto → cada campo por su regla (si no vale, el valor de fábrica) → migraciones → `sv`.
+   Si hubo que descartar algo, el original queda intacto en la copia de respaldo. */
+const KEY = 'rally-constanza-2';
+const VIEJA = 'rally-constanza-1';
+export const RESPALDO = KEY + '-respaldo';
+export const VERSION = 3;
+
+const num = (v) => typeof v === 'number' && isFinite(v);
+const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/* cada regla devuelve el valor bueno, o undefined si no sirve */
+const entero = (a, z) => (v) => (Number.isInteger(v) && v >= a && v <= z ? v : undefined);
+const entre = (a, z) => (v) => (num(v) && v >= a && v <= z ? v : undefined);
+const color = entero(0, 0xffffff);
+const logico = (v) => (typeof v === 'boolean' ? v : undefined);
+const uno =
+  (...l) =>
+  (v) =>
+    l.includes(v) ? v : undefined;
+const texto = (r) => (v) => (typeof v === 'string' && r.test(v) ? v : undefined);
+const quizas = (f) => (v) => (v === null ? null : f(v));
+const campos = (q) => (v) => {
+  if (!obj(v)) return undefined;
+  const o = {};
+  for (const k in q) {
+    const x = q[k](v[k]);
+    if (x !== undefined) o[k] = x;
   }
-} catch (e) {}
-sv = sv || {};
-sv.t = sv.t || {};
-sv = Object.assign(
-  {
-    c1: 0xf1ece0,
-    c2: 0xe8431c,
-    n: "25",
-    level: 1,
-    stage: 0,
-    snd: true,
-    caja: "auto",
-    coach: true,
-    dano: "real",
-    c3: 0xf4efe2,
-    mod: 0,
-    dis: 0,
-    ale: 1,
-    rn: 0,
-    rc: 0xd9a13a,
-    vd: 0,
-    emb: 0,
-    pat: 1,
-    far: 0,
-    nom: "",
-    veh: 0,
-    mm: 0,
-    md: 0,
-    rcm: 0x2b2d30,
-    cas: -1,
+  return o;
+};
+const terna = (v) => (Array.isArray(v) && v.length === 3 && v.every((c) => color(c) !== undefined) ? v : undefined);
+const CUADRO = 17; // números por cuadro de la grabación (ver nucleo/foto.js)
+const grabacion = (v) =>
+  Array.isArray(v) &&
+  v.length > 1 &&
+  v.length < 6000 &&
+  v.every((f) => Array.isArray(f) && f.length === CUADRO && f.every(num))
+    ? v
+    : null;
+/* un récord vale por su tiempo; si la grabación del fantasma está dañada se pierde ella, no el récord */
+const record = (v) => {
+  if (!obj(v) || !num(v.t) || v.t < 5 || v.t > 7200) return undefined;
+  return { t: v.t, rec: grabacion(v.rec), spl: Array.isArray(v.spl) ? v.spl.filter(num).slice(0, 3) : [] };
+};
+const records = (v) => {
+  if (!obj(v)) return undefined;
+  const o = {};
+  for (const k of Object.keys(v)) {
+    const r = record(v[k]);
+    if (r) o[k] = r;
+  }
+  return o;
+};
+
+/* campo: [regla, valor de fábrica]; sin valor de fábrica, el campo es opcional */
+const CAMPOS = {
+  c1: [color, 0xf1ece0],
+  c2: [color, 0xe8431c],
+  c3: [color, 0xf4efe2],
+  rc: [color, 0xd9a13a],
+  rcm: [color, 0x2b2d30],
+  n: [texto(/^\d{1,3}$/), '25'],
+  nom: [texto(/^[^<>]{0,14}$/), ''],
+  level: [entero(0, 2), 1],
+  stage: [entero(0, 5), 0],
+  snd: [logico, true],
+  caja: [uno('auto', 'semi', 'manual'), 'auto'],
+  coach: [logico, true],
+  dano: [uno('real', 'suave'), 'real'],
+  mod: [entero(0, MOD.length - 1), 0],
+  dis: [entero(0, DIS.length - 1), 0],
+  ale: [entero(0, ALE.length - 1), 1],
+  rn: [entero(0, RINN.length - 1), 0],
+  vd: [entero(0, VID.length - 1), 0],
+  emb: [entero(0, EMB.length - 1), 0],
+  pat: [entero(0, 3), 1],
+  far: [entero(0, 1), 0],
+  veh: [entero(0, 1), 0],
+  mm: [entero(0, MOTOS.length - 1), 0],
+  md: [entero(0, DISM.length - 1), 0],
+  cas: [entero(-1, CASC.length - 1), -1],
+  t: [records, {}],
+  modo: [texto(/^[a-z]{2,8}$/)],
+  cam: [entero(0, 3)],
+  guia: [entero(0, 2)],
+  cal: [quizas(entero(0, 4))],
+  aut2: [entero(0, 4)],
+  fps: [logico],
+  copas: [entero(0, 1e6)],
+  les: [entero(0, 20)],
+  lh: [(v) => (Array.isArray(v) && v.length < 40 ? v.map((q) => (q ? 1 : 0)) : undefined)],
+  pc: [campos({ 0: terna, 1: terna })],
+  cv: [campos({ dist: entre(0.65, 1.6), alt: entre(0.6, 1.7), vib: entre(0, 1) })],
+  vol: [
+    campos({ motor: entre(0, 1), efectos: entre(0, 1), ambiente: entre(0, 1), musica: entre(0, 1), voz: entre(0, 1) }),
+  ],
+  fab: [entero(0, 99)],
+  v: [entero(0, 1e6)],
+};
+
+/* limpia un guardado cualquiera. Devuelve [datos sanos, campos que hubo que corregir]. Lo que no conoce lo conserva. */
+export const sanear = (x) => {
+  const d = {},
+    mal = [];
+  if (!obj(x)) x = {};
+  for (const k of Object.keys(x)) if (!(k in CAMPOS) && k !== '__proto__') d[k] = x[k];
+  for (const k in CAMPOS) {
+    const [regla, fab] = CAMPOS[k],
+      v = x[k] === undefined ? undefined : regla(x[k]);
+    if (x[k] !== undefined && (v === undefined || JSON.stringify(v) !== JSON.stringify(x[k]))) mal.push(k);
+    if (v !== undefined) d[k] = v;
+    else if (fab !== undefined) d[k] = k === 't' ? {} : fab;
+  }
+  return [d, mal];
+};
+
+/* ── migraciones: MIG[n] lleva de la versión n a la n+1 ── */
+const SERIE0 = [0xf1ece0, 0xe8431c, 0xf4efe2];
+const MIG = {
+  /* 1 → 2: llegan los modelos de la guía. La Enduro pasa del puesto 2 al 5, y quien no pintó a su gusto
+     recibe los colores de serie de su modelo */
+  1: (d) => {
+    if (d.fab === 2) return;
+    if (d.mm === 2) d.mm = 5;
+    d.fab = 2;
+    const deSerie = [SERIE0, ...MOD.map((m) => m.col), ...MOTOS.map((m) => m.col)].some(
+      (q) => q[0] === d.c1 && q[1] === d.c2 && q[2] === d.c3,
+    );
+    if (!deSerie) return;
+    if (d.veh) {
+      d.pc = { 0: MOD[d.mod].col.slice(0, 3) };
+      [d.c1, d.c2, d.c3, d.rcm] = MOTOS[d.mm].col;
+    } else {
+      const m = MOD[d.mod];
+      [d.c1, d.c2, d.c3, d.rc] = m.col;
+      d.dis = m.ds;
+      d.rn = m.rs;
+      d.ale = 1;
+    }
   },
-  sv,
-);
-export const save = () => {
+  /* 2 → 3: aparece el número de versión; los datos no cambian */
+  2: () => {},
+};
+export const migrar = (d) => {
+  let v = d.v || (d.fab === 2 ? 2 : 1);
+  for (; v < VERSION; v++) MIG[v](d);
+  d.v = v; // uno más nuevo que este juego se queda con su número
+  return d;
+};
+
+/* de texto a datos listos. Nunca falla. */
+export const interpretar = (txt, viejo) => {
+  let x = null,
+    roto = false;
   try {
-    localStorage.setItem(KEY, JSON.stringify(sv));
-  } catch (e) {}
+    x = JSON.parse(txt);
+  } catch (e) {
+    roto = true;
+  }
+  if (!roto && x !== null && !obj(x)) roto = true;
+  if (x === null && viejo) {
+    // los tiempos de la primera versión son de otros tramos: solo pasa la configuración
+    try {
+      x = { ...JSON.parse(viejo), t: {} };
+    } catch (e) {}
+  }
+  const [d, mal] = sanear(x);
+  return { d: migrar(d), mal, roto };
+};
+
+const leer = (k) => {
+  try {
+    return localStorage.getItem(k);
+  } catch (e) {
+    return null;
+  }
+};
+const escribir = (k, v) => {
+  try {
+    localStorage.setItem(k, v);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+
+const crudo = leer(KEY);
+const r = interpretar(crudo, leer(VIEJA));
+if (crudo && (r.roto || r.mal.length)) escribir(RESPALDO, crudo);
+export const sv = r.d;
+/* qué pasó al leer y al guardar, para avisar en el menú */
+export const AVISO = {
+  leer: r.roto
+    ? 'Tu partida guardada estaba dañada y no se pudo leer. Empiezas con la configuración de fábrica.'
+    : r.mal.length
+      ? 'Una parte de tu partida guardada estaba dañada y se corrigió. El resto sigue igual.'
+      : '',
+  mal: r.mal,
+  guardar: '',
+};
+export const save = () => {
+  let ok = escribir(KEY, JSON.stringify(sv));
+  if (!ok) {
+    // sin espacio: primero se sacrifica el respaldo y luego los fantasmas, nunca los tiempos
+    try {
+      localStorage.removeItem(RESPALDO);
+    } catch (e) {}
+    ok = escribir(KEY, JSON.stringify(sv));
+    if (!ok) {
+      const t = {};
+      for (const k in sv.t) t[k] = { ...sv.t[k], rec: null };
+      ok = escribir(KEY, JSON.stringify({ ...sv, t }));
+    }
+  }
+  AVISO.guardar = ok ? '' : 'Este navegador no deja guardar. Tus tiempos se perderán al cerrar la página.';
+  return ok;
 };
 EST.sound = sv.snd;
 Object.assign(VOL, sv.vol || {});

@@ -25,4 +25,5 @@ export const ponerVeh = (v) => {
   fantasma();
   EST.rm.forEach(tirar);
   EST.rm = [];
+  EST.riv = [];
 };
