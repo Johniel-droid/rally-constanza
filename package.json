@@ -5,7 +5,7 @@
   "main": "three.min.js",
   "scripts": {
     "construir": "node construir.mjs",
-    "probar": "node construir.mjs && node --test --test-concurrency=1 pruebas/",
+    "probar": "node construir.mjs && node --test --test-concurrency=1 pruebas/estructura.test.mjs pruebas/juego.test.mjs",
     "carreras": "node pruebas/carreras.mjs",
     "huella": "node pruebas/huella.mjs"
   },
