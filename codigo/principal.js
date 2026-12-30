@@ -15,7 +15,11 @@ import { bot } from './fisica/piloto.js';
 import { ponerCaja } from './interfaz/caja.js';
 import { marchaPara } from './interfaz/consejo.js';
 import { ESC } from './interfaz/escuela.js';
-import { pinV } from './interfaz/menu.js';
+import { pinV } from './interfaz/selector.js';
+import './interfaz/menu.js';
+import { textoGo } from './interfaz/arrancar.js';
+import { entrarPorEnlace } from './interfaz/sala.js';
+import { DU, ropa } from './juego/duelo.js';
 import { show } from './interfaz/paneles.js';
 import { serie } from './interfaz/taller.js';
 import { tarjetas } from './interfaz/tramos.js';
@@ -68,6 +72,11 @@ import './interfaz/ajustes.js';
 import './entradas/teclado.js';
 cocinar(1);
 window.rally = {
+  get fin() {
+    return EST.FIN;
+  },
+  DU,
+  ropa,
   serie: () => serie(),
   ponerVeh: (v) => {
     ponerVeh(v);
@@ -356,7 +365,8 @@ const go = () => {
   arranque.listo = true;
   arranque.quitar();
   $('go').disabled = false;
-  $('go').firstElementChild.textContent = 'Arrancar';
+  textoGo();
+  entrarPorEnlace();
   requestAnimationFrame(loop);
   setTimeout(() => {
     const c = $('carga');

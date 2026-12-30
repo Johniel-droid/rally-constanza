@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { NOMB, RIV } from '../datos/reglas.js';
+import { amigo, hayOtro, nombre, ropa } from '../juego/duelo.js';
 import { EST } from '../nucleo/estado.js';
 import { $, abs, max, min } from '../nucleo/mate.js';
 import { X, Z } from '../pistas/pista.js';
@@ -37,6 +38,13 @@ export const pintarMini = () => {
     ).join('') +
     '<circle r="3" fill="#fff" fill-opacity=".45"/><circle r="4.4" fill="#ff7d1f" stroke="#fff" stroke-width="1.6"/>';
 };
+/* los puntos llevan el color de quien corre: los siete de siempre o el amigo */
+export const pintarRivales = () => {
+  const c = $('mini').querySelectorAll('circle');
+  RIV.forEach(
+    (q, i) => c[i] && c[i].setAttribute('fill', '#' + new T.Color(!i && amigo() ? ropa().c1 : q[0]).getHexString()),
+  );
+};
 export const mover = (G) => {
   const c = $('mini').querySelectorAll('circle');
   if (!mk || !c.length) return;
@@ -62,9 +70,14 @@ export const mover = (G) => {
       if (d > 0 && (!a || d < a.d)) a = { d, i };
       if (d <= 0 && (!z || d > z.d)) z = { d, i };
     });
-    const f = (g, sg) => (g ? NOMB[g.i] + '  ' + sg + (abs(g.d) / max(8, EST.b.v)).toFixed(1) : '');
-    const on = EST.mode === 'race' && EST.state === 'run' && EST.t > 3;
+    const f = (g, sg) =>
+      g ? (amigo() ? nombre() : NOMB[g.i]) + '  ' + sg + (abs(g.d) / max(8, EST.b.v)).toFixed(1) : '';
+    const on = (EST.mode === 'race' || amigo()) && EST.state === 'run' && EST.t > 3;
     $('ga').textContent = on ? f(a, '−') : '';
     $('gz').textContent = on ? f(z, '+') : '';
+    if (on && EST.riv[0].red && EST.riv[0].edad > 2.5) {
+      $('ga').textContent = hayOtro() ? nombre() + ': sin señal' : nombre() + ' se fue';
+      $('gz').textContent = '';
+    }
   }
 };

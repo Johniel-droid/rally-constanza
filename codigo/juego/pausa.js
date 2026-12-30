@@ -8,6 +8,7 @@ import { cuadro, fuera } from '../interfaz/cuadro.js';
 import { ficha } from '../interfaz/ficha.js';
 import { show } from '../interfaz/paneles.js';
 import { restaurar } from '../mundo/pacas.js';
+import { DU, amigo, enSala, hayOtro, nombre, sale } from './duelo.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { $, fmt } from '../nucleo/mate.js';
@@ -17,6 +18,18 @@ import { reparar } from '../vehiculos/taller.js';
 let held;
 export function pause() {
   if (EST.state !== 'run' && EST.state !== 'count') return;
+  if (amigo()) {
+    // el otro sigue corriendo: se abre el menú, pero la carrera no se detiene
+    if (EST.abierto) return;
+    EST.abierto = true;
+    return cuadro(
+      'Menú',
+      'La carrera sigue: contra un amigo no hay pausa.',
+      [[nombre(), hayOtro() ? 'En pista' : 'Se fue']],
+      'Seguir',
+      null,
+    );
+  }
   held = EST.state;
   EST.state = 'pause';
   cuadro(
@@ -32,13 +45,16 @@ export function pause() {
 }
 export function resume() {
   audio();
-  EST.state = held;
+  if (EST.abierto) EST.abierto = false;
+  else EST.state = held;
   show('');
   document.body.classList.add('run');
   document.activeElement.blur();
 }
-export function inicio() {
+/* recoge la carrera y deja el vehículo quieto en la salida */
+export function aparcar() {
   EST.fueraT = 0;
+  EST.abierto = false;
   cineOff();
   if (pil) {
     pil.on = 0;
@@ -56,5 +72,20 @@ export function inicio() {
   $('hud').hidden = true;
   $('rep').hidden = true;
   ficha();
+}
+export const cerrarSala = () => {
+  if (!enSala()) return;
+  sale();
+  DU.alSalir();
+};
+/* botón de volver. Dentro de una sala, elegir pista o carro vuelve a la sala; salir de ella avisa al otro */
+export function inicio() {
+  const aSala = enSala() && EST.state === 'menu' && EST.panel !== 'sala';
+  aparcar();
+  if (aSala) {
+    show('sala');
+    return DU.avisa();
+  }
+  cerrarSala();
   show('home');
 }

@@ -1,3 +1,4 @@
+import { enSala } from '../juego/duelo.js';
 import { show } from './paneles.js';
 import { keys } from '../nucleo/entradas.js';
 import { $ } from '../nucleo/mate.js';
@@ -6,9 +7,7 @@ export const fuera = () => {
   document.body.classList.remove('run');
   for (const k in keys) keys[k] = false;
 };
-export const cuadro = (h, p, rows, again, re) => {
-  $('et').textContent = h;
-  $('ep').textContent = p;
+export const filas = (rows) =>
   $('eb').replaceChildren(
     ...rows.map((r) => {
       const tr = document.createElement('tr');
@@ -20,9 +19,17 @@ export const cuadro = (h, p, rows, again, re) => {
       return tr;
     }),
   );
+/* re: true, con «Reiniciar» (pausa); false, con «Ver repetición»; null, sin ninguno (carrera en marcha) */
+export const cuadro = (h, p, rows, again, re) => {
+  $('et').textContent = h;
+  $('ep').textContent = p;
+  filas(rows);
+  $('again').disabled = false;
   $('again').firstElementChild.textContent = again;
   $('restart').hidden = !re;
-  $('replay').hidden = !!re;
+  $('replay').hidden = re !== false;
+  $('asala').hidden = !(enSala() && re === false);
+  document.querySelector('#end [data-home]').firstElementChild.textContent = enSala() ? 'Salir de la sala' : 'Menú';
   fuera();
   show('end');
   $('again').focus({ preventScroll: true });

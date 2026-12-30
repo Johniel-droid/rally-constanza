@@ -1,11 +1,10 @@
 {
-  "name": "proyecto",
+  "name": "rally-constanza",
   "version": "1.0.0",
-  "description": "",
-  "main": "three.min.js",
+  "description": "Juego de rally y motocross en el navegador",
   "scripts": {
     "construir": "node construir.mjs",
-    "probar": "node construir.mjs && node --test --test-concurrency=1 pruebas/estructura.test.mjs pruebas/juego.test.mjs",
+    "probar": "node construir.mjs && node --test --test-concurrency=1 pruebas/estructura.test.mjs pruebas/juego.test.mjs pruebas/amigo.test.mjs",
     "carreras": "node pruebas/carreras.mjs",
     "huella": "node pruebas/huella.mjs"
   },

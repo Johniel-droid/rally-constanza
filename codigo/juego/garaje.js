@@ -21,7 +21,9 @@ export const fantasma = () => {
   EST.gh.root.visible = false;
 };
 export const ESP = () => (EST.VEH ? { moto: 1, mm: sv.mm } : {});
-export const claveP = () => (EST.VEH ? 'm' : 'c') + (EST.mode === 'race' ? 1 : 0);
+/* con más de un vehículo en pista, el camino es más ancho */
+export const ancha = () => EST.mode === 'race' || EST.mode === 'amigo';
+export const claveP = () => (EST.VEH ? 'm' : 'c') + (ancha() ? 1 : 0);
 export const vestir = () => {
   if (EST.me) tirar(EST.me);
   if (EST.VEH) {

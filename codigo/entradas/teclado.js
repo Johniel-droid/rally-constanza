@@ -55,7 +55,7 @@ addEventListener('keydown', (e) => {
     if (e.code === 'KeyH') sfx('bocina', { v: 0.5, eco: 0.3 });
   }
   if (e.code === 'KeyP' || e.code === 'Escape')
-    EST.state === 'pause' ? resume() : EST.state === 'menu' ? inicio() : pause();
+    EST.state === 'pause' || EST.abierto ? resume() : EST.state === 'menu' ? inicio() : pause();
 });
 addEventListener('keyup', (e) => {
   ESC.tecla(e, false);

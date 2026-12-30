@@ -268,13 +268,13 @@ const LIM = {
 };
 /* con daños reales un golpe fuerte, o muchos medianos, deja el carro sin funcionar */
 export function romper(c, tipo) {
-  if (c.muerto) return;
+  if (c.muerto || c.red) return; // el que viene por la red decide él mismo cuándo se rompe
   c.muerto = { tipo, kmh: Math.round((c.vel || 0) * 3.6) };
   c.m.on = false;
   c.ev = 'golpe';
 }
 export function danar(c, lx, ly, lz, n, vi, tipo) {
-  if (vi < 2.2) return;
+  if (vi < 2.2 || c.red) return;
   const sev = clamp((vi - 1.8) / 13, 0, 1);
   let rueda = -1,
     fuera = false;

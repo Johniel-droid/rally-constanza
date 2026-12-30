@@ -2,10 +2,14 @@ import { CN } from '../camara/cambiar.js';
 import { NT } from '../datos/reglas.js';
 import { ESC } from './escuela.js';
 import { show } from './paneles.js';
-import { barras } from './taller.js';
+import { AFUERA, textoGo } from './arrancar.js';
+import { abrirSala } from './sala.js';
+import { VT, pinV } from './selector.js';
+import { amigo, listo } from '../juego/duelo.js';
+import { pintaFin } from '../juego/duelo_fin.js';
 import { campeonato, irTramo } from '../juego/campeonato.js';
 import { claveP } from '../juego/garaje.js';
-import { inicio, pause, resume } from '../juego/pausa.js';
+import { cerrarSala, inicio, pause, resume } from '../juego/pausa.js';
 import { cambiar } from '../juego/preparar.js';
 import { start } from '../juego/salida.js';
 import { ponerVeh } from '../juego/vehiculo.js';
@@ -14,14 +18,6 @@ import { save, sv } from '../nucleo/guardado.js';
 import { $ } from '../nucleo/mate.js';
 
 /* menú por pasos: primero qué quieres hacer, luego modo y tramo */
-const VT = ['ve-', 'vg-'];
-export const pinV = () => {
-  for (const p of VT) {
-    $(p + 'c').setAttribute('aria-pressed', !EST.VEH);
-    $(p + 'm').setAttribute('aria-pressed', !!EST.VEH);
-  }
-  barras();
-};
 const elegirV = (v) => {
   if (v === EST.VEH) return;
   ponerVeh(v);
@@ -42,6 +38,12 @@ setTimeout(() => {
 const MODOS = {
   tt: ['Contrarreloj', 'Tú solo contra el reloj y el fantasma del oro.'],
   race: ['Carrera', 'Ocho a la vez, en pista ancha. Gana el primero en llegar.'],
+  amigo: [
+    'Con un amigo',
+    AFUERA
+      ? 'Aquí no se puede conectar con otra persona. Abre el juego en johniel-droid.github.io/rally-constanza'
+      : 'Crea un enlace, mándaselo y corren los dos a la vez. Gana el primero en llegar.',
+  ],
   champ: ['Rally completo', 'Los cinco tramos seguidos. Gana la suma de tiempos y un abandono suma 60 s.'],
 };
 const ponerModo = (m) => {
@@ -50,15 +52,21 @@ const ponerModo = (m) => {
   for (const k in MODOS) $('md-' + k).setAttribute('aria-pressed', k === m);
   $('mdd').textContent = MODOS[m][1];
   $('stages').hidden = $('inf').hidden = m === 'champ';
-  $('riv').hidden = m === 'tt';
+  $('riv').hidden = m === 'tt' || m === 'amigo';
+  textoGo();
 };
 for (const k in MODOS) $('md-' + k).onclick = () => ponerModo(k);
 if (!MODOS[sv.modo]) sv.modo = 'tt';
 ponerModo(sv.modo);
-$('jugar').onclick = () => show('tramo');
+$('jugar').onclick = () => {
+  textoGo();
+  show('tramo');
+};
 $('aju').onclick = () => show('ajustes');
 document.querySelectorAll('[data-aj]').forEach((q) => (q.onclick = () => show('ajustes')));
 $('go').onclick = () => {
+  if (sv.modo === 'amigo') return abrirSala();
+  cerrarSala();
   if (sv.modo === 'champ') {
     $('go').firstElementChild.textContent = 'Preparando…';
     campeonato();
@@ -69,14 +77,18 @@ $('go').onclick = () => {
     $('go').firstElementChild.textContent = 'Preparando pista…';
     setTimeout(() => {
       start(sv.modo);
-      $('go').firstElementChild.textContent = 'Arrancar';
+      textoGo();
     }, 40);
   } else start(sv.modo);
 };
 $('race').onclick = () => start('race');
 $('champ').onclick = campeonato;
 $('again').onclick = () => {
-  if (EST.state === 'pause') return resume();
+  if (EST.state === 'pause' || EST.abierto) return resume();
+  if (amigo()) {
+    listo();
+    return pintaFin();
+  }
   if (EST.cp) {
     if (EST.cp.i >= NT - 1) return inicio();
     EST.cp.i++;

@@ -2,8 +2,11 @@ import { sfx } from '../audio/mezcla.js';
 import { cineIni } from '../camara/meta.js';
 import { NT, ORD, RIV } from '../datos/reglas.js';
 import { STC, STM } from '../datos/tramos.js';
+import { show } from '../interfaz/paneles.js';
 import { cuadro } from '../interfaz/cuadro.js';
 import { medalla } from '../interfaz/ficha.js';
+import { amigo, corrido, resultado, termina } from './duelo.js';
+import { cierreAmigo } from './duelo_fin.js';
 import { cierre, sumar } from './clasificacion.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
@@ -36,6 +39,11 @@ export function abandonar() {
         ? 'El carro quedó volcado.'
         : `Pegaste ${CAUSA[m.tipo] || ''} a ${m.kmh} km/h y ${EST.VEH ? 'la moto' : 'el carro'} ya no funciona.`;
   $('hud').hidden = true;
+  EST.abierto = false;
+  if (amigo()) {
+    termina(null);
+    return cierreAmigo(por);
+  }
   if (EST.cp) {
     sumar(EST.oro * 1.25 + 60);
     return cierre('Abandono en ' + ST.name, por + ' Te suman 60 s de penalización.');
@@ -70,9 +78,15 @@ const dano = () => {
 };
 export function finish() {
   EST.state = 'done';
+  if (EST.abierto) {
+    EST.abierto = false;
+    show('');
+  }
+  const duo = amigo();
   EST.b.modo = 'auto';
   EST.b.m.g = max(1, EST.b.m.g);
   EST.b.m.on = true;
+  if (duo) EST.t = corrido();
   const tt = EST.t,
     old = sv.t[ST.id],
     race = EST.mode === 'race',
@@ -84,26 +98,32 @@ export function finish() {
     .forEach((k) => delete sv.t[k]);
   if (EST.cp) sumar(tt);
   save();
+  if (duo) termina(+tt.toFixed(3));
   sfx('perfecto', { v: 0.9, r: 0.75 });
   EST.animo = 1;
   $('msg').style.opacity = 0;
   const df = (x, o) => (o == null ? '' : '  (' + (x <= o ? '−' : '+') + abs(x - o).toFixed(2) + ')');
   cineIni(
-    race
-      ? pos === 1
-        ? '¡Ganaste!'
-        : ORD[pos]
-      : EST.cp
-        ? ORD[EST.cp.puesto]
-        : won && old
-          ? '¡Nuevo récord!'
-          : '¡Meta!',
-    fmt(tt) + (race || EST.cp ? '' : '  ·  ' + medalla(tt).split('.')[0]),
+    duo
+      ? resultado() < 0
+        ? 'Segundo'
+        : '¡Ganaste!'
+      : race
+        ? pos === 1
+          ? '¡Ganaste!'
+          : ORD[pos]
+        : EST.cp
+          ? ORD[EST.cp.puesto]
+          : won && old
+            ? '¡Nuevo récord!'
+            : '¡Meta!',
+    fmt(tt) + (race || duo || EST.cp ? '' : '  ·  ' + medalla(tt).split('.')[0]),
     () => {
       if (EST.state !== 'done') return;
       $('hud').hidden = true;
       $('cine').hidden = true;
       $('cine').classList.remove('on');
+      if (duo) return cierreAmigo();
       if (EST.cp) {
         cierre(
           ORD[EST.cp.puesto] + ' en ' + ST.name,

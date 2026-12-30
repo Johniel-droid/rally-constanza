@@ -71,6 +71,9 @@ export const EST = {
   cals: 0,
   VEH: 0,
   pistaK: '',
+  pistaT: -1,
+  abierto: false, // menú abierto con la carrera en marcha (contra un amigo no hay pausa)
+  rmK: '',
   rm: [],
   nP: 0,
   nD: '',

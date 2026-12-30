@@ -1,13 +1,15 @@
-import { fundir } from '../vehiculos/fusion.js';
+import { fundir, soltarRuedas } from '../vehiculos/fusion.js';
 import { azar, sembrar } from '../nucleo/azar.js';
 import { audio } from '../audio/mezcla.js';
 import { placeCam } from '../camara/camara.js';
 import { cineOff } from '../camara/meta.js';
 import { pil } from '../camara/piloto.js';
 import { GUIA, PACE, RIV } from '../datos/reglas.js';
-import { MOD, MOTOS } from '../datos/vehiculos.js';
+import { CASC, MOD, MOTOS } from '../datos/vehiculos.js';
 import { DANO, fresh } from '../fisica/base.js';
+import { pintarRivales } from '../interfaz/mapa.js';
 import { show } from '../interfaz/paneles.js';
+import { DU, amigo, corrido, danoSala, ropa } from './duelo.js';
 import { ESP, claveP } from './garaje.js';
 import { pintarDano } from './golpes.js';
 import { preparar } from './preparar.js';
@@ -21,7 +23,7 @@ import { S } from '../render/escena.js';
 import { hacerCarro } from '../vehiculos/modelo_carro.js';
 import { hacerMoto } from '../vehiculos/modelo_moto.js';
 import { limpiarParabrisas } from '../vehiculos/parabrisas.js';
-import { reparar } from '../vehiculos/taller.js';
+import { reparar, tirar } from '../vehiculos/taller.js';
 
 export let sps = [];
 export function start(m) {
@@ -30,7 +32,27 @@ export function start(m) {
   sembrar(EST.semilla ?? (Math.random() * 2 ** 31) | 0);
   audio();
   const race = EST.mode === 'race',
+    duo = amigo(),
+    lado = duo && DU.sala.anfitrion ? 0 : 1,
+    par = (i) => (ST.mx ? [START - 3, i ? 1.3 : -1.3] : [START - 3, i ? 1.85 : -1.85]),
     pos = (i) => (ST.mx ? [START - 3, -3.15 + 0.9 * i] : [START - 3 - 6.2 * floor(i / 2), i % 2 ? 1.85 : -1.85]);
+  // los modelos de los rivales sirven de una carrera a otra; se rehacen al cambiar de tipo o de amigo
+  const rk = race ? 'race' : duo ? JSON.stringify(ropa()) : EST.rmK;
+  if (rk !== EST.rmK && EST.rm.length) {
+    EST.rm.forEach(tirar);
+    soltarRuedas();
+    EST.rm = [];
+  }
+  EST.rmK = rk;
+  if (duo && !EST.rm.length) {
+    const a = ropa(),
+      o = EST.VEH
+        ? hacerMoto({ ...a, rc: a.rcm, cas: a.cas < 0 ? null : CASC[a.cas][1] })
+        : hacerCarro({ ...a, cart: a.pat });
+    S.add(o.root);
+    fundir(o);
+    EST.rm = [o];
+  }
   if (race && !EST.rm.length)
     EST.rm = RIV.map((q, i) => {
       const o = EST.VEH
@@ -62,9 +84,10 @@ export function start(m) {
       return o;
     });
   restaurar();
-  DANO.real = sv.dano === 'real';
+  DANO.real = (duo ? danoSala() : sv.dano) === 'real';
+  EST.abierto = false;
   EST.fueraT = 0;
-  EST.b = fresh(...(race ? pos(6) : [START - 3, 0]), {
+  EST.b = fresh(...(race ? pos(6) : duo ? par(lado) : [START - 3, 0]), {
     modo: sv.caja,
     guia: GUIA[sv.guia ?? 0],
     pow: MOD[sv.mod].pot,
@@ -95,6 +118,14 @@ export function start(m) {
         }),
       )
     : [];
+  if (duo)
+    EST.riv = [
+      fresh(...par(1 - lado), {
+        red: 1,
+        viejo: true,
+        ...(EST.VEH ? { moto: 1, mm: DU.otro ? DU.otro.as.mm : 0 } : {}),
+      }),
+    ];
   sps = SP();
   [EST.me, ...EST.rm].forEach(reparar);
   EST.me.fat = 0;
@@ -108,15 +139,15 @@ export function start(m) {
   EST.me.pb.col = '';
   EST.golpeT = 99;
   $('golpeV').style.opacity = 0;
-  EST.rm.forEach((m) => (m.root.visible = race));
+  EST.rm.forEach((m) => (m.root.visible = race || duo));
   borrarHuella();
-  EST.rrec = race ? RIV.map(() => []) : [];
+  EST.rrec = race ? RIV.map(() => []) : duo ? [[]] : [];
   EST.gol = [];
   EST.zona = [0, 0, 0, 0];
   pintarDano();
   $('rep').hidden = true;
   EST.t = 0;
-  EST.cd = 4.7;
+  EST.cd = duo ? 0.2 - corrido() : 4.7;
   EST.said = 4;
   EST.rec = [];
   EST.spl = [];
@@ -127,6 +158,8 @@ export function start(m) {
   EST.camH = EST.b.h;
   EST.acc = 0;
   EST.order = race ? RIV.length + 1 : 1;
+  $('poc').textContent = duo ? 2 : RIV.length + 1;
+  pintarRivales();
   EST.nextN = 0;
   EST.canto = 0;
   EST.dvI = 1;
@@ -134,7 +167,7 @@ export function start(m) {
   EST.recS = null;
   EST.cals = 0;
   EST.stS = 0;
-  $('pos').hidden = !race && !EST.cp;
+  $('pos').hidden = !race && !duo && !EST.cp;
   if (EST.cp) EST.order = 1 + EST.cp.T.slice(1).filter((x) => x < EST.cp.T[0]).length;
   show('');
   $('hud').hidden = false;

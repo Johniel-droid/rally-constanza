@@ -21,6 +21,7 @@ import { consejo, tE } from '../interfaz/consejo.js';
 import { ESC } from '../interfaz/escuela.js';
 import { mover } from '../interfaz/mapa.js';
 import { volver } from './acciones.js';
+import { amigo, anotaGolpes, corrido, fija, mueveAmigo } from './duelo.js';
 import { charco, derrape, polvo } from './efectos.js';
 import { motoEscena } from './escena_moto.js';
 import { golpear } from './golpes.js';
@@ -95,7 +96,8 @@ export function tick(dt) {
   if (EST.state === 'replay') verRep(dt);
   if (EST.state === 'count') {
     const n = min(4, Math.ceil(EST.cd - 0.2));
-    EST.cd -= dt;
+    if (amigo()) EST.cd = 0.2 - corrido();
+    else EST.cd -= dt;
     if (n < EST.said && n > 0) {
       EST.said = n;
       say(String(n), 0.9, 1);
@@ -112,15 +114,23 @@ export function tick(dt) {
     }
   }
   if (EST.state === 'run' || EST.state === 'done' || EST.state === 'count') {
+    const duo = amigo();
+    // contra un amigo el reloj es el mismo para los dos: nada de cámara lenta, y el tiempo no se atrasa si se pierden cuadros
+    if (duo) {
+      mueveAmigo(dt);
+      if (EST.state === 'run' && corrido() > EST.t + 0.1) EST.t = corrido();
+    }
     EST.acc +=
       dt *
-      (EST.b.cae > 2.45
-        ? 0.35
-        : EST.fueraT > 0 && EST.fueraT < (volando() ? 0.85 : 0.5)
-          ? volando()
-            ? 0.24
-            : 0.3
-          : cineLento());
+      (duo
+        ? 1
+        : EST.b.cae > 2.45
+          ? 0.35
+          : EST.fueraT > 0 && EST.fueraT < (volando() ? 0.85 : 0.5)
+            ? volando()
+              ? 0.24
+              : 0.3
+            : cineLento());
     const all = [EST.b, ...EST.riv];
     while (EST.acc >= DT) {
       EST.acc -= DT;
@@ -135,7 +145,9 @@ export function tick(dt) {
           ? alto(EST.b)
           : D.auto
             ? bot(EST.b, D.auto, all)
-            : human();
+            : EST.abierto
+              ? { steer: 0, gas: 0, brake: EST.b.v > 1.5 ? 0.4 : 0 }
+              : human();
       if (D.auto && EST.b.pide) {
         EST.b.pide = false;
         volver();
@@ -143,6 +155,7 @@ export function tick(dt) {
       EST.b.fre = inp.brake > 0.1 ? 1 : 0;
       step(EST.b, inp);
       for (const q of EST.riv) {
+        if (q.red) continue;
         const e = clamp((EST.b.s - q.s) / 220, -0.06, 0.08);
         q.pow = 0.9 + q.pace * 0.1 + (EST.b.s < EST.FIN ? e * 2 : 0);
         q.muK = 1;
@@ -168,9 +181,12 @@ export function tick(dt) {
           if (
             abs(all[i].s - all[j].s) < 6 &&
             !(all[i].s > EST.FIN && all[j].s > EST.FIN) &&
-            !(all[i].ido > 7 || all[j].ido > 7)
-          )
+            !(all[i].ido > 7 || all[j].ido > 7) &&
+            !all[j].viejo
+          ) {
             entre(all[i], all[j]);
+            if (all[j].red) fija(all[j]);
+          }
       if (EST.b.roce) {
         sfx('choque', { v: 0.25 + min(0.4, EST.b.roce * 0.05), r: 1.3 });
         EST.b.roce = 0;
@@ -283,7 +299,10 @@ export function tick(dt) {
       }
     } /* entre paso y paso de la física se interpola: así se ve continuo a cualquier tasa de cuadros */
     for (const c of all)
-      if (c.P0) {
+      if (c.red) {
+        (c.rP = c.rP || new T.Vector3()).copy(c.P);
+        (c.rQ = c.rQ || new T.Quaternion()).copy(c.Q);
+      } else if (c.P0) {
         const u = clamp(EST.acc / DT, 0, 1);
         if (c.P0.distanceToSquared(c.P) > 9) {
           c.P0.copy(c.P);
@@ -295,12 +314,14 @@ export function tick(dt) {
         c.y = c.rP.y - CGY;
         c.z = c.rP.z;
       }
+    if (duo) anotaGolpes(EST.b.golpes);
     golpear(EST.b, EST.me, -1);
     EST.riv.forEach((q, i) => golpear(q, EST.rm[i], i));
     volar(dt);
   }
   moverTrozos(dt);
-  if (EST.state === 'run' && EST.mode === 'race') EST.order = 1 + EST.riv.filter((q) => q.s > EST.b.s).length;
+  if (EST.state === 'run' && (EST.mode === 'race' || amigo()))
+    EST.order = 1 + EST.riv.filter((q) => q.s > EST.b.s).length;
   // carros en pantalla
   const G =
       EST.mode === 'tt' &&

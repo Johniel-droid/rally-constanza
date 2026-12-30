@@ -1,9 +1,10 @@
 import { DANO, DT, fresh, recolocar } from '../fisica/base.js';
 import { step } from '../fisica/carro.js';
 import { bot } from '../fisica/piloto.js';
+import { textoGo } from '../interfaz/arrancar.js';
 import { ficha } from '../interfaz/ficha.js';
 import { pintarMini } from '../interfaz/mapa.js';
-import { ESP, claveP } from './garaje.js';
+import { ESP, ancha, claveP } from './garaje.js';
 import { mundo, reflejos } from '../mundo/mundo.js';
 import { EST } from '../nucleo/estado.js';
 import { foto } from '../nucleo/foto.js';
@@ -61,8 +62,9 @@ export function preparar(i) {
   sv.stage = i;
   save();
   PISTA.moto = EST.VEH;
-  PISTA.ancha = EST.mode === 'race' ? 1 : 0;
+  PISTA.ancha = ancha() ? 1 : 0;
   EST.pistaK = claveP();
+  EST.pistaT = i;
   cargarTrazo({ ...EST.STAGES[i], id: EST.STAGES[i].id + (EST.VEH ? '-moto' : '') + (PISTA.ancha ? '-ancha' : '') });
   reflejos();
   armarClima();
@@ -101,7 +103,7 @@ export const cambiar = (i) => {
   setTimeout(() => {
     preparar(i);
     $('go').disabled = $('race').disabled = false;
-    $('go').firstElementChild.textContent = 'Arrancar';
+    textoGo();
   }, 40);
 };
 /* después de la meta cada carro se detiene en su puesto */

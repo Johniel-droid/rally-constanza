@@ -27,7 +27,7 @@ export const marchaM = (c, dg) => {
   return true;
 };
 const caer = (c, tipo, vi, n) => {
-  if (c.cae > 0 || c.muerto) return;
+  if (c.cae > 0 || c.muerto || c.red) return;
   c.cae = 2.9;
   c.caidas = (c.caidas || 0) + 1;
   c.cv = { vi, tipo, n: n ? n.clone() : null, ya: 0 };

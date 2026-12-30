@@ -1,4 +1,5 @@
 import { azar } from '../nucleo/azar.js';
+import { textoGo } from '../interfaz/arrancar.js';
 import { LVF, NOMB, NT } from '../datos/reglas.js';
 import { preparar } from './preparar.js';
 import { start } from './salida.js';
@@ -20,7 +21,7 @@ export const irTramo = (q) => {
   setTimeout(() => {
     preparar(EST.cp.i + 1);
     EST.cp.sim = EST.cp.f.map((f) => EST.oro * (LVF[sv.level] + f + azar() * 0.045));
-    $('go').firstElementChild.textContent = 'Arrancar';
+    textoGo();
     $('champ').firstElementChild.textContent = 'Rally de ' + NT + ' tramos';
     start('tt');
   }, 40);

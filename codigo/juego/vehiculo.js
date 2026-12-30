@@ -27,5 +27,6 @@ export const ponerVeh = (v) => {
   EST.rm.forEach(tirar);
   soltarRuedas();
   EST.rm = [];
+  EST.rmK = '';
   EST.riv = [];
 };
