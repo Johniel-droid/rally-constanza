@@ -8,7 +8,7 @@ const exe = process.env.CHROMIUM || buscar(raiz).sort((a, b) => /headless/.test(
 const three = existsSync('three.min.js') ? readFileSync('three.min.js', 'utf8') : '';
 export const LISTO = "window.rally&&!document.getElementById('go').disabled";
 export async function navegador() {
-  return chromium.launch({ executablePath: exe, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
+  return chromium.launch({ executablePath: exe, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info', '--js-flags=--expose-gc ' + (process.env.JS || '')] });
 }
 /* abre el juego con azar fijo, para que dos corridas iguales den lo mismo */
 export async function abrir(B, archivo = 'dist/index.html', { guardado, red = 'no', ancho = 1100, alto = 700, esperar = true } = {}) {

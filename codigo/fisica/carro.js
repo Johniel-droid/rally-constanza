@@ -36,7 +36,7 @@ import {
 } from './base.js';
 import { entreMoto, marchaM, stepMoto } from './moto.js';
 import { EST } from '../nucleo/estado.js';
-import { PI, abs, atan2, clamp, cos, exp, floor, hypot, lerp, max, min, rr, sin, ss } from '../nucleo/mate.js';
+import { PI, abs, atan2, clamp, cos, exp, floor, hypot, lerp, max, min, rr, sin, ss, sq } from '../nucleo/mate.js';
 import { H, K, ST, TH, at, hole, near, obstacles, riel, terr } from '../pistas/pista.js';
 
 export function cambiar_(c, dg) {
@@ -400,7 +400,7 @@ export function step(c, inp) {
       if (o.off || abs(o.s - c.s) > 8) continue;
       const rx = o.x - c.P.x,
         rz = o.z - c.P.z;
-      if (rx * rx + rz * rz > (2.3 + (o.rr || 0.35)) ** 2) continue;
+      if (rx * rx + rz * rz > sq(2.3 + (o.rr || 0.35))) continue;
       const lx = rx * ch - rz * sh,
         lz = rx * sh + rz * ch,
         cx = clamp(lx, -0.86, 0.86),

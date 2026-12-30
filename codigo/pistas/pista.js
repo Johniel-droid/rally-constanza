@@ -1,7 +1,7 @@
 import { real } from '../datos/reales.js';
 import { TEMAS } from '../datos/temas.js';
 import { EST } from '../nucleo/estado.js';
-import { PI, abs, clamp, cos, exp, fbm, floor, hypot, lerp, max, min, sin, ss, vn } from '../nucleo/mate.js';
+import { PI, abs, clamp, cos, exp, fbm, floor, hypot, lerp, max, min, sin, ss, vn, sq } from '../nucleo/mate.js';
 import { SMX, trazarMX } from './circuitos.js';
 import { PISTA, trazar } from './trazador.js';
 
@@ -24,7 +24,7 @@ export const obstacles = [];
 export let cre = [];
 export let riel = [];
 export let lad = [];
-let anc = [];
+export let anc = [];
 export let pueb = [];
 export const enPueblo = (s, m = 0) => pueb.some((p) => s > p.s - m && s < p.s + p.l + m);
 export const bosque = (s, e) =>
@@ -46,7 +46,7 @@ const relieve = (E) => {
       let t = 0,
         q = 0;
       for (let k = 0; k < EST.N; k += 20) {
-        const d = 1 / ((x - X[k]) ** 2 + (z - Z[k]) ** 2 + 500) ** 2;
+        const d = 1 / sq(sq(x - X[k]) + sq(z - Z[k]) + 500);
         t += d;
         q += d * E[k];
       }
@@ -261,7 +261,7 @@ export const surf = (s, d) => {
     at(bump, s) * (1 - ss(5, 8.5, a)) -
     0.022 * min(a, HW) +
     (clamp(o, -4.4, 4.4) / 4.4) * min(0.24, abs(k) * 7) * (1 - ss(4.6, 8, a)) - // lomo del camino y peralte
-    (ST.mx ? 0.08 : 0.26) * exp(-(((a - 4.95) / 0.42) ** 2)) +
+    (ST.mx ? 0.08 : 0.26) * exp(-sq((a - 4.95) / 0.42)) +
     (ST.mx ? berma(s, d) : 0) + // cuneta
     at(d > 0 ? bkR : bkL, s) * 0.55 * ss(5, 6.6, a) +
     (l > 0 ? l * ss(5.2, 7.5, a) : l * ss(5.1, 10.5, a))
@@ -277,7 +277,7 @@ export const near = (x, z, i0, r) => {
     to = r ? min(EST.N - 1, i0 + r) : EST.N - 1;
   if (r)
     for (let i = from; i <= to; i++) {
-      const q = (x - X[i]) ** 2 + (z - Z[i]) ** 2;
+      const q = sq(x - X[i]) + sq(z - Z[i]);
       if (q < b) {
         b = q;
         j = i;
@@ -285,7 +285,7 @@ export const near = (x, z, i0, r) => {
     }
   else {
     for (let i = 0; i < EST.N; i += 8) {
-      const q = (x - X[i]) ** 2 + (z - Z[i]) ** 2;
+      const q = sq(x - X[i]) + sq(z - Z[i]);
       if (q < b) {
         b = q;
         j = i;

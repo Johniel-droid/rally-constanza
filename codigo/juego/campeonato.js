@@ -1,22 +1,29 @@
-import { LVF, NOMB, NT } from '../datos/reglas.js';
-import { preparar } from './preparar.js';
-import { start } from './salida.js';
-import { EST } from '../nucleo/estado.js';
-import { sv } from '../nucleo/guardado.js';
-import { $ } from '../nucleo/mate.js';
+import { azar } from "../nucleo/azar.js";
+import { LVF, NOMB, NT } from "../datos/reglas.js";
+import { preparar } from "./preparar.js";
+import { start } from "./salida.js";
+import { EST } from "../nucleo/estado.js";
+import { sv } from "../nucleo/guardado.js";
+import { $ } from "../nucleo/mate.js";
 
 export const campeonato = () => {
-  EST.mode = 'tt';
-  EST.cp = { i: 0, T: [0, ...NOMB.map(() => 0)], f: NOMB.map(() => Math.random() * 0.03) };
-  irTramo($('champ'));
+  EST.mode = "tt";
+  EST.cp = {
+    i: 0,
+    T: [0, ...NOMB.map(() => 0)],
+    f: NOMB.map(() => azar() * 0.03),
+  };
+  irTramo($("champ"));
 };
 export const irTramo = (q) => {
-  q.firstElementChild.textContent = 'Preparando tramo…';
+  q.firstElementChild.textContent = "Preparando tramo…";
   setTimeout(() => {
     preparar(EST.cp.i + 1);
-    EST.cp.sim = EST.cp.f.map((f) => EST.oro * (LVF[sv.level] + f + Math.random() * 0.045));
-    $('go').firstElementChild.textContent = 'Arrancar';
-    $('champ').firstElementChild.textContent = 'Rally de ' + NT + ' tramos';
-    start('tt');
+    EST.cp.sim = EST.cp.f.map(
+      (f) => EST.oro * (LVF[sv.level] + f + azar() * 0.045),
+    );
+    $("go").firstElementChild.textContent = "Arrancar";
+    $("champ").firstElementChild.textContent = "Rally de " + NT + " tramos";
+    start("tt");
   }, 40);
 };

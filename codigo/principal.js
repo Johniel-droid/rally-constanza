@@ -28,7 +28,7 @@ import { D, EST } from './nucleo/estado.js';
 import { sv } from './nucleo/guardado.js';
 import { $, abs, ang, atan2, clamp, cos, max, min, sin } from './nucleo/mate.js';
 import { frase } from './pistas/notas.js';
-import { K, START, Y, at, base, cargarTrazo, chA, cre, lad, lag, obstacles } from './pistas/pista.js';
+import { H, K, START, X, Y, Z, anc, at, base, bump, cargarTrazo, chA, cre, lad, lag, obstacles, per } from './pistas/pista.js';
 import { cal, calidad } from './render/calidad.js';
 import { R, S, cam, sun } from './render/escena.js';
 import { M, asfM, landM, roadM } from './render/materiales.js';
@@ -54,6 +54,7 @@ window.rally = {
   nuevo: (s, d, o) => fresh(s, d, o),
   calidad,
   K: (s) => at(K, s),
+  arreglos: () => Object.fromEntries(Object.entries({ X, Z, H, K, bump, base, anc, cre, chA, per }).map(([k, v]) => [k, [...v]])),
   perf: (a, z) => {
     const o = [];
     for (let i = a; i < z; i += 6)

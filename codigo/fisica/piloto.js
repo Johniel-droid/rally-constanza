@@ -1,4 +1,4 @@
-import { abs, atan2, clamp, cos, max, min, sin, sqrt, ss } from '../nucleo/mate.js';
+import { abs, atan2, clamp, cos, max, min, sin, sqrt, ss, sq } from '../nucleo/mate.js';
 import { K, ST, TH, at, bump, cre, place } from '../pistas/pista.js';
 import { PISTA } from '../pistas/trazador.js';
 
@@ -27,7 +27,7 @@ export const bot = (c, skill = 1, all) => {
     const kc = at(cre, c.s + j);
     if (kc > 0.004 && !c.moto) lim = min(lim, sqrt((9.81 * 0.8) / kc + 2 * ag * 0.35 * j));
     const f = at(bump, c.s + j);
-    if (f > 0.75) lim = min(lim, sqrt((c.moto ? 16.2 : 22) ** 2 + 2 * ag * 0.5 * j));
+    if (f > 0.75) lim = min(lim, sqrt(sq(c.moto ? 16.2 : 22) + 2 * ag * 0.5 * j));
   }
   if (c.lejos || c.volc > 1.6 || (c.quieto > 3.2 && !c.air)) c.pide = true;
   return {
