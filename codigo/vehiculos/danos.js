@@ -1,3 +1,4 @@
+import { separar } from './fusion.js';
 import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { sfx } from '../audio/mezcla.js';
@@ -10,6 +11,7 @@ import { BM } from './pintura.js';
 /* ── abolladuras: hunde los vértices cercanos al golpe y suelta las piezas que ya no aguantan ── */
 export const trozos = [];
 export function abollar(m, g, c) {
+  separar(m);
   const p = vA.copy(g.p);
   p.y += CGY;
   const R0 = 0.5 + g.sev * 0.95,
@@ -58,6 +60,7 @@ export function abollar(m, g, c) {
       r.G.visible = false;
       m.root.updateMatrixWorld(true);
       const k = r.G.clone();
+      k.traverse((o) => o.layers.enable(0));
       S.add(k);
       const w = new T.Vector3();
       r.G.matrixWorld.decompose(w, k.quaternion, k.scale);

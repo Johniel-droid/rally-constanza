@@ -1,3 +1,4 @@
+import { verMontones } from '../mundo/bandas.js';
 import * as T from 'three';
 import { placeCam } from '../camara/camara.js';
 import { D, EST } from '../nucleo/estado.js';
@@ -84,24 +85,28 @@ export const ver = (todo) => {
   );
   const p = cam.position,
     q = sun.target.position;
+  const ve = (e, alc, som) => {
+      const d = e.center.distanceTo(p) - e.radius;
+      if (todo) return true;
+      if (d >= (alc < 100 ? alc * c.ye : min(f, alc * (c.far * 0.6 + 0.4)))) return false;
+      if (d <= 12) return true;
+      _s2.copy(e);
+      if (som) _s2.radius += 9; // lo que está fuera de cuadro puede echar su sombra dentro
+      return _fr.intersectsSphere(_s2);
+    },
+    da = (e) => todo || e.center.distanceTo(q) - e.radius < EST.SR * 1.15;
   for (const b2 of EST.bands) {
-    const d = b2.s.center.distanceTo(p) - b2.s.radius,
-      mx = b2.mx < 100 ? b2.mx * c.ye : min(f, b2.mx * (c.far * 0.6 + 0.4));
-    let v = todo || d < mx;
-    if (v && !todo && d > 12) {
-      _s2.copy(b2.s);
-      if (b2.cs.length) _s2.radius += 9;
-      v = _fr.intersectsSphere(_s2);
-    }
+    const v = ve(b2.s, b2.mx, b2.cs.length);
     b2.o.visible = v;
     if (v && b2.cs.length) {
-      const z = b2.s.center.distanceTo(q) - b2.s.radius < EST.SR * 1.15;
+      const z = da(b2.s);
       if (z !== b2.on) {
         b2.on = z;
         for (const m of b2.cs) m.castShadow = z;
       }
     }
   }
+  verMontones(ve, da);
 };
 /* sube todo a la gráfica antes de empezar, para que no dé tirones al avanzar */
 const _px = new Uint8Array(4);

@@ -1,3 +1,4 @@
+import { fundir } from '../vehiculos/fusion.js';
 import * as T from 'three';
 import { CASC } from '../datos/vehiculos.js';
 import { EST } from '../nucleo/estado.js';
@@ -62,5 +63,7 @@ export const vestir = () => {
   EST.me.mio = true;
   armarRotura(EST.me);
   armarParabrisas(EST.me);
+  // el interior, el capó, el parabrisas y la carrocería cambian según la cámara y los golpes
+  fundir(EST.me, [EST.me.In, EST.me.piezas.capo && EST.me.piezas.capo.G, EST.me.vid, EST.me.cuerpo, EST.me.banda]);
   S.add(EST.me.root);
 };

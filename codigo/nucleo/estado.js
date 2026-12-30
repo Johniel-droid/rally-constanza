@@ -10,6 +10,7 @@ export const EST = {
   SR: undefined,
   W: undefined,
   bands: [],
+  montones: [],
   env: null,
   sinGL: false,
   pacas: null,

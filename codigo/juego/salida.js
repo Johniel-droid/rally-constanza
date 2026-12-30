@@ -1,3 +1,4 @@
+import { fundir } from '../vehiculos/fusion.js';
 import { azar, sembrar } from '../nucleo/azar.js';
 import { audio } from '../audio/mezcla.js';
 import { placeCam } from '../camara/camara.js';
@@ -57,6 +58,7 @@ export function start(m) {
             vd: i % 2,
           });
       S.add(o.root);
+      fundir(o);
       return o;
     });
   restaurar();

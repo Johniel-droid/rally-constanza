@@ -1,3 +1,4 @@
+import { separar } from './vehiculos/fusion.js';
 import { censo } from './render/recursos.js';
 import { B, Motor, mezclar, montarAudio, sfx } from './audio/mezcla.js';
 import { rev, sonar } from './audio/motor.js';
@@ -74,6 +75,10 @@ window.rally = {
   nuevo: (s, d, o) => fresh(s, d, o),
   calidad,
   censo,
+  separar,
+  get rm() {
+    return EST.rm;
+  },
   K: (s) => at(K, s),
   arreglos: () =>
     Object.fromEntries(Object.entries({ X, Z, H, K, bump, base, anc, cre, chA, per }).map(([k, v]) => [k, [...v]])),

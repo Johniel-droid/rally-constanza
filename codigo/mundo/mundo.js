@@ -52,7 +52,7 @@ import {
   terr,
 } from '../pistas/pista.js';
 import { R, S, cc, col, hemi, lamp, mix, sun } from '../render/escena.js';
-import { box, cyl, jig, merge, std, tex } from '../render/geometria.js';
+import { box, cyl, jig, merge, pegar, std, tex } from '../render/geometria.js';
 import { M, asfM, landM, roadM } from '../render/materiales.js';
 
 /* normales suaves de una malla de n filas por q columnas */
@@ -109,6 +109,7 @@ function mundo1() {
   EST.W = new T.Group();
   S.add(EST.W);
   EST.bands = [];
+  EST.montones = [];
   const r = rng(ST.seed + 99),
     th = TH,
     rc = th.road.map(col),
@@ -212,39 +213,44 @@ function mundo1() {
         C[k + 2] = cc.b;
       }
     normales(P, NO, EST.N, Q, 1);
-    const tira = (A, B2, m, uv) => {
-      for (let c0 = 0; c0 < EST.N - 1; c0 += 60) {
-        const end = min(EST.N - 1, c0 + 60),
+    const TRAMO = 120; // metros por malla
+    const tira = (lados, m, uv) => {
+      for (let c0 = 0; c0 < EST.N - 1; c0 += TRAMO) {
+        const end = min(EST.N - 1, c0 + TRAMO),
           p = [],
           c = [],
           n = [],
           u = [],
-          ix = [],
-          W2 = B2 - A + 1;
-        let z0 = 1e9,
-          z1 = -1e9;
-        for (let i = c0; i <= end; i++)
-          for (let j = A; j <= B2; j++) {
-            const k = (i * Q + j) * 3;
-            p.push(P[k], P[k + 1], P[k + 2]);
-            c.push(C[k], C[k + 1], C[k + 2]);
-            n.push(NO[k], NO[k + 1], NO[k + 2]);
-            uv ? u.push(D[j] / 10 + 0.5, i / 10) : u.push(P[k] / 6, P[k + 2] / 6);
-            z0 = min(z0, P[k + 2]);
-            z1 = max(z1, P[k + 2]);
-            if (i > c0 && j > A) {
-              const q = (i - c0) * W2 + j - A;
-              (i + j) % 2
-                ? ix.push(q, q - 1, q - W2, q - 1, q - W2 - 1, q - W2)
-                : ix.push(q, q - W2 - 1, q - W2, q, q - 1, q - W2 - 1);
+          ix = [];
+        for (const [A, B2] of lados) {
+          const W2 = B2 - A + 1,
+            v0 = p.length / 3;
+          for (let i = c0; i <= end; i++)
+            for (let j = A; j <= B2; j++) {
+              const k = (i * Q + j) * 3;
+              p.push(P[k], P[k + 1], P[k + 2]);
+              c.push(C[k], C[k + 1], C[k + 2]);
+              n.push(NO[k], NO[k + 1], NO[k + 2]);
+              uv ? u.push(D[j] / 10 + 0.5, i / 10) : u.push(P[k] / 6, P[k + 2] / 6);
+              if (i > c0 && j > A) {
+                const q = v0 + (i - c0) * W2 + j - A;
+                (i + j) % 2
+                  ? ix.push(q, q - 1, q - W2, q - 1, q - W2 - 1, q - W2)
+                  : ix.push(q, q - W2 - 1, q - W2, q, q - 1, q - W2 - 1);
+              }
             }
-          }
-        band(malla(p, c, u, ix, m, n), z0, z1);
+        }
+        band(malla(p, c, u, ix, m, n), 0, 0);
       }
     };
-    tira(j5, j6, th.liso ? asfM : roadM, true);
-    tira(0, j5, landM);
-    tira(j6, Q - 1, landM);
+    tira([[j5, j6]], th.liso ? asfM : roadM, true);
+    tira(
+      [
+        [0, j5],
+        [j6, Q - 1],
+      ],
+      landM,
+    );
   }
   {
     // terreno
@@ -307,32 +313,37 @@ function mundo1() {
         K2[k + 2] = cc.b * s;
       }
     normales(P, NO, h, w, -1);
-    for (let b0 = 0; b0 < h - 1; b0 += TL)
-      for (let a0 = 0; a0 < w - 1; a0 += TL) {
-        if (!vale[floor(b0 / TL) * tw + floor(a0 / TL)]) continue;
-        const e = min(h - 1, b0 + TL),
-          f = min(w - 1, a0 + TL),
-          q = f - a0 + 1,
-          p = [],
+    // se calcula por baldosas y se dibuja de a cuatro (2 × 2), para gastar menos llamadas
+    for (let B0 = 0; B0 < h - 1; B0 += TL * 2)
+      for (let A0 = 0; A0 < w - 1; A0 += TL * 2) {
+        const p = [],
           c = [],
           n = [],
           u = [],
           ix = [];
-        for (let j = b0; j <= e; j++)
-          for (let i = a0; i <= f; i++) {
-            const k = (j * w + i) * 3;
-            p.push(P[k], P[k + 1], P[k + 2]);
-            c.push(K2[k], K2[k + 1], K2[k + 2]);
-            n.push(NO[k], NO[k + 1], NO[k + 2]);
-            u.push(P[k] / 6, P[k + 2] / 6);
-            if (j > b0 && i > a0) {
-              const m = (j - b0) * q + i - a0;
-              (i + j) % 2
-                ? ix.push(m, m - q, m - 1, m - 1, m - q, m - q - 1)
-                : ix.push(m, m - q, m - q - 1, m, m - q - 1, m - 1);
-            }
+        for (const b0 of [B0, B0 + TL])
+          for (const a0 of [A0, A0 + TL]) {
+            if (b0 >= h - 1 || a0 >= w - 1 || !vale[floor(b0 / TL) * tw + floor(a0 / TL)]) continue;
+            const e = min(h - 1, b0 + TL),
+              f = min(w - 1, a0 + TL),
+              q = f - a0 + 1,
+              v0 = p.length / 3;
+            for (let j = b0; j <= e; j++)
+              for (let i = a0; i <= f; i++) {
+                const k = (j * w + i) * 3;
+                p.push(P[k], P[k + 1], P[k + 2]);
+                c.push(K2[k], K2[k + 1], K2[k + 2]);
+                n.push(NO[k], NO[k + 1], NO[k + 2]);
+                u.push(P[k] / 6, P[k + 2] / 6);
+                if (j > b0 && i > a0) {
+                  const m = v0 + (j - b0) * q + i - a0;
+                  (i + j) % 2
+                    ? ix.push(m, m - q, m - 1, m - 1, m - q, m - q - 1)
+                    : ix.push(m, m - q, m - q - 1, m, m - q - 1, m - 1);
+                }
+              }
           }
-        band(malla(p, c, u, ix, landM, n));
+        if (ix.length) band(malla(p, c, u, ix, landM, n));
       }
   }
   // cielo y lomas lejanas
@@ -536,7 +547,7 @@ function mundo1() {
           o.position.set(w.x, Y(w.x, w.z) + 0.55, w.z);
           o.rotation.y = w.h + (e > 0 ? PI / 2 : -PI / 2) - e * 0.12;
           o.castShadow = o.receiveShadow = true;
-          band(o, w.z - 8, w.z + 8);
+          band(o, w.z - 8, w.z + 8, 230);
           for (let q = -2; q <= 2; q++) {
             const v = place(s + q * 1.3, e * 6.55);
             obstacles.push({ x: v.x, z: v.z, s: s + q * 1.3, y: o.position.y, alto: 0.8, rr: 0.5, k: 'paca', o });
@@ -547,6 +558,8 @@ function mundo1() {
   {
     // flechas y pacas en las curvas
     const bale = [],
+      fl = [],
+      palos = [],
       at0 = tex(256, 256, (g) => {
         g.fillStyle = '#fff3da';
         g.fillRect(0, 0, 256, 256);
@@ -575,37 +588,29 @@ function mundo1() {
           obstacles.push({ x: w.x, z: w.z, s, y: y + 0.33, alto: 0.55, rr: 0.62, k: 'paca', n: bale.length - 1 });
         }
         if (th.liso ? rad < 40 : rad < 24 && u > 0.4 && u < 0.62) {
-          const o = new T.Mesh(new T.PlaneGeometry(1.15, 1.15), fm),
+          const g = new T.PlaneGeometry(1.15, 1.15),
             v = place(s - 20, 0),
             q = place(s, e * 8),
             yy = Y(q.x, q.z);
           if (e > 0) {
-            const U = o.geometry.attributes.uv;
+            const U = g.attributes.uv;
             for (let i = 0; i < 4; i++) U.setX(i, 1 - U.getX(i));
           }
-          o.position.set(q.x, yy + 1.5, q.z);
-          o.lookAt(v.x, yy + 1.5, v.z);
-          o.scale.x = 1;
-          o.castShadow = true;
-          band(o, q.z - 1, q.z + 1);
-          const p = new T.Mesh(merge([{ g: cyl([0, -0.6, 0], [0, 1.2, 0], 0.05, 0.05, 5), c: 0x6b4326 }]), M.world);
-          p.position.set(q.x, yy, q.z);
-          p.castShadow = true;
-          band(p, q.z - 1, q.z + 1);
+          O.position.set(q.x, yy + 1.5, q.z);
+          O.scale.set(1, 1, 1);
+          O.lookAt(v.x, yy + 1.5, v.z);
+          O.updateMatrix();
+          fl.push(g.applyMatrix4(O.matrix));
+          palos.push({ x: q.x, y: yy, z: q.z });
         }
       }
     }
-    inst(
-      merge([
-        { g: jig(new T.BoxGeometry(1.7, 0.75, 0.85, 3, 1, 2), 0.09), c: 0xd2a544 },
-        { g: box(0.05, 0.77, 0.87, 0.42), c: 0x8a6426 },
-        { g: box(0.05, 0.77, 0.87, -0.42), c: 0x8a6426 },
-      ]),
-      M.world,
-      [],
-      true,
-      true,
-    );
+    for (let i = 0; i < fl.length; i += 4) {
+      const o = new T.Mesh(pegar(fl.slice(i, i + 4)), fm);
+      o.castShadow = true;
+      band(o, 0, 0);
+    }
+    inst(merge([{ g: cyl([0, -0.6, 0], [0, 1.2, 0], 0.05, 0.05, 5), c: 0x6b4326 }]), M.world, palos);
     {
       const g = merge([
         { g: jig(new T.BoxGeometry(1.7, 0.75, 0.85, 3, 1, 2), 0.09), c: 0xd2a544 },
@@ -791,7 +796,10 @@ function mundo1() {
       const g = new T.Group();
       g.add(o);
       const mt = new T.MeshStandardMaterial({ map: letrero(10.4, 1.7, txt, bg, fg, 192), roughness: 0.75 });
-      const b = new T.Mesh(new T.BoxGeometry(10.4, 1.7, 0.78), [M0(bg), M0(bg), M0(bg), M0(bg), mt, mt]);
+      const b = new T.Mesh(new T.BoxGeometry(10.4, 1.7, 0.78), [M0(bg), mt]);
+      b.geometry.clearGroups();
+      b.geometry.addGroup(0, 24, 0);
+      b.geometry.addGroup(24, 12, 1);
       b.position.y = 5.8;
       b.castShadow = true;
       g.add(b);

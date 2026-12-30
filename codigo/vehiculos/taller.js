@@ -1,3 +1,4 @@
+import { separar } from './fusion.js';
 import { soltar } from '../render/recursos.js';
 import { S } from '../render/escena.js';
 import { trozos } from './danos.js';
@@ -20,6 +21,7 @@ export function reparar(m) {
     m.rider.visible = true;
     return;
   }
+  separar(m);
   limpiarRotura(m);
   for (const o of m.defs) {
     const G = o.geometry;

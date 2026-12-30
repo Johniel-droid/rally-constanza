@@ -5,7 +5,7 @@ import { EST } from '../nucleo/estado.js';
 import { PI, abs, cos, floor, hsh, max, min, rng, sin } from '../nucleo/mate.js';
 import { ST, START, TH, Y, at, bump, hole, near, obstacles, place } from '../pistas/pista.js';
 import { S, anim, cam, col, mix } from '../render/escena.js';
-import { bola, box, cyl, jig, merge, tex } from '../render/geometria.js';
+import { bola, box, cyl, jig, merge, pegar, tex } from '../render/geometria.js';
 import { M } from '../render/materiales.js';
 
 /* ───────── LUGARES: lo que hace reconocible cada tramo ───────── */
@@ -250,6 +250,14 @@ export const lugares = () => {
       polygonOffsetFactor: -2,
     });
     charcos = [];
+    let junta = [];
+    const echar = () => {
+      if (!junta.length) return;
+      const m = new T.Mesh(pegar(junta), cm);
+      m.receiveShadow = true;
+      band(m, 0, 0);
+      junta = [];
+    };
     for (let k = 0; k < (tm === 'lodo' ? 46 : 0); k++) {
       const s = 60 + r() * (EST.N - 160),
         d = (r() - 0.5) * 5.4,
@@ -270,11 +278,11 @@ export const lugares = () => {
       g.computeVertexNormals();
       const N2 = g.attributes.normal;
       for (let q = 0; q < N2.count; q++) N2.setXYZ(q, 0, 1, 0);
-      const m = new T.Mesh(g, cm);
-      m.receiveShadow = true;
-      band(m, w.z - 3, w.z + 3);
+      junta.push(g);
+      if (junta.length === 6) echar();
       charcos.push({ x: w.x, z: w.z, r: max(rx, rz) * 0.8 });
     }
+    echar();
   }
   if (tm === 'escarcha') {
     // pirámides, cabañas encendidas, fogatas y bombillas

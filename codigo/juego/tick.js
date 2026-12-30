@@ -1,3 +1,4 @@
+import { agrupar } from '../vehiculos/fusion.js';
 import * as T from 'three';
 import { sfx } from '../audio/mezcla.js';
 import { sonar } from '../audio/motor.js';
@@ -355,6 +356,7 @@ export function tick(dt) {
     }
     CPS.value[i + 1].copy(q ? q.P : CPS.value[i + 1].set(0, 0, -9999));
   });
+  agrupar([EST.me, ...EST.rm]);
   CPS.value[0].copy(EST.b.P);
   if (EST.state !== 'pause' && EST.state !== 'menu') {
     polvo(EST.b, dt);

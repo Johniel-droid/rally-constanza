@@ -84,3 +84,15 @@ export const miembro = (P, k, c, a, b, ra, rb) => {
     { k, c, g: bola(rb, ...b, 1, 1, 1, 8) },
   );
 };
+/* pega geometrías ya colocadas en su sitio que comparten material (con uv, sin color) */
+export const pegar = (l) => {
+  const g = new T.BufferGeometry();
+  l = l.map((q) => (q.index ? q.toNonIndexed() : q));
+  for (const [k, t] of [
+    ['position', 3],
+    ['normal', 3],
+    ['uv', 2],
+  ])
+    g.setAttribute(k, new T.Float32BufferAttribute([].concat(...l.map((q) => [...q.attributes[k].array])), t));
+  return g;
+};

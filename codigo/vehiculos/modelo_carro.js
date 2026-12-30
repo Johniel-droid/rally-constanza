@@ -1197,14 +1197,16 @@ export function hacerCarro({
       g.rotateX(rx);
       g.rotateY(ry);
       g.translate(x, y, z);
-      const m = new T.MeshStandardMaterial({
-        map: t,
-        transparent: true,
-        roughness: 0.4,
-        polygonOffset: true,
-        polygonOffsetFactor: -2,
-      });
-      mats.push(m);
+      const m =
+        mats.find((q) => q.map === t) ||
+        new T.MeshStandardMaterial({
+          map: t,
+          transparent: true,
+          roughness: 0.4,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+        });
+      if (!mats.includes(m)) mats.push(m);
       const o = new T.Mesh(g, m);
       G.add(o);
       g.userData.base = g.attributes.position.array.slice();
@@ -1212,7 +1214,8 @@ export function hacerCarro({
       return g;
     };
     if (emb) {
-      const g = calco(0.74, 0.74, 0, 0, 1.38, PI, -PI / 2, embT(emb), piezas.capo.G),
+      const eT = embT(emb),
+        g = calco(0.74, 0.74, 0, 0, 1.38, PI, -PI / 2, eT, piezas.capo.G),
         A = g.attributes.position;
       for (let i = 0; i < A.count; i++) {
         const z = A.getZ(i),
@@ -1220,8 +1223,7 @@ export function hacerCarro({
         A.setY(i, YS(z) + 0.058 - 0.035 * r * r);
       }
       g.userData.base = A.array.slice();
-      for (const e of [1, -1])
-        if (!Mo.cama) calco(0.3, 0.3, e * (W(-1.72) + 0.008), 0.76, -1.76, (e * PI) / 2, 0, embT(emb));
+      for (const e of [1, -1]) if (!Mo.cama) calco(0.3, 0.3, e * (W(-1.72) + 0.008), 0.76, -1.76, (e * PI) / 2, 0, eT);
     }
     if (nom) {
       const g = new T.PlaneGeometry(1.12, 0.105, 6, 1);

@@ -4,7 +4,7 @@ import { MOTOS } from '../datos/vehiculos.js';
 import { PI, abs, cos, lerp, max, min, sin } from '../nucleo/mate.js';
 import { ground } from '../pistas/pista.js';
 import { S } from '../render/escena.js';
-import { bola, box, cyl, merge, miembro, tex } from '../render/geometria.js';
+import { bola, box, cyl, merge, pegar, miembro, tex } from '../render/geometria.js';
 import { puffP } from '../render/particulas.js';
 import { BM, GM } from './pintura.js';
 
@@ -62,6 +62,7 @@ const ruedaM = (aro = 0x2b2d30) => {
   a('m', 0x9aa0a5, new T.RingGeometry(0.075, 0.118, 24).rotateY(PI).translate(0, 0, 0.058));
   return P;
 };
+const RUEDA = {};
 const numM = (n, bg, fg) =>
   tex(128, 96, (g, w, h) => {
     g.clearRect(0, 0, w, h);
@@ -113,15 +114,28 @@ export function hacerMoto({ c1, c2, c3 = 0xf4efe4, rc = 0x2b2d30, n, ghost, mm =
       const q = P.filter((p) => p.k === k);
       if (!q.length) continue;
       const o = new T.Mesh(merge(q), ghost ? GM : BM[k]);
-      o.castShadow = !ghost;
+      // las piezas mínimas (hebillas, tacones) no dan sombra propia: la tapa la del resto
+      o.castShadow = !ghost && o.geometry.attributes.position.count > 400;
       o.receiveShadow = !ghost;
       o.frustumCulled = false;
       G.add(o);
     }
   };
-  let P = ruedaM(rc);
-  fin(rear, P);
-  fin(front, ruedaM(rc));
+  let P;
+  // las dos ruedas, y las de todas las motos con el mismo rin, comparten malla
+  if (!RUEDA[rc]) {
+    fin(rear, ruedaM(rc));
+    if (!ghost) RUEDA[rc] = comun(rear.children.map((o) => ({ g: o.geometry, m: o.material })));
+  }
+  for (const G of [rear, front])
+    if (!G.children.length)
+      for (const q of RUEDA[rc] || []) {
+        const o = new T.Mesh(q.g, ghost ? GM : q.m);
+        o.castShadow = o.receiveShadow = !ghost;
+        o.frustumCulled = false;
+        G.add(o);
+      }
+  if (ghost && !front.children.length) fin(front, ruedaM(rc));
   // cuadro, motor, escape
   P = [];
   const a = (k, c, g) => P.push({ k, c, g });
@@ -724,8 +738,15 @@ export function hacerMoto({ c1, c2, c3 = 0xf4efe4, rc = 0x2b2d30, n, ghost, mm =
           : m1,
       m2 = new T.MeshStandardMaterial({ map: numM(n, null, '#fff8ea'), transparent: true, roughness: 0.9 });
     pl(fork, 0.17, 0.17, 0, 1.02, 0.685, -0.3, 0, m1);
-    pl(body, 0.2, 0.13, 0.158, 0.785, -0.36, 0, PI / 2, m3);
-    pl(body, 0.2, 0.13, -0.158, 0.785, -0.36, 0, -PI / 2, m3);
+    // los dos números de los costados, en una sola malla
+    body.add(
+      new T.Mesh(
+        pegar(
+          [1, -1].map((e) => new T.PlaneGeometry(0.2, 0.13).rotateY((e * PI) / 2).translate(e * 0.158, 0.785, -0.36)),
+        ),
+        m3,
+      ),
+    );
     pl(rider, 0.25, 0.2, 0, 1.49, -0.355, -0.71, PI, m2);
     root.userData.mats = m3 === m1 ? [m1, m2] : [m1, m2, m3];
   }

@@ -52,45 +52,52 @@ export const CART = [0, 1, 2, 3].map(
 }
 /* carretera: rayas pintadas y barandas */
 export const rayas = () => {
-  const tira = (d0, w, on, c, y0, alto) => {
-    for (let c0 = 0; c0 < EST.N - 2; c0 += 60) {
+  const am = col(0xe0a92a),
+    bl = col(0xd9d9d2),
+    ri = col(0xc2c8ca),
+    seco = (i) => !(hole[i] > 0.05),
+    hay = (e) => (i) => !!(riel[i] & (e > 0 ? 1 : 2)),
+    // [distancia al centro, medio ancho, dónde va, color, altura, alto]
+    PINTURA = [
+      [0, 0.07, (i) => seco(i) && (abs(K[i]) > 0.012 || i % 9 < 4), am, 0.035, 0],
+      [-3.32, 0.055, seco, bl, 0.035, 0],
+      [3.32, 0.055, seco, bl, 0.035, 0],
+    ],
+    BARANDAS = [
+      [-5.5, 0, hay(-1), ri, 0.42, 0.32],
+      [5.5, 0, hay(1), ri, 0.42, 0.32],
+    ];
+  // una malla por cada 120 m para toda la pintura y otra para las barandas de los dos lados
+  for (let c0 = 0; c0 < EST.N - 2; c0 += 120)
+    for (const l of [PINTURA, BARANDAS]) {
       const p = [],
         k = [],
         ix = [];
-      for (let i = c0; i < min(EST.N - 2, c0 + 60); i++) {
-        if (!on(i)) continue;
-        const b = p.length / 3;
-        for (const s of [i, i + 1])
-          for (const e of alto ? [0, 1] : [-1, 1]) {
-            const a = place(s, d0 + (alto ? 0 : e * w));
-            p.push(a.x, surf(s, d0 + (alto ? 0 : e * w)) + y0 + (alto ? e * alto : 0), a.z);
-            k.push(c.r, c.g, c.b);
-          }
-        ix.push(b, b + 1, b + 2, b + 2, b + 1, b + 3);
-      }
-      if (ix.length) {
-        const z = place(c0, 0).z,
-          o = malla(p, k, null, ix, alto ? RI : M.plain);
-        o.castShadow = !!alto;
-        band(o, z - 20, z + 80);
-      }
+      for (const [d0, w, on, c, y0, alto] of l)
+        for (let i = c0; i < min(EST.N - 2, c0 + 120); i++) {
+          if (!on(i)) continue;
+          const b = p.length / 3;
+          for (const s of [i, i + 1])
+            for (const e of alto ? [0, 1] : [-1, 1]) {
+              const d = d0 + (alto ? 0 : e * w),
+                a = place(s, d);
+              p.push(a.x, surf(s, d) + y0 + (alto ? e * alto : 0), a.z);
+              k.push(c.r, c.g, c.b);
+            }
+          ix.push(b, b + 1, b + 2, b + 2, b + 1, b + 3);
+        }
+      if (!ix.length) continue;
+      const o = malla(p, k, null, ix, l === BARANDAS ? RI : M.plain);
+      o.castShadow = l === BARANDAS;
+      band(o, 0, 0);
     }
-  };
-  const am = col(0xe0a92a),
-    bl = col(0xd9d9d2),
-    seco = (i) => !(hole[i] > 0.05);
-  tira(0.0, 0.07, (i) => seco(i) && (abs(K[i]) > 0.012 || i % 9 < 4), am, 0.035);
-  for (const e of [-1, 1]) tira(e * 3.32, 0.055, seco, bl, 0.035);
   const ps = [];
-  for (const e of [-1, 1]) {
-    const on = (i) => !!(riel[i] & (e > 0 ? 1 : 2));
-    tira(e * 5.5, 0, on, col(0xc2c8ca), 0.42, 0.32);
+  for (const e of [-1, 1])
     for (let i = 0; i < EST.N; i += 3)
-      if (on(i)) {
+      if (hay(e)(i)) {
         const a = place(i, e * 5.58);
         ps.push({ x: a.x, y: surf(i, e * 5.58) + 0.3, z: a.z, ry: a.h });
       }
-  }
   inst(merge([{ g: box(0.09, 1, 0.12), c: 0x8d9496 }]), M.world, ps);
 };
 const RI = std({ side: T.DoubleSide, roughness: 0.4, metalness: 0.55, flatShading: false });

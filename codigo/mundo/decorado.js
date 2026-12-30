@@ -24,7 +24,7 @@ import {
   surf,
 } from '../pistas/pista.js';
 import { col, mix } from '../render/escena.js';
-import { box, cyl, jig, merge, tex } from '../render/geometria.js';
+import { box, cyl, jig, merge, pegar, tex } from '../render/geometria.js';
 import { M } from '../render/materiales.js';
 
 /* señales de un tramo cronometrado: control, salida, kilómetros, meta volante y parada */
@@ -376,29 +376,47 @@ export const campo = (r, used, libre) => {
   }
 };
 export const senales = () => {
+  /* todas las señales salen de una hoja de 4 × 8 dibujos y comparten material: una llamada por señal, poste incluido */
+  const hoja = document.createElement('canvas');
+  hoja.width = 512;
+  hoja.height = 1024;
+  const H = hoja.getContext('2d'),
+    puestas = [];
+  const mat = new T.MeshStandardMaterial({ roughness: 0.6, side: T.DoubleSide });
   const pl = (s, e, bg, dib) => {
+    const i = puestas.length;
+    if (i > 30) return;
     const w = place(s, e * 5.75),
       y = Y(w.x, w.z),
-      g = new T.Group(),
-      t = tex(128, 128, (c, W2) => {
-        c.fillStyle = bg;
-        c.fillRect(0, 0, W2, W2);
-        c.strokeStyle = '#fff';
-        c.lineWidth = 7;
-        c.strokeRect(5, 5, W2 - 10, W2 - 10);
-        c.fillStyle = c.strokeStyle = '#111';
-        c.lineWidth = 8;
-        dib(c);
-      }),
-      m = new T.MeshStandardMaterial({ map: t, roughness: 0.6, side: T.DoubleSide }),
-      o = new T.Mesh(new T.PlaneGeometry(0.85, 0.85), m),
-      p = new T.Mesh(merge([{ g: cyl([0, -0.6, -0.03], [0, 1.9, -0.03], 0.03, 0.03, 6), c: 0xb9bec2 }]), M.world);
-    o.position.y = 1.65;
-    o.castShadow = p.castShadow = true;
-    g.add(o, p);
+      u0 = (i % 4) / 4,
+      v0 = 1 - (floor(i / 4) + 1) / 8;
+    H.save();
+    H.translate((i % 4) * 128, floor(i / 4) * 128);
+    H.beginPath();
+    H.rect(0, 0, 128, 128);
+    H.clip();
+    H.fillStyle = bg;
+    H.fillRect(0, 0, 128, 128);
+    H.strokeStyle = '#fff';
+    H.lineWidth = 7;
+    H.strokeRect(5, 5, 118, 118);
+    H.fillStyle = H.strokeStyle = '#111';
+    H.lineWidth = 8;
+    dib(H);
+    H.restore();
+    const tabla = new T.PlaneGeometry(0.85, 0.85).translate(0, 1.65, 0),
+      palo = cyl([0, -0.6, -0.03], [0, 1.9, -0.03], 0.03, 0.03, 6),
+      U = tabla.attributes.uv,
+      V = palo.attributes.uv;
+    for (let k = 0; k < U.count; k++)
+      U.setXY(k, u0 + (0.012 + U.getX(k) * 0.976) / 4, v0 + (0.012 + U.getY(k) * 0.976) / 8);
+    for (let k = 0; k < V.count; k++) V.setXY(k, 0.875, 0.0625); // último cuadro de la hoja: gris del poste
+    const g = new T.Mesh(pegar([tabla, palo]), mat);
+    g.castShadow = true;
     g.position.set(w.x, y, w.z);
     g.rotation.y = w.h + PI;
-    band(g, w.z - 2, w.z + 2);
+    band(g, w.z - 2, w.z + 2, 170);
+    puestas.push(g);
     obstacles.push({ x: w.x, z: w.z, s, y, alto: 1.6, rr: 0.12, k: 'paca', o: g });
   };
   const reloj = (c) => {
@@ -443,4 +461,10 @@ export const senales = () => {
   }
   for (let k = 1; !ST.mx && k * 500 < EST.FIN - START - 120; k++)
     pl(START + k * 500, k % 2 ? 1 : -1, '#f4f1e8', txt((k * 0.5).toFixed(1).replace('.', ',')));
+  H.fillStyle = '#b9bec2';
+  H.fillRect(384, 896, 128, 128);
+  const t = new T.CanvasTexture(hoja);
+  t.encoding = T.sRGBEncoding;
+  t.anisotropy = 8;
+  mat.map = t;
 };

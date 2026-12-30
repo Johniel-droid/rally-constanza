@@ -1,3 +1,4 @@
+import { soltarRuedas } from '../vehiculos/fusion.js';
 import { STC, STM } from '../datos/tramos.js';
 import { MOD, MOTOS } from '../datos/vehiculos.js';
 import { pinG } from '../interfaz/taller.js';
@@ -24,6 +25,7 @@ export const ponerVeh = (v) => {
   vestir();
   fantasma();
   EST.rm.forEach(tirar);
+  soltarRuedas();
   EST.rm = [];
   EST.riv = [];
 };
