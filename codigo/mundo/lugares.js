@@ -134,7 +134,7 @@ export const lugares = () => {
         }
     }
     inst(bushG[0], M.hoja, c, false, true);
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < (ST.reg && !ST.mx ? 0 : 6); k++) {
       const P = [];
       for (let i = 0; i < 3; i++) {
         P.push({
@@ -287,7 +287,7 @@ export const lugares = () => {
   if (tm === 'escarcha') {
     // pirámides, cabañas encendidas, fogatas y bombillas
     const hot = [2.6, 1.5, 0.5];
-    for (let k = 0; k < 4; k++)
+    for (let k = 0; k < (ST.reg ? 0 : 4); k++)
       pon(
         [
           { g: new T.ConeGeometry(6.5, 8.5, 4).rotateY(PI / 4).translate(0, 3.2, 0), c: 0x9aa3ab },

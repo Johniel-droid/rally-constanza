@@ -1,3 +1,4 @@
+import { pisoEn } from '../pistas/piso.js';
 import { B, LZ, VC, VO, VO2, VRo, hora, listo, mezclar, sfx, sua } from './mezcla.js';
 import { Mu } from './musica.js';
 import { VOL } from '../datos/ajustes.js';
@@ -163,18 +164,24 @@ export const sonar = (dt) => {
   rev.s = EST.b.s;
   const suelo = juego && !EST.b.air,
     sp = rep ? 1 / (1 + (oy.me.d || 9) / 9) : 1,
-    mj = TH.liso ? 0.22 : ST.tema === 'lodo' ? 0.75 : ST.tema === 'escarcha' ? 1.15 : 1,
+    pj = pisoEn(EST.b.s, EST.b.d),
+    liso = !!pj.asf,
+    mj = liso
+      ? 0.22
+      : pj.n === 'grava'
+        ? 1.35
+        : pj.n === 'barro' || pj.n === 'arena'
+          ? 0.65
+          : pj.n === 'escarcha'
+            ? 1.15
+            : 1,
     ve = EST.b.vel || 0,
     am2 = suelo ? at(chA, EST.b.s) * min(1, ve / 15) : 0,
     sl = EST.b.slip || 0;
   sua(LZ.grava.g, suelo ? ((0.08 + min(0.95, ve * 0.021)) * mj + am2 * 3) * (ve > 1 ? 1 : 0) * sp : 0, 0.03);
   LZ.grava.r.setTargetAtTime(0.5 + ve * 0.034, hora(), 0.05);
-  sua(
-    LZ.derrape.g,
-    suelo && !TH.liso && sl > 1 && ve > 2 ? min(0.95, sl * 0.13 + (EST.b.mn || 0) * 0.5) * sp : 0,
-    0.04,
-  );
-  sua(LZ.chilla.g, suelo && TH.liso && sl > 0.8 && ve > 3 ? min(0.7, (sl - 0.5) * 0.2) * sp : 0, 0.04);
+  sua(LZ.derrape.g, suelo && !liso && sl > 1 && ve > 2 ? min(0.95, sl * 0.13 + (EST.b.mn || 0) * 0.5) * sp : 0, 0.04);
+  sua(LZ.chilla.g, suelo && liso && !pj.hum && sl > 0.8 && ve > 3 ? min(0.7, (sl - 0.5) * 0.2) * sp : 0, 0.04);
   LZ.chilla.r.setTargetAtTime(0.8 + min(0.4, ve * 0.01), hora(), 0.08);
   sua(
     LZ.rugido.g,

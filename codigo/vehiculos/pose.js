@@ -1,3 +1,4 @@
+import { pisoEn } from '../pistas/piso.js';
 import { CGY, RR, RU, SUSP } from '../fisica/base.js';
 import { PI, clamp, lerp, min, vn } from '../nucleo/mate.js';
 import { TH } from '../pistas/pista.js';
@@ -11,7 +12,7 @@ export const pose = (m, c, fr, dt = 0.016) => {
   {
     const v = c.vel || 0,
       t = (m.tv = (m.tv || 0) + dt * (9 + v * 0.7)),
-      q = c.air || !v ? 0 : min(1, v / 22) * (TH.liso ? 0.35 : 1),
+      q = c.air || !v ? 0 : min(1, v / 22) * (0.3 + 0.7 * min(1.3, pisoEn(c.s, c.d).bac)),
       a = c.acc || 0;
     m.ac = lerp(m.ac || 0, a, min(1, dt * 9));
     m.caja.position.y = -CGY + (vn(t, 3) - 0.5) * 0.007 * q;

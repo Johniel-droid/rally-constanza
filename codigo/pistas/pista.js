@@ -3,6 +3,7 @@ import { TEMAS } from '../datos/temas.js';
 import { EST } from '../nucleo/estado.js';
 import { PI, abs, clamp, cos, exp, fbm, floor, hypot, lerp, max, min, sin, ss, vn, sq } from '../nucleo/mate.js';
 import { SMX, trazarMX } from './circuitos.js';
+import { armarPiso, dato, sectores } from './piso.js';
 import { PISTA, trazar } from './trazador.js';
 
 export let chA = [];
@@ -27,8 +28,15 @@ export let lad = [];
 export let anc = [];
 export let pueb = [];
 export const enPueblo = (s, m = 0) => pueb.some((p) => s > p.s - m && s < p.s + p.l + m);
+/* sectores sin monte: siembras, salinas, sabana */
+const enClaro = (s) => {
+  const f = s / EST.N;
+  let v = 0;
+  for (const [a, b] of ST.claro || []) v = max(v, ss(a - 0.012, a + 0.012, f) * (1 - ss(b - 0.012, b + 0.012, f)));
+  return v;
+};
 export const bosque = (s, e) =>
-  enPueblo(s, 12) ? 0.05 : ss(0.27, 0.47, vn(s * 0.0085 + e * 7 + 40, (ST.seed % 71) + 0.5));
+  enPueblo(s, 12) ? 0.05 : (1 - 0.93 * enClaro(s)) * ss(0.27, 0.47, vn(s * 0.0085 + e * 7 + 40, (ST.seed % 71) + 0.5));
 const HW = 3.7;
 /* relieve: la altura real del camino se extiende alrededor y encima van las ondulaciones del terreno */
 export let RL = null;
@@ -65,23 +73,44 @@ const altR = (x, z) => {
     A = RL.A;
   return lerp(lerp(A[k], A[k + 1], a), lerp(A[k + RL.w], A[k + RL.w + 1], a), b);
 };
-const nat = (x, z) =>
+/* cerros y hondonadas puestos a mano en los circuitos, y llanos donde van las salinas */
+const cerros = (x, z) => {
+  let y = 0;
+  for (const [a, b, h, r] of ST.cerros || []) y += h * exp(-(sq(x - a) + sq(z - b)) / sq(r));
+  return y;
+};
+export let llanos = [];
+const nat = (x, z) => {
+  let y = nat0(x, z);
+  for (const q of llanos) {
+    const d = hypot(x - q.x, z - q.z);
+    if (d < q.r * 1.7) y = lerp(q.y, y, ss(q.r, q.r * 1.7, d));
+  }
+  return y;
+};
+const nat0 = (x, z) =>
   ST.seed === -1
     ? 0
     : ST.mx
       ? (ST.alt || 1) *
-        (9 * (fbm(x * 0.0075 + (ST.seed % 97), z * 0.0075) - 0.5) + 1.3 * (vn(x * 0.035, z * 0.035 + 5) - 0.5))
+          (9 * (fbm(x * 0.0075 + (ST.seed % 97), z * 0.0075) - 0.5) + 1.3 * (vn(x * 0.035, z * 0.035 + 5) - 0.5)) +
+        cerros(x, z)
       : (RL ? altR(x, z) : z * (ST.sube || 0)) +
         TH.amp *
           ((fbm(x * 0.011 + (ST.seed % 97), z * 0.011) - 0.5) * (RL ? 2 : 3) +
             (vn(x * 0.045, z * 0.045 + 5) - 0.5) * 0.55) +
-        min(TH.amp, 9) * (RL ? 2 : 4.4) * (vn(x * 0.0052 + (ST.seed % 31), z * 0.0072) - 0.5);
+        min(TH.amp, 9) * (RL ? 2 : 4.4) * (vn(x * 0.0052 + (ST.seed % 31), z * 0.0072) - 0.5) +
+        // dunas: lomo largo de barlovento y cresta afilada
+        (TH.duna ? TH.duna * (1 - abs(2 * vn(x * 0.017 + z * 0.006, z * 0.011 - x * 0.003) - 1)) ** 2 : 0);
 export function cargarTrazo(st) {
   ST = st;
   TH = TEMAS[st.tema];
   const qT = st.mx ? trazarMX(st) : trazar(st.seed, st.tema, st.real);
   ({ N: EST.N, K, X, Z, H, bump, hole, curves: EST.curves, pads, lips: EST.lips, notes: EST.notes, lag } = qT);
   per = [];
+  llanos = [];
+  rios = [];
+  armarPiso(EST.N, st.pisos, st.tema, K, st.seed === -1, st.mx ? { ini: SMX, largo: qT.L } : null);
   EST.FIN = EST.N - 86;
   obstacles.length = 0;
   EST.obIdx = null;
@@ -99,7 +128,7 @@ export function cargarTrazo(st) {
   });
   {
     // un camino real no pasa de cierta pendiente: se limita y se vuelve a suavizar
-    const g = E ? 0.125 : 0.085 + abs(st.sube || 0) * 0.45,
+    const g = E ? 0.125 : st.mx ? 0.17 : 0.085 + abs(st.sube || 0) * 0.45,
       A = base.slice(),
       B = base.slice();
     for (let i = 1; i < EST.N; i++) A[i] = clamp(A[i], A[i - 1] - g, A[i - 1] + g);
@@ -144,6 +173,31 @@ export function cargarTrazo(st) {
         pueb.push({ s: p, l: 105 });
       }
   }
+  if (lag > 0) rios.push({ s: lag, w: 8.5, h: 1.5, vado: 1 });
+  if (E && st.puente) {
+    const s = buscarRio(st.puente);
+    if (s) {
+      rios.push({ s, w: 9, h: 3.4 });
+      // el tablero es recto: el camino entra y sale derecho
+      const a = base[s - 15],
+        b = base[s + 15];
+      base = base.map((v, i) =>
+        abs(i - s) < 40 ? lerp(v, a + ((b - a) * (i - s + 15)) / 30, 1 - ss(15, 40, abs(i - s))) : v,
+      );
+    }
+  }
+  if (E && st.salinas) {
+    // las salinas necesitan un llano a un lado del camino
+    const s = floor(EST.N * st.salinas);
+    for (const [o, e] of [
+      [0, 1],
+      [95, 1],
+    ]) {
+      const h = H[s + o],
+        d = -78 * e;
+      llanos.push({ x: X[s + o] - cos(h) * d, z: Z[s + o] + sin(h) * d, r: 46, y: base[s + 48] - 1.1 });
+    }
+  }
   {
     // el ancho cambia: angosto en el monte y en los pasos, amplio en las horquillas
     const f = PISTA.ancha ? (PISTA.moto ? 1.2 : 1.16) : PISTA.moto ? 0.98 : TH.liso ? 0.8 : 0.71,
@@ -156,6 +210,7 @@ export function cargarTrazo(st) {
           1.5;
       v = max(v, lerp(v, max(f + 0.04, 0.94), ss(0.028, 0.055, abs(K[i]))));
       if (hole[i] > 0) v = PISTA.ancha ? 1.1 : 0.8;
+      if (!PISTA.ancha) for (const q of rios) if (!q.vado && abs(i - q.s) < 26) v = min(v, 0.66);
       A.push(
         E
           ? lerp(
@@ -174,7 +229,7 @@ export function cargarTrazo(st) {
   }
   if (lag > 0) {
     const b0 = base[lag];
-    base = base.map((v, i) => lerp(v, b0, 1 - ss(15, 44, abs(i - lag))));
+    base = base.map((v, i) => lerp(v, b0, 1 - ss(15, 120, abs(i - lag))));
   } // el vado queda a nivel
   if (E) {
     let u = -200;
@@ -209,19 +264,18 @@ export function cargarTrazo(st) {
   if (st.seed === -1) lad.fill(0);
   {
     // cuánto bache hay en cada metro: mucho al frenar, algo al salir de la curva
-    const q = new Array(EST.N).fill(TH.liso ? 0.001 : 0.011);
+    const q = new Array(EST.N).fill(0.011);
     for (const c of EST.curves) {
       const f = clamp(34 / (c.l / ((abs(c.a) * PI) / 180)), 0.4, 1.6);
       for (let i = c.s - 30; i < c.s + 5; i++)
-        if (q[i] != null) q[i] = max(q[i], 0.034 * f * (TH.liso ? 0.05 : 1) * ss(c.s - 30, c.s - 10, i));
+        if (q[i] != null) q[i] = max(q[i], 0.034 * f * ss(c.s - 30, c.s - 10, i));
       for (let i = c.s + c.l - 6; i < c.s + c.l + 20; i++)
-        if (q[i] != null)
-          q[i] = max(q[i], 0.024 * f * (TH.liso ? 0.05 : 1) * (1 - ss(c.s + c.l + 4, c.s + c.l + 20, i)));
+        if (q[i] != null) q[i] = max(q[i], 0.024 * f * (1 - ss(c.s + c.l + 4, c.s + c.l + 20, i)));
     }
     chA = q.map((v, i) =>
       i < START + 14 || i > EST.FIN - 6 || hole[i] > 0
         ? 0
-        : v * (1 - min(1, (bump[max(0, i - 3)] + bump[i] + bump[min(EST.N - 1, i + 3)]) * 4)),
+        : v * dato('bac', i) * (1 - min(1, (bump[max(0, i - 3)] + bump[i] + bump[min(EST.N - 1, i + 3)]) * 4)),
     );
   }
   bkL = [];
@@ -232,6 +286,7 @@ export function cargarTrazo(st) {
     bkR.push((0.25 + 1.35 * ss(0.3, 0.8, vn(i * 0.05, 43 + st.seed))) * e);
   }
   riel = [];
+  if (rios.some((q) => !q.vado)) riel = new Array(EST.N).fill(0);
   if (TH.riel) {
     riel = new Array(EST.N).fill(0);
     for (const c of EST.curves)
@@ -242,8 +297,60 @@ export function cargarTrazo(st) {
       if (lad[i] > 1) riel[i] |= 2;
     }
   }
+  for (const q of rios) if (!q.vado) for (let i = q.s - 13; i <= q.s + 13; i++) riel[i] = 3;
+  if (E) avisosDePiso();
   if (st.mx) cerrarMX(qT);
 }
+/* ───────── ríos: el camino pasa por un puente y el terreno se hunde a los lados ───────── */
+export let rios = [];
+export const rio = (s, a) => {
+  let y = 0;
+  for (const q of rios) {
+    const u = (s - q.s) / q.w;
+    if (abs(u) < 3) y += q.h * exp(-u * u) * ss(5.25, 6.5, a) * (1 - ss(95, 125, a));
+  }
+  return y;
+};
+const buscarRio = (f) => {
+  let m = 1e9,
+    p = 0;
+  for (let s = floor(EST.N * (f - 0.13)); s < EST.N * (f + 0.13); s += 3) {
+    let t = 0;
+    for (let i = s - 46; i <= s + 46; i += 2)
+      t +=
+        abs(K[i]) * (abs(i - s) < 24 ? 3 : 0.6) +
+        (bump[i] > 0.02 ? (abs(i - s) < 28 ? 3 : 0.3) : 0) +
+        (hole[i] > 0 ? 9 : 0);
+    if (enPueblo(s, 40)) t += 50;
+    if (t < m) {
+      m = t;
+      p = s;
+    }
+  }
+  return m < 9 ? p : 0;
+};
+/* el copiloto también canta los cambios de piso, los puentes y los pasos angostos */
+const avisosDePiso = () => {
+  const N0 = [];
+  for (const q of sectores.slice(1))
+    if (q.s > START + 60 && q.s < EST.FIN - 60) N0.push({ s: q.s - 6, f: 'piso', t: 'Cambia a ' + q.p.n });
+  for (const q of rios) if (!q.vado) N0.push({ s: q.s - 13, f: 'puente' });
+  let u = -300,
+    n = 0;
+  for (let i = START + 90; i < EST.FIN - 60 && n < 5; i++) {
+    if (anc[i] > 0.625 || i - u < 260 || rios.some((q) => abs(q.s - i) < 60)) continue;
+    let l = 0;
+    while (l < 60 && anc[i + l] < 0.66) l++;
+    if (l < 22) continue;
+    N0.push({ s: i, f: 'estrecho', l });
+    u = i;
+    n++;
+  }
+  // si coincide con otra nota se corre un poco antes, para que no se pisen
+  for (const q of N0) while (EST.notes.some((v) => abs(v.s - q.s) < 9)) q.s -= 9;
+  EST.notes.push(...N0.filter((q) => q.s > START + 20));
+  EST.notes.sort((a, b) => a.s - b.s);
+};
 export const at = (A, s) => {
   s = clamp(s, 0, EST.N - 1.001);
   const i = floor(s);
@@ -264,7 +371,7 @@ export const surf = (s, d) => {
     (ST.mx ? 0.08 : 0.26) * exp(-sq((a - 4.95) / 0.42)) +
     (ST.mx ? berma(s, d) : 0) + // cuneta
     at(d > 0 ? bkR : bkL, s) * 0.55 * ss(5, 6.6, a) +
-    (l > 0 ? l * ss(5.2, 7.5, a) : l * ss(5.1, 10.5, a))
+    (l > 0 ? l * ss(5.2, 8.6, a) : l * ss(5.3, 15.5, a))
   );
 };
 // corte y barranco
@@ -303,7 +410,8 @@ export const near = (x, z, i0, r) => {
 export const terr = (x, z, n) => {
   const a = n.i === 0 || n.i === EST.N - 1 ? max(abs(n.d), hypot(x - X[n.i], z - Z[n.i]) * 0.8) : abs(n.d),
     w = ss(9, 42, a);
-  return w ? lerp(surf(n.s, n.d), nat(x, z) + max(0, a - 50) * 0.16, w) : surf(n.s, n.d);
+  const y = w ? lerp(surf(n.s, n.d), nat(x, z) + max(0, a - 50) * 0.16 * (TH.val ?? 1), w) : surf(n.s, n.d);
+  return rios.length && a > 5.2 ? y - rio(n.s, a) : y;
 };
 export const ground = (x, z, i0) => {
   const n = near(x, z, i0, 14);

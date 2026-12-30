@@ -115,7 +115,7 @@ export function hacerMoto({ c1, c2, c3 = 0xf4efe4, rc = 0x2b2d30, n, ghost, mm =
       if (!q.length) continue;
       const o = new T.Mesh(merge(q), ghost ? GM : BM[k]);
       // las piezas mínimas (hebillas, tacones) no dan sombra propia: la tapa la del resto
-      o.castShadow = !ghost && o.geometry.attributes.position.count > 400;
+      o.castShadow = !ghost && o.geometry.attributes.position.count > (k === 'c' ? 3000 : 400);
       o.receiveShadow = !ghost;
       o.frustumCulled = false;
       G.add(o);

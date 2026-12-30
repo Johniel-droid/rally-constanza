@@ -2,8 +2,9 @@ import * as T from 'three';
 import { MOTOS } from '../datos/vehiculos.js';
 import { CGY, DANO, DT, RPS, espejo, guiar, recolocar, suelo, vB } from './base.js';
 import { EST } from '../nucleo/estado.js';
-import { abs, ang, atan2, clamp, cos, exp, floor, hypot, lerp, max, min, rr, sin, ss } from '../nucleo/mate.js';
-import { H, K, ST, TH, at, berma, hole, near, obstacles, riel, terr } from '../pistas/pista.js';
+import { abs, ang, atan2, clamp, cos, exp, floor, hypot, lerp, max, min, rr, sin, ss, vn } from '../nucleo/mate.js';
+import { agarre, rinde } from '../pistas/piso.js';
+import { H, K, ST, at, berma, hole, near, obstacles, riel, terr } from '../pistas/pista.js';
 
 /* FÍSICA DE LA MOTO. Dos ruedas sobre el relieve real: la suspensión sigue el suelo y, cuando el suelo cae más rápido que la moto,
    despega. En el aire, el gas levanta la trompa y el freno la baja. Hay que caer con la moto alineada al suelo. */
@@ -39,6 +40,7 @@ const caer = (c, tipo, vi, n) => {
   }
   c.ev = 'golpe';
 };
+const PM = {};
 const _eM = new T.Euler(0, 0, 0, 'YXZ');
 export function stepMoto(c, inp) {
   c.ev = null;
@@ -65,7 +67,10 @@ export function stepMoto(c, inp) {
     dd = (a.d + r.d) / 2;
   c.gT2 = 1;
   c.cd = max(0, c.cd - DT);
-  const kGr = TH.grip * (c.muK || 1) * (abs(dd) > 4.9 && ST.seed !== -1 ? 0.72 : 1);
+  agarre((a.s + r.s) / 2, dd, PM);
+  const rin2 = rinde(c, PM),
+    kGr = PM.lat * rin2, // para doblar
+    kLo = PM.lon * rin2 * 1.12; // para acelerar y frenar
   // ── en el suelo después de una caída
   if (c.cae > 0 || c.muerto) {
     c.cae = max(0, (c.cae || 0) - DT);
@@ -155,11 +160,11 @@ export function stepMoto(c, inp) {
     if (ag && !c.ag && sp > 5) c.ev = 'agua';
     c.ag = ag;
     let ac =
-      min(emp, kGr * 8.4) -
+      min(emp, kLo * 8.6) -
       dg * sin(sl) -
       (0.32 + 0.0027 * vv * vv) * Math.sign(vv) -
       (gas < 0.08 ? 0.9 * Math.sign(vv) : 0) -
-      (abs(dd) > 4.9 && ST.seed !== -1 ? vv * 0.09 : 0) -
+      PM.rod * dg * min(1, abs(vv) / 3) * Math.sign(vv) -
       ag * vv * 0.35;
     if (inp.quieto) {
       vv = 0;
@@ -169,7 +174,7 @@ export function stepMoto(c, inp) {
         c.rev = false;
       } else ac = fr > 0.1 ? clamp((-1.8 - vv) * 4, -4, 4) : clamp(-vv * 5, -6, 6);
     } else {
-      if (fr > 0.05) ac -= vv > 0.25 ? fr * 9.6 * min(1.1, kGr / 1.3) : clamp(vv * 20, -6, 6);
+      if (fr > 0.05) ac -= vv > 0.25 ? fr * 9.6 * min(1.15, kLo / 1.3) : clamp(vv * 20, -6, 6);
       if (tira) ac -= 3.4 * Math.sign(vv);
       if (fr > 0.5 && abs(vv) < 0.4) {
         c.revT = (c.revT || 0) + DT;
@@ -186,7 +191,8 @@ export function stepMoto(c, inp) {
     }
     const L = guiar(c, L0, sp, dg * kGr, inp),
       tope = (dg * kGr * (0.76 + 0.24 * c.mn) * (1 + 0.42 * bm)) / max(sp, 4),
-      wd = clamp(L * min(sp / (5.4 - 1.6 * c.mn), tope * 1.02), -tope, tope);
+      men = PM.ser * 0.8 * (vn(c.s * 0.13, 5 + (c.lane || 0) * 3) - 0.5) * 2 * ss(5, 14, sp),
+      wd = clamp(L * min(sp / (5.4 - 1.6 * c.mn), tope * 1.02) + men, -tope, tope);
     c.wv = (c.wv || 0) + (wd - (c.wv || 0)) * (1 - exp(-DT * 9));
     if (vv < 0) c.wv *= -0.4;
     c.hd += c.wv * DT;

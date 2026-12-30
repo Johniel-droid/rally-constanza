@@ -3,6 +3,7 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { abrir, huella, navegador } from './comun.mjs';
+import { revisar } from './pistas.mjs';
 
 const F = process.env.JUEGO || 'dist/index.html';
 let B;
@@ -36,7 +37,7 @@ const RAROS = {
   'infinitos y nulos': '{"c1":1e999,"c2":null,"level":null,"stage":-1,"vol":{"motor":1e999},"cv":{"dist":-90}}',
   'tipos cambiados': '{"t":[],"vol":5,"cv":"a","pc":[1],"lh":{},"nom":9,"n":{},"caja":"cohete","modo":"nada"}',
   'récords rotos':
-    '{"t":{"r3-constanza":{"t":null},"r3-casabito":{"t":150,"rec":[[1,2],null],"spl":["a"]},"r3-bani":5}}',
+    '{"t":{"r4-constanza":{"t":null},"r4-casabito":{"t":150,"rec":[[1,2],null],"spl":["a"]},"r4-bani":5}}',
   'claves peligrosas': '{"__proto__":{"mod":9},"constructor":1,"t":{"__proto__":{"t":100}}}',
 };
 for (const [n, g] of Object.entries(RAROS))
@@ -54,7 +55,7 @@ for (const [n, g] of Object.entries(RAROS))
         resp: localStorage.getItem('rally-constanza-2-respaldo'),
       };
     });
-    assert.equal(r.v, 3);
+    assert.equal(r.v, 4);
     assert.ok(Number.isFinite(r.s) && r.s > 0);
     if (!['texto vacío', 'nulo'].includes(n)) assert.equal(r.resp, g, 'el original debe quedar en el respaldo');
     await cerrar(pg);
@@ -62,7 +63,7 @@ for (const [n, g] of Object.entries(RAROS))
 
 test('un guardado bueno se conserva entero', async () => {
   const g = {
-    v: 3,
+    v: 4,
     fab: 2,
     mod: 4,
     dis: 3,
@@ -101,7 +102,7 @@ test('un guardado bueno se conserva entero', async () => {
     pc: { 0: [1, 2, 3], 1: [4, 5, 6] },
     cv: { dist: 1.2, alt: 0.9, vib: 0.2 },
     vol: { motor: 0.1, efectos: 0.2, ambiente: 0.3, musica: 0.4, voz: 0.5 },
-    t: { 'r3-constanza': rec },
+    t: { 'r4-constanza': rec },
     futuro: { algo: 1 },
   };
   const pg = await abrir(B, F, { guardado: JSON.stringify(g) });
@@ -125,20 +126,20 @@ test('migra un guardado anterior sin perder tiempos ni colores propios', async (
       c3: 333,
       veh: 0,
       copas: 2,
-      t: { 'r3-constanza': rec },
+      t: { 'r4-constanza': rec },
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
   assert.equal(sv.mm, 5);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 3]);
-  assert.equal(sv.t['r3-constanza'].t, 171.5);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 4]);
+  assert.equal(sv.t['r4-constanza'].t, 171.5);
   await cerrar(pg);
 });
 test('un récord con la grabación dañada conserva el tiempo', async () => {
   const pg = await abrir(B, F, {
-    guardado: JSON.stringify({ v: 3, fab: 2, stage: 1, t: { 'r3-constanza': { ...rec, rec: [[NaN]] } } }),
+    guardado: JSON.stringify({ v: 4, fab: 2, stage: 1, t: { 'r4-constanza': { ...rec, rec: [[NaN]] } } }),
   });
-  const r = await pg.evaluate(() => (rally.start('tt'), rally.tick(1 / 60), rally.sv.t['r3-constanza']));
+  const r = await pg.evaluate(() => (rally.start('tt'), rally.tick(1 / 60), rally.sv.t['r4-constanza']));
   assert.equal(r.t, 171.5);
   assert.equal(r.rec, null);
   assert.equal(await visible(pg, 'avi'), true);
@@ -313,7 +314,7 @@ test('la física da lo mismo a 30, 60 y 144 cuadros', async () => {
       rally.D.auto = 0.93;
       let n = 0;
       while (rally.info()[0] !== 'done' && n++ < hz * 400) rally.tick(1 / hz);
-      return rally.sv.t['r3-constanza'] && rally.info()[1];
+      return rally.sv.t['r4-constanza'] && rally.info()[1];
     }),
   );
   assert.ok(Math.max(...t) - Math.min(...t) < 0.2, t.join(' '));
@@ -348,5 +349,109 @@ test('menús, garaje, escuela, pausa y repetición responden', async () => {
     for (let i = 0; i < 300; i++) rally.tick(1 / 60);
     rally.render();
   });
+  await cerrar(pg);
+});
+
+test('los récords de los trazados anteriores se archivan, no se borran', async () => {
+  const pg = await abrir(B, F, {
+    guardado: JSON.stringify({ v: 3, fab: 2, t: { 'r3-constanza': rec, 'mx1-cerro': { ...rec, t: 99 } } }),
+  });
+  const sv = await pg.evaluate(() => rally.sv);
+  assert.deepEqual(Object.keys(sv.t), []);
+  assert.equal(sv.ant['r3-constanza'].t, 171.5);
+  assert.equal(sv.ant['mx1-cerro'].t, 99);
+  assert.equal(await visible(pg, 'avi'), false);
+  await cerrar(pg);
+});
+test('cada piso frena, acelera y agarra distinto', async () => {
+  const pg = await abrir(B, F);
+  const r = await pg.evaluate(() =>
+    Object.fromEntries(
+      ['asfalto', 'asfaltoM', 'tierra', 'grava', 'barro', 'hierba', 'escarcha'].map((p) => [
+        p,
+        JSON.parse(rally.banco(p)),
+      ]),
+    ),
+  );
+  const f = (p) => r[p].freno100,
+    g = (p) => r[p].v14.g;
+  assert.ok(f('asfaltoM') > f('asfalto') * 1.2, 'mojado frena peor que seco');
+  assert.ok(f('tierra') > f('asfalto') * 1.2);
+  assert.ok(f('grava') > f('tierra') * 1.15);
+  assert.ok(f('escarcha') > f('grava') * 1.25);
+  assert.ok(g('hierba') < g('tierra') * 0.8, 'la hierba agarra menos que la pista');
+  assert.ok(r.barro.c100 > r.tierra.c100 * 1.25, 'el barro cuesta para acelerar');
+  await cerrar(pg);
+});
+for (const veh of [0, 1])
+  test(
+    (veh ? 'motocross' : 'rally') + ': se recorren los cinco, sin nada fijo en el camino y con varios pisos',
+    async () => {
+      const pg = await abrir(B, F, { guardado: '{"cal":4,"dano":"suave"}' });
+      for (let t = 1; t < 6; t++) {
+        const r = await revisar(pg, veh, t);
+        assert.deepEqual(r.dentro, [], r.nombre + ': obstáculos en el camino');
+        assert.ok(r.escalon < 0.7, `${r.nombre}: escalón de ${r.escalon}`);
+        if (veh) {
+          assert.deepEqual(r.salto, [], r.nombre + ': saltos con caída');
+          assert.equal(r.vuelve, 40, r.nombre);
+        }
+        const q = await pg.evaluate(() => {
+          rally.semilla = 5;
+          rally.start('tt');
+          rally.D.auto = 0.95;
+          let i = 0,
+            hondo = 0;
+          while (rally.info()[0] !== 'done' && i++ < 60 * 400) {
+            rally.tick(1 / 60);
+            const b = rally.b;
+            hondo = Math.min(hondo, b.P.y - 0.52 - rally.terreno(b.P.x, b.P.z, b.i).y);
+          }
+          return {
+            fin: rally.info()[0],
+            hondo,
+            caidas: rally.b.caidas || 0,
+            pen: rally.b.pen,
+            pisos: new Set(rally.sectores().map((x) => x[1])).size,
+          };
+        });
+        assert.equal(q.fin, 'done', r.nombre);
+        assert.equal(q.caidas + q.pen, 0, r.nombre + ': cayó o pidió ayuda');
+        assert.ok(q.hondo > -0.35, `${r.nombre}: se hundió ${q.hondo}`);
+        assert.ok(q.pisos >= 3, r.nombre + ': pisos ' + q.pisos);
+      }
+      await cerrar(pg);
+    },
+  );
+test('fuera de la pista y trabado siempre se ofrece volver, y funciona', async () => {
+  const pg = await abrir(B, F, { guardado: '{"cal":4,"dano":"suave"}' });
+  for (const [t, s, d] of [
+    [2, 809, -13],
+    [4, 1974, 14],
+    [5, 1529, -11],
+    [1, 2694, 12],
+  ]) {
+    const r = await pg.evaluate(
+      ([t, s, d]) => {
+        rally.cambiar(t);
+        rally.start('tt');
+        for (let i = 0; i < 240; i++) rally.tick(1 / 60);
+        const c = rally.lanzar(s, d, 3);
+        for (const k of ['P', 'Q', 'V', 'A']) rally.b[k].copy(c[k]);
+        rally.b.i = c.i;
+        rally.b.s = c.s;
+        rally.b.d = c.d;
+        const v = document.getElementById('volv');
+        let i = 0;
+        while (v.hidden && Math.abs(rally.b.d) > 5 && i++ < 60 * 12) rally.tick(1 / 60);
+        const visto = !v.hidden;
+        if (visto) v.click();
+        rally.tick(1 / 60);
+        return [visto || Math.abs(rally.b.d) <= 5, Math.abs(rally.b.d) < 2.5, i];
+      },
+      [t, s, d],
+    );
+    assert.ok(r[0] && r[1], `tramo ${t} en ${s}: ${r}`);
+  }
   await cerrar(pg);
 });

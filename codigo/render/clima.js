@@ -1,3 +1,4 @@
+import { pisoEn } from '../pistas/piso.js';
 import { soltar } from './recursos.js';
 import * as T from 'three';
 import { EST } from '../nucleo/estado.js';
@@ -124,6 +125,7 @@ export const marcar = (b) =>
     const e = b.moto ? (k ? 0.02 : -0.02) : k ? -0.76 : 0.76,
       x = b.x - sin(b.h) * 1.23 + cos(b.h) * e,
       z = b.z - cos(b.h) * 1.23 - sin(b.h) * e,
-      on = !b.air && b.crash <= 0 && b.vel > 1 && !(TH.liso && b.slip < 1.4) && !(at(hole, b.s) > 0.2);
-    h.marcar(x, z, b.h, on, TH.liso ? min(0.55, b.slip * 0.12) : min(0.6, 0.3 + b.slip * 0.05), b.i);
+      liso = pisoEn(b.s, b.d).asf,
+      on = !b.air && b.crash <= 0 && b.vel > 1 && !(liso && b.slip < 1.4) && !(at(hole, b.s) > 0.2);
+    h.marcar(x, z, b.h, on, liso ? min(0.55, b.slip * 0.12) : min(0.6, 0.3 + b.slip * 0.05), b.i);
   });

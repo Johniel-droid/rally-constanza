@@ -1,8 +1,10 @@
 import { abs, atan2, clamp, cos, max, min, sin, sqrt, ss, sq } from '../nucleo/mate.js';
-import { K, ST, TH, at, bump, cre, place } from '../pistas/pista.js';
+import { K, ST, at, bump, cre, place } from '../pistas/pista.js';
+import { agarre, rinde } from '../pistas/piso.js';
 import { PISTA } from '../pistas/trazador.js';
 
 /* PILOTO AUTOMÁTICO: rivales y tiempos de medalla */
+const PJ = {};
 export const bot = (c, skill = 1, all) => {
   let lane = c.lane || 0;
   if (all)
@@ -20,14 +22,18 @@ export const bot = (c, skill = 1, all) => {
   let e = atan2(p.x - c.x, p.z - c.z) - c.h - hh * vj;
   e = atan2(sin(e), cos(e));
   let lim = 99;
-  const ag = 9.81 * TH.grip * (c.muK || 1) * skill;
+  let fre = 99; // lo peor que se puede frenar de aquí al punto que mira
   for (let j = 0; j < 90; j += 3) {
     const q = abs(at(K, c.s + j));
-    if (q > 0.006) lim = min(lim, sqrt((ag * 0.57) / q + 2 * ag * 0.4 * j));
+    agarre(c.s + j, 0, PJ);
+    const k9 = 9.81 * rinde(c, PJ) * skill,
+      ag = k9 * PJ.lat;
+    fre = min(fre, k9 * PJ.lon * 1.12);
+    if (q > 0.006) lim = min(lim, sqrt((ag * 0.57) / q + 2 * fre * 0.4 * j));
     const kc = at(cre, c.s + j);
-    if (kc > 0.004 && !c.moto) lim = min(lim, sqrt((9.81 * 0.8) / kc + 2 * ag * 0.35 * j));
+    if (kc > 0.004 && !c.moto) lim = min(lim, sqrt((9.81 * 0.8) / kc + 2 * fre * 0.35 * j));
     const f = at(bump, c.s + j);
-    if (f > 0.75) lim = min(lim, sqrt(sq(c.moto ? 16.2 : 22) + 2 * ag * 0.5 * j));
+    if (f > 0.75) lim = min(lim, sqrt(sq(c.moto ? 16.2 : 22) + 2 * fre * 0.5 * j));
   }
   if (c.lejos || c.volc > 1.6 || (c.quieto > 3.2 && !c.air)) c.pide = true;
   return {

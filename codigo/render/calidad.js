@@ -7,7 +7,7 @@ import { $, clamp, coarse, max, min } from '../nucleo/mate.js';
 import { TH } from '../pistas/pista.js';
 import { clima } from './clima.js';
 import { R, S, cam, sun } from './escena.js';
-import { asfM, asfT, gravaT, roadM } from './materiales.js';
+import { gravaT, roadM } from './materiales.js';
 import { clod, conf, drop, dust, fire } from './particulas.js';
 import { dibujar } from './postproceso.js';
 import { size } from './tamano.js';
@@ -46,10 +46,7 @@ export const calidad = (q) => {
       v.right = v.top = EST.SR;
       v.updateProjectionMatrix();
     }
-    for (const [m, t] of [
-      [roadM, gravaT],
-      [asfM, asfT],
-    ]) {
+    for (const [m, t] of [[roadM, gravaT]]) {
       const z = q < 2 ? t.normalMap : null;
       if (m.normalMap !== z) {
         m.normalMap = z;

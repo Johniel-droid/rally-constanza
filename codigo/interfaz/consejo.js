@@ -3,7 +3,7 @@ import { RMX } from '../fisica/moto.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { coarse, sqrt } from '../nucleo/mate.js';
-import { TH } from '../pistas/pista.js';
+import { dato } from '../pistas/piso.js';
 
 /* consejos de cambio durante la carrera */
 export const marchaPara = (v) => {
@@ -33,7 +33,7 @@ export const consejo = () => {
   }
   const n = EST.notes.find((q) => q.a && q.s > EST.b.s - 2);
   if (n) {
-    const vc = sqrt(9.81 * TH.grip * 0.8 * n.r),
+    const vc = sqrt(9.81 * dato('lat', n.s) * 0.8 * n.r),
       ds = n.s - EST.b.s,
       gr = marchaPara(vc);
     if (ds < 18 + EST.b.v * 1.5 && EST.b.v > vc * 1.2) return g > gr ? `Frena y baja a ${O1(gr)}` : 'Frena';

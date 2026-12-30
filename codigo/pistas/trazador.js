@@ -19,6 +19,9 @@ export const LARGO = {
   ondas: 58,
   lomas: 80,
   vado: 58,
+  piso: 24,
+  puente: 42,
+  estrecho: 40,
 };
 /* saltos de motocross: cara cóncava, labio seco y recepción en bajada */
 const cara = (u, a, b, h) => (u <= a ? 0 : u >= b ? h : h * Math.pow((u - a) / (b - a), 1.55));

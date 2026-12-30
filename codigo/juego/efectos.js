@@ -1,3 +1,4 @@
+import { pisoEn } from '../pistas/piso.js';
 import { sfx } from '../audio/mezcla.js';
 import { say } from '../interfaz/avisos.js';
 import { CHA } from '../mundo/decorado.js';
@@ -18,7 +19,7 @@ export const derrape = (q, dt) => {
     mn = q.mn || 0;
   if (!q.air && mn > 0.25 && q.vel > 4) {
     if (Math.random() < dt * 46) puff(q, 1, 1.5);
-    if (!TH.liso && Math.random() < dt * 50) roost(q, 2);
+    if (Math.random() < dt * 50) roost(q, 2);
   }
   if (be > 0.38 && !q.air && q.vel > 5) {
     drT += dt;
@@ -45,7 +46,7 @@ export const charco = (q, dt) => {
       manchar(
         EST.me,
         ST.tema === 'lodo' ? 9 : 6,
-        '#' + col(TH.road[0]).multiplyScalar(0.7).convertLinearToSRGB().getHexString(),
+        '#' + col(pisoEn(q.s).road[0]).multiplyScalar(0.7).convertLinearToSRGB().getHexString(),
       );
       sfx('agua', { v: 0.25 + min(0.35, q.vel / 80), r: 1.25 + Math.random() * 0.3, eco: 0.1 });
       MUGRE.value = min(1, MUGRE.value + 0.012);
@@ -60,11 +61,15 @@ export const polvo = (q, dt) => {
     if (Math.random() < dt * 40) splash(q, 6);
     return;
   }
-  if (TH.liso) {
-    if (s > 1.6 && Math.random() < dt * 46) puff(q, 1, 0.7);
+  const p = pisoEn(q.s, q.d);
+  if (p.asf) {
+    if (p.hum ? q.vel > 9 && Math.random() < dt * q.vel * 1.3 : s > 1.6 && Math.random() < dt * 46)
+      p.hum ? splash(q, 1) : puff(q, 1, 0.7);
     return;
   }
-  const k = (ST.tema === 'lodo' ? 0.45 : ST.tema === 'escarcha' ? 0.7 : 1) * (8 + min(34, q.vel * 0.9) + s * 9);
+  // lo mojado salpica en vez de levantar polvo
+  if (p.hum > 0.4 && p.pol < 0.3 && q.vel > 7 && Math.random() < dt * q.vel * 0.5 * p.hum) splash(q, 1);
+  const k = p.pol * (8 + min(34, q.vel * 0.9) + s * 9);
   if (Math.random() < dt * k) puff(q, 1, s > 2 ? 1.6 : 1);
-  if ((s > 1.4 || (q.gasE > 0.7 && q.vel < 14)) && Math.random() < dt * 40) roost(q, 2);
+  if ((s > 1.4 || (q.gasE > 0.7 && q.vel < 14)) && Math.random() < dt * 40 * p.pie) roost(q, 2);
 };

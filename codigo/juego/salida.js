@@ -68,14 +68,17 @@ export function start(m) {
     modo: sv.caja,
     guia: GUIA[sv.guia ?? 0],
     pow: MOD[sv.mod].pot,
-    muK: TH.liso ? MOD[sv.mod].as : MOD[sv.mod].ti,
+    muK: MOD[sv.mod].ti,
+    muA: MOD[sv.mod].as,
     der: MOD[sv.mod].der,
     ...(MOD[sv.mod].du !== 1 ? { duro: MOD[sv.mod].du } : {}),
     ...(EST.VEH
       ? {
           ...ESP(),
           pow: 1,
-          muK: ST.tema === 'lodo' || ST.tema === 'escarcha' ? MOTOS[sv.mm].ba : MOTOS[sv.mm].ti,
+          muK: MOTOS[sv.mm].ti,
+          muA: undefined,
+          muB: MOTOS[sv.mm].ba,
           duro: undefined,
         }
       : {}),

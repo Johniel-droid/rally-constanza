@@ -79,7 +79,7 @@ export function preparar(i) {
     S.fog.near = TH.fogD[0] * c.far;
   }
   pintarMini();
-  huellaM.uniforms.c.value.copy(TH.liso ? col(0x0c0c0d) : col(TH.road[3])).multiplyScalar(TH.night ? 0.12 : 0.38);
+  huellaM.uniforms.c.value.copy(col(TH.liso ? 0x0c0c0d : TH.road[3])).multiplyScalar(TH.night ? 0.12 : 0.38);
   if (!EST.FX) huellaM.uniforms.c.value.convertLinearToSRGB();
   borrarHuella();
   EST.oro = cronometrar();

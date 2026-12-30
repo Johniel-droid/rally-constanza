@@ -1,3 +1,4 @@
+import { pisoEn } from '../pistas/piso.js';
 import * as T from 'three';
 import { CGY } from '../fisica/base.js';
 import { EST } from '../nucleo/estado.js';
@@ -136,7 +137,7 @@ export const pt = (b, x, y, z) =>
     .applyQuaternion(b.rQ || b.Q)
     .add(b.rP || b.P);
 export const puff = (b, n, k = 1) => {
-  const h = tone(TH.dust, 1);
+  const h = tone(pisoEn(b.s, b.d).dust, 1);
   while (n-- > 0) {
     const e = Math.random() < 0.5 ? (b.moto ? 0.05 : 0.76) : b.moto ? -0.05 : -0.76,
       p = pt(b, e, 0.1, b.moto ? -0.85 : -1.45);
@@ -155,8 +156,10 @@ export const puff = (b, n, k = 1) => {
   }
 };
 export const roost = (b, n) => {
-  if (TH.liso) return;
-  const h = [tone(TH.road[0], 0.8), tone(TH.road[2], 0.8)];
+  const q = pisoEn(b.s, b.d);
+  if (!q.pie) return;
+  const h = [tone(q.road[0], 0.8), tone(q.road[2], 0.8)];
+  if (q.pie > 1 && Math.random() < q.pie - 1) n++;
   while (n-- > 0) {
     const s = 3 + Math.random() * 5,
       p = pt(b, Math.random() < 0.5 ? (b.moto ? 0.05 : 0.76) : b.moto ? -0.05 : -0.76, 0.1, b.moto ? -0.85 : -1.5);

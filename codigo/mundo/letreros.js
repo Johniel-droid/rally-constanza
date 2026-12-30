@@ -4,7 +4,8 @@ import * as T from 'three';
 import { band, inst } from './bandas.js';
 import { EST } from '../nucleo/estado.js';
 import { abs, min } from '../nucleo/mate.js';
-import { K, hole, place, riel, surf } from '../pistas/pista.js';
+import { K, TH, hole, place, riel, rios, surf } from '../pistas/pista.js';
+import { dato } from '../pistas/piso.js';
 import { col } from '../render/escena.js';
 import { box, merge, std, tex } from '../render/geometria.js';
 import { M } from '../render/materiales.js';
@@ -55,8 +56,8 @@ export const rayas = () => {
   const am = col(0xe0a92a),
     bl = col(0xd9d9d2),
     ri = col(0xc2c8ca),
-    seco = (i) => !(hole[i] > 0.05),
-    hay = (e) => (i) => !!(riel[i] & (e > 0 ? 1 : 2)),
+    seco = (i) => !(hole[i] > 0.05) && dato('asf', i) > 0.85,
+    hay = (e) => (i) => !!TH.riel && !!(riel[i] & (e > 0 ? 1 : 2)) && !rios.some((q) => abs(q.s - i) < 15),
     // [distancia al centro, medio ancho, dónde va, color, altura, alto]
     PINTURA = [
       [0, 0.07, (i) => seco(i) && (abs(K[i]) > 0.012 || i % 9 < 4), am, 0.035, 0],

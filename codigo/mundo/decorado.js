@@ -249,7 +249,6 @@ export const campo = (r, used, libre) => {
   const ps = [],
     V = [],
     mu = [],
-    si = [],
     ch = [],
     tema = ST.tema;
   for (const e of [-1, 1]) {
@@ -271,10 +270,11 @@ export const campo = (r, used, libre) => {
       if (an) for (const h of [0.35, 0.68, 1]) V.push(an.x, an.y + h, an.z, w.x, y + h, w.z);
       an = { x: w.x, y, z: w.z };
     }
-    if (tema !== 'arena')
+    // muros de piedra seca: solo en los valles de altura, y a trechos
+    if (ST.reg === 'constanza' || ST.reg === 'vallenuevo')
       for (let s = 140; s < EST.FIN - 60; s += 1) {
         if (
-          vn(s * 0.012 + e * 3, (ST.seed % 23) + 0.5) < 0.66 ||
+          vn(s * 0.012 + e * 3, (ST.seed % 23) + 0.5) < 0.72 ||
           enPueblo(s, 3) ||
           at(hole, s) > 0 ||
           riel[s] & (e > 0 ? 1 : 2)
@@ -287,31 +287,14 @@ export const campo = (r, used, libre) => {
         for (let k = 0; k < 2; k++)
           mu.push({
             x: w.x + (r() - 0.5) * 0.2,
-            y: y + 0.12 + k * 0.36,
+            y: y + 0.1 + k * 0.3,
             z: w.z + (r() - 0.5) * 0.2,
-            k: 0.36 + r() * 0.12,
+            k: 0.27 + r() * 0.11,
             ry: r() * 6,
             rx: r() * 3,
             c: mix(0x77756e, 0x9a958a, r()),
           });
         if (s % 2 === 0) obstacles.push({ x: w.x, z: w.z, s, y, alto: 0.75, rr: 0.42, k: 'riel' });
-      }
-    if (tema === 'tierra' || tema === 'lodo')
-      for (let s = 120; s < EST.FIN; s += 1.15) {
-        if (bosque(s, e) > 0.12 || enPueblo(s, 6) || si.length > (coarse ? 900 : 2600)) continue;
-        for (let d = 9; d < 21; d += 1.7) {
-          const w = place(s, e * d),
-            g = near(w.x, w.z);
-          if (abs(abs(g.d) - d) > 1 || !libre(w.x, w.z, 0.3)) continue;
-          si.push({
-            x: w.x,
-            y: Y(w.x, w.z) + 0.08,
-            z: w.z,
-            k: 0.3 + r() * 0.1,
-            ry: r() * 6,
-            c: mix(0x6f9a5a, 0x9dc07a, r()),
-          });
-        }
       }
   }
   inst(
@@ -328,7 +311,6 @@ export const campo = (r, used, libre) => {
     EST.W.add(new T.LineSegments(g, new T.LineBasicMaterial({ color: 0x4a4a46, transparent: true, opacity: 0.6 })));
   }
   inst(rockG[0], M.world, mu, true, true, 160);
-  inst(merge([{ g: new T.IcosahedronGeometry(1, 0).scale(1, 0.62, 1), c: 0xffffff }]), M.world, si, false, true, 110);
   if (tema === 'lodo' || tema === 'tierra') {
     for (let s = 130; s < EST.FIN - 40; s += 3) {
       if (

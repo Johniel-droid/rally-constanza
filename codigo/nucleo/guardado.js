@@ -9,7 +9,7 @@ import { EST } from './estado.js';
 const KEY = 'rally-constanza-2';
 const VIEJA = 'rally-constanza-1';
 export const RESPALDO = KEY + '-respaldo';
-export const VERSION = 3;
+export const VERSION = 4;
 
 const num = (v) => typeof v === 'number' && isFinite(v);
 const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -85,6 +85,7 @@ const CAMPOS = {
   md: [entero(0, DISM.length - 1), 0],
   cas: [entero(-1, CASC.length - 1), -1],
   t: [records, {}],
+  ant: [records],
   modo: [texto(/^[a-z]{2,8}$/)],
   cam: [entero(0, 3)],
   guia: [entero(0, 2)],
@@ -145,6 +146,16 @@ const MIG = {
   },
   /* 2 → 3: aparece el número de versión; los datos no cambian */
   2: () => {},
+  /* 3 → 4: cambian los pisos y los circuitos, así que los tiempos de antes no son comparables. No se borran:
+     pasan a `ant`, sin la grabación, y los tramos empiezan con el marcador en cero */
+  3: (d) => {
+    const v = Object.keys(d.t).filter((k) => /^(r3-|mx1-)/.test(k));
+    if (v.length) d.ant = d.ant || {};
+    for (const k of v) {
+      d.ant[k] = { t: d.t[k].t, rec: null, spl: d.t[k].spl };
+      delete d.t[k];
+    }
+  },
 };
 export const migrar = (d) => {
   let v = d.v || (d.fab === 2 ? 2 : 1);

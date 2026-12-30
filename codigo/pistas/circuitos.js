@@ -1,78 +1,122 @@
 import { PI, abs, atan2, clamp, cos, hypot, lerp, max, min, rng, sin, ss, barajar } from '../nucleo/mate.js';
 
 /* ───────── CIRCUITOS DE MOTOCROSS: trazados cerrados, inventados para el juego. Recta de salida, dos vueltas y meta ───────── */
+/* cada punto: x, z y radio de la curva. Radios de 10 a 15 m son curvas de apoyo con peralte; de 24 en adelante, curvas
+   rápidas que se toman a fondo. `bolsa` es la firma del circuito: qué saltos trae y en qué proporción.
+   `cerros`: lomas del terreno [x, z, altura, radio] que el trazado sube y baja. */
 const CIRC = [
-  [
-    [0, 0],
-    [0, 150],
-    [34, 150],
-    [34, 40, 12],
-    [68, 40, 12],
-    [68, 165],
-    [130, 165],
-    [130, 102],
-    [98, 102],
-    [98, 22],
-    [132, 22],
-    [132, -42],
-  ],
-  [
-    [0, 0, 16],
-    [0, 190, 18],
-    [52, 236, 18],
-    [104, 190, 18],
-    [74, 128, 20],
-    [46, 62, 18],
-    [98, 28, 18],
-    [142, 92, 20],
-    [152, 200, 18],
-    [204, 200, 18],
-    [196, 60, 20],
-    [166, -34, 18],
-  ],
-  [
-    [0, 0],
-    [0, 122],
-    [36, 122],
-    [36, 72],
-    [72, 72],
-    [72, 134],
-    [108, 134],
-    [108, 62],
-    [144, 62],
-    [144, 152],
-    [180, 152],
-    [180, 12],
-    [132, -38],
-  ],
-  [
-    [0, 0],
-    [0, 168],
-    [72, 168],
-    [72, 112],
-    [36, 112],
-    [36, 44],
-    [102, 44],
-    [102, 172],
-    [140, 172],
-    [140, 96],
-    [176, 96],
-    [176, -26],
-  ],
-  [
-    [0, 0],
-    [0, 142, 14],
-    [44, 178, 14],
-    [86, 142, 14],
-    [52, 94, 14],
-    [38, 44, 13],
-    [92, 60, 14],
-    [126, 112, 14],
-    [126, 192],
-    [166, 192],
-    [166, 48],
-    [122, -34],
-  ],
+  {
+    // El Rodeo: corto, apretado y lleno de saltos, como un estadio
+    P: [
+      [0, 0, 14],
+      [0, 178, 17],
+      [38, 178, 17],
+      [38, 42, 12],
+      [74, 42, 12],
+      [74, 206, 30],
+      [146, 206, 30],
+      [146, 106, 13],
+      [110, 100, 12],
+      [108, 14, 15],
+      [146, 4, 17],
+      [134, -62, 28],
+    ],
+    bolsa: ['doble', 'triple', 'mesa', 'dubis', 'doble', 'salto', 'ritmo'],
+    cerros: [
+      [110, 140, 5, 42],
+      [20, 80, 3, 40],
+    ],
+  },
+  {
+    // La Cantera: rectas largas, curvas de cuarta y mesetas altas
+    P: [
+      [0, 0, 30],
+      [0, 205, 40],
+      [88, 254, 36],
+      [124, 172, 30],
+      [72, 98, 26],
+      [112, 34, 28],
+      [178, 86, 34],
+      [184, 222, 30],
+      [252, 222, 32],
+      [248, 34, 42],
+      [176, -62, 40],
+    ],
+    bolsa: ['meseta', 'salto', 'cumbre', 'doble', 'meseta', 'caida', 'triple'],
+    cerros: [
+      [90, 230, 11, 58],
+      [220, 130, 9, 60],
+      [100, 40, -5, 44],
+    ],
+  },
+  {
+    // Bajo Yaque: barro, horquillas encadenadas y lomos junto al río
+    P: [
+      [0, 0, 16],
+      [0, 146, 20],
+      [42, 146, 20],
+      [42, 54, 11],
+      [78, 54, 11],
+      [78, 170, 22],
+      [126, 170, 22],
+      [126, 66, 13],
+      [160, 66, 13],
+      [160, 182, 20],
+      [204, 182, 20],
+      [204, 4, 34],
+      [130, -50, 30],
+    ],
+    bolsa: ['camello', 'dubis', 'salto', 'camello', 'ritmo', 'doble'],
+    cerros: [
+      [102, 110, 3.5, 40],
+      [180, 80, 5, 46],
+    ],
+  },
+  {
+    // Cerro Gordo: se sube a la loma y se baja, con saltos de cumbre
+    P: [
+      [0, 0, 20],
+      [0, 178, 36],
+      [80, 184, 32],
+      [86, 112, 14],
+      [46, 102, 12],
+      [44, 38, 20],
+      [114, 46, 22],
+      [112, 184, 21],
+      [158, 188, 21],
+      [160, 102, 26],
+      [210, 82, 26],
+      [200, -44, 38],
+    ],
+    bolsa: ['cumbre', 'mesa', 'caida', 'doble', 'camello', 'salto'],
+    cerros: [
+      [96, 160, 19, 74],
+      [30, 60, 5, 40],
+      [190, 20, 6, 50],
+    ],
+  },
+  {
+    // La Nevera: curvas enlazadas y rápidas, de noche y con hielo
+    P: [
+      [0, 0, 28],
+      [0, 150, 32],
+      [64, 194, 30],
+      [108, 140, 26],
+      [62, 86, 24],
+      [58, 34, 18],
+      [114, 44, 28],
+      [142, 120, 28],
+      [136, 210, 22],
+      [186, 214, 22],
+      [194, 40, 38],
+      [132, -54, 34],
+    ],
+    bolsa: ['dubis', 'triple', 'camello', 'doble', 'mesa', 'dubis'],
+    cerros: [
+      [66, 130, 7, 46],
+      [170, 130, 9, 60],
+    ],
+  },
 ];
 const LMX = {
   mesa: 36,
@@ -81,6 +125,10 @@ const LMX = {
   triple: 47,
   dubis: 42,
   ritmo: 54,
+  meseta: 50,
+  cumbre: 54,
+  caida: 52,
+  camello: 40,
 };
 const LABX = {
   mesa: [10],
@@ -89,10 +137,19 @@ const LABX = {
   triple: [10],
   ritmo: [],
   dubis: [],
+  meseta: [13],
+  cumbre: [9, 26],
+  caida: [18],
+  camello: [],
 };
 const perfilMX = (f, u) => {
   const c = (a, b, h) => (u <= a || u > b ? 0 : h * ((u - a) / (b - a)) * Math.sqrt((u - a) / (b - a))),
     m = (a, b, d, e, h) => h * ss(a, b, u) * (1 - ss(d, e, u));
+  // recepción: baja siempre en rampa larga, para caer en bajada
+  if (f === 'meseta') return u <= 13 ? c(0, 13, 2.6) : 2.6 * (1 - ss(24, 48, u));
+  if (f === 'cumbre') return u <= 9 ? c(0, 9, 1.35) : max(1.35 * (1 - ss(9, 15, u)), m(12, 24, 33, 53, 2.2));
+  if (f === 'caida') return 1.9 * ss(0, 13, u) * (1 - ss(18, 50, u));
+  if (f === 'camello') return u > 1 && u < 39 ? 0.5 * (1 - cos(((u - 1) / 19) * 2 * PI)) : 0;
   return f === 'mesa'
     ? u <= 10
       ? c(0, 10, 1.9)
@@ -121,7 +178,9 @@ const perfilMX = (f, u) => {
 };
 export const SMX = 112;
 export function trazarMX(st) {
-  const P = CIRC[st.mx - 1].map((p) => [p[0] * (st.esp ? -1 : 1), p[1], p[2] || 11]),
+  const Q0 = CIRC[st.mx - 1];
+  st.cerros = Q0.cerros.map(([x, z, h, q]) => [x * (st.esp ? -1 : 1), z, h, q]);
+  const P = Q0.P.map((p) => [p[0] * (st.esp ? -1 : 1), p[1], p[2]]),
     n = P.length,
     A = [],
     C = [];
@@ -206,13 +265,13 @@ export function trazarMX(st) {
     ult = '';
   for (const [s0, l] of R0) {
     let u = s0 + (s0 < 1 ? 26 : 9);
-    const fin = s0 + l - 15;
+    const fin = s0 + l - 12;
     while (u < fin - 26) {
       if (u > fv - 62 && u < fv + 30) {
         u = fv + 30;
         continue;
       }
-      if (!bag.length) bag = barajar(['mesa', 'doble', 'ritmo', 'triple', 'dubis', 'mesa', 'salto', 'doble'], r);
+      if (!bag.length) bag = barajar([...Q0.bolsa], r);
       let k = bag.findIndex(
         (f) => LMX[f] <= fin - u && f !== ult && !(u < fv - 20 && u + LMX[f] > fv - 20 && u < fv + 30),
       );

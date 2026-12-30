@@ -1,3 +1,4 @@
+import { pisoEn } from '../pistas/piso.js';
 import * as T from 'three';
 import { sfx } from '../audio/mezcla.js';
 import { EST } from '../nucleo/estado.js';
@@ -171,7 +172,7 @@ export const moverParabrisas = (m, c, dt, ver) => {
       }
       q.sec = 0.5;
     } else q.sec = max(0, q.sec - dt * 0.2);
-    if (!llu && !TH.liso && v > 6) {
+    if (!llu && !pisoEn(EST.b.s, EST.b.d).asf && v > 6) {
       q.pol += dt * v * (nie ? 0.0006 : 0.0013);
       if (q.pol > 0.012) {
         const g = q.lg,

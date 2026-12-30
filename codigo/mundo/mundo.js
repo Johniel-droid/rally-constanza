@@ -1,6 +1,8 @@
+import { agua, alrededor, comarca } from './comarca.js';
 import { soltar } from '../render/recursos.js';
 import * as T from 'three';
 import { O, band, far, inst } from './bandas.js';
+import { arcen, mezcla } from '../pistas/piso.js';
 import { AGI, campo, caserios, horq, orillas, senales } from './decorado.js';
 import { CART, letrero, malla, rayas } from './letreros.js';
 import { lugares } from './lugares.js';
@@ -48,12 +50,13 @@ import {
   pads,
   place,
   riel,
+  rios,
   surf,
   terr,
 } from '../pistas/pista.js';
 import { R, S, cc, col, hemi, lamp, mix, sun } from '../render/escena.js';
 import { box, cyl, jig, merge, pegar, std, tex } from '../render/geometria.js';
-import { M, asfM, landM, roadM } from '../render/materiales.js';
+import { M, cieloC, landM, roadM } from '../render/materiales.js';
 
 /* normales suaves de una malla de n filas por q columnas */
 const normales = (P, O2, n, q, sg) => {
@@ -112,7 +115,17 @@ function mundo1() {
   EST.montones = [];
   const r = rng(ST.seed + 99),
     th = TH,
-    rc = th.road.map(col),
+    // colores del camino metro a metro: los del piso, con algo del suelo de la región
+    RCo = [0, 1, 2, 3].map((k) => {
+      const t = col(th.road[k]),
+        c = (p) => (p.asf || p.n === 'grava' || p.n === 'escarcha' ? col(p.road[k]) : col(p.road[k]).lerp(t, 0.25));
+      return ['r', 'g', 'b'].map((q) => mezcla((p) => c(p)[q]));
+    }),
+    TX = [0, 1, 2].map((k) => mezcla((p) => p.tex[k], 3)),
+    HU = mezcla((p) => p.hum, 7),
+    HO = mezcla((p) => p.hue, 6),
+    AS = mezcla((p) => p.asf, 3),
+    rc = [0, 1, 2, 3].map(() => new T.Color()),
     gc = th.g.map(col),
     bk = col(th.bank);
   R.toneMappingExposure = th.exp;
@@ -144,8 +157,14 @@ function mundo1() {
       NO = new Float32Array(EST.N * Q * 3),
       j5 = D.indexOf(-5),
       j6 = D.indexOf(5);
+    const TZ = new Float32Array(EST.N * Q * 4),
+      arc = arcen(),
+      bkA = col(arc.road[0]).lerp(bk, 0.45);
+    cieloC.value.copy(col(th.sky[2])).multiplyScalar(th.night ? 0.8 : 0.62);
     for (let i = 0; i < EST.N; i++)
       for (let j = 0; j < Q; j++) {
+        if (!j) for (let k = 0; k < 4; k++) rc[k].setRGB(RCo[k][0][i], RCo[k][1][i], RCo[k][2][i]);
+        const li = AS[i];
         let tapa = 0;
         let d = D[j],
           a = abs(d);
@@ -170,9 +189,10 @@ function mundo1() {
         y +=
           a < 5.2
             ? chop(i, d) * 0.75 +
-              (th.liso
-                ? 0
-                : (vn(w.x * 0.9, w.z * 0.9) - 0.5) * 0.035 - rut * 0.03 + 0.035 * exp(-(((a - 3.5) / 0.4) ** 2)))
+              (1 - li) *
+                ((vn(w.x * 0.9, w.z * 0.9) - 0.5) * 0.035 -
+                  rut * HO[i] +
+                  (0.02 + HO[i] * 0.7) * exp(-(((a - 3.5) / 0.4) ** 2)))
             : a < 16
               ? (vn(w.x * 0.6, w.z * 0.6) - 0.5) * 0.3
               : 0;
@@ -184,9 +204,16 @@ function mundo1() {
           .lerp(rc[1], ss(0.48, 0.72, m) * 0.6)
           .lerp(rc[2], ss(0.46, 0.28, m) * 0.55)
           .multiplyScalar(0.95 + 0.1 * m2);
-        if (!th.liso) cc.lerp(rc[3], rut * 0.3);
-        const e = ss(th.liso ? 3.75 : 3.7, th.liso ? 4.05 : 4.7, a + borde * (th.liso ? 0.25 : 1));
-        cc.lerp(bk, e * (0.7 + 0.3 * m2));
+        cc.lerp(rc[3], rut * 0.3 * (1 - li));
+        const e = ss(3.7 + 0.05 * li, 4.7 - 0.65 * li, a + borde * (1 - 0.75 * li));
+        cc.lerp(bkA, e * (0.7 + 0.3 * m2)).lerp(bk, ss(4.8, 5.8, a) * 0.6);
+        {
+          const q = (i * Q + j) * 4;
+          TZ[q] = lerp(TX[0][i], arc.tex[0], e);
+          TZ[q + 1] = lerp(TX[1][i], arc.tex[1] + 0.12, e);
+          TZ[q + 2] = TX[2][i] * (1 - e);
+          TZ[q + 3] = HU[i] * (1 - 0.6 * e) * (0.75 + 0.25 * rut);
+        }
         const l = lad[i] * (d > 0 ? 1 : -1),
           corte = ss(0.5, 1.3, l) * ss(5.1, 5.7, a) * (1 - ss(7.4, 8.6, a + (g0 - 0.5) * 1.6)),
           gr =
@@ -221,6 +248,7 @@ function mundo1() {
           c = [],
           n = [],
           u = [],
+          z = [],
           ix = [];
         for (const [A, B2] of lados) {
           const W2 = B2 - A + 1,
@@ -231,6 +259,7 @@ function mundo1() {
               p.push(P[k], P[k + 1], P[k + 2]);
               c.push(C[k], C[k + 1], C[k + 2]);
               n.push(NO[k], NO[k + 1], NO[k + 2]);
+              if (uv) for (let q = 0; q < 4; q++) z.push(TZ[(i * Q + j) * 4 + q]);
               uv ? u.push(D[j] / 10 + 0.5, i / 10) : u.push(P[k] / 6, P[k + 2] / 6);
               if (i > c0 && j > A) {
                 const q = v0 + (i - c0) * W2 + j - A;
@@ -240,10 +269,12 @@ function mundo1() {
               }
             }
         }
-        band(malla(p, c, u, ix, m, n), 0, 0);
+        const o = malla(p, c, u, ix, m, n);
+        if (uv) o.geometry.setAttribute('mz', new T.Float32BufferAttribute(z, 4));
+        band(o, 0, 0);
       }
     };
-    tira([[j5, j6]], th.liso ? asfM : roadM, true);
+    tira([[j5, j6]], roadM, true);
     tira(
       [
         [0, j5],
@@ -416,7 +447,8 @@ function mundo1() {
         Q = 110,
         V = 4,
         A = col(th.hill),
-        F = col(th.sky[2]).lerp(col(th.fog), 0.5);
+        F = col(th.sky[2]).lerp(col(th.fog), 0.5),
+        MAR = col([0x5f9fb4, 0x3f8aa6, 0x2f7f9c][L]);
       for (let i = 0; i <= Q; i++)
         for (let j = 0; j <= V; j++) {
           const a = ((i % Q) / Q) * 2 * PI,
@@ -424,11 +456,17 @@ function mundo1() {
             n = fbm(cos(a) * 3.2 + L * 9 + 20, sin(a) * 3.2 + 20),
             n2 = hsh(i % Q, j + L * 9),
             R2 = rr + (1 - k) * -rr * 0.16 + (n2 - 0.5) * 50,
-            y = -40 + (hh * (0.35 + 1.25 * n) + 40) * k ** 0.8 * (j === V ? 1 : 0.95) + (n2 - 0.5) * hh * 0.1;
+            mar = th.mar ? ss(0.2, 0.5, cos(a - 0.6)) : 0, // hacia ese lado se abre el mar
+            alt = hh * (th.mont || 1) * (1 - mar),
+            y =
+              -40 +
+              (alt * (0.35 + 1.25 * n) + 40 - mar * (14 - L * 4)) * k ** 0.8 * (j === V ? 1 : 0.95) +
+              (n2 - 0.5) * alt * 0.1;
           p.push(cos(a + (n2 - 0.5) * 0.03) * R2, y, sin(a + (n2 - 0.5) * 0.03) * R2);
           cc.copy(A)
             .multiplyScalar(0.8 + 0.45 * n2)
             .lerp(F, clamp(hz + (1 - k) * 0.22, 0, 1));
+          if (mar) cc.lerp(MAR, mar);
           c.push(cc.r, cc.g, cc.b);
           if (i && j) {
             const q = i * (V + 1) + j;
@@ -452,7 +490,10 @@ function mundo1() {
       for (const u of used) if ((u.x - x) ** 2 + (u.z - z) ** 2 < (u.r + q) ** 2) return false;
       return true;
     };
-  if (ST.real != null) caserios(r, used);
+  if (ST.real != null) {
+    caserios(r, used);
+    comarca(r, used, libre);
+  } else if (ST.mx) alrededor(r, used, libre);
   const zonas = ST.mx
     ? [START + 6, EST.FIN - 4]
     : EST.notes
@@ -636,7 +677,8 @@ function mundo1() {
   }
   {
     // árboles, matas, piedras, yerba
-    const list = {},
+    const arboles = ST.arboles || th.trees,
+      list = {},
       push = (k, v, o) => {
         const q = k + v;
         (list[q] = list[q] || { k, v, l: [] }).l.push(o);
@@ -664,7 +706,7 @@ function mundo1() {
       if (big && a < 14.5) continue;
       if (!libre(w.x, w.z, 1.5)) continue;
       used.push({ x: w.x, z: w.z, r: near1 ? 1 : 0.6 });
-      const k = th.trees[floor(r() * th.trees.length)],
+      const k = arboles[floor(r() * arboles.length)],
         y = terr(w.x, w.z, n),
         t = 0.82 + r() * 0.34;
       push(k, floor(r() * VAR), {
@@ -835,48 +877,39 @@ function mundo1() {
       band(malla(p, c, null, ix, M.plain), place(s, 0).z - 3, place(s, 0).z + 3);
     }
   }
-  if (lag > 0) {
-    const w = place(lag, 0),
-      wa = new T.Mesh(
-        new T.PlaneGeometry(46, 25, 14, 8),
-        new T.MeshStandardMaterial({
-          color: col(ST.tema === 'arena' ? 0x2f9c9a : th.night ? 0x24405c : 0x3f7f7c),
-          roughness: 0.12,
-          metalness: 0.1,
-          envMap: EST.env,
-          envMapIntensity: 1.1,
-          flatShading: true,
-          transparent: true,
-          opacity: 0.8,
-        }),
-      );
-    jig(wa.geometry, 0.05);
-    {
-      const m = wa.material;
-      m.onBeforeCompile = (s) => {
-        s.uniforms.ci = AGI;
-        s.vertexShader =
-          'uniform mat4 ci;varying vec3 vL;\n' +
-          s.vertexShader.replace(
-            '#include <begin_vertex>',
-            '#include <begin_vertex>\nvL=(ci*modelMatrix*vec4(position,1.)).xyz;',
-          );
-        s.fragmentShader =
-          'varying vec3 vL;\n' +
-          s.fragmentShader.replace(
-            'void main() {',
-            'void main(){if(abs(vL.x)<.86&&abs(vL.z)<2.02&&vL.y>-.6&&vL.y<1.)discard;',
-          );
-      };
-      m.customProgramCacheKey = () => 'agua';
-    }
-    wa.rotation.set(-PI / 2, 0, w.h, 'YXZ');
-    wa.position.set(w.x, at(base, lag) - 0.7, w.z);
-    wa.receiveShadow = true;
-    band(wa, w.z - 30, w.z + 30);
+  if (rios.length) {
+    const m = new T.MeshStandardMaterial({
+      color: col(ST.tema === 'arena' ? 0x2f9c9a : th.night ? 0x1c3450 : ST.tema === 'lodo' ? 0x3f5a42 : 0x2f625f),
+      roughness: 0.12,
+      metalness: 0.1,
+      envMap: EST.env,
+      envMapIntensity: 0.55,
+      flatShading: true,
+      transparent: true,
+      opacity: 0.68,
+      side: T.DoubleSide,
+    });
+    // el agua no se dibuja dentro de la cabina
+    m.onBeforeCompile = (s) => {
+      s.uniforms.ci = AGI;
+      s.vertexShader =
+        'uniform mat4 ci;varying vec3 vL;\n' +
+        s.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nvL=(ci*modelMatrix*vec4(position,1.)).xyz;',
+        );
+      s.fragmentShader =
+        'varying vec3 vL;\n' +
+        s.fragmentShader.replace(
+          'void main() {',
+          'void main(){if(abs(vL.x)<.86&&abs(vL.z)<2.02&&vL.y>-.6&&vL.y<1.)discard;',
+        );
+    };
+    m.customProgramCacheKey = () => 'agua';
+    agua(m);
   }
   if (ST.real != null) campo(r, used, libre);
-  if (th.liso) rayas();
+  rayas();
   senales();
   orillas(r);
   {

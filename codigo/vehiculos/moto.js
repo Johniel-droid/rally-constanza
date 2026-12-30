@@ -1,3 +1,4 @@
+import { pisoEn } from '../pistas/piso.js';
 import * as T from 'three';
 import { sfx } from '../audio/mezcla.js';
 import { CGY } from '../fisica/base.js';
@@ -145,7 +146,7 @@ export const moverVisor = (m, c, dt, ver) => {
         n--;
       }
     }
-    if (!llu && !TH.liso && v > 6) motaVisor(q, dt * v * (nie ? 0.0005 : 0.001), r);
+    if (!llu && !pisoEn(EST.b.s, EST.b.d).asf && v > 6) motaVisor(q, dt * v * (nie ? 0.0005 : 0.001), r);
     if (llu && v > 8 && r() < dt * 1.6) manchar(m, 2, '#4a2f20');
     q.reloj = (q.reloj || 0) + dt;
     if (llu && q.reloj > 7) {

@@ -267,6 +267,38 @@ export const asfT = (() => {
     0.013,
   );
 })();
+/* tierra fina: compacta y peinada por el paso de las ruedas, con ondas suaves; sirve para tierra, arena, barro y escarcha */
+export const finoT = (() => {
+  const n = 512,
+    A = ruidoT(n, 6, 11),
+    B = ruidoT(n, 36, 12),
+    C = ruidoT(n, 150, 13);
+  return textura(
+    n,
+    (x, y, k) => {
+      const w = sin((y * 26 + (A[k] - 0.5) * 3.2) * 2 * PI) * 0.5 + 0.5,
+        v = 206 + (A[k] - 0.5) * 34 + (B[k] - 0.5) * 34 + (C[k] - 0.5) * 30 + (w - 0.5) * 15;
+      return [v + 2, v, v - 3];
+    },
+    (g, n) => {
+      for (let i = 0; i < 90; i++) {
+        const x = rt() * n,
+          y = rt() * n,
+          l = 20 + rt() * 90;
+        vuelta(n, x, y, l, (a, b) => {
+          g.strokeStyle = rt() < 0.6 ? 'rgba(70,50,38,.1)' : 'rgba(255,248,236,.12)';
+          g.lineWidth = 1 + rt() * 4;
+          g.beginPath();
+          g.moveTo(a, b - l / 2);
+          g.quadraticCurveTo(a + (rt() - 0.5) * 8, b, a + (rt() - 0.5) * 8, b + l / 2);
+          g.stroke();
+        });
+      }
+      for (let i = 0; i < 260; i++) piedra(g, n, rt() * n, rt() * n, 0.6 + rt() ** 3 * 1.9, '#d9cfc2');
+    },
+    0.02,
+  );
+})();
 const sueloT = (() => {
   const n = 512,
     A = ruidoT(n, 8, 8),
@@ -298,16 +330,51 @@ const sueloT = (() => {
   );
 })();
 export const roadM = std({ ...gravaT, side: T.FrontSide, roughness: 0.93, flatShading: false });
-export const asfM = std({ ...asfT, side: T.FrontSide, roughness: 0.82, flatShading: false });
+/* el camino lleva en cada vértice qué piso tiene (mz: tierra fina, grava, asfalto, humedad) y la mezcla sale irregular,
+   como donde el asfalto se acaba de verdad */
+export const cieloC = { value: new T.Color() };
 export const landM = new T.MeshLambertMaterial({ map: sueloT.map, vertexColors: true });
-for (const m of [roadM, asfM]) {
+for (const m of [roadM]) {
   m.normalScale.set(0.9, 0.9);
   m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <normal_fragment_begin>',
-      'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;',
-    );
+    Object.assign(s.uniforms, {
+      mA: { value: asfT.map },
+      nA: { value: asfT.normalMap },
+      mF: { value: finoT.map },
+      nF: { value: finoT.normalMap },
+      cielo: cieloC,
+    });
+    s.vertexShader =
+      'attribute vec4 mz;varying vec4 vMz;\n' +
+      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMz=mz;');
+    s.fragmentShader =
+      'varying vec4 vMz;uniform sampler2D mA,nA,mF,nF;uniform vec3 cielo;vec3 pz;float moj;\n' +
+      s.fragmentShader
+        .replace(
+          '#include <normal_fragment_begin>',
+          'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;',
+        )
+        .replace(
+          '#include <map_fragment>',
+          `vec4 tG=texture2D(map,vUv),tA=texture2D(mA,vUv),tF=texture2D(mF,vUv*2.);
+pz=max(vMz.xyz,0.)*(vec3(tF.g,tG.g,tA.g)*.9+.1);pz*=pz;pz*=pz;pz/=max(dot(pz,vec3(1.)),1e-5);
+vec4 texelColor=mapTexelToLinear(tF*pz.x+tG*pz.y+tA*pz.z);
+float ch=texture2D(mF,vUv*.23+.37).g;moj=clamp(vMz.w,0.,1.);moj*=mix(smoothstep(.85,.75,ch),1.,moj*moj*.85);
+texelColor.rgb*=1.-.3*moj;diffuseColor*=texelColor;`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#ifdef USE_NORMALMAP
+vec3 mapN=(texture2D(normalMap,vUv).xyz*pz.y+texture2D(nA,vUv).xyz*pz.z+texture2D(nF,vUv*2.).xyz*pz.x)*2.-1.;
+mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);
+#endif`,
+        )
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.93-.1*pz.z,.16,moj);')
+        .replace(
+          'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+          'float fz=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight=mix(outgoingLight,cielo,clamp(moj*(.1+fz*.85),0.,.75));\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+        );
   };
   m.customProgramCacheKey = () => 'suelo';
 }
-comun([M, roadM, asfM, landM]);
+comun([M, roadM, landM, gravaT, asfT, finoT]);

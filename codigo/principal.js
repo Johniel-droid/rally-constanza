@@ -1,3 +1,4 @@
+import { agarre, pisoEn, sectores } from './pistas/piso.js';
 import { separar } from './vehiculos/fusion.js';
 import { censo } from './render/recursos.js';
 import { B, Motor, mezclar, montarAudio, sfx } from './audio/mezcla.js';
@@ -44,14 +45,17 @@ import {
   cargarTrazo,
   chA,
   cre,
+  ground,
   lad,
   lag,
+  llanos,
   obstacles,
   per,
+  rios,
 } from './pistas/pista.js';
-import { cal, calidad } from './render/calidad.js';
+import { cal, calidad, ver } from './render/calidad.js';
 import { R, S, cam, sun } from './render/escena.js';
-import { M, asfM, landM, roadM } from './render/materiales.js';
+import { M, landM, roadM } from './render/materiales.js';
 import { apagarFX, dust, nF } from './render/particulas.js';
 import { dibujar } from './render/postproceso.js';
 import { manchar } from './vehiculos/parabrisas.js';
@@ -74,6 +78,7 @@ window.rally = {
   paso1: (q, i) => step(q, i),
   nuevo: (s, d, o) => fresh(s, d, o),
   calidad,
+  ver,
   censo,
   set semilla(v) {
     EST.semilla = v;
@@ -97,7 +102,6 @@ window.rally = {
   M,
   landM,
   roadM,
-  asfM,
   BM,
   get cal() {
     return cal;
@@ -226,8 +230,25 @@ window.rally = {
     return [n | 0, c];
   },
   bot,
+  pasos: () => ({ anc: [...anc], rios: rios.map((q) => ({ ...q })), llanos }),
+  /* pone el carro o la moto en un punto, a cierta velocidad y rumbo */
+  lanzar: (s, d, v, giro = 0) => {
+    const q = fresh(s, d, EST.VEH ? { moto: 1, mm: EST.b.mm, guia: EST.b.guia } : {});
+    q.V.set(sin(q.h + giro) * v, 0, cos(q.h + giro) * v);
+    if (EST.VEH) {
+      q.hd = q.h + giro;
+      q.vv = v;
+    }
+    q.m.g = max(1, marchaPara(v));
+    return q;
+  },
+  sectores: () => sectores.map((q) => [q.s, q.p.n]),
+  agarre: (s, d) => ({ ...agarre(s, d, {}) }),
+  pisoEn: (s, d) => pisoEn(s, d).n,
+  terreno: (x, z, i) => ground(x, z, i),
+  /* banco de pruebas en llano: tm es el nombre de un piso */
   banco: (tm) => {
-    cargarTrazo({ seed: -1, tema: tm, name: '', id: '' });
+    cargarTrazo({ seed: -1, tema: 'tierra', pisos: [[0, tm]], name: '', id: '' });
     chA.fill(0);
     const o = {},
       nu = () => {

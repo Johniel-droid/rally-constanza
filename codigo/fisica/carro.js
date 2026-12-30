@@ -36,8 +36,12 @@ import {
 } from './base.js';
 import { entreMoto, marchaM, stepMoto } from './moto.js';
 import { EST } from '../nucleo/estado.js';
-import { PI, abs, atan2, clamp, cos, exp, floor, hypot, lerp, max, min, rr, sin, ss, sq } from '../nucleo/mate.js';
-import { H, K, ST, TH, at, hole, near, obstacles, riel, terr } from '../pistas/pista.js';
+import { PI, abs, atan2, clamp, cos, exp, floor, hypot, lerp, max, min, rr, sin, ss, sq, vn } from '../nucleo/mate.js';
+import { H, K, ST, at, hole, near, obstacles, riel, terr } from '../pistas/pista.js';
+import { agarre, rinde } from '../pistas/piso.js';
+
+const PS = [{}, {}, {}, {}]; // el piso bajo cada rueda
+const PM = {}; // y el promedio de las cuatro
 
 export function cambiar_(c, dg) {
   if (c.moto) return marchaM(c, dg);
@@ -154,9 +158,9 @@ export function step(c, inp) {
       g = suelo(c.P.x + r.x, c.P.z + r.z, gi);
     gy[i] = g.y;
     gd[i] = g.d;
-    if (i === 0) {
-    }
+    agarre(g.s, g.d, PS[i]);
   }
+  for (const k in PS[0]) PM[k] = (PS[0][k] + PS[1][k] + PS[2][k] + PS[3][k]) / 4;
   const hx = sin(c.h),
     hz = cos(c.h),
     sf = clamp((gy[0] + gy[1] - gy[2] - gy[3]) / 5, -0.9, 0.9),
@@ -195,14 +199,16 @@ export function step(c, inp) {
     obj = clamp(-c.st * dmx + clamp(be, -0.55, 0.55) * 0.62 * ss(4, 11, vl) + c.dn.dir * 0.5, -0.6, 0.6);
   c.giro += clamp(obj - c.giro, -7 * DT, 7 * DT);
   // ── ruedas motrices (4x4): el par del motor contra el agarre
-  const pk = (1.3 + 0.085 * sp) * TH.pk,
-    mu = TH.grip * (c.muK || 1),
+  const rin4 = rinde(c, PM),
+    pk = (1.3 + 0.085 * sp) * PM.pk,
+    mu = PM.lat * rin4, // agarre para doblar
+    mul = PM.lon * rin4, // y para acelerar y frenar
     curva = (q) => (q < 1 ? sin((q * PI) / 2) : 0.85 + 0.15 * exp(-(q - 1) * 0.9)),
     abp = fr * AUTO.freno * 1.55;
   const cargaR = (om) => {
     const s0 = om * RR - vl,
       q = hypot(s0, vt * 0.6) / pk,
-      F = q > 1e-4 ? (tot * mu * curva(q) * s0) / (q * pk) : 0;
+      F = q > 1e-4 ? (tot * mul * curva(q) * s0) / (q * pk) : 0;
     return F * RR + clamp(om * 40, -1, 1) * (abp + (inp.mano ? 500 : 0) + tot * 0.004);
   };
   if (inp.quieto) {
@@ -250,10 +256,10 @@ export function step(c, inp) {
       sx = om * RR - (om === 0 ? a : lerp(a, am, 0.85)),
       sy = -l,
       q = hypot(sx, sy * (1 - w * 0.75)) / pk,
-      g = mu * (abs(gd[i]) > 4.5 ? 0.74 : 1) * (del ? 1.04 : 1) * (c.llanta && c.llanta[i] ? 0.45 : 1),
+      g = PS[i].lat * rinde(c, PS[i]) * (del ? 1.04 : 1) * (c.llanta && c.llanta[i] ? 0.45 : 1),
       F = q > 1e-4 ? (n * g * curva(q)) / (q * pk) : 0;
     vE.copy(vA)
-      .multiplyScalar(F * sx)
+      .multiplyScalar((F * sx * PS[i].lon) / PS[i].lat)
       .addScaledVector(vB, F * sy * (1 - w))
       .addScaledVector(vN, n);
     if (inp.quieto) vE.set(0, n, 0);
@@ -289,11 +295,10 @@ export function step(c, inp) {
     }
     const L = guiar(c, L0, sp, 9.81 * mu, inp) + c.dn.dir * 1.2,
       B = -clamp(atan2(vt, vl), -1.4, 1.4),
-      yb = abs(c.d) > 4.6 && ST.seed !== -1 ? 0.8 : 1,
-      G9 = 9.81 * mu * yb * (c.llanta ? 0.65 : 1),
+      G9 = 9.81 * mu * (c.llanta ? 0.65 : 1),
       fre = fr > 0.3 && vl > 8 ? 1 : 0,
       bd = clamp(
-        L * TH.der * (c.der || 1) * ss(6, 17, sp) * (0.6 + 0.4 * gas + 0.35 * fre) +
+        L * PM.der * (c.der || 1) * ss(6, 17, sp) * (0.6 + 0.4 * gas + 0.35 * fre) +
           L * 0.74 * (c.der || 1) * mn * ss(3.5, 8, sp),
         -0.85 - 0.2 * mn,
         0.85 + 0.2 * mn,
@@ -302,7 +307,9 @@ export function step(c, inp) {
     const tope = (G9 * (1 + 0.1 * fre * (1 - gas) + 0.42 * mn * min(1, abs(B) * 1.7))) / max(sp, 4),
       Lc = L * (1.12 - 0.12 * min(1, abs(L))),
       de = (B - c.bd) * ((B - c.bd) * L < 0 ? 0.15 : 1), // al entrar en curva la trayectoria responde ya, sin esperar a que la trompa llegue
-      wd = clamp(Lc * min(sp / (7.2 - 3 * mn), tope * 1.03) + 2.3 * de, -tope * 1.08, tope * 1.08);
+      // en barro y arena la trompa busca sola la huella
+      men = PM.ser * (vn(c.s * 0.11, 5 + (c.lane || 0) * 3) - 0.5) * 2 * ss(5, 14, sp) * (0.55 + 0.45 * gas),
+      wd = clamp(Lc * min(sp / (7.2 - 3 * mn), tope * 1.03) + 2.3 * de + men, -tope * 1.08, tope * 1.08);
     c.wv = (c.wv || 0) + (wd - (c.wv || 0)) * (1 - exp(-DT * 15));
     vA.copy(c.V).addScaledVector(vN, -c.V.dot(vN)).normalize();
     vB.copy(vN).cross(vA);
@@ -324,7 +331,9 @@ export function step(c, inp) {
   }
   // resistencia del aire, yerba y agua
   const ag = at(hole, c.s) > 0.12 && suel ? 1 : 0;
-  FT.addScaledVector(c.V, -(1.15 * sp + (gas < 0.08 && suel ? 46 : 0) + dseg * 95 + ag * 420));
+  FT.addScaledVector(c.V, -(1.15 * sp + (gas < 0.08 && suel ? 46 : 0) + dseg * 40 + ag * 420));
+  if (suel && sp > 0.3) FT.addScaledVector(c.V, (-PM.rod * m * 9.81 * (suel / 4) * min(1, sp / 3)) / sp); // el suelo blando frena solo
+  c.piso = PM.lat;
   if (ag && !c.ag && sp > 5) c.ev = 'agua';
   c.ag = ag;
   // ayudas: estabilidad en el suelo, y que no quede dando vueltas en el aire
@@ -486,7 +495,7 @@ export function step(c, inp) {
   espejo(c);
   c.volc = up.y < 0.35 && sp < 4 ? c.volc + DT : 0;
   c.quieto = sp < 0.8 && !inp.quieto ? c.quieto + DT : 0;
-  if (abs(c.d) > 42 || c.P.y < gy[0] - 6) c.lejos = true;
+  if (abs(c.d) > 34 || c.P.y < gy[0] - 6) c.lejos = true;
 }
 /* carro contra carro */
 export function entre(a, o) {

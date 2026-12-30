@@ -1,3 +1,5 @@
+import { niebla } from '../render/niebla.js';
+import { dato, pisoEn } from '../pistas/piso.js';
 import { agrupar } from '../vehiculos/fusion.js';
 import * as T from 'three';
 import { sfx } from '../audio/mezcla.js';
@@ -76,20 +78,19 @@ export function tick(dt) {
   if (EST.state === 'run') {
     const g = at(hole, EST.b.s) > 0.3 && !EST.b.air;
     MUGRE.value = clamp(
-      MUGRE.value +
-        dt *
-          (g
-            ? -0.5
-            : EST.b.vel *
-              { lodo: 0.00095, tierra: 0.0006, arena: 0.00045, escarcha: 0.0003, asfalto: 0.00008 }[ST.tema] *
-              (1 + min(1, EST.b.slip * 0.2))),
+      MUGRE.value + dt * (g ? -0.5 : EST.b.vel * pisoEn(EST.b.s, EST.b.d).mug * (1 + min(1, EST.b.slip * 0.2))),
       0,
       1,
     );
     charco(EST.b, dt);
     derrape(EST.b, dt);
   } else if (EST.state === 'menu' || EST.state === 'count') MUGRE.value = 0;
-  MUGC.value.copy(col(TH.road[ST.tema === 'escarcha' ? 1 : 0])).multiplyScalar(TH.night ? 0.8 : 0.62);
+  {
+    // la mugre toma poco a poco el color de lo que se pisa
+    const p = pisoEn(EST.b.s, EST.b.d);
+    if (!p.asf)
+      MUGC.value.lerp(col(p.road[p.n === 'escarcha' ? 1 : 0]).multiplyScalar(TH.night ? 0.8 : 0.62), min(1, dt * 0.35));
+  }
   ESC.tick(dt);
   if (EST.state === 'replay') verRep(dt);
   if (EST.state === 'count') {
@@ -406,6 +407,7 @@ export function tick(dt) {
     const h = R.domElement.height / (2 * Math.tan((cam.fov * PI) / 360));
     for (const q of [dust, clod, fire, drop, conf]) q.up(dt, h);
   }
+  niebla(dt);
   EST.shake *= exp(-6 * dt);
   if (EST.state === 'menu' && EST.panel === 'camp') {
     placeCam(1);
@@ -521,8 +523,8 @@ export function tick(dt) {
           }
         }
       }
-      const vc = n.a ? sqrt(9.81 * TH.grip * 0.85 * n.r) : 99,
-        fd = max(0, EST.b.v * EST.b.v - vc * vc) / (2 * 8.5 * min(1.15, TH.grip)),
+      const vc = n.a ? sqrt(9.81 * dato('lat', n.s) * 0.85 * n.r) : 99,
+        fd = max(0, EST.b.v * EST.b.v - vc * vc) / (2 * 7.4 * min(1.35, dato('lon', EST.b.s))),
         pel = n.a && EST.b.v > vc * 1.12 ? (ds < fd + EST.b.v * 0.35 ? 2 : ds < fd * 1.7 + EST.b.v * 0.9 ? 1 : 0) : 0;
       if (pel !== EST.nP) {
         EST.nP = pel;

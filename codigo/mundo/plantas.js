@@ -9,38 +9,153 @@ import { M, wind } from '../render/materiales.js';
 /* ───────── MODELOS ───────── */
 export const VAR = 2;
 const shade = (a, b) => (y) => 0.78 + 0.5 * ss(a, b, y);
-const ARB = {
-  palm: (v) => {
-    const p = [],
-      h = 6.5 + v;
-    let a = [0, -1, 0];
-    for (let i = 1; i <= 6; i++) {
-      const u = i / 6,
-        b = [u * u * 1.6, h * u, u * 0.3];
-      p.push({ g: cyl(a, b, 0.21 - 0.012 * i, 0.18 - 0.012 * i, 6), c: i % 2 ? 0x8a6a48 : 0x7a5c3e });
-      a = b;
+/* palma, helecho y plátano: un tronco y una corona de hojas que suben y caen */
+const frondas = (v, o) => {
+  const p = [],
+    h = o.h,
+    [rt, t1, t2] = o.tr;
+  let a = [0, -0.6, 0];
+  for (let i = 1; i <= 6; i++) {
+    const u = i / 6,
+      b = [u * u * 0.25 * h, h * u, u * 0.05 * h];
+    p.push({ g: cyl(a, b, rt * (1 - 0.06 * i), rt * (0.86 - 0.06 * i), 6), c: i % 2 ? t1 : t2 });
+    a = b;
+  }
+  for (let i = 0; i < o.n; i++) {
+    const g = new T.BufferGeometry(),
+      q = (i / o.n) * 2 * PI + v,
+      L = o.L * (0.88 + 0.24 * hsh(i, v * 7)),
+      P = [],
+      pt = (t, w) => {
+        const x = t * L,
+          y = o.sube * sin(t * 2.2) - o.cae * t * t;
+        return [a[0] + cos(q) * x - sin(q) * w, a[1] + y - abs(w) * 0.35, a[2] + sin(q) * x + cos(q) * w];
+      };
+    for (let k = 0; k < 4; k++) {
+      const t0 = k / 4,
+        t1 = (k + 1) / 4,
+        w0 = 0.1 + o.an * sin(t0 * PI * 0.95),
+        w1 = k === 3 ? 0 : 0.1 + o.an * sin(t1 * PI * 0.95);
+      for (const e of [-1, 1])
+        P.push(...pt(t0, 0), ...pt(t1, 0), ...pt(t0, e * w0), ...pt(t1, 0), ...pt(t1, e * w1), ...pt(t0, e * w0));
     }
-    for (let i = 0; i < 10; i++) {
-      const g = new T.BufferGeometry(),
-        q = (i / 10) * 2 * PI + v,
-        L = 3.1,
-        P = [],
-        pt = (t, w) => {
-          const x = t * L,
-            y = 0.55 * sin(t * 2.2) - 1.5 * t * t;
-          return [a[0] + cos(q) * x - sin(q) * w, a[1] + y - abs(w) * 0.35, a[2] + sin(q) * x + cos(q) * w];
-        };
-      for (let k = 0; k < 4; k++) {
-        const t0 = k / 4,
-          t1 = (k + 1) / 4,
-          w0 = 0.1 + 0.42 * sin(t0 * PI * 0.95),
-          w1 = k === 3 ? 0 : 0.1 + 0.42 * sin(t1 * PI * 0.95);
-        for (const e of [-1, 1])
-          P.push(...pt(t0, 0), ...pt(t1, 0), ...pt(t0, e * w0), ...pt(t1, 0), ...pt(t1, e * w1), ...pt(t0, e * w0));
+    g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    g.computeVertexNormals();
+    p.push({ g, c: mix(o.c[0], o.c[1], (i % 3) / 3) });
+  }
+  return p;
+};
+const ARB = {
+  palm: (v) =>
+    frondas(v, {
+      h: 6.5 + v,
+      n: 10,
+      L: 3.1,
+      an: 0.42,
+      cae: 1.5,
+      sube: 0.55,
+      tr: [0.21, 0x8a6a48, 0x7a5c3e],
+      c: [0x4f7f2c, 0x8aa63a],
+    }),
+  // helecho arbóreo del bosque nublado
+  helecho: (v) =>
+    frondas(v + 0.4, {
+      h: 2.3 + v * 0.9,
+      n: 11,
+      L: 2.5,
+      an: 0.4,
+      cae: 1.05,
+      sube: 0.85,
+      tr: [0.14, 0x3f3124, 0x33281d],
+      c: [0x3f7a2c, 0x74a63c],
+    }),
+  // plátano: hojas anchas que salen casi del suelo
+  platano: (v) =>
+    frondas(v + 0.8, {
+      h: 1.9 + v * 0.4,
+      n: 8,
+      L: 2.5,
+      an: 0.62,
+      cae: 1.0,
+      sube: 1.5,
+      tr: [0.2, 0x7f8f45, 0x6b7a3a],
+      c: [0x5f9a2e, 0x98bf45],
+    }),
+  // cambrón: tronco torcido y copa plana, como sombrilla
+  cambron: (v) => {
+    const h = 2.7 + v * 0.7,
+      c = 0x75803a,
+      p = [
+        { g: cyl([0, -0.5, 0], [0.35, h * 0.55, 0.1], 0.17, 0.13, 6), c: 0x5a4532 },
+        { g: cyl([0.35, h * 0.55, 0.1], [1.5, h, 0.5], 0.11, 0.05, 5), c: 0x5a4532 },
+        { g: cyl([0.35, h * 0.55, 0.1], [-1.2, h * 1.02, -0.4], 0.1, 0.05, 5), c: 0x5a4532 },
+        { g: cyl([0.35, h * 0.55, 0.1], [0.2, h * 1.05, 1.1], 0.09, 0.04, 5), c: 0x5a4532 },
+      ];
+    for (const [x, z, r, i] of [
+      [1.4, 0.4, 1.45, 1],
+      [-1.2, -0.4, 1.6, 2],
+      [0.1, 1.1, 1.3, 3],
+      [0.2, -1, 1.15, 4],
+    ])
+      p.push({ g: blob(r, 0.27, x, h + 0.12 * i, z, i + v * 7, 1), c, f: shade(h - 0.4, h + 0.6) });
+    return p;
+  },
+  // guazábara: mata baja de cactus en ramas cortas
+  guaza: (v) => {
+    const r = rng(v + 31),
+      p = [];
+    for (let i = 0; i < 7; i++) {
+      const a = i * 0.9 + v,
+        q = 0.15 + r() * 0.35,
+        b = [cos(a) * q * 1.7, 0.55 + r() * 0.5, sin(a) * q * 1.7],
+        t = [b[0] + cos(a + 1) * 0.3, b[1] + 0.4 + r() * 0.3, b[2] + sin(a + 1) * 0.3];
+      p.push(
+        { g: cyl([cos(a) * q, -0.2, sin(a) * q], b, 0.09, 0.08, 5), c: 0x7d9455, f: shade(0, 1) },
+        { g: cyl(b, t, 0.08, 0.05, 5), c: 0x98ab69 },
+      );
+    }
+    return p;
+  },
+  // mata de bambú
+  bambu: (v) => {
+    const r = rng(v + 61),
+      p = [];
+    for (let i = 0; i < 13; i++) {
+      const a = r() * 6.3,
+        q = r() * 0.8,
+        h = 6 + r() * 3.4,
+        o = 0.8 + r() * 1.6,
+        m = [cos(a) * (q + o * 0.3), h * 0.6, sin(a) * (q + o * 0.3)],
+        t = [cos(a) * (q + o * 1.5), h, sin(a) * (q + o * 1.5)];
+      p.push(
+        { g: cyl([cos(a) * q, -0.3, sin(a) * q], m, 0.06, 0.05, 4), c: 0x9aa648 },
+        { g: cyl(m, t, 0.05, 0.02, 4), c: 0x86a03f },
+      );
+      // hojas finas colgando a lo largo de la punta
+      const F = [];
+      for (let k = 0; k < 16; k++) {
+        const u = 0.25 + (k / 16) * 0.75,
+          b = [0, 1, 2].map((e) => m[e] + (t[e] - m[e]) * u),
+          g = r() * 6.3,
+          l = 0.5 + r() * 0.5,
+          dx = cos(g) * l,
+          dz = sin(g) * l;
+        F.push(
+          b[0] - dz * 0.16,
+          b[1],
+          b[2] + dx * 0.16,
+          b[0] + dz * 0.16,
+          b[1],
+          b[2] - dx * 0.16,
+          b[0] + dx,
+          b[1] - 0.25 - l * 0.5,
+          b[2] + dz,
+        );
       }
-      g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-      g.computeVertexNormals();
-      p.push({ g, c: mix(0x4f7f2c, 0x8aa63a, (i % 3) / 3) });
+      const h1 = new T.BufferGeometry();
+      h1.setAttribute('position', new T.Float32BufferAttribute(F, 3));
+      h1.computeVertexNormals();
+      p.push({ g: h1, c: mix(0x5c8a2f, 0x9cc04c, r()) });
     }
     return p;
   },

@@ -16,9 +16,16 @@ const NOM = {
   ondas: 'Baches',
   lomas: 'Lomas',
   vado: 'Vado, agua',
+  puente: 'Puente angosto',
+  estrecho: 'Paso angosto',
+  cumbre: 'Subida con salto',
+  caida: 'Escalón abajo',
+  meseta: 'Meseta grande',
+  camello: 'Lomos de camello',
 };
 export const numc = (r) => (r < 20 ? 1 : r < 29 ? 2 : r < 38 ? 3 : r < 54 ? 4 : r < 72 ? 5 : 6);
 export const nota = (n) => {
+  if (n.t) return n.t;
   if (n.f) return NOM[n.f];
   const l = n.a > 0 ? 'zquierda' : 'erecha',
     c = numc(n.r);
@@ -90,17 +97,25 @@ export const frase = (i) => {
 };
 export const dibujo = (n) => {
   if (n.f)
-    return n.f === 'ondas' || n.f === 'lomas' || n.f === 'dubis' || n.f === 'ritmo'
+    return n.f === 'ondas' || n.f === 'lomas' || n.f === 'dubis' || n.f === 'ritmo' || n.f === 'camello'
       ? 'M5 32Q11 16 17 32T29 32T41 32'
-      : n.f === 'vado'
-        ? 'M6 20Q12 12 18 20T30 20T42 20M6 34Q12 26 18 34T30 34T42 34'
-        : n.f === 'mesa'
-          ? 'M4 38L15 18H33L44 38'
-          : n.f === 'salto' || n.f === 'rampa'
-            ? 'M5 38L22 18H30L43 38'
-            : n.f === 'doble' || n.f === 'triple'
-              ? 'M4 38L13 20H17L24 34L31 20H35L44 38'
-              : 'M5 36Q24 6 43 36';
+      : n.f === 'puente' || n.f === 'estrecho'
+        ? 'M8 6Q20 14 20 24Q20 34 8 42M40 6Q28 14 28 24Q28 34 40 42'
+        : n.f === 'piso'
+          ? 'M6 16H42M6 24H14M20 24H28M34 24H42M10 33H16M24 33H30M38 33H42'
+          : n.f === 'vado'
+            ? 'M6 20Q12 12 18 20T30 20T42 20M6 34Q12 26 18 34T30 34T42 34'
+            : n.f === 'mesa' || n.f === 'meseta'
+              ? 'M4 38L15 18H33L44 38'
+              : n.f === 'cumbre'
+                ? 'M4 38L20 28L26 18H44'
+                : n.f === 'caida'
+                  ? 'M4 18H22L34 38H44'
+                  : n.f === 'salto' || n.f === 'rampa'
+                    ? 'M5 38L22 18H30L43 38'
+                    : n.f === 'doble' || n.f === 'triple'
+                      ? 'M4 38L13 20H17L24 34L31 20H35L44 38'
+                      : 'M5 36Q24 6 43 36';
   const q = (clamp(abs(n.a), 30, 150) * PI) / 180,
     e = n.a > 0 ? -1 : 1,
     x = 24 - e * 7,

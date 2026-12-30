@@ -1,3 +1,4 @@
+import { pisoEn } from '../pistas/piso.js';
 import * as T from 'three';
 import { esPov } from './vista.js';
 import { CV } from '../datos/ajustes.js';
@@ -39,7 +40,11 @@ export function placeCam(k, dt = 1) {
   const ya = k === 1,
     am = EST.b.air ? 0 : at(chA, EST.b.s) * min(1, EST.b.v / 14);
   if (EST.state === 'run')
-    EST.shake = max(EST.shake, am * 0.05, EST.b.air ? 0 : 0.018 * ss(17, 37, EST.b.v) * (TH.liso ? 0.6 : 1));
+    EST.shake = max(
+      EST.shake,
+      am * 0.05,
+      EST.b.air ? 0 : 0.018 * ss(17, 37, EST.b.v) * (0.6 + 0.4 * min(1.4, pisoEn(EST.b.s, EST.b.d).bac)),
+    );
   const w = temblor(),
     f = (q) => (ya ? 1 : 1 - exp(-q * dt)),
     atras = !!keys.back;
