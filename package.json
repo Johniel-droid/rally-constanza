@@ -4,7 +4,10 @@
   "description": "",
   "main": "three.min.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "construir": "node construir.mjs",
+    "probar": "node construir.mjs && node --test --test-concurrency=1 pruebas/",
+    "carreras": "node pruebas/carreras.mjs",
+    "huella": "node pruebas/huella.mjs"
   },
   "keywords": [],
   "author": "",

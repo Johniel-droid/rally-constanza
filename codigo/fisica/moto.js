@@ -1,5 +1,4 @@
 import * as T from 'three';
-import { sfx } from '../audio/mezcla.js';
 import { MOTOS } from '../datos/vehiculos.js';
 import { CGY, DANO, DT, RPS, espejo, guiar, recolocar, suelo, vB } from './base.js';
 import { EST } from '../nucleo/estado.js';
@@ -397,7 +396,7 @@ export const entreMoto = (a, o) => {
       EST.shake = max(EST.shake, 0.12);
       if (a.toT !== floor(EST.t * 4)) {
         a.toT = floor(EST.t * 4);
-        sfx('choque', { v: 0.25 + min(0.4, v * 0.05), r: 1.3 });
+        EST.b.roce = v; // el juego le pone el sonido
       }
     }
     if (v > 7.5) {

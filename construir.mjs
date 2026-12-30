@@ -15,8 +15,20 @@ const r = await build({
   metafile: true,
 });
 const js = r.outputFiles[0].text.replaceAll('</script', '<\\/script');
+// Kanit (licencia SIL OFL 1.1) va dentro de la página: sin red también se ve igual
+const fuentes = [
+  [500, 'normal'],
+  [700, 'italic'],
+  [900, 'italic'],
+]
+  .map(([w, s]) => {
+    const f = readFileSync(`node_modules/@fontsource/kanit/files/kanit-latin-${w}-${s}.woff2`).toString('base64');
+    return `@font-face{font-family:Kanit;font-weight:${w};font-style:${s};font-display:swap;src:url(data:font/woff2;base64,${f}) format('woff2')}`;
+  })
+  .join('\n');
 const html = readFileSync('estatico/pagina.html', 'utf8')
-  .replace('/*ESTILO*/', () => readFileSync('estatico/estilo.css', 'utf8'))
+  .replace('/*ESTILO*/', () => fuentes + readFileSync('estatico/estilo.css', 'utf8'))
+  .replace('/*ARRANQUE*/', () => readFileSync('estatico/arranque.js', 'utf8'))
   .replace('/*CODIGO*/', () => js);
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/index.html', html);

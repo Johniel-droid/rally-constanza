@@ -11,6 +11,7 @@ export const EST = {
   W: undefined,
   bands: [],
   env: null,
+  sinGL: false,
   pacas: null,
   caA: null,
   caT: 0,

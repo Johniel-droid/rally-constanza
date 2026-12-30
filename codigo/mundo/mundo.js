@@ -959,6 +959,11 @@ export function reflejos() {
   // hay que soltar el lienzo entero: soltar solo su textura dejaba un lienzo perdido por tramo
   if (lienzo) lienzo.dispose();
   lienzo = pm.fromScene(s, 0.03);
+  const antes = EST.env;
   EST.env = lienzo.texture;
+  if (antes)
+    S.traverse((o) => {
+      if (o.material) for (const m of [].concat(o.material)) if (m.envMap === antes) m.envMap = EST.env;
+    });
   s.children.slice().forEach(soltar);
 }

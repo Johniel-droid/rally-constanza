@@ -7,7 +7,6 @@
 <meta property="og:image" content="portada.jpg">
 <meta name="claude:search" content="Juego de rally 3D en el navegador con carros que chocan, se abollan y pierden piezas, y modo motocross con saltos, caídas y carreras de ocho motos. Tiene caja automática, secuencial o manual con embrague, y una escuela de cambios para quien nunca ha manejado con palanca. Un tramo nuevo cada día y cinco fijos: tierra, asfalto, arena, lodo y escarcha de noche; contrarreloj, carrera contra cinco rivales, rally de cinco tramos con abandono si el carro se rompe, y repetición. Rally car racing game, crash physics, manual gearbox, learn to drive stick.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;1,700;1,900&display=swap">
 <style>/*ESTILO*/</style>
 </head>
 <body>
@@ -122,7 +121,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
 <div id="ui">
   <div class="pan" id="home">
     <h1 id="logo" aria-label="Rally Constanza"><span class="lg"><i>Rally</i><b>Constanza</b><u></u></span></h1>
-    <nav class="mn"><button class="b main" id="jugar"><span>Correr</span></button><button id="gar"><b class="k">Garaje</b><span>Carro, moto y colores</span></button><button id="esc"><b class="k">Escuela</b><span>Aprende a pasar cambios</span></button><button id="aju"><b class="k">Ajustes</b><span>Manejo, imagen y sonido</span></button></nav>
+    <p id="avi" role="status" hidden></p><nav class="mn"><button class="b main" id="jugar"><span>Correr</span></button><button id="gar"><b class="k">Garaje</b><span>Carro, moto y colores</span></button><button id="esc"><b class="k">Escuela</b><span>Aprende a pasar cambios</span></button><button id="aju"><b class="k">Ajustes</b><span>Manejo, imagen y sonido</span></button></nav>
   </div>
   <div class="pan" id="tramo" hidden>
     <div class="cab"><button class="atr" data-home aria-label="Volver al menú">‹</button><h2 class="k">Correr</h2></div>
@@ -179,4 +178,6 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
   </div>
 </div>
 
+<div id="fallo" role="alert" hidden><div><h2 class="k"></h2><p></p><button class="b main"><span>Volver a cargar</span></button></div></div>
+<script>/*ARRANQUE*/</script>
 <script>/*CODIGO*/</script>

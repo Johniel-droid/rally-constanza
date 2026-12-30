@@ -26,7 +26,7 @@ import { tick } from './juego/tick.js';
 import { ponerVeh } from './juego/vehiculo.js';
 import { keys } from './nucleo/entradas.js';
 import { D, EST } from './nucleo/estado.js';
-import { sv } from './nucleo/guardado.js';
+import { AVISO, sv } from './nucleo/guardado.js';
 import { $, abs, ang, atan2, clamp, cos, max, min, sin } from './nucleo/mate.js';
 import { frase } from './pistas/notas.js';
 import {
@@ -56,6 +56,7 @@ import { dibujar } from './render/postproceso.js';
 import { manchar } from './vehiculos/parabrisas.js';
 import { BM, MUGRE } from './vehiculos/pintura.js';
 
+import './juego/contexto.js';
 import './juego/partida.js';
 import './interfaz/ajustes.js';
 import './entradas/teclado.js';
@@ -278,6 +279,12 @@ window.rally = {
   },
   keys,
 };
+/* avisos del guardado: dañado al leer, o el navegador no deja escribir */
+const avisar = () => {
+  const t = AVISO.guardar || AVISO.leer;
+  $('avi').textContent = t;
+  $('avi').hidden = !t;
+};
 let ready = false;
 const go = () => {
   if (ready) return;
@@ -291,7 +298,17 @@ const go = () => {
   fantasma();
   const i = clamp(sv.stage | 0, 0, EST.STAGES.length - 1);
   document.querySelectorAll('.st')[i].setAttribute('aria-pressed', true);
-  preparar(i);
+  try {
+    preparar(i);
+  } catch (e) {
+    // si el tramo guardado no se deja preparar, se entra por el primero
+    if (!i) throw e;
+    console.error(e);
+    preparar(0);
+  }
+  avisar();
+  arranque.listo = true;
+  arranque.quitar();
   $('go').disabled = false;
   $('go').firstElementChild.textContent = 'Arrancar';
   requestAnimationFrame(loop);

@@ -169,6 +169,10 @@ export function tick(dt) {
             !(all[i].ido > 7 || all[j].ido > 7)
           )
             entre(all[i], all[j]);
+      if (EST.b.roce) {
+        sfx('choque', { v: 0.25 + min(0.4, EST.b.roce * 0.05), r: 1.3 });
+        EST.b.roce = 0;
+      }
       if (EST.b.ev2) {
         const e = EST.b.ev2;
         EST.b.ev2 = 0;

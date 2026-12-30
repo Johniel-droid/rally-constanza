@@ -78,13 +78,22 @@ const cuadros = (n) => {
     fpsT = n;
   }
 };
+let fallos = 0;
 export const loop = (n) => {
   requestAnimationFrame(loop);
   const cr = (n - EST.last) / 1000 || 0;
   EST.last = n;
-  if (D.hold) return;
-  adaptar(cr);
-  tick(min(0.05, ritmo(cr)));
-  dibujar();
-  cuadros(n);
+  if (D.hold || EST.sinGL) return;
+  try {
+    adaptar(cr);
+    tick(min(0.05, ritmo(cr)));
+    dibujar();
+    cuadros(n);
+    fallos = 0;
+  } catch (e) {
+    // un cuadro malo no detiene el juego; si se repite, se avisa en vez de dejar la pantalla congelada
+    if (++fallos === 1) console.error(e);
+    if (fallos === 40)
+      arranque.mostrar('Algo falló', 'El juego no puede seguir. Vuelve a cargar; tus tiempos están guardados.', true);
+  }
 };
