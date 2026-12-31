@@ -79,3 +79,19 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @media (pointer:coarse){#repb:not(.sigue){bottom:auto;top:calc(var(--st) - 2px);right:calc(var(--sr) + 104px);padding:2px 12px 2px 8px;font-size:15px}.solo-k-i{display:none}}
 @media (pointer:coarse) and (orientation:portrait){#repb:not(.sigue){right:var(--sr);top:calc(var(--st) + 200px + 10.5vw)}#msg:not(.n){top:calc(var(--st) + 262px + 10.5vw)!important}}
 #repg{display:grid;gap:12px}#repd{min-height:44px;color:#ffc79a!important}
+/* ── asistencia e historial ── */
+#asl{display:grid;gap:8px}#asl button{display:grid;grid-template-columns:1fr auto;gap:0 12px;text-align:left;padding:9px 14px;min-height:56px;border-radius:8px;background:#06120fd0;border:1px solid var(--line)}#asl b{font-size:18px}#asl i{font-style:normal;font-weight:700;font-size:17px;color:var(--hot)}#asl span{grid-column:1/-1;font-size:14.5px;color:#c3d3ca}#asl button[aria-pressed=true]{background:var(--cream);color:#12231f;border-color:var(--cream)}#asl button[aria-pressed=true] span{color:#3b4f47}#asl button[aria-pressed=true] i{color:#a83c00}#asl button:disabled{opacity:.5}
+#ast{display:grid;gap:6px}#ast b{font-size:16px}#ast i{height:8px;border-radius:4px;background:#06120fd0;overflow:hidden}#ast u{display:block;height:100%;background:var(--hot);transition:width .2s}
+#hid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 18px;margin:0}#hid div{display:grid}#hid dt{font-size:14.5px;color:#a9c0b5;order:2}#hid dd{margin:0;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+#historia table{width:100%;border-collapse:collapse;font-size:15.5px}#historia th{text-align:left;font-size:14px;color:#a9c0b5;font-weight:600;padding:3px 8px 5px 0}#historia td{padding:5px 8px 5px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}#historia td:last-child{color:var(--hot);letter-spacing:.08em;white-space:nowrap}
+#rsig{min-height:56px}
+#ops{display:flex;gap:10px 24px}#ops .aj{flex:1 1 0;min-width:0;grid-template-columns:auto minmax(0,1fr)}#ops .aj[hidden]{display:none}
+#historia th:nth-child(n+2),#historia td:nth-child(n+2){text-align:right}
+@media (max-width:640px) and (orientation:portrait){#ops{gap:10px 12px}#ops .aj{gap:8px;font-size:15px}#ops .b{padding-inline:6px;font-size:15px}}
+@media (pointer:coarse) and (orientation:landscape){#historia section[data-hoja=tramos] td{padding-block:3px}}
+#tramo:has(#cli[hidden]) #ops .aj{grid-template-columns:1fr 150px;font-size:17px}
+@media (pointer:coarse) and (orientation:landscape){#asis{width:100%;gap:8px 12px;grid-template-columns:1fr 1fr}#asis>*{grid-column:1/-1}#asl{grid-template-columns:1fr 1fr}#asl button{padding:6px 12px;min-height:52px}#asl b{font-size:16px}#asl span{font-size:13.5px;line-height:1.2}#ast{grid-template-columns:auto 1fr;align-items:center;gap:12px}#asis>.b{grid-column:auto}#asis #asg{order:1;min-height:50px}}
+#ops .b{max-width:230px}
+@media (pointer:coarse) and (orientation:landscape){#ruta{grid-template-columns:1fr 1fr;gap:8px 20px}#rut,#rul{grid-column:1/-1}#ruta .aj{font-size:15.5px;gap:8px}#tramo:has(#rsig:not([hidden])) #ops{grid-column:1/-1!important}#tramo #rsig{grid-column:1;min-height:50px;font-size:19px}}
+@media (max-width:640px){#mas .b{padding-inline:4px}[data-letra="2"] #mas,[data-letra="3"] #mas{display:grid;grid-template-columns:1fr 1fr}}
+@media (pointer:coarse) and (orientation:landscape){#repg{grid-template-columns:1.25fr 1fr;gap:10px 18px}#repd{min-height:0}#ajustes [data-hoja=reparar]>p:first-child{display:none}}

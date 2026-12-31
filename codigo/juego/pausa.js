@@ -76,6 +76,8 @@ export function aparcar() {
   EST.b = fresh(START, 0);
   $('hud').hidden = true;
   $('rep').hidden = true;
+  EST.limpio = false;
+  if (EST.alInicio) EST.alInicio();
   ficha();
 }
 export const cerrarSala = () => {

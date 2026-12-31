@@ -100,8 +100,8 @@ export const GRUPOS = [
         'repn',
         'Cuántas veces por carrera',
         [
-          ['3', '3', 'Tres reparaciones por carrera.'],
-          ['1', '1', 'Una sola reparación: escoge bien cuándo.'],
+          ['3', 'Tres', 'Tres reparaciones por carrera.'],
+          ['1', 'Una sola', 'Una sola reparación: escoge bien cuándo.'],
           ['0', 'Sin límite', 'Todas las que hagan falta.'],
         ],
       ],

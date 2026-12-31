@@ -1,7 +1,20 @@
 import { EST } from '../nucleo/estado.js';
 import { $ } from '../nucleo/mate.js';
 
-const PAN = ['home', 'tramo', 'ajustes', 'garage', 'end', 'escuela', 'sala', 'reglas', 'reto', 'mandos'];
+const PAN = [
+  'home',
+  'tramo',
+  'ajustes',
+  'garage',
+  'end',
+  'escuela',
+  'sala',
+  'reglas',
+  'reto',
+  'mandos',
+  'asis',
+  'historia',
+];
 export const show = (p) => {
   EST.panel = p;
   EST.hoja = p === 'ajustes' ? $('ajt').querySelector('[aria-pressed=true]').dataset.k : '';

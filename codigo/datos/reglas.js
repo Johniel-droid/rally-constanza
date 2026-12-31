@@ -2,8 +2,8 @@ import { STC } from './tramos.js';
 
 export const GUIA = [1, 0.55, 0];
 export const GN = ['Alta', 'Media', 'Apagada'];
-export const PACE = [0.84, 0.93, 1.01];
-export const LV = ['Suave', 'Normal', 'Duro'];
+export const PACE = [0.84, 0.93, 1.01, 1.06];
+export const LV = ['Suave', 'Normal', 'Duro', 'Experto'];
 export const ORD = ['', 'Primero', 'Segundo', 'Tercero', 'Cuarto', 'Quinto', 'Sexto', 'Séptimo', 'Octavo'];
 export const RIV = [
   [0x1d5fb8, 0xf2b61c, '7', 0, 0, 0xf4efe2],
@@ -22,4 +22,4 @@ export const RUTAS = [
   ['Costa', ids('colonial', 'morquecho', 'bani', 'rincon', 'rafael')],
   ['Todo el país', STC.map((_, i) => i).slice(1)],
 ];
-export const LVF = [1.17, 1.07, 0.995];
+export const LVF = [1.17, 1.07, 0.995, 0.955];

@@ -24,7 +24,7 @@ export const tocar = () => {
     const ds = q.s - EST.b.s;
     if (q.red || q.muerto || ds < 0.5 || ds > PASO || abs(q.d - EST.b.d) > 4 || q.sordo > 0) continue;
     q.sordo = 7; // aunque insistas, no vuelve a hacer caso hasta un rato después
-    if (Math.random() > [0.95, 0.8, 0.55][sv.level]) continue;
+    if (Math.random() > [0.95, 0.8, 0.55, 0.4][sv.level]) continue;
     q.cede = 2.2;
     // se abre hacia donde ya está; en el centro, hacia el lado donde tú no vas
     q.cedeL = (abs(q.d) > 0.8 ? Math.sign(q.d) : EST.b.d > q.d ? -1 : 1) * 9;

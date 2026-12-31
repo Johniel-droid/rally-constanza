@@ -4,6 +4,7 @@ import { CN, camara } from '../camara/cambiar.js';
 import { cineSalta } from '../camara/meta.js';
 import { CV, VOL } from '../datos/ajustes.js';
 import { GN, GUIA, LV } from '../datos/reglas.js';
+import { CLIMAS } from '../datos/climas.js';
 import { NORMAS, limpiaNormas } from '../datos/normas.js';
 import { filaRegla, marcaReglas } from './opciones.js';
 import { show } from './paneles.js';
@@ -71,7 +72,7 @@ $('gui').onclick = () => {
   if (!EST.reg) EST.b.guia = GUIA[sv.guia];
 };
 $('lvl').onclick = () => {
-  sv.level = (sv.level + 1) % 3;
+  sv.level = (sv.level + 1) % LV.length;
   save();
   $('lvl').firstElementChild.textContent = LV[sv.level];
 };
@@ -99,6 +100,26 @@ conmuta('esb', 'esp');
 const verFps = () => ($('fps').hidden = !sv.fps);
 conmuta('fpb', 'fps', verFps);
 verFps();
+/* ── clima, en Contrarreloj y Carrera; y las dos opciones del Rally completo ── */
+const vuelta = (id, k, l, al) => {
+  const p = () => ($(id).firstElementChild.textContent = l.find((q) => q[0] === sv[k])[1]);
+  $(id).onclick = () => {
+    sv[k] = l[(l.findIndex((q) => q[0] === sv[k]) + 1) % l.length][0];
+    p();
+    save();
+    if (al) al();
+  };
+  p();
+};
+vuelta('clb', 'clima', CLIMAS);
+vuelta('rda', 'rada', [
+  [true, 'Pasa'],
+  [false, 'Se borra'],
+]);
+vuelta('rcl', 'racl', [
+  ['cambia', 'Cambiante'],
+  ['tramo', 'Normal'],
+]);
 /* ── cómo se repara, fuera de las salas ── */
 const reparo = () => limpiaNormas(sv.rep);
 $('repg').append(

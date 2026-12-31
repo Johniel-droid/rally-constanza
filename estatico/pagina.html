@@ -144,7 +144,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
 #ui{padding-left:max(var(--sl),20px);padding-right:var(--sr)}h2{font-size:28px}.b{min-height:42px;font-size:16px}
 #ui.medio{background:linear-gradient(0deg,#0b211df5 0,#0b211de0 70%,#0b211d99 100%)}#tramo{width:100%;margin-block:auto;gap:8px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tramo>*{grid-column:1/-1}#tramo .cab{grid-column:1;margin:0}#mdd{grid-column:2!important;grid-row:1;align-self:center}.atr{width:44px;height:44px}.seg button{min-height:40px;font-size:16px}#mdd{min-height:0;font-size:15px}
 #ui:not(.medio):not(.lleno):not(.taller):not(:has(#home:not([hidden]))){background:linear-gradient(90deg,#0b211df5 0,#0b211de8 min(620px,72%),#0b211d40 100%)}
-#tramo #inf{grid-column:1;align-content:center;gap:0}#via{margin:0;font-size:13px}#rec{font-size:14px;min-height:0}#tramo #go{grid-column:2;margin:0;min-height:54px}#tramo #riv{grid-column:1;grid-template-columns:auto 110px;justify-content:start;font-size:16px}#tramo:has(#riv:not([hidden])) #inf{grid-column:1/-1;display:flex;gap:6px 18px;flex-wrap:wrap}
+#tramo #inf{grid-column:1;align-content:center;gap:0}#via{margin:0;font-size:13px}#rec{font-size:14px;min-height:0}#tramo #go{grid-column:2;margin:0;min-height:54px}#ops{grid-column:1!important;align-self:center}#ops .aj{font-size:15px;gap:7px}#ops .b{padding-inline:8px;font-size:15px}#tramo #inf{grid-column:1/-1;display:flex;gap:6px 18px;flex-wrap:wrap}
 #ajustes,#sala,#reto{width:min(600px,100%)}#end:not([hidden]){width:100%;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:22px;align-content:center}#et,#ep,#end table{grid-column:1}#end table{grid-row:3/span 5;align-self:start}#again,#retar,#retl,#end .row{grid-column:2}#again{grid-row:1/3;align-self:stretch}#end .row{flex-wrap:wrap;align-content:start}#end .row .b{flex:1 1 44%}#garage{width:min(400px,54vw)}#end{gap:7px}.pan td{padding:3px 0;font-size:15px}
 }
 </style>
@@ -153,16 +153,17 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     <h1 id="logo" aria-label="Rally Constanza"><span class="lg"><i>Rally</i><b>Constanza</b><u></u></span></h1>
     <p id="avi" role="status" hidden></p>
     <nav id="modos" aria-label="Correr"><button class="modo" id="md-tt"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 2h6v3h-6zM16 6a12 12 0 1 0 0 24a12 12 0 0 0 0-24zm0 4a8 8 0 1 1 0 16a8 8 0 0 1 0-16zm-1.500 2.500v6l5 3l1.500-2.500l-3.500-2v-4.500z" fill-rule="evenodd"/></svg><b class="k">Contrarreloj</b><span>Tú contra el reloj</span></button><button class="modo" id="md-race"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3h3v26H5zM9 4h18v14H9zM13.500 4v4.700H18V4zM22.500 4v4.700H27V4zM9 8.700v4.600h4.500V8.700zM18 8.700v4.600h4.500V8.700zM13.500 13.300V18H18v-4.700zM22.500 13.300V18H27v-4.700z" fill-rule="evenodd"/></svg><b class="k">Carrera</b><span>Ocho carros a la vez</span></button><button class="modo" id="md-champ"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3h14v3h5c0 6-2 9-6.500 9.800A7 7 0 0 1 17.700 19v4H22v4H10v-4h4.300v-4a7 7 0 0 1-3.800-3.200C6 15 4 12 4 6h5zM7 8.500c.3 2 1 3.200 2.300 3.900L9 8.500zM25 8.500h-2l-.3 3.900C24 11.700 24.700 10.500 25 8.500z" fill-rule="evenodd"/></svg><b class="k">Rally completo</b><span>Varios tramos seguidos</span></button><button class="modo" id="md-amigo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 5a5 5 0 1 1 0 10a5 5 0 0 1 0-10zM2 27c0-6 3.500-10 9-10s9 4 9 10zM21.500 7a4.200 4.200 0 1 1 0 8.400a4.200 4.200 0 0 1-2-.5a7.500 7.500 0 0 0 0-7.400a4.200 4.200 0 0 1 2-.5zM20.500 17.300c5.500-.8 9.500 3 9.500 8.700h-7.200c-.1-3.600-.9-6.500-2.300-8.700z"/></svg><b class="k">Con un amigo</b><span>Por un enlace</span></button></nav>
-    <nav class="row" id="mas"><button class="b" id="gar"><span>Garaje</span></button><button class="b" id="esc"><span>Escuela</span></button><button class="b" id="aju"><span>Ajustes</span></button></nav>
+    <nav class="row" id="mas"><button class="b" id="gar"><span>Garaje</span></button><button class="b" id="esc"><span>Escuela</span></button><button class="b" id="his"><span>Historial</span></button><button class="b" id="aju"><span>Ajustes</span></button></nav>
   </div>
   <div class="pan" id="tramo" hidden>
     <div class="cab"><button class="atr" data-home aria-label="Volver al menú">‹</button><h2 class="k" id="mdt"></h2></div>
     <p id="mdd"></p>
     <div id="stages" role="group" aria-label="Tramos"></div>
-    <div id="ruta" hidden><div class="seg" id="rut" role="group" aria-label="Ruta"></div><p id="rul"></p></div>
+    <div id="ruta" hidden><div class="seg" id="rut" role="group" aria-label="Ruta"></div><p id="rul"></p><div class="aj"><span>Daño entre tramos<small>Si pasa, tienes 20 minutos de asistencia</small></span><button class="b" id="rda"><span></span></button></div><div class="aj"><span>Clima</span><button class="b" id="rcl"><span></span></button></div></div>
     <div id="inf"><h3 class="k" id="inn"></h3><p id="inp"></p><p id="rec"></p><p id="rts"></p><p id="via"></p></div>
-    <div class="aj" id="riv"><span>Rivales</span><button class="b" id="lvl"><span>Normal</span></button></div>
+    <div id="ops"><div class="aj" id="cli"><span>Clima</span><button class="b" id="clb"><span></span></button></div><div class="aj" id="riv"><span>Rivales</span><button class="b" id="lvl"><span>Normal</span></button></div></div>
     <p id="gir">Pon el celular acostado: se ve más pista.</p>
+    <button class="b main" id="rsig" hidden><span></span></button>
     <button class="b main" id="go" disabled><span>Cargando…</span></button>
     <div hidden><button id="race"><span></span></button><button id="champ"><span></span></button></div>
   </div>
@@ -248,6 +249,18 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     <div class="aj"><span>Acelerar solo</span><button class="b" id="gsa"><span></span></button></div>
     <div class="aj"><span>Pantalla completa</span><button class="b" id="pco"><span></span></button></div></div>
     <button class="b main" id="mal"><span>Listo</span></button>
+  </div>
+  <div class="pan" id="asis" hidden>
+    <h2 class="k">Parque de asistencia</h2><p id="asp"></p>
+    <div id="ast"><b id="asm" role="status"></b><i><u id="asb"></u></i></div>
+    <div id="asl" role="group" aria-label="Arreglos"></div>
+    <button class="b main" id="asg"><span></span></button><button class="b" data-home><span>Seguir otro día</span></button>
+  </div>
+  <div class="pan" id="historia" hidden>
+    <div class="cab"><button class="atr" data-home aria-label="Volver al menú">‹</button><h2 class="k">Historial</h2></div>
+    <div class="seg" id="hit" role="group" aria-label="Secciones"></div>
+    <section data-hoja="total" aria-label="En total"><dl id="hid"></dl></section>
+    <section data-hoja="tramos" aria-label="Mejores tiempos"><table><thead><tr><th>Tramo</th><th>Reloj</th><th>Carrera</th><th>Retos</th></tr></thead><tbody id="hib"></tbody></table></section>
   </div>
   <div class="pan" id="end" hidden>
     <h2 class="k" id="et"></h2><p id="ep"></p><table><tbody id="eb"></tbody></table>

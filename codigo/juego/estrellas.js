@@ -7,7 +7,7 @@ import { sv } from '../nucleo/guardado.js';
    que solo cambian cómo se ve el vehículo, nunca cómo corre. El tramo de hoy cambia a diario y no cuenta. */
 export const RETOS = [
   'Medalla de oro en contrarreloj',
-  'Ganar la carrera, con rivales Normal o Duro',
+  'Ganar la carrera, con rivales Normal o más',
   'Llegar a la meta sin golpes',
 ];
 /* nombre, estrellas que pide, aspereza, metal, reflejo */

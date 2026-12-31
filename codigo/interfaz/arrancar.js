@@ -8,6 +8,13 @@ export const AFUERA = /claude/.test(location.hostname) || !!window.claude;
 export const textoGo = () => {
   const s = sv.modo === 'amigo';
   if (!$('go').disabled)
-    $('go').firstElementChild.textContent = !s ? 'Arrancar' : enSala() ? 'Usar esta pista' : 'Crear enlace';
+    $('go').firstElementChild.textContent = !s
+      ? sv.modo === 'champ' && sv.rally
+        ? 'Empezar otro rally'
+        : 'Arrancar'
+      : enSala()
+        ? 'Usar esta pista'
+        : 'Crear enlace';
   $('go').hidden = s && AFUERA;
+  $('go').classList.toggle('main', !(sv.modo === 'champ' && sv.rally));
 };

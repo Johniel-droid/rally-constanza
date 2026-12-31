@@ -90,6 +90,22 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @media (pointer:coarse){#repb:not(.sigue){bottom:auto;top:calc(var(--st) - 2px);right:calc(var(--sr) + 104px);padding:2px 12px 2px 8px;font-size:calc(15px*var(--f))}.solo-k-i{display:none}}
 @media (pointer:coarse) and (orientation:portrait){#repb:not(.sigue){right:var(--sr);top:calc(var(--st) + 200px + 10.5vw)}#msg:not(.n){top:calc(var(--st) + 262px + 10.5vw)!important}}
 #repg{display:grid;gap:12px}#repd{min-height:44px;color:#ffc79a!important}
+/* ── asistencia e historial ── */
+#asl{display:grid;gap:8px}#asl button{display:grid;grid-template-columns:1fr auto;gap:0 12px;text-align:left;padding:9px 14px;min-height:56px;border-radius:8px;background:#06120fd0;border:1px solid var(--line)}#asl b{font-size:calc(18px*var(--f))}#asl i{font-style:normal;font-weight:700;font-size:calc(17px*var(--f));color:var(--hot)}#asl span{grid-column:1/-1;font-size:calc(14.5px*var(--f));color:#c3d3ca}#asl button[aria-pressed=true]{background:var(--cream);color:#12231f;border-color:var(--cream)}#asl button[aria-pressed=true] span{color:#3b4f47}#asl button[aria-pressed=true] i{color:#a83c00}#asl button:disabled{opacity:.5}
+#ast{display:grid;gap:6px}#ast b{font-size:calc(16px*var(--f))}#ast i{height:8px;border-radius:4px;background:#06120fd0;overflow:hidden}#ast u{display:block;height:100%;background:var(--hot);transition:width .2s}
+#hid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 18px;margin:0}#hid div{display:grid}#hid dt{font-size:calc(14.5px*var(--f));color:#a9c0b5;order:2}#hid dd{margin:0;font-size:calc(28px*var(--f));font-weight:700;font-variant-numeric:tabular-nums}
+#historia table{width:100%;border-collapse:collapse;font-size:calc(15.5px*var(--f))}#historia th{text-align:left;font-size:calc(14px*var(--f));color:#a9c0b5;font-weight:600;padding:3px 8px 5px 0}#historia td{padding:5px 8px 5px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}#historia td:last-child{color:var(--hot);letter-spacing:.08em;white-space:nowrap}
+#rsig{min-height:56px}
+#ops{display:flex;gap:10px 24px}#ops .aj{flex:1 1 0;min-width:0;grid-template-columns:auto minmax(0,1fr)}#ops .aj[hidden]{display:none}
+#historia th:nth-child(n+2),#historia td:nth-child(n+2){text-align:right}
+@media (max-width:640px) and (orientation:portrait){#ops{gap:10px 12px}#ops .aj{gap:8px;font-size:calc(15px*var(--f))}#ops .b{padding-inline:6px;font-size:calc(15px*var(--f))}}
+@media (pointer:coarse) and (orientation:landscape){#historia section[data-hoja=tramos] td{padding-block:3px}}
+#tramo:has(#cli[hidden]) #ops .aj{grid-template-columns:1fr 150px;font-size:calc(17px*var(--f))}
+@media (pointer:coarse) and (orientation:landscape){#asis{width:100%;gap:8px 12px;grid-template-columns:1fr 1fr}#asis>*{grid-column:1/-1}#asl{grid-template-columns:1fr 1fr}#asl button{padding:6px 12px;min-height:52px}#asl b{font-size:calc(16px*var(--f))}#asl span{font-size:calc(13.5px*var(--f));line-height:1.2}#ast{grid-template-columns:auto 1fr;align-items:center;gap:12px}#asis>.b{grid-column:auto}#asis #asg{order:1;min-height:50px}}
+#ops .b{max-width:230px}
+@media (pointer:coarse) and (orientation:landscape){#ruta{grid-template-columns:1fr 1fr;gap:8px 20px}#rut,#rul{grid-column:1/-1}#ruta .aj{font-size:calc(15.5px*var(--f));gap:8px}#tramo:has(#rsig:not([hidden])) #ops{grid-column:1/-1!important}#tramo #rsig{grid-column:1;min-height:50px;font-size:calc(19px*var(--f))}}
+@media (max-width:640px){#mas .b{padding-inline:4px}[data-letra="2"] #mas,[data-letra="3"] #mas{display:grid;grid-template-columns:1fr 1fr}}
+@media (pointer:coarse) and (orientation:landscape){#repg{grid-template-columns:1.25fr 1fr;gap:10px 18px}#repd{min-height:0}#ajustes [data-hoja=reparar]>p:first-child{display:none}}
 </style>
 </head>
 <body>
@@ -227,7 +243,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
 #ui{padding-left:max(var(--sl),20px);padding-right:var(--sr)}h2{font-size:calc(28px*var(--f))}.b{min-height:42px;font-size:calc(16px*var(--f))}
 #ui.medio{background:linear-gradient(0deg,#0b211df5 0,#0b211de0 70%,#0b211d99 100%)}#tramo{width:100%;margin-block:auto;gap:8px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tramo>*{grid-column:1/-1}#tramo .cab{grid-column:1;margin:0}#mdd{grid-column:2!important;grid-row:1;align-self:center}.atr{width:44px;height:44px}.seg button{min-height:40px;font-size:calc(16px*var(--f))}#mdd{min-height:0;font-size:calc(15px*var(--f))}
 #ui:not(.medio):not(.lleno):not(.taller):not(:has(#home:not([hidden]))){background:linear-gradient(90deg,#0b211df5 0,#0b211de8 min(620px,72%),#0b211d40 100%)}
-#tramo #inf{grid-column:1;align-content:center;gap:0}#via{margin:0;font-size:calc(13px*var(--f))}#rec{font-size:calc(14px*var(--f));min-height:0}#tramo #go{grid-column:2;margin:0;min-height:54px}#tramo #riv{grid-column:1;grid-template-columns:auto 110px;justify-content:start;font-size:calc(16px*var(--f))}#tramo:has(#riv:not([hidden])) #inf{grid-column:1/-1;display:flex;gap:6px 18px;flex-wrap:wrap}
+#tramo #inf{grid-column:1;align-content:center;gap:0}#via{margin:0;font-size:calc(13px*var(--f))}#rec{font-size:calc(14px*var(--f));min-height:0}#tramo #go{grid-column:2;margin:0;min-height:54px}#ops{grid-column:1!important;align-self:center}#ops .aj{font-size:calc(15px*var(--f));gap:7px}#ops .b{padding-inline:8px;font-size:calc(15px*var(--f))}#tramo #inf{grid-column:1/-1;display:flex;gap:6px 18px;flex-wrap:wrap}
 #ajustes,#sala,#reto{width:min(600px,100%)}#end:not([hidden]){width:100%;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:22px;align-content:center}#et,#ep,#end table{grid-column:1}#end table{grid-row:3/span 5;align-self:start}#again,#retar,#retl,#end .row{grid-column:2}#again{grid-row:1/3;align-self:stretch}#end .row{flex-wrap:wrap;align-content:start}#end .row .b{flex:1 1 44%}#garage{width:min(400px,54vw)}#end{gap:7px}.pan td{padding:3px 0;font-size:calc(15px*var(--f))}
 }
 </style>
@@ -236,16 +252,17 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     <h1 id="logo" aria-label="Rally Constanza"><span class="lg"><i>Rally</i><b>Constanza</b><u></u></span></h1>
     <p id="avi" role="status" hidden></p>
     <nav id="modos" aria-label="Correr"><button class="modo" id="md-tt"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 2h6v3h-6zM16 6a12 12 0 1 0 0 24a12 12 0 0 0 0-24zm0 4a8 8 0 1 1 0 16a8 8 0 0 1 0-16zm-1.500 2.500v6l5 3l1.500-2.500l-3.500-2v-4.500z" fill-rule="evenodd"/></svg><b class="k">Contrarreloj</b><span>Tú contra el reloj</span></button><button class="modo" id="md-race"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3h3v26H5zM9 4h18v14H9zM13.500 4v4.700H18V4zM22.500 4v4.700H27V4zM9 8.700v4.600h4.500V8.700zM18 8.700v4.600h4.500V8.700zM13.500 13.300V18H18v-4.700zM22.500 13.300V18H27v-4.700z" fill-rule="evenodd"/></svg><b class="k">Carrera</b><span>Ocho carros a la vez</span></button><button class="modo" id="md-champ"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3h14v3h5c0 6-2 9-6.500 9.800A7 7 0 0 1 17.700 19v4H22v4H10v-4h4.300v-4a7 7 0 0 1-3.800-3.200C6 15 4 12 4 6h5zM7 8.500c.3 2 1 3.200 2.300 3.900L9 8.500zM25 8.500h-2l-.3 3.900C24 11.700 24.700 10.500 25 8.500z" fill-rule="evenodd"/></svg><b class="k">Rally completo</b><span>Varios tramos seguidos</span></button><button class="modo" id="md-amigo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 5a5 5 0 1 1 0 10a5 5 0 0 1 0-10zM2 27c0-6 3.500-10 9-10s9 4 9 10zM21.500 7a4.200 4.200 0 1 1 0 8.400a4.200 4.200 0 0 1-2-.5a7.500 7.500 0 0 0 0-7.400a4.200 4.200 0 0 1 2-.5zM20.500 17.300c5.500-.8 9.500 3 9.500 8.700h-7.200c-.1-3.600-.9-6.500-2.300-8.700z"/></svg><b class="k">Con un amigo</b><span>Por un enlace</span></button></nav>
-    <nav class="row" id="mas"><button class="b" id="gar"><span>Garaje</span></button><button class="b" id="esc"><span>Escuela</span></button><button class="b" id="aju"><span>Ajustes</span></button></nav>
+    <nav class="row" id="mas"><button class="b" id="gar"><span>Garaje</span></button><button class="b" id="esc"><span>Escuela</span></button><button class="b" id="his"><span>Historial</span></button><button class="b" id="aju"><span>Ajustes</span></button></nav>
   </div>
   <div class="pan" id="tramo" hidden>
     <div class="cab"><button class="atr" data-home aria-label="Volver al menú">‹</button><h2 class="k" id="mdt"></h2></div>
     <p id="mdd"></p>
     <div id="stages" role="group" aria-label="Tramos"></div>
-    <div id="ruta" hidden><div class="seg" id="rut" role="group" aria-label="Ruta"></div><p id="rul"></p></div>
+    <div id="ruta" hidden><div class="seg" id="rut" role="group" aria-label="Ruta"></div><p id="rul"></p><div class="aj"><span>Daño entre tramos<small>Si pasa, tienes 20 minutos de asistencia</small></span><button class="b" id="rda"><span></span></button></div><div class="aj"><span>Clima</span><button class="b" id="rcl"><span></span></button></div></div>
     <div id="inf"><h3 class="k" id="inn"></h3><p id="inp"></p><p id="rec"></p><p id="rts"></p><p id="via"></p></div>
-    <div class="aj" id="riv"><span>Rivales</span><button class="b" id="lvl"><span>Normal</span></button></div>
+    <div id="ops"><div class="aj" id="cli"><span>Clima</span><button class="b" id="clb"><span></span></button></div><div class="aj" id="riv"><span>Rivales</span><button class="b" id="lvl"><span>Normal</span></button></div></div>
     <p id="gir">Pon el celular acostado: se ve más pista.</p>
+    <button class="b main" id="rsig" hidden><span></span></button>
     <button class="b main" id="go" disabled><span>Cargando…</span></button>
     <div hidden><button id="race"><span></span></button><button id="champ"><span></span></button></div>
   </div>
@@ -331,6 +348,18 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     <div class="aj"><span>Acelerar solo</span><button class="b" id="gsa"><span></span></button></div>
     <div class="aj"><span>Pantalla completa</span><button class="b" id="pco"><span></span></button></div></div>
     <button class="b main" id="mal"><span>Listo</span></button>
+  </div>
+  <div class="pan" id="asis" hidden>
+    <h2 class="k">Parque de asistencia</h2><p id="asp"></p>
+    <div id="ast"><b id="asm" role="status"></b><i><u id="asb"></u></i></div>
+    <div id="asl" role="group" aria-label="Arreglos"></div>
+    <button class="b main" id="asg"><span></span></button><button class="b" data-home><span>Seguir otro día</span></button>
+  </div>
+  <div class="pan" id="historia" hidden>
+    <div class="cab"><button class="atr" data-home aria-label="Volver al menú">‹</button><h2 class="k">Historial</h2></div>
+    <div class="seg" id="hit" role="group" aria-label="Secciones"></div>
+    <section data-hoja="total" aria-label="En total"><dl id="hid"></dl></section>
+    <section data-hoja="tramos" aria-label="Mejores tiempos"><table><thead><tr><th>Tramo</th><th>Reloj</th><th>Carrera</th><th>Retos</th></tr></thead><tbody id="hib"></tbody></table></section>
   </div>
   <div class="pan" id="end" hidden>
     <h2 class="k" id="et"></h2><p id="ep"></p><table><tbody id="eb"></tbody></table>
@@ -494,8 +523,8 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
           "repn",
           "Cu\xE1ntas veces por carrera",
           [
-            ["3", "3", "Tres reparaciones por carrera."],
-            ["1", "1", "Una sola reparaci\xF3n: escoge bien cu\xE1ndo."],
+            ["3", "Tres", "Tres reparaciones por carrera."],
+            ["1", "Una sola", "Una sola reparaci\xF3n: escoge bien cu\xE1ndo."],
             ["0", "Sin l\xEDmite", "Todas las que hagan falta."]
           ]
         ],
@@ -3723,22 +3752,22 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
         te[6] = be + af * d;
         te[10] = a * c;
       } else if (euler.order === "YXZ") {
-        const ce = c * e, cf = c * f, de = d * e, df = d * f;
+        const ce = c * e, cf = c * f, de2 = d * e, df = d * f;
         te[0] = ce + df * b;
-        te[4] = de * b - cf;
+        te[4] = de2 * b - cf;
         te[8] = a * d;
         te[1] = a * f;
         te[5] = a * e;
         te[9] = -b;
-        te[2] = cf * b - de;
+        te[2] = cf * b - de2;
         te[6] = df + ce * b;
         te[10] = a * c;
       } else if (euler.order === "ZXY") {
-        const ce = c * e, cf = c * f, de = d * e, df = d * f;
+        const ce = c * e, cf = c * f, de2 = d * e, df = d * f;
         te[0] = ce - df * b;
         te[4] = -a * f;
-        te[8] = de + cf * b;
-        te[1] = cf + de * b;
+        te[8] = de2 + cf * b;
+        te[1] = cf + de2 * b;
         te[5] = a * e;
         te[9] = df - ce * b;
         te[2] = -a * d;
@@ -5246,13 +5275,13 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
         w = d2 / (d2 - d6);
         return target.copy(a).addScaledVector(_vac, w);
       }
-      const va = d3 * d6 - d5 * d4;
-      if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+      const va2 = d3 * d6 - d5 * d4;
+      if (va2 <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
         _vbc.subVectors(c, b);
         w = (d4 - d3) / (d4 - d3 + (d5 - d6));
         return target.copy(b).addScaledVector(_vbc, w);
       }
-      const denom = 1 / (va + vb + vc);
+      const denom = 1 / (va2 + vb + vc);
       v = vb * denom;
       w = vc * denom;
       return target.copy(a).addScaledVector(_vab, v).addScaledVector(_vac, w);
@@ -27532,15 +27561,15 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
   function piezas(seed, tema) {
     if (seed === -1) return [{ l: 3e3 }];
     const r2 = rng(seed * 7919 + 13), out = [{ l: 104 }], puerto = tema === "asfalto", rapido = tema === "arena";
-    let h = 0, bag = [], va = puerto, len = 104, last = 0;
+    let h = 0, bag = [], va2 = puerto, len = 104, last = 0;
     const goal = 2250 + r2() * 250;
     while (len < goal) {
       if (!bag.length) bag = barajar(["cresta", "lomas", "ondas", "salto", "cresta"], r2);
       let f = r2() < (puerto ? 0.28 : 0.5) ? bag.pop() : null;
       if (puerto && f === "ondas") f = null;
-      if (!va && len > goal * 0.45) {
+      if (!va2 && len > goal * 0.45) {
         f = "vado";
-        va = true;
+        va2 = true;
       }
       if (f) {
         out.push({ l: LARGO[f], f });
@@ -28373,6 +28402,16 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     return lerp2(L, need, k2);
   }
 
+  // codigo/datos/climas.js
+  var CLIMAS = [
+    ["tramo", "Normal", ""],
+    ["lluvia", "Lluvia", ", con lluvia"],
+    ["noche", "Noche", ", de noche"],
+    ["tormenta", "Noche con lluvia", ", de noche y con lluvia"]
+  ];
+  var de = (v) => CLIMAS.find((q) => q[0] === v) || CLIMAS[0];
+  var conClima = (v) => de(v)[2];
+
   // codigo/datos/vehiculos.js
   var MOD = [
     {
@@ -28506,6 +28545,31 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     return o;
   };
   var terna = (v) => Array.isArray(v) && v.length === 3 && v.every((c) => color(c) !== void 0) ? v : void 0;
+  var lista2 = (n, f) => (v) => Array.isArray(v) && (n ? v.length === n : v.length > 1 && v.length < 40) && v.every((x) => f(x) !== void 0) ? v : void 0;
+  var DANO2 = {
+    m: entre(0, 1),
+    d: entre(-0.2, 0.2),
+    c: entre(0, 1),
+    z: lista2(4, entre(0, 1)),
+    r: lista2(4, entero(0, 2))
+  };
+  var RALLY = {
+    r: entero(0, 9),
+    i: entero(1, 40),
+    T: lista2(8, entre(0, 1e6)),
+    f: lista2(7, entre(0, 1)),
+    c: lista2(0, uno(...CLIMAS.map((q) => q[0]))),
+    d: quizas((v) => entera(DANO2, v)),
+    k: logico,
+    lv: entero(0, 3),
+    a: entero(0, 1)
+  };
+  var entera = (q, v) => {
+    if (!obj(v)) return void 0;
+    const o = campos(q)(v);
+    return Object.keys(o).length === Object.keys(q).length ? o : void 0;
+  };
+  var rally2 = (v) => entera(RALLY, v);
   var CUADRO = 17;
   var grabacion = (v) => Array.isArray(v) && v.length > 1 && v.length < 6e3 && v.every((f) => Array.isArray(f) && f.length === CUADRO && f.every(num)) ? v : null;
   var record = (v) => {
@@ -28528,7 +28592,11 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     rc: [color, 14262586],
     n: [texto(/^\d{1,3}$/), "25"],
     nom: [texto(/^[^<>]{0,14}$/), ""],
-    level: [entero(0, 2), 1],
+    level: [entero(0, 3), 1],
+    clima: [uno(...CLIMAS.map((q) => q[0])), "tramo"],
+    rada: [logico, true],
+    racl: [uno("tramo", "cambia"), "cambia"],
+    rally: [rally2],
     stage: [entero(0, 12), 0],
     ruta: [entero(0, 2), 0],
     snd: [logico, true],
@@ -28728,7 +28796,10 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
 
   // codigo/juego/normas.js
   var cajaDe = () => EST.reg && EST.reg.caja !== "libre" ? EST.reg.caja : sv.caja;
-  var cieloDe = () => EST.mode === "amigo" && EST.norma && EST.norma.clima !== "tramo" ? EST.norma.clima : "";
+  var cieloDe = () => {
+    const c = EST.mode === "amigo" ? EST.norma && EST.norma.clima : EST.cp ? EST.cp.c[EST.cp.i] : EST.limpio ? "" : sv.clima;
+    return c && c !== "tramo" ? c : "";
+  };
   var parado = () => EST.state === "run" && EST.t < (EST.b.para || 0);
   var aplicaNormas = (r2) => {
     EST.reg = r2;
@@ -28754,7 +28825,20 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
   ponerCaja(sv.caja);
 
   // codigo/interfaz/paneles.js
-  var PAN = ["home", "tramo", "ajustes", "garage", "end", "escuela", "sala", "reglas", "reto", "mandos"];
+  var PAN = [
+    "home",
+    "tramo",
+    "ajustes",
+    "garage",
+    "end",
+    "escuela",
+    "sala",
+    "reglas",
+    "reto",
+    "mandos",
+    "asis",
+    "historia"
+  ];
   var show = (p) => {
     EST.panel = p;
     EST.hoja = p === "ajustes" ? $("ajt").querySelector("[aria-pressed=true]").dataset.k : "";
@@ -29103,7 +29187,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
   // codigo/juego/estrellas.js
   var RETOS = [
     "Medalla de oro en contrarreloj",
-    "Ganar la carrera, con rivales Normal o Duro",
+    "Ganar la carrera, con rivales Normal o m\xE1s",
     "Llegar a la meta sin golpes"
   ];
   var ACABADOS = [
@@ -29918,8 +30002,8 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   // codigo/datos/reglas.js
   var GUIA = [1, 0.55, 0];
   var GN = ["Alta", "Media", "Apagada"];
-  var PACE = [0.84, 0.93, 1.01];
-  var LV = ["Suave", "Normal", "Duro"];
+  var PACE = [0.84, 0.93, 1.01, 1.06];
+  var LV = ["Suave", "Normal", "Duro", "Experto"];
   var ORD = ["", "Primero", "Segundo", "Tercero", "Cuarto", "Quinto", "Sexto", "S\xE9ptimo", "Octavo"];
   var RIV = [
     [1925048, 15906332, "7", 0, 0, 16052194],
@@ -29937,7 +30021,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     ["Costa", ids("colonial", "morquecho", "bani", "rincon", "rafael")],
     ["Todo el pa\xEDs", STC.map((_, i) => i).slice(1)]
   ];
-  var LVF = [1.17, 1.07, 0.995];
+  var LVF = [1.17, 1.07, 0.995, 0.955];
 
   // codigo/interfaz/avisos.js
   var say = (x, d = 1.1, n) => {
@@ -29964,7 +30048,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       const ds = q.s - EST.b.s;
       if (q.red || q.muerto || ds < 0.5 || ds > PASO || abs(q.d - EST.b.d) > 4 || q.sordo > 0) continue;
       q.sordo = 7;
-      if (Math.random() > [0.95, 0.8, 0.55][sv.level]) continue;
+      if (Math.random() > [0.95, 0.8, 0.55, 0.4][sv.level]) continue;
       q.cede = 2.2;
       q.cedeL = (abs(q.d) > 0.8 ? Math.sign(q.d) : EST.b.d > q.d ? -1 : 1) * 9;
     }
@@ -30070,7 +30154,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     if (g.sev > 0.42 && !m.roto) {
       m.roto = true;
       m.vid.material = vidrioRoto;
-      sfx("vidrio", { v: 0.8, eco: 0.2 });
+      if (!g.callado) sfx("vidrio", { v: 0.8, eco: 0.2 });
     }
   }
   var vidrioRoto = comun(
@@ -30100,7 +30184,9 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       t: 0,
       i: c.i
     });
-    sfx("chapa", { v: 0.7, r: 0.9 + Math.random() * 0.4, eco: 0.25 });
+    if (g.callado)
+      trozos[trozos.length - 1].t = 10;
+    else sfx("chapa", { v: 0.7, r: 0.9 + Math.random() * 0.4, eco: 0.25 });
   }
   var moverTrozos = (dt) => {
     for (const q of trozos) {
@@ -30706,8 +30792,8 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     return o;
   };
   var Canal = class {
-    constructor(url, tema, abre2, llega2) {
-      Object.assign(this, { url, tema, abre: abre2, llega: llega2, listo: false, fin: false, espera: 1e3, oido: 0 });
+    constructor(url, tema, abre3, llega2) {
+      Object.assign(this, { url, tema, abre: abre3, llega: llega2, listo: false, fin: false, espera: 1e3, oido: 0 });
       this.conecta();
     }
     conecta() {
@@ -31036,7 +31122,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     alSalir: () => {
     }
   };
-  var VER = "792e45c7";
+  var VER = "e93e1345";
   var VISTE = ["c1", "c2", "c3", "rc", "n", "nom", "mod", "dis", "ale", "rn", "vd", "emb", "pat", "caja", "guia"];
   var num2 = (v, a = -1e9, z = 1e9) => typeof v === "number" && v >= a && v <= z ? v : null;
   var ent = (v, a, z) => Number.isInteger(v) && v >= a && v <= z ? v : null;
@@ -31714,8 +31800,9 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   var textoGo = () => {
     const s = sv.modo === "amigo";
     if (!$("go").disabled)
-      $("go").firstElementChild.textContent = !s ? "Arrancar" : enSala() ? "Usar esta pista" : "Crear enlace";
+      $("go").firstElementChild.textContent = !s ? sv.modo === "champ" && sv.rally ? "Empezar otro rally" : "Arrancar" : enSala() ? "Usar esta pista" : "Crear enlace";
     $("go").hidden = s && AFUERA;
+    $("go").classList.toggle("main", !(sv.modo === "champ" && sv.rally));
   };
 
   // codigo/render/tamano.js
@@ -31893,6 +31980,8 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     EST.b = fresh(START, 0);
     $("hud").hidden = true;
     $("rep").hidden = true;
+    EST.limpio = false;
+    if (EST.alInicio) EST.alInicio();
     ficha();
   }
   var cerrarSala = () => {
@@ -32688,14 +32777,14 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       q: (a, b, c, d, r2) => (t(a, b, c, r2), t(a, c, d, r2)),
       /* geometría lista: normales suaves que respetan las aristas (`filo`: coseno a partir del cual se quiebra) */
       geo(filo = 0.62, tono = null) {
-        const n = F3.length / 4, N2 = new Float32Array(n * 3), A = new Float32Array(n), de = Array.from({ length: V.length / 3 }, () => []);
+        const n = F3.length / 4, N2 = new Float32Array(n * 3), A = new Float32Array(n), de2 = Array.from({ length: V.length / 3 }, () => []);
         for (let f = 0; f < n; f++) {
           const [a, b, c] = [F3[f * 4] * 3, F3[f * 4 + 1] * 3, F3[f * 4 + 2] * 3], ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], vx = V[c] - V[a], vy = V[c + 1] - V[a + 1], vz = V[c + 2] - V[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = sqrt(x * x + y * y + z * z) || 1e-9;
           N2[f * 3] = x / l;
           N2[f * 3 + 1] = y / l;
           N2[f * 3 + 2] = z / l;
           A[f] = min(l, 0.02);
-          for (let k2 = 0; k2 < 3; k2++) de[F3[f * 4 + k2]].push(f);
+          for (let k2 = 0; k2 < 3; k2++) de2[F3[f * 4 + k2]].push(f);
         }
         const P2 = [], M2 = [], U = [], I = [], ya = /* @__PURE__ */ new Map();
         for (let f = 0; f < n; f++) {
@@ -32703,7 +32792,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
           for (let k2 = 0; k2 < 3; k2++) {
             const v = F3[f * 4 + k2];
             let x = 0, y = 0, z = 0;
-            for (const g2 of de[v])
+            for (const g2 of de2[v])
               if (N2[f * 3] * N2[g2 * 3] + N2[f * 3 + 1] * N2[g2 * 3 + 1] + N2[f * 3 + 2] * N2[g2 * 3 + 2] > filo) {
                 x += N2[g2 * 3] * A[g2];
                 y += N2[g2 * 3 + 1] * A[g2];
@@ -35510,6 +35599,93 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     }
   };
 
+  // codigo/juego/dano_rally.js
+  var hayDano = (d) => !!d && (d.m > 0.03 || abs(d.d) > 0.015 || d.c > 0.05 || d.r.some(Boolean));
+  var tomarDano = () => {
+    const b = EST.b, d = {
+      m: +min(0.9, b.dn.motor).toFixed(3),
+      d: +b.dn.dir.toFixed(4),
+      c: +min(0.8, b.dn.tot).toFixed(3),
+      z: EST.zona.map((v) => +min(1, v).toFixed(2)),
+      r: [0, 1, 2, 3].map((i) => b.llanta ? b.llanta[i] : 0)
+    };
+    return hayDano(d) ? d : null;
+  };
+  var LADO = [
+    [0.35, 0.1, 2, 0, 0, -1],
+    [-0.35, 0.1, -2, 0, 0, 1],
+    [0.85, 0.1, 0.3, -1, 0, 0],
+    [-0.85, 0.1, 0.3, 1, 0, 0]
+  ];
+  var ponerDano = (d) => {
+    if (!hayDano(d) || DANO.no) return;
+    const b = EST.b;
+    b.dn = { motor: d.m, dir: d.d, tot: d.c };
+    if (DANO.real && d.r.some(Boolean)) b.llanta = [...d.r];
+    EST.zona = [...d.z];
+    pintarDano();
+    LADO.forEach(([x, y, z, nx, ny, nz], i) => {
+      if (d.c < 0.05 || d.z[i] < 0.08) return;
+      const g = {
+        p: new Vector3(x, y, z),
+        n: new Vector3(nx, ny, nz),
+        sev: min(0.4, 0.08 + d.z[i] * 0.4),
+        rueda: -1
+      };
+      abollar(EST.me, { ...g, callado: 1 }, b);
+    });
+    if (b.llanta) EST.me.chueca = b.llanta.map((v) => v ? 1 : 0);
+    d.r.forEach((v, i) => {
+      if (v === 2 && DANO.real) EST.me.rus[i].G.visible = false;
+    });
+  };
+  var MINUTOS = 20;
+  var arreglos = (d) => {
+    const n = d.r.filter(Boolean).length, p = d.r.some((v) => v === 2);
+    return [
+      d.r.some(Boolean) && {
+        k: "r",
+        n: n > 1 ? "Cambiar " + n + " ruedas" : "Cambiar una rueda",
+        q: p ? "Sin ella el carro casi no se deja llevar" : "Est\xE1 doblada: el carro agarra menos",
+        min: 3 + 3 * n
+      },
+      d.m > 0.03 && {
+        k: "m",
+        n: "Motor",
+        q: "Ha perdido " + Math.round(d.m * 60) + " % de fuerza",
+        min: 4 + Math.round(d.m * 16)
+      },
+      abs(d.d) > 0.015 && {
+        k: "d",
+        n: "Direcci\xF3n",
+        q: "El carro se va hacia " + (d.d > 0 ? "la izquierda" : "la derecha"),
+        min: 5
+      },
+      d.c > 0.05 && {
+        k: "c",
+        n: "Carrocer\xEDa",
+        q: "Est\xE1 " + (d.c > 0.45 ? "muy " : "") + "golpeada: aguanta menos el pr\xF3ximo choque",
+        min: 3 + Math.round(d.c * 11)
+      }
+    ].filter(Boolean);
+  };
+  var consejo = (l) => {
+    let q = MINUTOS;
+    return l.filter((a) => a.min <= q && (q -= a.min) >= 0).map((a) => a.k);
+  };
+  var arreglar = (d, ks) => {
+    const o = { ...d, z: [...d.z], r: [...d.r] };
+    if (ks.includes("r")) o.r = [0, 0, 0, 0];
+    if (ks.includes("m")) o.m = 0;
+    if (ks.includes("d")) o.d = 0;
+    if (ks.includes("c")) {
+      o.c = 0;
+      o.z = [0, 0, 0, 0];
+    }
+    o.c = max(0, o.c);
+    return hayDano(o) ? o : null;
+  };
+
   // codigo/render/clima.js
   var clima = null;
   var CLI = {
@@ -36205,7 +36381,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       const del = i < 2, om = !del && inp.mano && (sp > 7 || vl < 1 || gas < 0.1 && abs(c.st) < 0.2) ? 0 : c.m.om;
       c.ry[i] += om * DT;
       if (n <= 0) continue;
-      const de = del ? c.giro : 0, cd = cos(de), sd2 = sin(de);
+      const de2 = del ? c.giro : 0, cd = cos(de2), sd2 = sin(de2);
       vA.copy(fw).multiplyScalar(cd).addScaledVector(lf, sd2);
       vA.addScaledVector(vN, -vA.dot(vN)).normalize();
       vB.copy(vN).cross(vA);
@@ -36246,7 +36422,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         0.85 + 0.2 * mn
       );
       c.bd = (c.bd || 0) + (bd - (c.bd || 0)) * (1 - exp(-DT * (9 + 8 * mn)));
-      const tope = G9 * (1 + 0.1 * fre * (1 - gas) + 0.42 * mn * min(1, abs(B2) * 1.7)) / max(sp, 4), Lc = L * (1.12 - 0.12 * min(1, abs(L))), de = (B2 - c.bd) * ((B2 - c.bd) * L < 0 ? 0.15 : 1), men = PM.ser * (vn(c.s * 0.11, 5 + (c.lane || 0) * 3) - 0.5) * 2 * ss(5, 14, sp) * (0.55 + 0.45 * gas), wd = clamp2(Lc * min(sp / (7.2 - 3 * mn), tope * 1.03) + 2.3 * de + men, -tope * 1.08, tope * 1.08);
+      const tope = G9 * (1 + 0.1 * fre * (1 - gas) + 0.42 * mn * min(1, abs(B2) * 1.7)) / max(sp, 4), Lc = L * (1.12 - 0.12 * min(1, abs(L))), de2 = (B2 - c.bd) * ((B2 - c.bd) * L < 0 ? 0.15 : 1), men = PM.ser * (vn(c.s * 0.11, 5 + (c.lane || 0) * 3) - 0.5) * 2 * ss(5, 14, sp) * (0.55 + 0.45 * gas), wd = clamp2(Lc * min(sp / (7.2 - 3 * mn), tope * 1.03) + 2.3 * de2 + men, -tope * 1.08, tope * 1.08);
       c.wv = (c.wv || 0) + (wd - (c.wv || 0)) * (1 - exp(-DT * 15));
       vA.copy(c.V).addScaledVector(vN, -c.V.dot(vN)).normalize();
       vB.copy(vN).cross(vA);
@@ -39756,6 +39932,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     EST.gol = [];
     EST.zona = [0, 0, 0, 0];
     pintarDano();
+    if (EST.cp) ponerDano(EST.cp.d);
     $("rep").hidden = true;
     EST.t = 0;
     EST.cd = duo ? 0.2 - corrido() : 4.7;
@@ -40127,7 +40304,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       const t = (-210 + 30 * i) * PI / 180;
       return `<text x="${80 + cos(t) * 44}" y="${85 + sin(t) * 44}" font-size="14" text-anchor="middle" font-family="Kanit,Arial" fill="#fff3da">${i}</text>`;
     }).join("") + '<g id="eag"><path d="M80 88V26" stroke="#ff7d1f" stroke-width="5" stroke-linecap="round"/></g><circle cx="80" cy="80" r="8" fill="#fff3da"/><text id="erp" x="80" y="122" font-size="19" font-weight="700" text-anchor="middle" font-family="Kanit,Arial" fill="#fff3da"></text><text x="80" y="137" font-size="13" text-anchor="middle" font-family="Kanit,Arial" fill="#bcd0c6">rpm</text>';
-    function lista3() {
+    function lista5() {
       const L = LEC[q.les];
       $("etl").textContent = q.les + 1 + ". " + L.t;
       $("ein").textContent = L.i;
@@ -40159,7 +40336,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
             $("eqb").innerHTML = '<button class="b main"><span>Seguir</span></button>';
             $("eqb").firstChild.onclick = () => {
               q.paso++;
-              lista3();
+              lista5();
             };
           }
         );
@@ -40197,7 +40374,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       $("eav").textContent = "";
       const L = LEC[q.les];
       if (L.ini) L.ini();
-      lista3();
+      lista5();
       show("escuela");
     }
     const cerrar = () => {
@@ -40269,7 +40446,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         if (q.paso < L.p.length && L.p[q.paso][1]()) {
           q.paso++;
           sfx("parcial", { v: 0.45 });
-          lista3();
+          lista5();
           if (q.paso >= L.p.length && !q.ok) {
             q.ok = true;
             logrado();
@@ -40499,7 +40676,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var tU = () => coarse ? "+" : "E";
   var tD = () => coarse ? "\u2212" : "Q";
   var tE = () => coarse ? "el embrague" : "el embrague (C)";
-  var consejo = () => {
+  var consejo2 = () => {
     if (EST.b.modo === "auto" || !sv.coach || EST.state !== "run") return "";
     const g = EST.b.m.g, r2 = EST.b.rpm;
     if (!EST.b.m.on) return "Se cal\xF3. Pisa " + tE() + " y espera a que arranque.";
@@ -40850,24 +41027,117 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   };
   tarjetas();
 
+  // codigo/juego/rally_guardado.js
+  var guardarRally = () => {
+    const c = EST.cp;
+    sv.rally = { r: c.r, i: c.i, T: c.T.map((v) => +v.toFixed(3)), f: c.f, c: c.c, d: c.d, k: c.k, lv: c.lv, a: c.a };
+    save();
+  };
+  var olvidarRally = () => {
+    delete sv.rally;
+    save();
+  };
+
+  // codigo/juego/asistencia.js
+  var lista3 = [];
+  var va = [];
+  var salir = null;
+  var usados = () => lista3.filter((a) => va.includes(a.k)).reduce((s, a) => s + a.min, 0);
+  var pinta2 = () => {
+    const u = usados();
+    $("asm").textContent = `${u} de ${MINUTOS} minutos`;
+    $("asb").style.width = u / MINUTOS * 100 + "%";
+    [...$("asl").children].forEach((b, i) => {
+      const a = lista3[i], si = va.includes(a.k);
+      b.setAttribute("aria-pressed", si);
+      b.disabled = !si && u + a.min > MINUTOS;
+    });
+  };
+  var abrirAsistencia = (sigue) => {
+    salir = sigue;
+    const c = EST.cp, st = EST.STAGES[c.L[c.i]];
+    lista3 = arreglos(c.d);
+    va = consejo(lista3);
+    $("asp").textContent = `Los mec\xE1nicos tienen ${MINUTOS} minutos. Sigue el tramo ${c.i + 1} de ${c.L.length}: ${st.name}${conClima(c.c[c.i])}.`;
+    $("asl").replaceChildren(
+      ...lista3.map((a) => {
+        const b = document.createElement("button"), t = document.createElement("b"), q = document.createElement("span"), m = document.createElement("i");
+        t.textContent = a.n;
+        q.textContent = a.q;
+        m.textContent = a.min + " min";
+        b.append(t, m, q);
+        b.dataset.k = a.k;
+        b.onclick = () => {
+          va = va.includes(a.k) ? va.filter((k2) => k2 !== a.k) : [...va, a.k];
+          pinta2();
+        };
+        return b;
+      })
+    );
+    pinta2();
+    $("asg").firstElementChild.textContent = "Salir al tramo";
+    fuera();
+    show("asis");
+  };
+  $("asg").onclick = () => {
+    if (!EST.cp) return;
+    EST.cp.d = arreglar(EST.cp.d, va);
+    EST.cp.a = 1;
+    guardarRally();
+    salir($("asg"));
+  };
+
   // codigo/juego/campeonato.js
   var ruta = () => RUTAS[sv.ruta | 0] || RUTAS[0];
+  var sorteo = (i) => !i || Math.random() < 0.45 ? "tramo" : CLIMAS[1 + Math.floor(Math.random() * 3)][0];
   var campeonato = () => {
+    const [n, L] = ruta();
     EST.mode = "tt";
     EST.cp = {
+      r: sv.ruta | 0,
       i: 0,
-      L: ruta()[1],
-      n: ruta()[0],
+      L,
+      n,
       T: [0, ...NOMB.map(() => 0)],
-      f: NOMB.map(() => azar() * 0.03)
+      f: NOMB.map(() => +(azar() * 0.03).toFixed(4)),
+      c: L.map((_, i) => sv.racl === "cambia" ? sorteo(i) : "tramo"),
+      d: null,
+      // daño que trae el carro
+      k: sv.rada,
+      // ¿el daño pasa de un tramo a otro?
+      lv: sv.level,
+      a: 0
     };
     irTramo($("champ"));
+  };
+  var pendiente = () => {
+    const g = sv.rally, R2 = g && RUTAS[g.r];
+    return R2 && g.i > 0 && g.i < R2[1].length && g.c.length === R2[1].length ? g : null;
+  };
+  var seguirRally = () => {
+    const g = pendiente();
+    if (!g) return;
+    EST.mode = "tt";
+    EST.cp = { ...g, T: [...g.T], n: RUTAS[g.r][0], L: RUTAS[g.r][1] };
+    if (toca()) return abrirAsistencia(irTramo);
+    irTramo($("rsig"));
+  };
+  var toca = () => EST.cp.k && !EST.cp.a && hayDano(EST.cp.d);
+  var siguiente2 = () => {
+    if (toca()) return abrirAsistencia(irTramo);
+    irTramo($("again"));
   };
   var irTramo = (q) => {
     q.firstElementChild.textContent = "Preparando tramo\u2026";
     setTimeout(() => {
       preparar(EST.cp.L[EST.cp.i]);
-      EST.cp.sim = EST.cp.f.map((f) => EST.oro * (LVF[sv.level] + f + azar() * 0.045));
+      EST.cp.sim = EST.cp.f.map((f) => EST.oro * (LVF[EST.cp.lv] + f + azar() * 0.045));
+      EST.cp.mal = -1;
+      if (azar() < 0.3) {
+        const k2 = Math.floor(azar() * NOMB.length);
+        EST.cp.sim[k2] += 15 + azar() * 40;
+        EST.cp.mal = k2;
+      }
       textoGo();
       start("tt");
     }, 40);
@@ -40901,6 +41171,13 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     const km2 = L.reduce((s, i) => s + EST.STAGES[i].km, 0);
     $("rul").textContent = L.map((i) => EST.STAGES[i].name).join(", ") + ". " + coma(km2) + " km en total.";
     $("mdd").textContent = L.length + " tramos seguidos. Gana la suma de tiempos y un abandono suma 60 s.";
+    const g = pendiente();
+    $("rsig").hidden = !g;
+    if (g) {
+      const p = 1 + g.T.slice(1).filter((x) => x < g.T[0]).length;
+      $("rsig").firstElementChild.textContent = `Seguir ${RUTAS[g.r][0]}: tramo ${g.i + 1} de ${RUTAS[g.r][1].length}`;
+      $("mdd").textContent = `Dejaste un rally a medias y vas ${p}.\xBA en la general. Puedes seguirlo o empezar otro.`;
+    }
   };
   var ponerModo = (m) => {
     sv.modo = m;
@@ -40912,6 +41189,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     $("ruta").hidden = m !== "champ";
     if (m === "champ") pintaRuta();
     $("riv").hidden = m === "tt" || m === "amigo";
+    $("cli").hidden = m === "champ" || m === "amigo";
     textoGo();
   };
   for (const k2 in MODOS)
@@ -40942,6 +41220,11 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   };
   $("race").onclick = () => start("race");
   $("champ").onclick = campeonato;
+  $("rsig").onclick = () => {
+    cerrarSala();
+    seguirRally();
+  };
+  EST.alInicio = () => ponerModo(sv.modo);
   $("again").onclick = () => {
     if (EST.state === "pause" || EST.abierto) return resume();
     if (amigo()) {
@@ -40949,9 +41232,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       return pintaFin();
     }
     if (EST.cp) {
-      if (EST.cp.i >= EST.cp.L.length - 1) return inicio();
-      EST.cp.i++;
-      return irTramo($("again"));
+      return EST.cp.fin ? inicio() : siguiente2();
     }
     start();
   };
@@ -40962,7 +41243,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   // codigo/interfaz/pestanas.js
   var pestanas = (tira, panel, alAbrir) => {
     const hojas = [...$(panel).querySelectorAll("[data-hoja]")];
-    const abre2 = (k2) => {
+    const abre3 = (k2) => {
       for (const h of hojas) h.hidden = h.dataset.hoja !== k2;
       for (const b of $(tira).children) b.setAttribute("aria-pressed", b.dataset.k === k2);
       $("ui").scrollTop = 0;
@@ -40973,12 +41254,54 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         const b = document.createElement("button");
         b.textContent = h.getAttribute("aria-label");
         b.dataset.k = h.dataset.hoja;
-        b.onclick = () => abre2(h.dataset.hoja);
+        b.onclick = () => abre3(h.dataset.hoja);
         return b;
       })
     );
-    abre2(hojas[0].dataset.hoja);
-    return abre2;
+    abre3(hojas[0].dataset.hoja);
+    return abre3;
+  };
+
+  // codigo/interfaz/historia.js
+  var mejor = (id) => {
+    const l = ["", "-lluvia", "-noche", "-tormenta"].map((c) => sv.t[id + c]).filter(Boolean);
+    return l.length ? fmt(Math.min(...l.map((q) => q.t)), 2) : "\u2013";
+  };
+  var abre = pestanas("hit", "historia");
+  $("his").onclick = () => {
+    const h = sv.hi || {}, n = (k2) => h[k2] || 0, s = n("seg");
+    $("hid").replaceChildren(
+      ...[
+        ["Kil\xF3metros", coma(n("m") / 1e3)],
+        [
+          "Tiempo en pista",
+          s < 3600 ? Math.floor(s / 60) + " min" : Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min"
+        ],
+        ["Llegadas y abandonos", n("car") - n("abn") + " y " + n("abn")],
+        ["Carreras ganadas", n("gan")],
+        ["Rallies ganados", sv.copas || 0],
+        ["Reparaciones", n("rep")]
+      ].map(([t, v]) => {
+        const d = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd");
+        a.textContent = t;
+        b.textContent = v;
+        d.append(a, b);
+        return d;
+      })
+    );
+    $("hib").replaceChildren(
+      ...STC.filter((t) => !t.hoy).map((t) => {
+        const tr = document.createElement("tr");
+        for (const x of [t.name, mejor(t.id), mejor(t.id + "-ancha"), dibujaEstrellas(t.id)]) {
+          const d = document.createElement("td");
+          d.textContent = x;
+          tr.append(d);
+        }
+        return tr;
+      })
+    );
+    abre("total");
+    show("historia");
   };
 
   // codigo/interfaz/taller.js
@@ -41277,7 +41600,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     EST.golpeT = 99;
     $("golpeV").style.opacity = 0;
   };
-  var lista2 = (extra = "") => {
+  var lista4 = (extra = "") => {
     sanar();
     EST.rep = null;
     EST.repN++;
@@ -41313,7 +41636,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       placeCam(1);
       return say("Te est\xE1n reparando", 1.6);
     }
-    if (modo === "ya") return lista2(multa(10));
+    if (modo === "ya") return lista4(multa(10));
     EST.rep = { t: 0, T: DURA[modo], modo };
     say(modo === "parado" ? "Frenando para reparar" : "Reparando sin parar", 1.4);
   };
@@ -41345,7 +41668,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     }
     if (r2.t >= r2.T) {
       b.lim = 1;
-      lista2(r2.extra);
+      lista4(r2.extra);
     }
     return inp;
   };
@@ -41632,7 +41955,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       if (d.x > c.left - 12 && d.x < c.right + 12 && d.y > c.top - 12 && d.y < c.bottom + 12) d.b.click();
     }
   };
-  var toca = (e) => {
+  var toca2 = (e) => {
     const v = viva();
     if (e.cancelable && (v || e.touches.length > 1)) e.preventDefault();
     if (!v) return dedos2.size ? soltarTodo() : void 0;
@@ -41649,7 +41972,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     calcula2();
   };
   for (const n of ["touchstart", "touchmove", "touchend", "touchcancel"])
-    document.addEventListener(n, toca, { passive: false, capture: true });
+    document.addEventListener(n, toca2, { passive: false, capture: true });
   caja2.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "touch" || !viva()) return;
     e.preventDefault();
@@ -41811,15 +42134,24 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     const L = EST.cp.T.map((p, i) => [i ? NOMB[i - 1] : "T\xFA", p]).sort((x, y) => x[1] - y[1]);
     return L.map((q, i) => [i + 1 + ".\xBA  " + q[0], i ? "+" + (q[1] - L[0][1]).toFixed(1) : fmt(q[1], 2)]);
   };
-  var cierre = (tit, txt) => {
-    const ult = EST.cp.i === EST.cp.L.length - 1, gano = EST.cp.gral === 1;
+  var cierre = (tit, txt, fuera2) => {
+    const c = EST.cp, ult = c.i === c.L.length - 1, gano = c.gral === 1;
+    if (c.mal >= 0) txt += ` ${NOMB[c.mal]} tuvo un percance y perdi\xF3 tiempo.`;
+    if (ult) olvidarRally();
+    else {
+      c.d = c.k && !fuera2 ? tomarDano() : null;
+      c.a = 0;
+      c.i++;
+      guardarRally();
+    }
+    c.fin = ult;
     if (ult && gano) sv.copas = (sv.copas || 0) + 1;
     save();
     cuadro(
       ult ? gano ? "\xA1Ganaste el rally!" : "Fin del rally" : tit,
-      ult ? txt + " " + (gano ? "Llevas " + sv.copas + (sv.copas === 1 ? " copa." : " copas.") : "Quedaste " + ORD[EST.cp.gral].toLowerCase() + " en la general.") : txt + " En la asistencia te dejan el carro como nuevo.",
+      ult ? txt + " " + (gano ? "Llevas " + sv.copas + (sv.copas === 1 ? " copa." : " copas.") : "Quedaste " + ORD[EST.cp.gral].toLowerCase() + " en la general.") : `${txt} Sigue ${EST.STAGES[c.L[c.i]].name}${conClima(c.c[c.i])}.` + (fuera2 ? " El carro sale como nuevo." : ""),
       tabla(),
-      ult ? "Volver al men\xFA" : "Siguiente tramo",
+      ult ? "Volver al men\xFA" : hayDano(c.d) ? "Ir a la asistencia" : "Siguiente tramo",
       false
     );
   };
@@ -41843,13 +42175,18 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     const m = EST.b.muerto, km2 = max(0, (EST.b.s - START) / 1e3).toFixed(1).replace(".", ","), tot = ((EST.FIN - START) / 1e3).toFixed(1).replace(".", ","), por = m.tipo === "vuelco" ? "El carro qued\xF3 volcado." : `Pegaste ${CAUSA[m.tipo] || ""} a ${m.kmh} km/h y ${"el carro"} ya no funciona.`;
     $("hud").hidden = true;
     EST.abierto = false;
+    apuntar("car");
+    apuntar("abn");
+    apuntar("m", max(0, EST.b.s - START));
+    apuntar("seg", EST.t);
+    save();
     if (amigo()) {
       termina(null);
       return cierreAmigo(por);
     }
     if (EST.cp) {
       sumar(EST.oro * 1.25 + 60);
-      return cierre("Abandono en " + ST.name, por + " Te suman 60 s de penalizaci\xF3n.");
+      return cierre("Abandono en " + ST.name, por + " Te suman 60 s de penalizaci\xF3n.", true);
     }
     cuadro(
       "Abandono",
@@ -41887,6 +42224,10 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     if (nuevas.length) tarjetas();
     if (won && !duo) sv.t[ST.id] = { t: tt, rec: EST.rec, spl: EST.spl };
     Object.keys(sv.t).filter((k2) => k2.startsWith("hoy-") && !k2.startsWith(STC[0].id)).forEach((k2) => delete sv.t[k2]);
+    apuntar("car");
+    apuntar("m", EST.FIN - START);
+    apuntar("seg", tt);
+    if (race && pos === 1 || duo && resultado() > 0) apuntar("gan");
     if (EST.cp) sumar(tt);
     save();
     if (duo) termina(+tt.toFixed(3));
@@ -41919,7 +42260,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
               ["Final", fmt(tt) + df(tt, old && old.t)]
             ],
             ...nuevas,
-            ["Da\xF1os", dano()],
+            ["Da\xF1os", EST.repN ? "Reparado " + EST.repN + (EST.repN > 1 ? " veces" : " vez") : dano()],
             ...EST.b.pen ? [["Penalizaci\xF3n", "+" + EST.b.pen + " s"]] : [],
             ...cajaDe() === "manual" ? [["Veces que se cal\xF3", String(EST.cals)]] : []
           ],
@@ -42719,7 +43060,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     }
     pintaReparar();
     if (!EST.panel) {
-      const u2 = clamp2(EST.b.rpm / 8e3, 0, 1), c = consejo();
+      const u2 = clamp2(EST.b.rpm / 8e3, 0, 1), c = consejo2();
       $("ta").style.strokeDashoffset = 132 * (1 - u2);
       $("ta").style.stroke = EST.b.rpm > 6900 ? "#ff4a2a" : EST.b.rpm > 4e3 && EST.b.rpm < 6600 ? "#58c46a" : "";
       $("mg").textContent = EST.b.m.g === 0 ? "N" : EST.b.m.g < 0 ? "R" : EST.b.m.g;
@@ -42846,7 +43187,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     b.firstElementChild.textContent = t;
     if (luego) setTimeout(() => b.firstElementChild.textContent = luego, 2200);
   };
-  var sePuedeRetar = () => EST.mode === "tt" && !EST.cp && !enSala() && EST.state === "done" && !EST.b.muerto && EST.rec.length > 30;
+  var sePuedeRetar = () => EST.mode === "tt" && !cieloDe() && !EST.cp && !enSala() && EST.state === "done" && !EST.b.muerto && EST.rec.length > 30;
   var RETAR = "Retar a un amigo";
   var preparado = null;
   var armarReto = async () => {
@@ -42921,6 +43262,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         sv.stage = r2.tr;
         EST.mode = sv.modo = "tt";
         save();
+        EST.limpio = true;
         preparar(r2.tr);
         EST.reto = { t: r2.t, n: r2.n, rec: aGrabacion(r2.u), pista: ST.id, id: () => ST.id };
         start("tt");
@@ -43030,7 +43372,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     if (!EST.reg) EST.b.guia = GUIA[sv.guia];
   };
   $("lvl").onclick = () => {
-    sv.level = (sv.level + 1) % 3;
+    sv.level = (sv.level + 1) % LV.length;
     save();
     $("lvl").firstElementChild.textContent = LV[sv.level];
   };
@@ -43057,6 +43399,25 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var verFps = () => $("fps").hidden = !sv.fps;
   conmuta("fpb", "fps", verFps);
   verFps();
+  var vuelta2 = (id, k2, l, al) => {
+    const p = () => $(id).firstElementChild.textContent = l.find((q) => q[0] === sv[k2])[1];
+    $(id).onclick = () => {
+      sv[k2] = l[(l.findIndex((q) => q[0] === sv[k2]) + 1) % l.length][0];
+      p();
+      save();
+      if (al) al();
+    };
+    p();
+  };
+  vuelta2("clb", "clima", CLIMAS);
+  vuelta2("rda", "rada", [
+    [true, "Pasa"],
+    [false, "Se borra"]
+  ]);
+  vuelta2("rcl", "racl", [
+    ["cambia", "Cambiante"],
+    ["tramo", "Normal"]
+  ]);
   var reparo = () => limpiaNormas(sv.rep);
   $("repg").append(
     ...NORMAS.filter((q) => q[0].startsWith("rep")).map(
@@ -43258,7 +43619,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var TAM2 = ["Chicos", "Normales", "Grandes"];
   var SEN = ["Suave", "Normal", "R\xE1pida"];
   var pon2 = (id, t) => $(id).firstElementChild.textContent = t;
-  var pinta2 = (aviso) => {
+  var pinta3 = (aviso) => {
     for (const k2 in MODOS2) $("tc-" + k2).setAttribute("aria-pressed", k2 === sv.tac);
     $("tcd").textContent = aviso || MODOS2[sv.tac];
     pon2("gsa", sv.gasa || sv.tac === "lados" ? "S\xED" : "No");
@@ -43286,13 +43647,13 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         av = "Este celular no dio permiso para leer la inclinaci\xF3n.";
       }
       save();
-      pinta2(av);
+      pinta3(av);
     };
   var cambia = (id, f) => $(id).onclick = () => {
     f();
     keys.gas = false;
     save();
-    pinta2();
+    pinta3();
   };
   cambia("gsa", () => sv.gasa = !sv.gasa);
   cambia("pco", () => sv.pant = !sv.pant);
@@ -43300,13 +43661,13 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   cambia("sen", () => sv.sens = (sv.sens + 1) % 3);
   cambia("zur", () => sv.zur = !sv.zur);
   var desde = "ajustes";
-  var abre = () => {
+  var abre2 = () => {
     desde = EST.panel;
     show("mandos");
   };
-  $("bma").onclick = $("bmp").onclick = abre;
+  $("bma").onclick = $("bmp").onclick = abre2;
   $("mav").onclick = $("mal").onclick = () => show(desde);
-  pinta2();
+  pinta3();
 
   // codigo/vehiculos/retrovisor.js
   var ojo = new PerspectiveCamera(24, 4, 0.5, 170);

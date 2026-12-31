@@ -1,5 +1,6 @@
 import { aGrabacion, cifrar, descifrar } from './reto_datos.js';
 import { enSala } from './duelo.js';
+import { cieloDe } from './normas.js';
 import { aparcar } from './pausa.js';
 import { preparar } from './preparar.js';
 import { start } from './salida.js';
@@ -21,7 +22,13 @@ const texto = (b, t, luego) => {
 };
 /* ── mandar ── */
 export const sePuedeRetar = () =>
-  EST.mode === 'tt' && !EST.cp && !enSala() && EST.state === 'done' && !EST.b.muerto && EST.rec.length > 30;
+  EST.mode === 'tt' &&
+  !cieloDe() &&
+  !EST.cp &&
+  !enSala() &&
+  EST.state === 'done' &&
+  !EST.b.muerto &&
+  EST.rec.length > 30;
 const RETAR = 'Retar a un amigo';
 let preparado = null;
 /* el enlace se arma al llegar a la meta: compartir solo funciona pegado al toque, sin esperas */
@@ -100,6 +107,7 @@ $('rea').onclick = () => {
       sv.stage = r.tr;
       EST.mode = sv.modo = 'tt';
       save();
+      EST.limpio = true; // el fantasma corrió con el clima normal del tramo
       preparar(r.tr);
       EST.reto = { t: r.t, n: r.n, rec: aGrabacion(r.u), pista: ST.id, id: () => ST.id };
       start('tt');

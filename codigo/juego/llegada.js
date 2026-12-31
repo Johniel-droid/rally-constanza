@@ -10,6 +10,7 @@ import { amigo, corrido, resultado, termina } from './duelo.js';
 import { cajaDe } from './normas.js';
 import { cierreAmigo } from './duelo_fin.js';
 import { premiar } from './estrellas.js';
+import { apuntar } from './historial.js';
 import { finReto } from './reto_datos.js';
 import { cierre, sumar } from './clasificacion.js';
 import { EST } from '../nucleo/estado.js';
@@ -44,13 +45,18 @@ export function abandonar() {
         : `Pegaste ${CAUSA[m.tipo] || ''} a ${m.kmh} km/h y ${'el carro'} ya no funciona.`;
   $('hud').hidden = true;
   EST.abierto = false;
+  apuntar('car');
+  apuntar('abn');
+  apuntar('m', max(0, EST.b.s - START));
+  apuntar('seg', EST.t);
+  save();
   if (amigo()) {
     termina(null);
     return cierreAmigo(por);
   }
   if (EST.cp) {
     sumar(EST.oro * 1.25 + 60);
-    return cierre('Abandono en ' + ST.name, por + ' Te suman 60 s de penalización.');
+    return cierre('Abandono en ' + ST.name, por + ' Te suman 60 s de penalización.', true);
   }
   cuadro(
     'Abandono',
@@ -100,6 +106,10 @@ export function finish() {
   Object.keys(sv.t)
     .filter((k) => k.startsWith('hoy-') && !k.startsWith(STC[0].id))
     .forEach((k) => delete sv.t[k]);
+  apuntar('car');
+  apuntar('m', EST.FIN - START);
+  apuntar('seg', tt);
+  if ((race && pos === 1) || (duo && resultado() > 0)) apuntar('gan');
   if (EST.cp) sumar(tt);
   save();
   if (duo) termina(+tt.toFixed(3));
@@ -148,7 +158,7 @@ export function finish() {
                 ['Final', fmt(tt) + df(tt, old && old.t)],
               ]),
           ...nuevas,
-          ['Daños', dano()],
+          ['Daños', EST.repN ? 'Reparado ' + EST.repN + (EST.repN > 1 ? ' veces' : ' vez') : dano()],
           ...(EST.b.pen ? [['Penalización', '+' + EST.b.pen + ' s']] : []),
           ...(cajaDe() === 'manual' ? [['Veces que se caló', String(EST.cals)]] : []),
         ],

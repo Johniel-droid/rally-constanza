@@ -1,4 +1,5 @@
 import { VOL } from '../datos/ajustes.js';
+import { CLIMAS } from '../datos/climas.js';
 import { limpiaNormas } from '../datos/normas.js';
 import { ALE, DIS, EMB, MOD, RINN, VID } from '../datos/vehiculos.js';
 import { EST } from './estado.js';
@@ -35,6 +36,35 @@ const campos = (q) => (v) => {
   return o;
 };
 const terna = (v) => (Array.isArray(v) && v.length === 3 && v.every((c) => color(c) !== undefined) ? v : undefined);
+/* un rally a medias (ver juego/rally_guardado.js). Si algo no cuadra se pierde el rally, no lo demás */
+const lista = (n, f) => (v) =>
+  Array.isArray(v) && (n ? v.length === n : v.length > 1 && v.length < 40) && v.every((x) => f(x) !== undefined)
+    ? v
+    : undefined;
+const DANO = {
+  m: entre(0, 1),
+  d: entre(-0.2, 0.2),
+  c: entre(0, 1),
+  z: lista(4, entre(0, 1)),
+  r: lista(4, entero(0, 2)),
+};
+const RALLY = {
+  r: entero(0, 9),
+  i: entero(1, 40),
+  T: lista(8, entre(0, 1e6)),
+  f: lista(7, entre(0, 1)),
+  c: lista(0, uno(...CLIMAS.map((q) => q[0]))),
+  d: quizas((v) => entera(DANO, v)),
+  k: logico,
+  lv: entero(0, 3),
+  a: entero(0, 1),
+};
+const entera = (q, v) => {
+  if (!obj(v)) return undefined;
+  const o = campos(q)(v);
+  return Object.keys(o).length === Object.keys(q).length ? o : undefined;
+};
+const rally = (v) => entera(RALLY, v);
 const CUADRO = 17; // números por cuadro de la grabación (ver nucleo/foto.js)
 const grabacion = (v) =>
   Array.isArray(v) &&
@@ -66,7 +96,11 @@ const CAMPOS = {
   rc: [color, 0xd9a13a],
   n: [texto(/^\d{1,3}$/), '25'],
   nom: [texto(/^[^<>]{0,14}$/), ''],
-  level: [entero(0, 2), 1],
+  level: [entero(0, 3), 1],
+  clima: [uno(...CLIMAS.map((q) => q[0])), 'tramo'],
+  rada: [logico, true],
+  racl: [uno('tramo', 'cambia'), 'cambia'],
+  rally: [rally],
   stage: [entero(0, 12), 0],
   ruta: [entero(0, 2), 0],
   snd: [logico, true],

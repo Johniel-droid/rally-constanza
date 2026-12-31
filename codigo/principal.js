@@ -17,6 +17,7 @@ import { ponerCaja } from './interfaz/caja.js';
 import { marchaPara } from './interfaz/consejo.js';
 import { ESC } from './interfaz/escuela.js';
 import './interfaz/menu.js';
+import './interfaz/historia.js';
 import { textoGo } from './interfaz/arrancar.js';
 import { entrarPorEnlace } from './interfaz/sala.js';
 import { DU, ropa } from './juego/duelo.js';

@@ -96,7 +96,7 @@ export function abollar(m, g, c) {
   if (g.sev > 0.42 && !m.roto) {
     m.roto = true;
     m.vid.material = vidrioRoto;
-    sfx('vidrio', { v: 0.8, eco: 0.2 });
+    if (!g.callado) sfx('vidrio', { v: 0.8, eco: 0.2 });
   }
 }
 const vidrioRoto = comun(
@@ -126,7 +126,9 @@ function soltarPieza(m, id, c, g) {
     t: 0,
     i: c.i,
   });
-  sfx('chapa', { v: 0.7, r: 0.9 + Math.random() * 0.4, eco: 0.25 });
+  if (g.callado)
+    trozos[trozos.length - 1].t = 10; // ya venía sin esa pieza: no la suelta aquí
+  else sfx('chapa', { v: 0.7, r: 0.9 + Math.random() * 0.4, eco: 0.25 });
 }
 export const moverTrozos = (dt) => {
   for (const q of trozos) {

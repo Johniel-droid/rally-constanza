@@ -12,6 +12,7 @@ import { show } from '../interfaz/paneles.js';
 import { DU, amigo, corrido, ropa } from './duelo.js';
 import { aplicaNormas, cajaDe } from './normas.js';
 import { claveP } from './garaje.js';
+import { ponerDano } from './dano_rally.js';
 import { pintarDano } from './golpes.js';
 import { subirSiSobra } from '../render/calidad.js';
 import { preparar } from './preparar.js';
@@ -136,6 +137,7 @@ export function start(m) {
   EST.gol = [];
   EST.zona = [0, 0, 0, 0];
   pintarDano();
+  if (EST.cp) ponerDano(EST.cp.d);
   $('rep').hidden = true;
   EST.t = 0;
   EST.cd = duo ? 0.2 - corrido() : 4.7;

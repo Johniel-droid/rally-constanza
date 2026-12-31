@@ -6,7 +6,7 @@ import { abrirSala } from './sala.js';
 import { centrar } from './tramos.js';
 import { amigo, listo, finales, pasa, proxima } from '../juego/duelo.js';
 import { pintaFin } from '../juego/duelo_fin.js';
-import { campeonato, irTramo, ruta } from '../juego/campeonato.js';
+import { campeonato, pendiente, ruta, seguirRally, siguiente } from '../juego/campeonato.js';
 import { claveP } from '../juego/garaje.js';
 import { cerrarSala, inicio, pause, resume } from '../juego/pausa.js';
 import { start } from '../juego/salida.js';
@@ -45,6 +45,13 @@ export const pintaRuta = () => {
   const km = L.reduce((s, i) => s + EST.STAGES[i].km, 0);
   $('rul').textContent = L.map((i) => EST.STAGES[i].name).join(', ') + '. ' + coma(km) + ' km en total.';
   $('mdd').textContent = L.length + ' tramos seguidos. Gana la suma de tiempos y un abandono suma 60 s.';
+  const g = pendiente();
+  $('rsig').hidden = !g;
+  if (g) {
+    const p = 1 + g.T.slice(1).filter((x) => x < g.T[0]).length;
+    $('rsig').firstElementChild.textContent = `Seguir ${RUTAS[g.r][0]}: tramo ${g.i + 1} de ${RUTAS[g.r][1].length}`;
+    $('mdd').textContent = `Dejaste un rally a medias y vas ${p}.º en la general. Puedes seguirlo o empezar otro.`;
+  }
 };
 const ponerModo = (m) => {
   sv.modo = m;
@@ -56,6 +63,7 @@ const ponerModo = (m) => {
   $('ruta').hidden = m !== 'champ';
   if (m === 'champ') pintaRuta();
   $('riv').hidden = m === 'tt' || m === 'amigo';
+  $('cli').hidden = m === 'champ' || m === 'amigo';
   textoGo();
 };
 for (const k in MODOS)
@@ -86,6 +94,11 @@ $('go').onclick = () => {
 };
 $('race').onclick = () => start('race');
 $('champ').onclick = campeonato;
+$('rsig').onclick = () => {
+  cerrarSala();
+  seguirRally();
+};
+EST.alInicio = () => ponerModo(sv.modo); // al volver de un rally a medias tiene que salir «Seguir»
 $('again').onclick = () => {
   if (EST.state === 'pause' || EST.abierto) return resume();
   if (amigo()) {
@@ -93,9 +106,7 @@ $('again').onclick = () => {
     return pintaFin();
   }
   if (EST.cp) {
-    if (EST.cp.i >= EST.cp.L.length - 1) return inicio();
-    EST.cp.i++;
-    return irTramo($('again'));
+    return EST.cp.fin ? inicio() : siguiente();
   }
   start();
 };
