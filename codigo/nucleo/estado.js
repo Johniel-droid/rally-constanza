@@ -13,6 +13,7 @@ export const EST = {
   montones: [],
   env: null,
   sinGL: false,
+  cabina: false, // se está viendo desde adentro del carro
   pacas: null,
   caA: null,
   caT: 0,

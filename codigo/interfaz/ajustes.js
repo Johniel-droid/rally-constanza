@@ -19,6 +19,7 @@ Object.assign(CV, sv.cv || {});
 [
   ['dist', 'Distancia', 0.65, 1.6],
   ['alt', 'Altura', 0.6, 1.7],
+  ['fov', 'Campo de visión', 0.85, 1.2],
   ['vib', 'Vibración', 0, 1],
 ].forEach(([k, n, a, z]) => {
   const l = document.createElement('label'),
@@ -38,7 +39,7 @@ Object.assign(CV, sv.cv || {});
   $('cvs').append(l, i);
 });
 $('crs').onclick = () => {
-  Object.assign(CV, { dist: 1, alt: 1, vib: 0.5 });
+  Object.assign(CV, { dist: 1, alt: 1, vib: 0.5, fov: 1 });
   sv.cv = { ...CV };
   save();
   for (const k in CV) $('c-' + k).value = CV[k];

@@ -71,21 +71,5 @@ document.addEventListener('visibilitychange', () => {
     if (ac) ac.suspend();
   } else if (ac) ac.resume();
 });
-document.querySelectorAll('#touch button').forEach((q) => {
-  const set = (v) => (e) => {
-    e.preventDefault();
-    if (q.dataset.s) {
-      if (v) marcha(+q.dataset.s);
-    } else keys[q.dataset.k] = v;
-    q.classList.toggle('on', v);
-  };
-  q.addEventListener('pointerdown', (e) => {
-    try {
-      q.setPointerCapture(e.pointerId);
-    } catch (_) {}
-    set(true)(e);
-  });
-  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) q.addEventListener(n, set(false));
-});
 $('volv').onclick = volver;
 addEventListener('contextmenu', (e) => e.preventDefault());

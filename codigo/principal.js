@@ -70,6 +70,7 @@ import './juego/contexto.js';
 import './juego/partida.js';
 import './interfaz/ajustes.js';
 import './entradas/teclado.js';
+import './entradas/pantalla.js';
 cocinar(1);
 window.rally = {
   get fin() {

@@ -5,12 +5,14 @@ import * as T from 'three';
 import { sfx } from '../audio/mezcla.js';
 import { sonar } from '../audio/motor.js';
 import { hablar } from '../audio/voz.js';
+import { CV } from '../datos/ajustes.js';
 import { cAc, lk, lx, ly, placeCam, sd } from '../camara/camara.js';
 import { camChoque } from '../camara/choque.js';
 import { cine, cineLento } from '../camara/meta.js';
 import { animarPiloto, camVuelo, pil, volando } from '../camara/piloto.js';
 import { esPov } from '../camara/vista.js';
 import { mandos } from '../entradas/mandos.js';
+import { gasSolo } from '../entradas/tactil.js';
 import { vibrar } from '../entradas/vibrar.js';
 import { human } from '../entradas/volante.js';
 import { CGY, DANO, DT, recolocar, romper } from '../fisica/base.js';
@@ -44,6 +46,7 @@ import {
   atan2,
   calm,
   clamp,
+  coarse,
   cos,
   exp,
   fmt,
@@ -74,6 +77,8 @@ import { pose } from '../vehiculos/pose.js';
 import { CB, cabeza } from '../vehiculos/rotura.js';
 import { animarRotura, moverCapo } from '../vehiculos/rotura_viva.js';
 
+/* desde adentro se fija cuánto se ve a lo ancho; así un celular alargado y un monitor enseñan la misma pista */
+const abierto = (h) => clamp((atan2(Math.tan((h * PI) / 360), max(1.05, cam.aspect)) * 360) / PI, 46, 86);
 export function tick(dt) {
   anim.value += dt;
   if (EST.state === 'run') {
@@ -333,12 +338,17 @@ export function tick(dt) {
   const cab = (esPov() && EST.camM === 2) || (EST.state === 'menu' && EST.panel === 'camp' && EST.camM === 2);
   if (cab) AGI.value.copy(EST.me.root.matrixWorld).invert();
   else AGI.value.makeTranslation(9e5, 0, 0);
+  if (EST.cabina !== (cab && !EST.VEH)) {
+    EST.cabina = cab && !EST.VEH;
+    document.body.dataset.cabina = EST.cabina ? 1 : 0;
+  }
   if (EST.VEH) motoEscena(dt, cab);
   else {
     EST.me.casco.visible = !cab && !(pil && pil.on);
     for (const q of EST.me.manos) q.G.visible = q.br.visible = cab;
     EST.me.cuerpo.material = EST.me.pin[cab ? 'd' : EST.me.abo ? 'gf' : 'g'];
     if (cab) cabina(EST.me, EST.b, dt);
+    for (const [o, id] of EST.me.lunas) o.visible = cab && (!id || EST.me.piezas[id].on);
     EST.me.vid.visible = !cab;
     if (EST.me.banda) EST.me.banda.visible = !cab;
     {
@@ -432,7 +442,7 @@ export function tick(dt) {
   EST.shake *= exp(-6 * dt);
   if (EST.state === 'menu' && EST.panel === 'camp') {
     placeCam(1);
-    EST.fov = EST.camM > 1 ? 72 : 54;
+    EST.fov = EST.camM > 1 ? abierto(EST.camM === 2 ? (EST.VEH ? 118 : 98) : 106) : 54;
   } else if (EST.state === 'menu') {
     EST.orbit += dt * 0.1;
     const w = innerWidth > 640,
@@ -474,13 +484,17 @@ export function tick(dt) {
     const p2 = esPov();
     EST.fov +=
       ((p2
-        ? (EST.camM === 2 ? (EST.VEH ? 76 : 60) : 66) + max(0, EST.b.v) * 0.38
+        ? abierto((EST.camM === 2 ? (EST.VEH ? 116 : 96) : 104) + min(36, max(0, EST.b.v)) * 0.36)
         : 52 + 26 * ss(6, 37, EST.b.v) + max(0, EST.b.v - 37) * 0.4) -
         clamp(-cAc, 0, 14) * 0.45 -
         EST.fov) *
       min(1, 4 * dt);
   }
-  cam.fov = min(94, cam.aspect < 1 && EST.state !== 'menu' && EST.state !== 'replay' ? EST.fov * 1.2 : EST.fov);
+  cam.fov = min(
+    94,
+    (cam.aspect < 1 && EST.state !== 'menu' && EST.state !== 'replay' && !esPov() ? EST.fov * 1.2 : EST.fov) *
+      (EST.state === 'run' || EST.state === 'count' || EST.panel === 'camp' ? CV.fov : 1),
+  );
   cam.updateProjectionMatrix();
   far.position.set(cam.position.x, cam.position.y - 5, cam.position.z);
   // sombra: caja que sigue al carro en pasos de un téxel, para que no tiemble
@@ -503,7 +517,7 @@ export function tick(dt) {
   }
   aire(EST.b, (EST.state === 'run' && !esPov()) || (EST.state === 'run' && EST.camM === 3));
   ver();
-  if (cal > 2) {
+  if (cal > (coarse ? 1 : 2)) {
     R.shadowMap.autoUpdate = false;
     R.shadowMap.needsUpdate = (EST.parS ^= 1) === 1;
   } else R.shadowMap.autoUpdate = true;
@@ -644,4 +658,5 @@ export function tick(dt) {
     if (EST.rayo <= 0) hemi.intensity = TH.hemi[2];
   }
   mandos();
+  gasSolo();
 }

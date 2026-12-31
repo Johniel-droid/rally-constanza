@@ -31,6 +31,9 @@ let cY = 0;
 let cD = 6;
 let cS = 0;
 let cM = 0;
+let hY = 0; // altura de la cabeza: baja al caer y flota en los badenes
+let hV = 0;
+let vyA = 0;
 const temblor = () => {
   const q = EST.shake * CV.vib * 2,
     t0 = anim.value * 19;
@@ -57,6 +60,16 @@ export function placeCam(k, dt = 1) {
     cVa = EST.b.v;
     cAc = nu ? 0 : lerp(cAc, a, f(6));
     cL = nu ? 0 : lerp(cL, clamp(lat, -14, 14), f(5));
+    {
+      // la cabeza pesa: la aceleración vertical del carro la mueve con un resorte bien amortiguado
+      const vy = EST.b.V ? EST.b.V.y : 0,
+        ay = nu || dt <= 0 ? 0 : clamp((vy - vyA) / max(dt, 0.004), -45, 45),
+        h = min(dt, 0.03);
+      vyA = vy;
+      if (nu) hY = hV = 0;
+      hV += (-hY * 210 - hV * 19 - ay * (calm ? 0.04 : 0.14)) * h;
+      hY = clamp(hY + hV * h, -0.035, 0.025);
+    }
     if (EST.b.moto)
       pt(
         EST.b,
@@ -68,8 +81,8 @@ export function placeCam(k, dt = 1) {
       pt(
         EST.b,
         (cab ? 0.36 : 0) - cL * (cab ? 0.0042 : 0),
-        (cab ? 1.185 : 1.2) - abs(cL) * 0.0008,
-        (cab ? -0.2 : 1.0) - cAc * (cab ? 0.0058 : 0.003),
+        (cab ? 1.198 + (CV.alt - 1) * 0.09 : 1.2) - abs(cL) * 0.0008 + (cab ? hY : hY * 0.4),
+        (cab ? -0.075 - (CV.dist - 1) * 0.22 : 1.0) - cAc * (cab ? 0.005 : 0.003),
       );
     cam.position.copy(vG);
     const vd = EST.b.vel > 6 && EST.b.v > 2 ? ang(atan2(EST.b.vx, EST.b.vz) - EST.b.h) : 0,

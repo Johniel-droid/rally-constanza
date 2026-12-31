@@ -8,6 +8,7 @@ import { col } from '../render/escena.js';
 import { bola, box, cyl, merge, tex } from '../render/geometria.js';
 import { accesorios, aleron, luzFoco, luzFreno } from './accesorios.js';
 import { carroceria, lunas } from './carroceria.js';
+import { luna } from './retrovisor.js';
 import { bulto, lisa, unida } from './malla.js';
 import { pintar } from './pintado.js';
 import { BM, GM, LUZ, pinta } from './pintura.js';
@@ -424,14 +425,16 @@ export function hacerCarro({
     casco = new T.Group(),
     vol = new T.Group(),
     pal = new T.Group(),
-    manos = [];
+    manos = [],
+    IM = fino ? BM.i : BM.c, // el interior propio tiene su material, con la luz que rebota adentro
+    lunas3 = [];
   let tab = null;
   if (!ghost) {
     caja.add(In);
     const P = [],
       p = (c, g) => P.push({ c, g }),
-      neg = 0x15171a,
-      gri = 0x24282c,
+      neg = fino ? 0x343a41 : 0x15171a,
+      gri = fino ? 0x4d555d : 0x24282c,
       met = 0x5d646a;
     p(neg, box(1.36, 0.05, 2.3, 0, 0.42, -0.3));
     p(neg, box(1.42, 0.07, 0.42, 0, 0.915, 0.74, 0.1));
@@ -462,6 +465,32 @@ export function hacerCarro({
     }
     p(met, cyl([-0.57, 1.34, -0.66], [0.57, 1.34, -0.66], 0.02, 0.02, 8));
     p(met, cyl([-0.58, 0.5, -0.68], [0.57, 1.3, -0.66], 0.018, 0.018, 8));
+    if (fino) {
+      // tablero propio: antirreflejo, franja del color del carro, rejillas, guantera, extintor y forro de las puertas
+      p(0x262a2e, box(1.4, 0.012, 0.34, 0, 0.957, 0.77, 0.1));
+      p(c2, box(1.42, 0.02, 0.012, 0, 0.895, 0.527, 0.1));
+      for (const x of [-0.18, -0.6, 0.65]) {
+        p(0x0e1012, box(0.13, 0.055, 0.012, x, 0.885, 0.542, -0.18));
+        for (const k of [-1, 0, 1]) p(0x565d64, box(0.12, 0.005, 0.016, x, 0.885 + k * 0.015, 0.538, -0.18));
+      }
+      p(0x0e1012, box(0.34, 0.09, 0.01, -0.4, 0.795, 0.548, -0.18));
+      p(met, box(0.05, 0.012, 0.014, -0.4, 0.83, 0.538, -0.18));
+      p(0xc4261c, cyl([-0.02, 0.48, -0.1], [-0.02, 0.48, 0.22], 0.05, 0.05, 12));
+      for (const e of [1, -1]) {
+        p(0x555d65, box(0.02, 0.3, 1.02, e * 0.735, 0.79, 0.1));
+        p(c2, box(0.012, 0.045, 0.98, e * 0.722, 0.9, 0.1));
+        p(met, box(0.03, 0.02, 0.13, e * 0.715, 0.82, 0.28));
+      }
+      // lunas de los retrovisores de las puertas: enseñan el lado que les toca
+      const xe = S.wb(0.6) + 0.13,
+        chico = mod === 1 || mod === 2;
+      for (const e of [1, -1]) {
+        const o = luna(0.166, chico ? 0.088 : 0.096, e > 0 ? 0.6 : 0, e > 0 ? 1 : 0.4, 0, 0.95, chico ? 0.5 : 0.7);
+        o.position.set(e * xe, 1.03, 0.5315);
+        In.add(o);
+        lunas3.push([o, e > 0 ? 'espI' : 'espD']);
+      }
+    }
     // copiloto con libreta
     P.push(
       ...tripulante(-0.36, cre, [
@@ -469,7 +498,7 @@ export function hacerCarro({
         [0.1, 0.84, -0.02],
       ]),
     );
-    In.add(new T.Mesh(merge(P), BM.c));
+    In.add(new T.Mesh(merge(P), IM));
     casco.add(
       new T.Mesh(
         merge(
@@ -478,7 +507,7 @@ export function hacerCarro({
             [0.15, 0.93, 0.3],
           ]),
         ),
-        BM.c,
+        IM,
       ),
     );
     In.add(casco);
@@ -531,12 +560,12 @@ export function hacerCarro({
       [-0.034, 0x58c46a],
     ])
       V2.push({ c: k, g: new T.CylinderGeometry(0.007, 0.007, 0.03, 10).rotateX(PI / 2).translate(x, 0.022, 0) });
-    vol.add(new T.Mesh(merge(V2), BM.c));
+    vol.add(new T.Mesh(merge(V2), IM));
     vol.position.set(0.36, 0.905, 0.33);
     vol.rotation.order = 'YXZ';
     vol.rotation.x = -0.36;
     In.add(vol);
-    In.add(new T.Mesh(merge([{ c: gri, g: cyl([0.36, 0.9, 0.34], [0.36, 0.84, 0.6], 0.024, 0.03, 10) }]), BM.c));
+    In.add(new T.Mesh(merge([{ c: gri, g: cyl([0.36, 0.9, 0.34], [0.36, 0.84, 0.6], 0.024, 0.03, 10) }]), IM));
     // palanca de cambios y freno de mano
     pal.add(
       new T.Mesh(
@@ -545,7 +574,7 @@ export function hacerCarro({
           { c: 0x1a1c1f, g: bola(0.026, 0, 0.215, 0, 1, 1.15, 1) },
           { c: neg, g: cyl([0, -0.02, 0], [0, 0.05, 0], 0.05, 0.02, 10) },
         ]),
-        BM.c,
+        IM,
       ),
     );
     pal.position.set(0.09, 0.66, 0.3);
@@ -556,7 +585,7 @@ export function hacerCarro({
           { c: 0x9aa1a6, g: cyl([-0.03, 0.62, 0.2], [-0.03, 0.9, 0.12], 0.009, 0.009, 8) },
           { c: 0xd8321f, g: cyl([-0.03, 0.86, 0.131], [-0.03, 0.98, 0.097], 0.016, 0.015, 10) },
         ]),
-        BM.c,
+        IM,
       ),
     );
     // brazos: mano, antebrazo y puño del traje
@@ -574,7 +603,7 @@ export function hacerCarro({
             { c: gu, g: bola(0.014, -e * 0.03, 0.026, -0.008, 1.5, 0.9, 1, 8) },
             { c: 0xff7d1f, g: box(0.03, 0.012, 0.004, e * 0.004, 0.0, -0.037) },
           ]),
-          BM.c,
+          IM,
         ),
       );
       const br = new T.Mesh(
@@ -583,7 +612,7 @@ export function hacerCarro({
           { c: c2, g: cyl([0, 0.08, 0], [0, 0.55, 0], 0.042, 0.058, 10) },
           { c: 0xf4efe2, g: cyl([0, 0.1, 0], [0, 0.115, 0], 0.0445, 0.0455, 10) },
         ]),
-        BM.c,
+        IM,
       );
       In.add(G, br);
       manos.push({ G, br, e });
@@ -654,6 +683,7 @@ export function hacerCarro({
     vol,
     pal,
     manos,
+    lunas: lunas3,
     tab,
     cuerpo,
     rus,

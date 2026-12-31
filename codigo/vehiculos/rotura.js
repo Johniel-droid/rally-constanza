@@ -7,6 +7,7 @@ import { TH } from '../pistas/pista.js';
 import { col } from '../render/escena.js';
 import { box, cyl, merge } from '../render/geometria.js';
 import { BM } from './pintura.js';
+import { luna } from './retrovisor.js';
 
 /* ═════════ EL CHOQUE VISTO DESDE ADENTRO ═════════
    Vidrios que se astillan, la cabeza que se va hacia adelante, el capó que se dobla, piezas sueltas y el tablero que se apaga. */
@@ -36,6 +37,7 @@ export const PANES = [
   })),
 ];
 export const ESTR = 70;
+const ESPEJO = [0.07, 1.358, 0.31];
 export function armarRotura(m) {
   const V = {
     p: PANES.map((P) => {
@@ -109,17 +111,23 @@ export function armarRotura(m) {
   V.S = [];
   // espejo interior que se descuelga, libreta del copiloto que sale volando y testigos del tablero
   V.esp = new T.Group();
-  V.esp.add(
-    new T.Mesh(
-      merge([
-        { c: 0x15171a, g: box(0.2, 0.06, 0.03, 0, -0.045, 0, -0.15) },
-        { c: 0x8fa6b2, g: box(0.18, 0.045, 0.006, 0, -0.045, -0.017, -0.15) },
-        { c: 0x15171a, g: cyl([0, -0.05, 0.004], [0, 0.06, 0.02], 0.007, 0.007, 6) },
-      ]),
-      BM.c,
-    ),
-  );
-  V.esp.position.set(0.02, 1.345, 0.3);
+  {
+    const caja = new T.Mesh(
+        merge([
+          { c: 0x1b1e21, g: box(0.214, 0.062, 0.022, 0, -0.045, 0.004, 0) },
+          { c: 0x7d919c, g: box(0.2, 0.05, 0.004, 0, -0.045, -0.0085, 0) },
+        ]),
+        BM.i,
+      ),
+      vid = luna(0.2, 0.05, 0.22, 0.78, 0.08, 0.92),
+      giro = new T.Group();
+    vid.position.set(0, -0.045, -0.0125);
+    giro.rotation.set(0.12, -0.42, 0, 'YXZ'); // vuelto hacia el piloto
+    giro.add(caja, vid);
+    V.esp.add(giro, new T.Mesh(merge([{ c: 0x1b1e21, g: cyl([0, -0.03, 0.01], [-0.02, 0.05, 0.03], 0.007, 0.007, 6) }]), BM.i));
+    m.lunas.push([vid, '']);
+  }
+  V.esp.position.set(...ESPEJO);
   m.In.add(V.esp);
   V.lib = new T.Group();
   V.lib.add(
@@ -175,7 +183,7 @@ export function limpiarRotura(m) {
   V.eCae = 0;
   V.eT = 0;
   V.esp.visible = true;
-  V.esp.position.set(0.02, 1.345, 0.3);
+  V.esp.position.set(...ESPEJO);
   V.esp.rotation.set(0, 0, 0);
   V.lib.position.set(-0.36, 0.83, -0.08);
   V.lib.rotation.set(0.5, 0, 0);

@@ -20,6 +20,8 @@ export const CAL = [
   { n: 'Ligera', pr: 0.8, fx: 0, sh: 1024, far: 0.5, ye: 0.55 },
   { n: 'Mínima', pr: 0.62, fx: 0, sh: 768, far: 0.4, ye: 0 },
 ];
+/* la pantalla de un celular tiene muchos más puntos por centímetro: ahí la nitidez se reparte distinto */
+if (coarse) [1.9, 1.55, 1.3, 1.05, 0.8].forEach((v, i) => (CAL[i].pr = v));
 const FX0 = EST.FX;
 export let cal = -1;
 export const calidad = (q) => {
@@ -73,14 +75,15 @@ export const calidad = (q) => {
 const _fr = new T.Frustum();
 const _pm = new T.Matrix4();
 const _s2 = new T.Sphere();
-export const ver = (todo) => {
+/* `ojo` es la cámara que mira: la de siempre o la del retrovisor */
+export const ver = (todo, ojo = cam) => {
   const c = CAL[max(0, cal)],
-    f = S.fog.far + 15;
-  cam.updateMatrixWorld();
+    f = ojo === cam ? S.fog.far + 15 : min(ojo.far, S.fog.far + 15);
+  ojo.updateMatrixWorld();
   _fr.setFromProjectionMatrix(
-    _pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert()),
+    _pm.multiplyMatrices(ojo.projectionMatrix, ojo.matrixWorldInverse.copy(ojo.matrixWorld).invert()),
   );
-  const p = cam.position,
+  const p = ojo.position,
     q = sun.target.position;
   const ve = (e, alc, som) => {
       const d = e.center.distanceTo(p) - e.radius;
@@ -135,12 +138,17 @@ export const medir = () => {
     ver();
     for (let i = 0; i < 3; i++) dibujar();
     fin3();
-    const t0 = performance.now();
-    for (let i = 0; i < 6; i++) dibujar();
-    fin3();
-    const ms = (performance.now() - t0) / 6;
+    // la gráfica de un celular arranca a media marcha para ahorrar batería: se cuenta la mejor de tres tandas
+    let ms = 1e3;
+    for (let k = coarse ? 3 : 1; k--; ) {
+      const t0 = performance.now();
+      for (let i = 0; i < 6; i++) dibujar();
+      fin3();
+      ms = min(ms, (performance.now() - t0) / 6);
+    }
     rally.ms = ms;
-    if (ms > 7.5 && cal < 4 && !D.fijo) calidad(ms > 17 ? min(4, cal + 2) : cal + 1);
+    const tope = coarse ? 11 : 7.5;
+    if (ms > tope && cal < 4 && !D.fijo) calidad(ms > tope * 2.3 ? min(4, cal + 2) : cal + 1);
     else break;
   }
   sv.aut2 = cal;

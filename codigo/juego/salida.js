@@ -12,6 +12,7 @@ import { show } from '../interfaz/paneles.js';
 import { DU, amigo, corrido, danoSala, ropa } from './duelo.js';
 import { ESP, claveP } from './garaje.js';
 import { pintarDano } from './golpes.js';
+import { subirSiSobra } from './bucle.js';
 import { preparar } from './preparar.js';
 import { restaurar } from '../mundo/pacas.js';
 import { EST } from '../nucleo/estado.js';
@@ -28,6 +29,7 @@ import { reparar, tirar } from '../vehiculos/taller.js';
 export let sps = [];
 export function start(m) {
   if (typeof m === 'string') EST.mode = m;
+  subirSiSobra();
   if (claveP() !== EST.pistaK) preparar(sv.stage);
   sembrar(EST.semilla ?? (Math.random() * 2 ** 31) | 0);
   audio();

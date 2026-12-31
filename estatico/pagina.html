@@ -36,18 +36,32 @@
 #msg.n{font-size:clamp(110px,24vw,190px);opacity:.8;top:24%}
 #mini{position:absolute;left:var(--sl);bottom:calc(var(--sb) + 6px);height:clamp(120px,26vh,200px);width:min(200px,24vw);opacity:.92}
 #gaps{position:absolute;left:var(--sl);top:calc(var(--st) + clamp(46px,8vw,68px));display:grid;font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums;white-space:pre}#gaps{text-shadow:0 1px 4px #06120f,0 0 2px #06120f}
-@media (pointer:coarse){body.run #mini{bottom:auto;top:calc(var(--st) + 104px);height:22vh}}
 #prog{display:none;position:absolute;left:0;right:0;bottom:0;height:5px;background:#06120f80}#prog i{position:absolute;inset:0 auto 0 0;background:var(--hot)}#prog u{position:absolute;bottom:0;width:5px;height:13px;background:#fff}
 #cine{position:fixed;inset:0;pointer-events:none;color:var(--cream)}#cine[hidden]{display:none}#cine>i{position:absolute;left:0;right:0;height:11%;background:#050b0a;transition:transform .5s ease-out}#cine>i:first-child{top:0;transform:translateY(-100%)}#cine>i:nth-child(2){bottom:0;transform:translateY(100%)}#cine.on>i{transform:none}#cine>div{position:absolute;left:var(--sl);bottom:calc(11% + 18px);display:grid;gap:2px;opacity:0;transform:translateX(-24px);transition:opacity .5s .7s,transform .5s .7s;text-shadow:0 2px 10px #06120f}#cine.on>div{opacity:1;transform:none}#cn{font-size:20px;color:var(--hot)}#ct{font-size:clamp(44px,9vw,92px);line-height:1}#cs{font-size:clamp(20px,3vw,28px);font-variant-numeric:tabular-nums}#cine em{position:absolute;right:var(--sr);bottom:calc(5.5% - 9px);font-style:normal;font-size:15px;color:#c8d8cd}@media (prefers-reduced-motion:reduce){#cine>i,#cine>div{transition:none}}
 #rep{position:fixed;inset:0;pointer-events:none}#rep i{position:absolute;left:0;right:0;height:8.5%;background:#050b0a}#rep i:first-child{top:0}#rep i:nth-child(2){bottom:0}#rep b{position:absolute;left:var(--sl);bottom:calc(8.5% + 14px);font-size:24px;text-shadow:0 2px 6px #06120fb0}#rx{position:absolute;right:var(--sr);bottom:calc(8.5% + 10px);pointer-events:auto}
 @media (max-width:640px){#garage{margin-top:36vh!important;background:#0b211df2;border-radius:16px 16px 0 0;padding:16px;margin-inline:-16px;width:calc(100% + 32px)}}
 @media (max-width:520px){#note #n2{display:none}#note{top:calc(var(--st) + 128px);white-space:nowrap}#msg{top:31%}}
-#touch{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;align-items:flex-end;padding:0 var(--sr) calc(var(--sb) + 14px) var(--sl);pointer-events:none}
-#touch div{display:grid;grid-template-columns:auto auto;gap:10px}
-#touch button{pointer-events:auto;touch-action:none;width:clamp(66px,18vw,86px);aspect-ratio:1;border-radius:20px;background:#0b211d94;border:2px solid #fff3da70;font-size:15px}
-#touch button.on{background:var(--hot);color:var(--deep)}#touch svg{width:30px;height:30px;display:block;margin:auto}
-#touch .der{grid-template-columns:repeat(3,auto)}#touch .cam,#touch .embr{display:none}[data-caja=semi] #touch .cam,[data-caja=manual] #touch .cam,[data-caja=manual] #touch .embr{display:block}#touch .cam{font-size:30px;font-weight:900}#touch .der button{width:clamp(56px,15.5vw,80px)}[data-caja=semi] #touch .der button:first-child{grid-column:2}
-@media (pointer:coarse){body.run #touch{display:flex}body.run #coach{bottom:calc(var(--sb) + clamp(150px,38vw,190px));white-space:nowrap}body.run #sp{bottom:auto;top:calc(var(--st) + 44px)}body.run #sp b{font-size:38px}}
+#touch{position:fixed;inset:0;display:none;pointer-events:none;color:var(--cream)}@media (pointer:coarse){body.run #touch{display:block}}
+#touch button{pointer-events:auto;touch-action:none;border-radius:18px;background:#0b211d8c;border:2px solid #fff3da66;font-size:13px;line-height:1.1;padding:0;text-shadow:0 1px 3px #06120f;transition:transform .06s}
+#touch button.on{background:var(--hot);color:var(--deep);border-color:#ffd0a4;transform:scale(.95);text-shadow:none}#touch svg{width:26px;height:26px;display:block;margin:0 auto 3px;fill:currentColor}
+#zona{position:absolute;left:0;bottom:0;width:46%;height:64%;pointer-events:auto;touch-action:none}
+#aro{--u:0;--r:clamp(54px,10vw,84px);position:absolute;left:calc(var(--sl) + var(--r) + 30px);bottom:calc(var(--sb) + 18px);width:calc(2*var(--r) + 60px);height:64px;translate:-50% 0;border-radius:32px;background:#0b211d73;border:2px solid #fff3da4d;display:flex;justify-content:space-between;align-items:center;padding:0 9px;opacity:.85}
+#aro i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--cream);box-shadow:0 2px 8px #06120f99;transform:translateX(calc(var(--u)*var(--r)))}#aro.on{opacity:1;border-color:#fff3dab0}#aro.on i{background:var(--hot)}#aro svg{margin:0;opacity:.75}
+#touch .izq{position:absolute;left:var(--sl);bottom:calc(var(--sb) + 8px);display:flex;gap:12px}#touch .izq button{width:clamp(72px,17vw,92px);height:clamp(72px,17vw,92px)}
+#touch .der{position:absolute;right:var(--sr);bottom:calc(var(--sb) + 4px);display:grid;grid-template-areas:"me man ma" "emb fre gas";gap:10px;justify-items:center;align-items:end}
+#touch .me{grid-area:me}#touch .ma{grid-area:ma}#touch .embr{grid-area:emb}#touch .man{grid-area:man}#touch .fre{grid-area:fre}#touch .gas{grid-area:gas}
+#touch .der button{width:74px;height:70px}#touch .gas{width:84px!important;height:96px!important}#touch .gas svg{height:42px}#touch .fre{height:78px!important}#touch .cam{font-size:32px;font-weight:900;height:56px!important}
+#touch .cam,#touch .embr{display:none}[data-caja=semi] #touch .cam,[data-caja=manual] #touch .cam,[data-caja=manual] #touch .embr{display:block}
+[data-gasa="1"] #touch .gas{display:none}[data-gasa="1"] #touch .fre{grid-area:gas;width:84px!important;height:96px!important}[data-gasa="1"] #touch .man{grid-area:fre}
+body:not([data-tac=botones]) #touch .izq,body:not([data-tac=volante]) #zona,body:not([data-tac=volante]) #aro{display:none}
+.solo-t{display:none!important}@media (pointer:coarse){.solo-t{display:revert!important}div.aj.solo-t{display:grid!important}.seg.solo-t{display:grid!important}.solo-k{display:none!important}}
+/* marcadores en el celular: arriba, porque abajo van las manos */
+@media (pointer:coarse){body.run #coach{bottom:auto;top:44%;white-space:nowrap}body.run #sp{bottom:auto;top:calc(var(--st) + 40px)}body.run #sp b{font-size:36px}body.run #sp small{font-size:13px}#dmg{width:24px;margin-right:9px;vertical-align:-9px}#tac{width:50px;margin-right:9px;vertical-align:-9px}#cam,#pause{width:52px;height:52px}#vta{top:calc(var(--st) + 100px)}
+body.run #mini{bottom:auto;top:calc(var(--st) + 112px);height:22vh}#msg:not(.n){top:34%}}
+@media (pointer:coarse) and (orientation:portrait){body.run #sp{top:calc(var(--st) + 62px)}}
+@media (pointer:coarse) and (orientation:landscape){#clock{font-size:30px}#delta{font-size:15px;top:calc(var(--st) + 32px)}#pos b{font-size:40px}#pos{font-size:15px}#gaps{font-size:14px;top:calc(var(--st) + 42px)}#note{top:calc(var(--st) + 54px);padding:4px 12px 4px 8px;gap:8px}#note svg{width:34px;height:34px}#note>div:nth-of-type(1){min-width:112px}#note b{font-size:17px;white-space:nowrap}#note span{font-size:13px}#note .nx{padding-left:7px}#note .nx svg{width:22px;height:22px}#note #n2{display:none}
+body.run[data-cabina="1"] #sp{top:auto;right:auto;left:50%;bottom:calc(var(--sb) + 2px);translate:-50% 0}
+body.run #mini{top:calc(var(--st) + 88px);height:21vh;width:20vw}#msg:not(.n){top:38%;font-size:24px}}
 </style>
 <style>
 .lg{display:inline-block;font-style:italic;font-weight:900;line-height:.82;transform:skewX(-6deg);letter-spacing:-.02em;position:relative;padding-bottom:.16em}
@@ -70,9 +84,9 @@
 </div>
 <div id="cine" hidden><i></i><i></i><div><span id="cn" class="k"></span><b id="ct" class="k"></b><span id="cs"></span></div><em>Toca o pulsa Enter para seguir</em></div>
 <div id="rep" hidden><i></i><i></i><b class="k">Repetición</b><button class="b" id="rx"><span>Salir</span></button></div>
-<div id="touch">
-  <div><button data-k="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z" fill="currentColor"/></svg></button><button data-k="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z" fill="currentColor"/></svg></button></div>
-  <div class="der"><button data-s="-1" class="cam" aria-label="Bajar marcha">−</button><button data-s="1" class="cam" aria-label="Subir marcha">+</button><button data-k="emb" class="embr">Embra­gue</button><button data-k="mano">Mano</button><button data-k="brake">Freno</button><button data-k="gas">Gas</button></div>
+<div id="touch"><div id="zona" aria-label="Volante: desliza a los lados"></div><div id="aro" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5v14L6 12z"/></svg><i></i><svg viewBox="0 0 24 24"><path d="M9 5v14l9-7z"/></svg></div>
+  <div class="izq"><button data-k="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg></button><button data-k="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></button></div>
+  <div class="der"><button data-s="-1" class="cam me" aria-label="Bajar marcha">−</button><button data-s="1" class="cam ma" aria-label="Subir marcha">+</button><button data-k="emb" class="embr"><svg viewBox="0 0 24 24"><path d="M7 3h10v12a5 5 0 0 1-10 0z"/></svg>Embrague</button><button data-k="mano" class="man"><svg viewBox="0 0 24 24"><path d="M4 19h16v2.6H4zM9 18L16.5 3.4a1.7 1.7 0 0 1 3 1.6L13 18z"/></svg>Mano</button><button data-k="brake" class="fre"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3z"/></svg>Freno</button><button data-k="gas" class="gas"><svg viewBox="0 0 24 24"><path d="M8 2h8l2 20H6z"/></svg>Gas</button></div>
 </div>
 
 <style>
@@ -117,6 +131,19 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
 @media (max-width:640px){#stages{grid-template-columns:repeat(2,minmax(0,1fr))}.st svg{height:78px!important}#ui.medio{background:#0b211df5!important}#ui.medio .pan{margin-block:0 auto}.seg button{font-size:15px;padding:4px}#ui:not(.lleno){background:linear-gradient(0deg,#0b211d 0,#0b211df0 46%,#0b211d00 68%);padding-inline:16px}.pan{margin:auto auto 0}#logo{font-size:58px}}
 @media (min-width:641px) and (max-height:760px){#logo{font-size:60px}.st svg{height:80px}.pan{gap:8px}.b{min-height:42px}.b.main{min-height:56px}}
 @media (max-height:560px){#logo{font-size:46px}.st svg{height:54px}.b.main{min-height:52px;font-size:24px}}
+#tcd{font-size:15px;color:#d5e2da;margin-top:-4px;min-height:20px}#gir{display:none}@media (pointer:coarse) and (orientation:portrait){#gir{display:block;font-size:15px;color:#ffc79a}}
+@media (max-width:640px) and (orientation:portrait){#stages{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.st svg{height:62px!important}.st div{padding:5px 7px 7px}.st b{font-size:clamp(12px,3.4vw,15px)}.st span{display:none}#mdd{min-height:0}#tramo{gap:11px}#tramo #go{position:sticky;bottom:6px}}
+@media (pointer:coarse){body:not(.run) #sp,body:not(.run) #mini,body:not(.run) #gaps{visibility:hidden}}
+/* celular acostado: todo cabe sin deslizar */
+@media (max-height:520px) and (min-width:560px){
+#ui{padding-left:max(var(--sl),20px);padding-right:var(--sr)}h2{font-size:28px}.b{min-height:42px;font-size:16px}
+#home{width:min(560px,74vw);margin-block:auto 6px;gap:6px}#logo{font-size:52px}.mn{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}.mn .main{grid-column:1/-1;min-height:58px;font-size:28px;margin-bottom:6px}.mn>button:not(.b){padding:8px 4px 8px 12px;background:#0b211dc4;border-radius:0 8px 8px 0}.mn>button:not(.b) b{font-size:21px}.mn>button:not(.b) span{display:none}
+#ui.medio{background:linear-gradient(0deg,#0b211df5 0,#0b211de0 70%,#0b211d99 100%)}#tramo{width:100%;margin-block:auto;gap:8px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tramo>*{grid-column:1/-1}#tramo .cab{grid-column:1;margin:0}#tramo .seg.dos{grid-column:2}.atr{width:44px;height:44px}.seg button{min-height:40px;font-size:16px}#mdd{min-height:0;font-size:15px}
+#stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.st svg{height:58px!important}.st div{padding:5px 7px 6px}.st b{font-size:clamp(12px,1.85vw,15px)}.st span{display:none}
+#ui:not(.medio):not(.lleno):not(:has(#home:not([hidden]))){background:linear-gradient(90deg,#0b211df5 0,#0b211de8 min(620px,72%),#0b211d40 100%)}
+#tramo #inf{grid-column:1;align-content:center;gap:0}#via{margin:0;font-size:13px}#rec{font-size:14px;min-height:0}#tramo #go{grid-column:2;margin:0;min-height:54px}#tramo #riv{grid-column:1;grid-template-columns:auto 110px;justify-content:start;font-size:16px}#tramo:has(#riv:not([hidden])) #inf{grid-column:1/-1;display:flex;gap:6px 18px;flex-wrap:wrap}
+#ajustes,#sonido,#camp,#help,#sala,#end{width:min(600px,100%)}#garage{width:min(400px,54vw)}#end{gap:7px}.pan td{padding:3px 0;font-size:15px}
+}
 </style>
 <div id="ui">
   <div class="pan" id="home">
@@ -129,6 +156,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     <div class="seg cuatro" role="group" aria-label="Modo de juego"><button id="md-tt">Contrarreloj</button><button id="md-race">Carrera</button><button id="md-champ">Rally completo</button><button id="md-amigo">Con un amigo</button></div>
     <p id="mdd"></p>
     <div id="stages" role="group" aria-label="Tramos"></div>
+    <p id="gir">Pon el celular acostado: se ve más pista.</p>
     <div id="inf"><div id="rec"></div><div id="via"></div></div>
     <div class="aj" id="riv"><span>Rivales</span><button class="b" id="lvl"><span>Normal</span></button></div>
     <button class="b main" id="go" disabled><span>Cargando…</span></button>
@@ -151,6 +179,11 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     <div class="aj"><span>Ayuda de dirección</span><button class="b" id="gui"><span></span></button></div>
     <div class="aj"><span>Daños</span><button class="b" id="dan"><span>Reales</span></button></div>
     <div class="aj"><span>Consejos de cambio</span><button class="b" id="coa"><span></span></button></div>
+    <h3 class="solo-t">Pantalla táctil</h3>
+    <div class="seg solo-t" role="group" aria-label="Cómo giras"><button id="tc-volante">Deslizar</button><button id="tc-botones">Flechas</button><button id="tc-inclina">Inclinar</button></div>
+    <div id="tcd" class="solo-t"></div>
+    <div class="aj solo-t"><span>Acelerar solo</span><button class="b" id="gsa"><span></span></button></div>
+    <div class="aj solo-t"><span>Pantalla completa al correr</span><button class="b" id="pco"><span></span></button></div>
     <h3>Más opciones</h3>
     <div class="tri"><button class="b" id="cbt"><span>Imagen</span></button><button class="b" id="snd"><span>Sonido</span></button><button class="b" id="how"><span>Controles</span></button></div>
   </div>
@@ -167,7 +200,8 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
   </div>
   <div class="pan" id="help" hidden>
     <h2 class="k">Controles</h2>
-    <table><tbody><tr><td>Gas, freno y reversa</td><td>↑ ↓ o W S</td></tr><tr><td>Girar</td><td>← → o A D</td></tr><tr><td>Freno de mano (en moto, freno trasero) para derrapar</td><td>Espacio</td></tr><tr><td>Subir y bajar marcha</td><td>E y Q</td></tr><tr><td>Embrague (manual)</td><td>C o Mayús</td></tr><tr><td>Marcha directa (manual)</td><td>1 a 5, 0 neutro</td></tr><tr><td>Volver a la pista, +5 s</td><td>R</td></tr><tr><td>Cámara, mirar atrás</td><td>V, B</td></tr><tr><td>Pausa</td><td>P</td></tr><tr><td>Control de consola</td><td>Gatillos, A, RB y LB, X</td></tr></tbody></table>
+    <p class="solo-t">Giras con la izquierda y aceleras y frenas con la derecha. Los pedales se pueden pisar a la vez. En Ajustes eliges entre deslizar, flechas o inclinar, y puedes dejar el gas en automático.</p>
+    <table class="solo-k"><tbody><tr><td>Gas, freno y reversa</td><td>↑ ↓ o W S</td></tr><tr><td>Girar</td><td>← → o A D</td></tr><tr><td>Freno de mano (en moto, freno trasero) para derrapar</td><td>Espacio</td></tr><tr><td>Subir y bajar marcha</td><td>E y Q</td></tr><tr><td>Embrague (manual)</td><td>C o Mayús</td></tr><tr><td>Marcha directa (manual)</td><td>1 a 5, 0 neutro</td></tr><tr><td>Volver a la pista, +5 s</td><td>R</td></tr><tr><td>Cámara, mirar atrás</td><td>V, B</td></tr><tr><td>Pausa</td><td>P</td></tr><tr><td>Control de consola</td><td>Gatillos, A, RB y LB, X</td></tr></tbody></table>
     <p>En moto, en el aire: el gas levanta la rueda delantera y el freno la baja. Si te caes, te levantas y sigues.</p><p>Con daños reales, un choque fuerte o un vuelco te deja fuera. Con daños suaves puedes seguir.</p><p>Notas del copiloto: 1 es la curva más cerrada y 6 la más abierta. Para las horquillas: suelta el gas, gira y da un toque corto al freno de mano (Espacio). Cuando el carro se cruce, suéltalo y acelera. Si lo aguantas mucho, pierdes velocidad.</p>
     <button class="b main" data-aj><span>Entendido</span></button><p class="cred">Trazados: © colaboradores de OpenStreetMap (ODbL). Relieve: SRTM.</p>
   </div>

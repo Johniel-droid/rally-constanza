@@ -16,6 +16,7 @@ export const BM = {
     side: T.DoubleSide,
   }),
   dentro: new T.MeshStandardMaterial({ color: col(0x1c1f22), roughness: 0.95, side: T.DoubleSide }),
+  i: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, side: T.DoubleSide }),
   m: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.8 }),
   c: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, side: T.DoubleSide }),
   v: new T.MeshStandardMaterial({
@@ -50,6 +51,19 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
   return m;
 };
 for (const k of ['g', 'gf', 'v']) ensuciar(BM[k], k);
+/* adentro del carro propio entra luz por todos los vidrios: rebote suave que no depende del sol. De noche casi nada */
+export const REBOTE = { value: 0.42 };
+const rebote = (s) => {
+  s.uniforms.rb = REBOTE;
+  s.fragmentShader =
+    'uniform float rb;\n' +
+    s.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*rb;',
+    );
+};
+BM.i.onBeforeCompile = rebote;
+BM.i.customProgramCacheKey = () => 'rebote';
 /* pintura propia de cada carro: su lienzo con colores, calcomanías y huecos de ventanas. `d` es la misma chapa vista
    desde adentro: oscura, pero con los mismos huecos */
 export const PINTAS = new Set();
@@ -82,9 +96,10 @@ export const pinta = (map, env) => {
       }),
       'pf',
     ),
-    d: new T.MeshStandardMaterial({ color: col(0x1c1f22), map, alphaTest: 0.5, roughness: 0.95, side: T.DoubleSide }),
+    d: new T.MeshStandardMaterial({ color: col(0x5a636b), map, alphaTest: 0.5, roughness: 0.95, side: T.DoubleSide }),
   };
   o.d.onBeforeCompile = (s) => {
+    rebote(s);
     s.fragmentShader = s.fragmentShader.replace(
       '#include <map_fragment>',
       'diffuseColor.a*=mapTexelToLinear(texture2D(map,vUv)).a;',

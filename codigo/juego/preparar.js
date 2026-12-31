@@ -16,7 +16,7 @@ import { PISTA } from '../pistas/trazador.js';
 import { CAL, cal, medir, precalentar } from '../render/calidad.js';
 import { armarClima, borrarHuella, huellaM } from '../render/clima.js';
 import { S, col, sun } from '../render/escena.js';
-import { BM, PINTAS } from '../vehiculos/pintura.js';
+import { BM, PINTAS, REBOTE } from '../vehiculos/pintura.js';
 
 /* tiempos de medalla: los marca un piloto automático en cada tramo */
 let cal0 = 0;
@@ -70,9 +70,10 @@ export function preparar(i) {
   armarClima();
   for (const k in BM) {
     BM[k].envMap = EST.env;
-    BM[k].envMapIntensity = k === 'c' ? 0.35 : k === 'm' ? 1.3 : k === 'v' ? 0.9 : 0.7;
+    BM[k].envMapIntensity = k === 'c' || k === 'i' ? 0.35 : k === 'm' ? 1.3 : k === 'v' ? 0.9 : 0.7;
     BM[k].needsUpdate = true;
   }
+  REBOTE.value = TH.night ? 0.08 : 0.42;
   for (const o of PINTAS) o.g.envMap = o.gf.envMap = EST.env;
   mundo();
   cuaderno();
