@@ -1,14 +1,26 @@
 import * as T from 'three';
+import { PISOS } from '../datos/pisos.js';
 import { TEMAS } from '../datos/temas.js';
 import { EST } from '../nucleo/estado.js';
 import { RETOS, estrellasDe } from '../juego/estrellas.js';
 import { sv } from '../nucleo/guardado.js';
-import { $, fmt, max, min } from '../nucleo/mate.js';
+import { $, coma, fmt, max, min } from '../nucleo/mate.js';
 import { ST, START } from '../pistas/pista.js';
 import { trazar } from '../pistas/trazador.js';
 
+/* «Tierra, grava y barro», en el orden en que aparecen */
+const pisosDe = (st) => {
+  const l = [...new Set(st.pisos.map(([, p]) => PISOS[p].n.split(' ')[0]))],
+    t = l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0];
+  return t[0].toUpperCase() + t.slice(1);
+};
 export const ficha = () => {
   const q = sv.t[ST.id];
+  $('inn').textContent = ST.name;
+  $('inp').textContent =
+    (EST.STAGES[sv.stage].km ? coma(EST.STAGES[sv.stage].km) + ' km. ' : '') +
+    pisosDe(ST) +
+    (TEMAS[ST.tema].night ? '. De noche.' : '.');
   $('via').textContent = ST.via
     ? ST.hoy
       ? 'Trazado real: ' + ST.via + (ST.real < 0 ? ', en sentido contrario.' : '.')
@@ -32,7 +44,7 @@ export const medalla = (x) =>
       : x <= EST.oro * 1.28
         ? 'Bronce. La plata está en ' + fmt(EST.oro * 1.1, 2) + '.'
         : 'El bronce está en ' + fmt(EST.oro * 1.28, 2) + '.';
-/* dibujo de cada tramo y lo que se corre en él (los circuitos, dos vueltas). Se guarda: no cambia en toda la visita */
+/* dibujo de cada tramo y lo que se corre en él Se guarda: no cambia en toda la visita */
 const HECHOS = new Map();
 export const mapa = (st) => {
   if (!HECHOS.has(st.id)) HECHOS.set(st.id, [dibuja(st), st.km]);

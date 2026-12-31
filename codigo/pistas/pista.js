@@ -72,7 +72,7 @@ const altR = (x, z) => {
     A = RL.A;
   return lerp(lerp(A[k], A[k + 1], a), lerp(A[k + RL.w], A[k + RL.w + 1], a), b);
 };
-/* cerros y hondonadas puestos a mano en los circuitos, y llanos donde van las salinas */
+/* cerros y hondonadas puestos a mano, y llanos donde van las salinas */
 const cerros = (x, z) => {
   let y = 0;
   for (const [a, b, h, r] of ST.cerros || []) y += h * exp(-(sq(x - a) + sq(z - b)) / sq(r));

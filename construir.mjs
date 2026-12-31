@@ -29,8 +29,23 @@ const fuentes = [
     return `@font-face{font-family:Kanit;font-weight:${w};font-style:${s};font-display:swap;src:url(data:font/woff2;base64,${f}) format('woff2')}`;
   })
   .join('\n');
+// toda letra se multiplica por --f, que es el tamaño que elige la persona en Ajustes; el logo no
+const escala = (css) =>
+  css
+    .split('}')
+    .map((r) =>
+      /(\.lg|#logo|#carga|#fps)[^{]*\{/.test(r)
+        ? r
+        : r
+            .replace(/font-size:([^;!}]+)/g, (m, v) =>
+              /var\(--f\)/.test(v) || /em$/.test(v) ? m : `font-size:calc(${v}*var(--f))`,
+            )
+            .replace(/font:500 16px/, 'font:500 calc(16px*var(--f))'),
+    )
+    .join('}');
 const html = readFileSync('estatico/pagina.html', 'utf8')
-  .replace('/*ESTILO*/', () => fuentes + readFileSync('estatico/estilo.css', 'utf8'))
+  .replace(/<style>([\s\S]*?)<\/style>/g, (m, c) => `<style>${escala(c)}</style>`)
+  .replace('/*ESTILO*/', () => fuentes + escala(readFileSync('estatico/estilo.css', 'utf8')))
   .replace('/*ARRANQUE*/', () => readFileSync('estatico/arranque.js', 'utf8'))
   .replace('/*CODIGO*/', () => js);
 mkdirSync('dist', { recursive: true });

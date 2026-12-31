@@ -64,13 +64,17 @@ for (const [w, h] of TAM)
       const [r] = await cajas(p, ['#' + id]);
       assert.ok(r && r.x >= -4 && r.y >= 0 && r.X <= w + 4 && r.Y <= h + 1, `${id} fuera: ${JSON.stringify(r)}`);
     };
-    await dentro('jugar');
-    await dentro('aju');
-    await p.evaluate(() => document.getElementById('jugar').click());
-    for (const m of ['tt', 'race', 'champ']) {
-      await p.evaluate((m) => document.getElementById('md-' + m).click(), m);
-      await dentro('go');
+    for (const letra of [1, 3]) {
+      await p.evaluate((l) => document.getElementById('let').children[l].click(), letra);
+      for (const k of ['md-tt', 'md-race', 'md-champ', 'md-amigo', 'gar', 'aju']) await dentro(k);
+      for (const m of ['tt', 'race', 'champ']) {
+        await p.evaluate((m) => document.getElementById('md-' + m).click(), m);
+        await dentro('go');
+        await p.evaluate(() => document.querySelector('#tramo [data-home]').click());
+      }
     }
+    // los marcadores se revisan con la letra más grande en la mitad de los casos
+    let vez = 0;
     for (const [tac, caja, gasa, tam, zur] of [
       ['volante', 'auto', false, 1, false],
       ['botones', 'manual', false, 2, false],
@@ -83,14 +87,15 @@ for (const [w, h] of TAM)
       ['inclina', 'semi', true, 1, false],
     ]) {
       await p.evaluate(
-        ([tac, caja, tam, zur]) => {
+        ([tac, caja, tam, zur, letra]) => {
           rally.sv.tam = tam;
           rally.sv.zur = zur;
           document.getElementById('tc-' + tac).click();
           rally.ponerCaja(caja);
           document.body.dataset.gasa = 0;
+          document.getElementById('let').children[letra].click();
         },
-        [tac, caja, tam, zur],
+        [tac, caja, tam, zur, vez++ % 2 ? 3 : 1],
       );
       if (gasa) await p.evaluate(() => (document.body.dataset.gasa = 1));
       await p.evaluate(() => {
@@ -583,4 +588,115 @@ test('el espejo en pantalla sale solo con alguien detrás, y se puede quitar', a
   });
   assert.deepEqual(r, [true, false, false]);
   await cerrar(p);
+});
+
+test('avisos del copiloto: se apagan por separado, también en plena carrera, y la voz aparte', async () => {
+  const p = await abrir(1280, 720, false, { stage: 9 });
+  const corre = (o) =>
+    p.evaluate((o) => {
+      for (const k of ['avc', 'avr', 'avp', 'avv'])
+        if (rally.sv[k] !== o.includes(k)) document.getElementById(k).click();
+      window.dichos = [];
+      rally.EST.sound = true;
+      rally.EST.alHablar = (x) => window.dichos.push(x);
+      rally.semilla = 3;
+      rally.start('tt');
+      rally.D.auto = 0.92;
+      const v = new Set();
+      let n = 0;
+      while (rally.info()[0] !== 'done' && n++ < 60 * 300) {
+        rally.tick(1 / 60);
+        if (n % 6 === 0 && document.getElementById('note').style.opacity === '1')
+          v.add(document.getElementById('nt').textContent);
+      }
+      return { v: [...v], d: window.dichos.join('. ') };
+    }, o);
+  const CUR = /izquierda|derecha/i,
+    RAM = /cresta|rampa|lomos|salto|baches|lomas|mesa|escalón/i,
+    PIS = /cambia|tierra|grava|escarcha|asfalto|puente|angosto|vado/i;
+  let r = await corre(['avc', 'avr', 'avp', 'avv']);
+  const todas = r.v.join('. ');
+  for (const q of [CUR, RAM, PIS]) assert.match(todas, q);
+  assert.match(r.d, CUR);
+  r = await corre(['avc', 'avv']);
+  assert.ok(r.v.length > 4 && r.v.every((x) => CUR.test(x)), r.v.join(' | '));
+  assert.doesNotMatch(r.d, RAM);
+  r = await corre(['avr', 'avp']);
+  assert.ok(r.v.length > 1 && r.v.every((x) => !CUR.test(x)), r.v.join(' | '));
+  assert.equal(r.d, '', 'la voz estaba apagada');
+  r = await corre([]);
+  assert.deepEqual(r, { v: [], d: '' });
+  // desde la pausa vale enseguida, y al volver sigue la carrera
+  const q = await p.evaluate(() => {
+    const c = (i) => document.getElementById(i).click();
+    rally.start('tt');
+    rally.D.auto = 0.92;
+    for (let i = 0; i < 60 * 14; i++) rally.tick(1 / 60);
+    const s = rally.b.s;
+    c('pause');
+    c('eaj');
+    c('avc');
+    c('ajv');
+    const panel = rally.EST.panel;
+    c('again');
+    let hay = 0;
+    for (let i = 0; i < 60 * 14; i++) {
+      rally.tick(1 / 60);
+      if (document.getElementById('note').style.opacity === '1') hay++;
+    }
+    return [panel, hay > 0, rally.b.s > s + 50, rally.EST.state];
+  });
+  assert.deepEqual(q, ['end', true, true, 'run']);
+  await cerrar(p);
+});
+
+test('el tamaño de la letra cambia los menús, se guarda y nada se sale por los lados', async () => {
+  for (const [w, h] of [
+    [1280, 720],
+    [844, 390],
+    [360, 740],
+  ]) {
+    const p = await abrir(w, h, w < 1000, {});
+    const a = [];
+    for (const l of [0, 1, 2, 3]) {
+      a.push(
+        await p.evaluate((l) => {
+          const c = (q) => document.querySelector(q).click();
+          document.getElementById('let').children[l].click();
+          const u = document.getElementById('ui'),
+            mal = [],
+            ve = (n) => {
+              if (u.scrollWidth > u.clientWidth + 1) mal.push(n);
+              for (const b of document.querySelectorAll('.pan:not([hidden]) button:not(.st)'))
+                if (b.offsetParent && b.scrollWidth > b.clientWidth + 6) mal.push(n + ': ' + (b.id || b.textContent));
+            };
+          ve('inicio');
+          c('#md-race');
+          ve('pistas');
+          c('#tramo [data-home]');
+          c('#aju');
+          for (const b of document.getElementById('ajt').children) {
+            b.click();
+            ve('ajustes ' + b.textContent);
+          }
+          c('#ajv');
+          c('#gar');
+          for (const b of document.getElementById('gat').children) {
+            b.click();
+            ve('garaje ' + b.textContent);
+          }
+          c('#garage [data-home]');
+          return [parseFloat(getComputedStyle(document.querySelector('.modo span')).fontSize), mal.join(' | ')];
+        }, l),
+      );
+    }
+    assert.deepEqual(
+      a.map((q) => q[1]),
+      ['', '', '', ''],
+      `${w}×${h}`,
+    );
+    assert.ok(a[0][0] < a[1][0] && a[1][0] < a[2][0] && a[2][0] < a[3][0], a.map((q) => q[0]).join());
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage['rally-constanza-2']).letra), 3);
+    await cerrar(p);
+  }
 });

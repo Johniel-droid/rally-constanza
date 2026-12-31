@@ -2,6 +2,7 @@ import * as T from 'three';
 import { ALE, DIS, EMB, MOD, RINN, VID } from '../datos/vehiculos.js';
 import { ACABADOS, TOPE, total } from '../juego/estrellas.js';
 import { vestir } from '../juego/garaje.js';
+import { pestanas } from './pestanas.js';
 import { save, sv } from '../nucleo/guardado.js';
 import { $, clamp, floor } from '../nucleo/mate.js';
 
@@ -84,6 +85,7 @@ for (const [k, n, L] of FIL) {
   if (k === 'aca') $('gar').addEventListener('click', pin);
 }
 barras();
+pestanas('gat', 'garage');
 [
   ['s1', 'c1', CO],
   ['s2', 'c2', CO],

@@ -11,6 +11,7 @@ try {
   speechSynthesis.onvoiceschanged = v;
 } catch (e) {}
 export const hablar = (x, cola) => {
+  if (EST.alHablar) EST.alHablar(x);
   if (!EST.sound || !voz) return;
   try {
     if (!cola || speechSynthesis.pending) speechSynthesis.cancel();

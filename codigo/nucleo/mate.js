@@ -51,8 +51,8 @@ export const ang = (a) => atan2(sin(a), cos(a));
 /* cuadrado exacto: `x ** 2` redondea distinto antes y después de que el navegador optimice, y la física debe repetirse igual */
 export const sq = (x) => x * x;
 /* Baraja una lista corta con un azar dado. Antes era `lista.sort(() => r() - 0.5)`, que no promete siempre el mismo
-   orden: dependía de la versión del navegador y cambiaba a media partida, con lo que el circuito salía con otros saltos.
-   Esto escribe a mano la inserción binaria que usa Chrome: los circuitos ya conocidos, y sus récords, siguen valiendo. */
+   orden: dependía de la versión del navegador y cambiaba a media partida, con lo que el tramo salía con otros saltos.
+   Esto escribe a mano la inserción binaria que usa Chrome: los tramos ya conocidos, y sus récords, siguen valiendo. */
 export const barajar = (a, r) => {
   for (let k = 1; k < a.length; k++) {
     let izq = 0,

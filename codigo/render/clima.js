@@ -15,7 +15,6 @@ const CLI = {
   asfalto: { n: 200, v: [0.4, -0.1, 0.3], c: 0xfff0c8, z: 0.045, a: 0.6 },
   escarcha: { n: 1700, v: [0.9, -1.5, 0.5], c: 0xf2f7ff, z: 0.065, a: 0.9 },
   roja: { n: 420, v: [3, -0.2, 1.6], c: 0xd98a5c, z: 0.045, a: 0.45 },
-  estadio: { n: 160, v: [0.4, -0.1, 0.2], c: 0xdfe6f4, z: 0.04, a: 0.5 },
 };
 export const armarClima = () => {
   soltar(clima);

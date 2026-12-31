@@ -190,7 +190,6 @@ export const sonar = (dt) => {
       coco: 0.45,
       costa: 0.5,
       ciudad: 0.16,
-      estadio: 0.1,
     }[tm] ?? 0.3) *
       cal *
       (0.75 + 0.35 * sin(anim.value * 0.37) + 0.2 * sin(anim.value * 0.9)),

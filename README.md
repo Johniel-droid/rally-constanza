@@ -41,7 +41,9 @@ Al terminar una contrarreloj, **Retar a un amigo** crea un enlace con tu vuelta 
 
 Flechas o WASD para manejar, Espacio para el freno de mano, V para la cámara, R para volver a la pista, P para la pausa. H toca la bocina (el rival de adelante puede darte paso) y N lava el parabrisas. También funciona con control.
 
-En el celular se escoge cómo doblar en Ajustes o en la pausa, en **Botones para doblar**: flechas, lados de la pantalla, palanca, volante, deslizar o inclinar. Ahí también se cambian el tamaño, la mano, la rapidez y el gas automático. La página se puede agregar a la pantalla de inicio y funciona sin conexión.
+En el celular se escoge cómo doblar en Ajustes o en la pausa, en **Botones para doblar**: flechas, lados de la pantalla, palanca, volante, deslizar o inclinar. Ahí también se cambian el tamaño, la mano, la rapidez y el gas automático.
+
+En **Ajustes** (también desde la pausa) se elige el tamaño de la letra y qué avisa el copiloto: curvas, rampas y saltos, piso y pasos, y si lo dice en voz alta. La página se puede agregar a la pantalla de inicio y funciona sin conexión.
 
 ## Desarrollo
 

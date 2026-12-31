@@ -1,7 +1,7 @@
 {
   "name": "rally-constanza",
   "version": "1.0.0",
-  "description": "Juego de rally y motocross en el navegador",
+  "description": "Juego de rally en el navegador",
   "scripts": {
     "construir": "node construir.mjs",
     "probar": "node construir.mjs && node --test --test-concurrency=1 pruebas/estructura.test.mjs pruebas/juego.test.mjs pruebas/amigo.test.mjs pruebas/celular.test.mjs",

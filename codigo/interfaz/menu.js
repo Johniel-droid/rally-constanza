@@ -3,6 +3,7 @@ import { ESC } from './escuela.js';
 import { show } from './paneles.js';
 import { AFUERA, textoGo } from './arrancar.js';
 import { abrirSala } from './sala.js';
+import { centrar } from './tramos.js';
 import { amigo, listo, finales, pasa, proxima } from '../juego/duelo.js';
 import { pintaFin } from '../juego/duelo_fin.js';
 import { campeonato, irTramo, ruta } from '../juego/campeonato.js';
@@ -49,6 +50,7 @@ const ponerModo = (m) => {
   sv.modo = m;
   save();
   for (const k in MODOS) $('md-' + k).setAttribute('aria-pressed', k === m);
+  $('mdt').textContent = MODOS[m][0];
   $('mdd').textContent = MODOS[m][1];
   $('stages').hidden = $('inf').hidden = m === 'champ';
   $('ruta').hidden = m !== 'champ';
@@ -56,15 +58,15 @@ const ponerModo = (m) => {
   $('riv').hidden = m === 'tt' || m === 'amigo';
   textoGo();
 };
-for (const k in MODOS) $('md-' + k).onclick = () => ponerModo(k);
+for (const k in MODOS)
+  $('md-' + k).onclick = () => {
+    ponerModo(k);
+    show('tramo');
+    centrar();
+  };
 if (!MODOS[sv.modo]) sv.modo = 'tt';
 ponerModo(sv.modo);
-$('jugar').onclick = () => {
-  textoGo();
-  show('tramo');
-};
 $('aju').onclick = () => show('ajustes');
-document.querySelectorAll('[data-aj]').forEach((q) => (q.onclick = () => show('ajustes')));
 $('go').onclick = () => {
   if (sv.modo === 'amigo') return abrirSala();
   cerrarSala();

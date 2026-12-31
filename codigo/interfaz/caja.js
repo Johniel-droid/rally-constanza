@@ -1,3 +1,5 @@
+import { cajaDe } from '../juego/normas.js';
+import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
 import { $, coarse } from '../nucleo/mate.js';
 
@@ -9,7 +11,8 @@ export const CAJAS = {
 export const ponerCaja = (m) => {
   sv.caja = m;
   save();
-  document.body.dataset.caja = m;
+  document.body.dataset.caja = cajaDe();
+  if (EST.b && (EST.state === 'pause' || EST.abierto)) EST.b.modo = cajaDe();
   for (const k in CAJAS) $('cj-' + k).setAttribute('aria-pressed', k === m);
   $('cjd').textContent =
     coarse && m !== 'auto'

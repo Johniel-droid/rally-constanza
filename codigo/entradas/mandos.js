@@ -38,7 +38,7 @@ export const mandos = () => {
     else pause();
   }
   if (e(0) && EST.panel) {
-    const q = $(EST.panel).querySelector('.b.main');
+    const q = $(EST.panel).querySelector('.b.main,.modo[aria-pressed=true]');
     if (q && !q.disabled) q.click();
   }
   if (!EST.panel) {

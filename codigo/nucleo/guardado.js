@@ -93,6 +93,12 @@ const CAMPOS = {
   tam: [entero(0, 2), 1],
   sens: [entero(0, 2), 1],
   zur: [logico, false],
+  letra: [entero(0, 3), 1],
+  // avisos del copiloto: curvas, rampas, piso y pasos, voz
+  avc: [logico, true],
+  avr: [logico, true],
+  avp: [logico, true],
+  avv: [logico, true],
   gasa: [logico, false],
   pant: [logico, true],
   esp: [logico, true],
@@ -151,7 +157,7 @@ const MIG = {
   },
   /* 2 → 3: aparece el número de versión; los datos no cambian */
   2: () => {},
-  /* 3 → 4: cambian los pisos y los circuitos, así que los tiempos de antes no son comparables. No se borran:
+  /* 3 → 4: cambian los pisos y los trazados, así que los tiempos de antes no son comparables. No se borran:
      pasan a `ant`, sin la grabación, y los tramos empiezan con el marcador en cero */
   3: (d) => {
     const v = Object.keys(d.t).filter((k) => /^(r3-|mx1-)/.test(k));

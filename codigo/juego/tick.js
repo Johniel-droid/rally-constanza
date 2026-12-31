@@ -322,7 +322,7 @@ export function tick(dt) {
     gi = EST.t * 10;
   pose(EST.me, EST.b, EST.b.fre, dt);
   EST.me.root.visible = true;
-  const cab = (esPov() && EST.camM === 2) || (EST.state === 'menu' && EST.panel === 'camp' && EST.camM === 2);
+  const cab = (esPov() && EST.camM === 2) || (EST.state === 'menu' && EST.hoja === 'camara' && EST.camM === 2);
   if (cab) AGI.value.copy(EST.me.root.matrixWorld).invert();
   else AGI.value.makeTranslation(9e5, 0, 0);
   if (EST.cabina !== cab) {
@@ -427,7 +427,7 @@ export function tick(dt) {
   }
   niebla(dt);
   EST.shake *= exp(-6 * dt);
-  if (EST.state === 'menu' && EST.panel === 'camp') {
+  if (EST.state === 'menu' && EST.hoja === 'camara') {
     placeCam(1);
     EST.fov = EST.camM > 1 ? abierto(EST.camM === 2 ? 98 : 106) : 54;
   } else if (EST.state === 'menu') {
@@ -479,7 +479,7 @@ export function tick(dt) {
   cam.fov = min(
     94,
     (cam.aspect < 1 && EST.state !== 'menu' && EST.state !== 'replay' && !esPov() ? EST.fov * 1.2 : EST.fov) *
-      (EST.state === 'run' || EST.state === 'count' || EST.panel === 'camp' ? CV.fov : 1),
+      (EST.state === 'run' || EST.state === 'count' || EST.hoja === 'camara' ? CV.fov : 1),
   );
   cam.updateProjectionMatrix();
   far.position.set(cam.position.x, cam.position.y - 5, cam.position.z);
@@ -513,28 +513,29 @@ export function tick(dt) {
   if (EST.wait > 0) EST.wait -= dt;
   if (EST.state === 'run' || EST.state === 'done') {
     $('clock').textContent = fmt(EST.t);
-    while (EST.nextN < EST.notes.length && EST.notes[EST.nextN].s < EST.b.s + 2) EST.nextN++;
-    const n = EST.notes[EST.nextN],
+    while (EST.nextN < EST.cua.length && EST.cua[EST.nextN].s < EST.b.s + 2) EST.nextN++;
+    const n = EST.cua[EST.nextN],
       ds = n ? n.s - EST.b.s : 999,
       vivo = EST.state === 'run' && !EST.b.muerto,
       on = vivo && n && ds < max(80, EST.b.v * 5) && n.s < EST.FIN;
-    if (vivo && EST.canto < EST.notes.length) {
+    if (vivo && EST.canto < EST.cua.length) {
       if (EST.canto < EST.nextN) EST.canto = EST.nextN;
-      const q = EST.notes[EST.canto];
+      const q = EST.cua[EST.canto];
       if (q && q.s < EST.FIN && q.s - EST.b.s < max(30, EST.b.v * 4.1 + 8)) {
         const [x, k] = frase(EST.canto);
         EST.canto = k;
-        hablar(x, true);
+        if (sv.avv) hablar(x, true);
       }
     }
     $('note').style.opacity = on ? 1 : 0;
     if (on) {
-      if ($('note').n !== n) {
+      if ($('note').n !== n || $('note').c !== EST.cua) {
+        $('note').c = EST.cua;
         $('note').n = n;
         $('np').setAttribute('d', dibujo(n));
         $('nt').textContent = nota(n);
         for (const j of [1, 2]) {
-          const q = EST.notes[EST.nextN + j],
+          const q = EST.cua[EST.nextN + j],
             e = $('n' + j),
             si = q && q.s < EST.FIN && q.s - n.s < 170;
           e.style.visibility = si ? '' : 'hidden';

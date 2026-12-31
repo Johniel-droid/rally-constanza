@@ -72,6 +72,7 @@ import { BM, MUGRE } from './vehiculos/pintura.js';
 import './juego/contexto.js';
 import './juego/partida.js';
 import './interfaz/ajustes.js';
+import './interfaz/letra.js';
 import './entradas/teclado.js';
 import './entradas/pantalla.js';
 import './entradas/botones.js';

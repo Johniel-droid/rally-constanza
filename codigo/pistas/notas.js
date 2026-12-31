@@ -1,4 +1,5 @@
 import { EST } from '../nucleo/estado.js';
+import { sv } from '../nucleo/guardado.js';
 import { PI, abs, clamp, cos, max, min, sin } from '../nucleo/mate.js';
 import { K, at, lad, near, obstacles } from './pista.js';
 import { LARGO } from './trazador.js';
@@ -72,19 +73,29 @@ export const cuaderno = () => {
         n.m.push('no cortes');
       else if (n.r < 38 && at(lad, n.s + l / 2) * -e < -1.3) n.m.push('barranco');
     }
-    const g = EST.notes[i + 1];
+  }
+  elegirNotas();
+};
+/* deja solo los avisos que la persona quiere y vuelve a encadenarlos. Se puede cambiar en plena carrera */
+const PASOS = ['piso', 'vado', 'puente', 'estrecho'];
+const quiere = (n) => (n.a ? sv.avc : PASOS.includes(n.f) || !n.f ? sv.avp : sv.avr);
+export const elegirNotas = () => {
+  EST.cua = EST.notes.filter(quiere);
+  EST.cua.forEach((n, i) => {
+    const g = EST.cua[i + 1];
     n.ju = !!g && g.s - finN(n) < 24;
     n.di = g ? Math.round((g.s - finN(n)) / 10) * 10 : 0;
-  }
+  });
+  EST.nextN = EST.canto = 0;
 };
 export const frase = (i) => {
   let x = '',
     k = i;
-  for (; k < EST.notes.length && k < i + 2; k++) {
-    const n = EST.notes[k],
+  for (; k < EST.cua.length && k < i + 2; k++) {
+    const n = EST.cua[k],
       y = nota(n);
     x +=
-      (k > i ? (EST.notes[k - 1].f && n.a ? ', ojo, ' : y[0] === 'I' ? ' e ' : ' y ') : '') +
+      (k > i ? (EST.cua[k - 1].f && n.a ? ', ojo, ' : y[0] === 'I' ? ' e ' : ' y ') : '') +
       (k > i ? y.toLowerCase() : y) +
       (n.m && n.m.length ? ', ' + n.m.join(', ') : '');
     if (!n.ju) {

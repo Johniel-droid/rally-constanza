@@ -336,7 +336,6 @@ test('menús, garaje, escuela, pausa y repetición responden', async () => {
   const pg = await abrir(B, F);
   await pg.evaluate(() => {
     const c = (i) => document.getElementById(i).click();
-    c('jugar');
     c('md-race');
     c('md-champ');
     c('md-tt');

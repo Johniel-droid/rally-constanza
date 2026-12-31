@@ -12,7 +12,7 @@ const BASE = { v: 4, fab: 2, modo: 'amigo' };
 const juntos = async (red, { tr = 8, a = {}, b = {}, directo = false } = {}) => {
   const S = new Servidor(red),
     A = await persona(B, S, { directo, guardado: { ...BASE, v: 5, stage: tr, nom: 'ANA', ...a } });
-  await toca(A, 'jugar');
+  await toca(A, 'md-amigo');
   assert.equal(await dice(A, 'go'), 'Crear enlace');
   await toca(A, 'go');
   const enlace = await A.evaluate(() => document.getElementById('salk').value);

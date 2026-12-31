@@ -5,6 +5,8 @@ import { cineSalta } from '../camara/meta.js';
 import { CV, VOL } from '../datos/ajustes.js';
 import { GN, GUIA, LV } from '../datos/reglas.js';
 import { show } from './paneles.js';
+import { pestanas } from './pestanas.js';
+import { elegirNotas } from '../pistas/notas.js';
 import { inicio } from '../juego/pausa.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
@@ -14,7 +16,6 @@ import { CAL, calidad } from '../render/calidad.js';
 EST.camM = (sv.cam | 0) % 4;
 $('cam').onclick = $('cmo').onclick = camara;
 $('cmo').firstElementChild.textContent = CN[EST.camM];
-$('cbt').onclick = () => show('camp');
 Object.assign(CV, sv.cv || {});
 [
   ['dist', 'Distancia', 0.65, 1.6],
@@ -53,23 +54,6 @@ $('dan').onclick = () => {
 };
 const sG = () => ($('cal').firstElementChild.textContent = sv.cal == null ? 'Auto' : CAL[sv.cal].n);
 sG();
-const sF = () => {
-  $('fpb').firstElementChild.textContent = sv.fps ? 'Sí' : 'No';
-  $('fps').hidden = !sv.fps;
-};
-sF();
-$('fpb').onclick = () => {
-  sv.fps = !sv.fps;
-  save();
-  sF();
-};
-const sE = () => ($('esb').firstElementChild.textContent = sv.esp ? 'Sí' : 'No');
-sE();
-$('esb').onclick = () => {
-  sv.esp = !sv.esp;
-  save();
-  sE();
-};
 $('cal').onclick = () => {
   sv.cal = sv.cal == null ? 0 : sv.cal >= 4 ? null : sv.cal + 1;
   save();
@@ -90,19 +74,40 @@ $('lvl').onclick = () => {
   $('lvl').firstElementChild.textContent = LV[sv.level];
 };
 $('lvl').firstElementChild.textContent = LV[sv.level];
-const sC = () => ($('coa').firstElementChild.textContent = sv.coach ? 'Activados' : 'Apagados');
-sC();
-$('coa').onclick = () => {
-  sv.coach = !sv.coach;
-  save();
-  sC();
+/* sí o no, uno por fila */
+const conmuta = (id, k, alCambiar) => {
+  const pin = () => {
+    $(id).firstElementChild.textContent = sv[k] ? 'Sí' : 'No';
+    $(id).setAttribute('aria-pressed', !!sv[k]);
+  };
+  $(id).onclick = () => {
+    sv[k] = !sv[k];
+    save();
+    pin();
+    if (alCambiar) alCambiar();
+  };
+  pin();
 };
+conmuta('avc', 'avc', elegirNotas);
+conmuta('avr', 'avr', elegirNotas);
+conmuta('avp', 'avp', elegirNotas);
+conmuta('avv', 'avv');
+conmuta('coa', 'coach');
+conmuta('esb', 'esp');
+const verFps = () => ($('fps').hidden = !sv.fps);
+conmuta('fpb', 'fps', verFps);
+verFps();
+/* ── las pestañas ── y volver a donde se abrió: el menú, la sala o la pausa */
+export const hojaAjustes = pestanas('ajt', 'ajustes', (k) => {
+  if (EST.panel === 'ajustes') EST.hoja = k;
+});
+$('eaj').onclick = () => show('ajustes');
+$('ajv').onclick = () => (EST.state === 'pause' || EST.abierto ? show('end') : inicio());
 const sT = () => {
   $('mute').firstElementChild.textContent = EST.sound ? 'Silenciar todo' : 'Activar sonido';
   mezclar();
 };
 sT();
-$('snd').onclick = () => show('sonido');
 $('mute').onclick = () => {
   EST.sound = sv.snd = !EST.sound;
   save();
@@ -151,5 +156,4 @@ addEventListener(
   true,
 );
 $('gar').onclick = () => show('garage');
-$('how').onclick = () => show('help');
 document.querySelectorAll('[data-home]').forEach((q) => (q.onclick = inicio));
