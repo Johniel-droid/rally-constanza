@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { ruedaLM } from '../vehiculos/fusion.js';
+import { LISO } from '../vehiculos/lejano.js';
 import { EST } from '../nucleo/estado.js';
 import { vidrioRoto } from '../vehiculos/danos.js';
 import { cal, precalentar } from './calidad.js';
@@ -28,6 +30,10 @@ export const calentar = () => {
     G.add(o);
   };
   for (const m of [EST.me, ...EST.rm]) for (const q in m.pin) if (m.pin[q] && m.pin[q].isMaterial) pon(m.pin[q], true);
+  pon(LISO, false);
+  const rl = new T.InstancedMesh(tri, ruedaLM, 1);
+  rl.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3), 3);
+  G.add(rl);
   pon(vidrioRoto, true);
   pon(vidrioRoto, false);
   S.add(G);
@@ -48,6 +54,7 @@ export const calentar = () => {
       o.frustumCulled = f;
     }
     S.remove(G);
+    rl.dispose();
     tri.dispose();
   }
 };

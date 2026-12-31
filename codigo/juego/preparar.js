@@ -8,6 +8,7 @@ import { ancha, claveP } from './garaje.js';
 import { cieloDe } from './normas.js';
 import { VER } from './duelo.js';
 import { aBytes, aGrabacion, b64, de64, vigente } from './reto_datos.js';
+import { fogL, fogatas } from '../mundo/lugares.js';
 import { mundo, reflejos } from '../mundo/mundo.js';
 import { DIA, deHoy } from '../datos/tramos.js';
 import { EST } from '../nucleo/estado.js';
@@ -119,7 +120,8 @@ const cronometrar = () => {
   if (!t) guardarOro((t = correrOro()));
   return t;
 };
-export function preparar(i) {
+/* `luego`: la carrera va a calentar todo con los carros puestos; no hace falta hacerlo dos veces */
+export function preparar(i, luego) {
   sv.stage = i;
   save();
   PISTA.ancha = ancha() ? 1 : 0;
@@ -158,9 +160,10 @@ export function preparar(i) {
   EST.camH = EST.b.h;
   EST.last = 0;
   sun.target.position.copy(EST.b.P);
+  fogL.visible = fogatas.length > 0;
   if (!cal0) medir();
   cal0 = 1;
-  precalentar();
+  if (!luego) precalentar();
   ficha();
 }
 export const cambiar = (i) => {

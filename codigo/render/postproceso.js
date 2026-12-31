@@ -67,6 +67,12 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       R.render(sq, cq);
     };
     EST.FX = {
+      // suavizado de bordes: 4 muestras en Alta y Máxima, 2 en Media
+      muestras(n) {
+        if (rt.samples === n) return;
+        rt.samples = n;
+        rt.dispose();
+      },
       size(w, h) {
         rt.setSize(w, h);
         B.forEach((t, i) => t.setSize(max(2, w >> (i + 1)), max(2, h >> (i + 1))));

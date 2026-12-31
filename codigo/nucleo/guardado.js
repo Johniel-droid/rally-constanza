@@ -122,6 +122,7 @@ const CAMPOS = {
   guia: [entero(0, 2)],
   cal: [quizas(entero(0, 5))],
   aut2: [entero(0, 5)],
+  baj: [entero(-1, 2), 0],
   autK: [(v) => (typeof v === 'string' && v.length < 400 ? v : undefined)],
   fps: [logico],
   tac: [uno('botones', 'lados', 'palanca', 'timon', 'volante', 'inclina'), 'botones'],

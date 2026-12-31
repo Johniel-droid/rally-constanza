@@ -14,7 +14,11 @@ const E = [0, 1, 2].map(() => {
   $('noms').append(s);
   return s;
 });
+let hubo = false;
 export const nombres = () => {
+  // sin amigos no hay nada que hacer, y preguntar el tamaño de la pantalla cuesta
+  if (!amigo() && !hubo) return;
+  hubo = amigo();
   const si = sv.noms && amigo() && ['run', 'count', 'done'].includes(EST.state) && !EST.panel && $('cine').hidden,
     w = innerWidth,
     h = innerHeight;

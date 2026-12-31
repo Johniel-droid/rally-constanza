@@ -98,6 +98,8 @@ export const pinta = (map, env) => {
       'pf',
     ),
     d: new T.MeshStandardMaterial({ color: col(0x5a636b), map, alphaTest: 0.5, roughness: 0.95, side: T.DoubleSide }),
+    // la chapa de la versión de lejos
+    lejos: new T.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, side: T.DoubleSide }),
   };
   o.d.onBeforeCompile = (s) => {
     rebote(s);
@@ -113,6 +115,7 @@ export const pinta = (map, env) => {
     map.dispose();
     o.gf.dispose();
     o.d.dispose();
+    o.lejos.dispose();
   });
   return o;
 };

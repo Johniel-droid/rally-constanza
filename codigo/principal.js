@@ -65,7 +65,7 @@ import {
   rios,
 } from './pistas/pista.js';
 import { MARGEN, cal, calidad, medir, nivel, subirSiSobra, ver } from './render/calidad.js';
-import { estimar, nombreGpu } from './render/equipo.js';
+import { BAJO, estimar, nombreGpu } from './render/equipo.js';
 import { R, S, cam, sun } from './render/escena.js';
 import { M, landM, roadM } from './render/materiales.js';
 import { flama, apagarFX, dust, nF } from './render/particulas.js';
@@ -111,6 +111,7 @@ window.rally = {
   MARGEN,
   subirSiSobra,
   estimar,
+  BAJO,
   nombreGpu,
   ver,
   censo,
@@ -391,6 +392,8 @@ const go = () => {
   tarjetas();
   vestir();
   fantasma();
+  // con el modo de la última vez la pista ya sale con su ancho y «Arrancar» no la arma otra vez
+  if (sv.modo === 'race') EST.mode = 'race';
   const i = clamp(sv.stage | 0, 0, EST.STAGES.length - 1);
   document.querySelectorAll('.st')[i].setAttribute('aria-pressed', true);
   try {

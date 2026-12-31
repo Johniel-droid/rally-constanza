@@ -212,7 +212,7 @@ const jarabacoa = (r, used, libre) => {
           if (j % 3 === 1 && r() < 0.17) B.push({ x: w.x, y: y - 0.1, z: w.z, ry: r() * 6, k: 1.1 + r() * 0.4 });
         }
       }
-  inst(bushG[1], M.hoja, C, false, true, 135);
+  inst(bushG[1], M.hoja, Object.assign(C, { adorno: true }), false, true, 135);
   inst(treeGeo.platano[0][0], M.tree, B, true, false, 240);
   // secaderos: patio de cemento con el grano al sol y su enramada
   for (const f of [0.24, 0.68]) {
@@ -320,7 +320,7 @@ const vallenuevo = (r, used, libre) => {
         c: mix(0xa8a37a, 0xd8d6b4, r()),
       });
     }
-  inst(tuftG, M.yerba, P, false, true, 130, 50);
+  inst(tuftG, M.yerba, Object.assign(P, { adorno: true }), false, true, 130, 50);
   // la pirámide, donde se cruzaban los límites de Constanza y San José de Ocoa: una sola
   for (let s = floor(EST.N * 0.56); s < EST.N * 0.72; s += 8) {
     const w = pone(used, () => true, s, 23, 9);

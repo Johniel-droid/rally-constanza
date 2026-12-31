@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { EST } from '../nucleo/estado.js';
-import { floor, max } from '../nucleo/mate.js';
+import { floor, hsh, max } from '../nucleo/mate.js';
 import { S, cc, col } from '../render/escena.js';
 
 export const far = new T.Group();
@@ -23,10 +23,20 @@ export const band = (o, z0, z1, mx = 1e9) => {
   EST.W.add(o);
 };
 export const O = new T.Object3D();
+const barajado = (l) => {
+  const o = l
+    .map((q, i) => [hsh(i, 77), q])
+    .sort((a, b) => a[0] - b[0])
+    .map((q) => q[1]);
+  o.adorno = true;
+  return o;
+};
 /* Muchas copias de lo mismo (árboles, piedras, postes). Se reparten en celdas para no dibujar lo que no se ve, pero
    todas las celdas visibles viajan juntas: una llamada para las que dan sombra y otra para las demás. */
 export const inst = (g, m, list, shadow = true, recv = false, mx = 1e9, cel = 80) => {
   if (!list.length) return;
+  // lo que es puro adorno se puede dibujar a medias: barajado, para que falte parejo y no por tramos
+  if (list.adorno) list = barajado(list);
   const by = {};
   for (const o of list) {
     const k = floor(o.x / cel) + ',' + floor(o.z / cel);
@@ -62,20 +72,22 @@ export const inst = (g, m, list, shadow = true, recv = false, mx = 1e9, cel = 80
     I.castShadow = da;
     I.receiveShadow = recv;
     I.frustumCulled = false;
+    I.matrixAutoUpdate = false;
     I.count = 0;
     if (m.userData.dep) I.customDepthMaterial = m.userData.dep;
     EST.W.add(I);
     return I;
   };
-  EST.montones.push({ mx, celdas, sombra: shadow ? malla(true) : null, luz: malla(false) });
+  EST.montones.push({ mx, celdas, adorno: !!list.adorno, sombra: shadow ? malla(true) : null, luz: malla(false) });
 };
-const cargar = (I, celdas, v) => {
+const cargar = (I, celdas, v, den) => {
   let n = 0;
   for (const c of celdas)
     if (c.v === v) {
-      I.instanceMatrix.array.set(c.M, n * 16);
-      I.instanceColor.array.set(c.C, n * 3);
-      n += c.n;
+      const k = den < 1 ? Math.ceil(c.n * den) : c.n;
+      I.instanceMatrix.array.set(k < c.n ? c.M.subarray(0, k * 16) : c.M, n * 16);
+      I.instanceColor.array.set(k < c.n ? c.C.subarray(0, k * 3) : c.C, n * 3);
+      n += k;
     }
   I.count = n;
   I.visible = n > 0;
@@ -87,7 +99,9 @@ const cargar = (I, celdas, v) => {
 /* `ve(esfera, alcance)` dice si algo se ve, y `da(esfera)` si su sombra puede entrar en cuadro */
 export const verMontones = (ve, da) => {
   for (const q of EST.montones) {
-    let cambia = false;
+    const den = q.adorno ? EST.den : 1;
+    let cambia = q.den !== den;
+    q.den = den;
     for (const c of q.celdas) {
       const v = !ve(c.s, q.mx, !!q.sombra) ? 0 : q.sombra && da(c.s) ? 2 : 1;
       if (v !== c.v) {
@@ -96,7 +110,7 @@ export const verMontones = (ve, da) => {
       }
     }
     if (!cambia) continue;
-    if (q.sombra) cargar(q.sombra, q.celdas, 2);
-    cargar(q.luz, q.celdas, 1);
+    if (q.sombra) cargar(q.sombra, q.celdas, 2, den);
+    cargar(q.luz, q.celdas, 1, den);
   }
 };

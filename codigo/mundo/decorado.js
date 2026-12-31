@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { BAJO } from '../render/equipo.js';
 import { band, inst } from './bandas.js';
 import { rockG } from './plantas.js';
 import { EST } from '../nucleo/estado.js';
@@ -466,6 +467,6 @@ export const senales = () => {
   H.fillRect(384, 896, 128, 128);
   const t = new T.CanvasTexture(hoja);
   t.encoding = T.sRGBEncoding;
-  t.anisotropy = 8;
+  t.anisotropy = BAJO ? 2 : 8;
   mat.map = t;
 };

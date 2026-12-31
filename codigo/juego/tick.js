@@ -73,6 +73,8 @@ import { dibujo, frase, nota, numc } from '../pistas/notas.js';
 import { ST, TH, at, ground, hole, near } from '../pistas/pista.js';
 import { cal, ver } from '../render/calidad.js';
 import { clima, marcar } from '../render/clima.js';
+import { BAJO } from '../render/equipo.js';
+import { ponerSombras } from '../vehiculos/sombra.js';
 import { R, anim, cam, col, hemi, lamp, sun } from '../render/escena.js';
 import { vista } from '../render/golpe.js';
 import { CPS } from '../render/materiales.js';
@@ -389,6 +391,7 @@ export function tick(dt) {
     CPS.value[i + 1].copy(q ? q.P : CPS.value[i + 1].set(0, 0, -9999));
   });
   agrupar([EST.me, ...EST.rm]);
+  ponerSombras([EST.b, ...EST.riv], [EST.me, ...EST.rm]);
   CPS.value[0].copy(EST.b.P);
   if (EST.state !== 'pause' && EST.state !== 'menu') {
     polvo(EST.b, dt);
@@ -644,7 +647,7 @@ export function tick(dt) {
     EST.mT = 0.05;
     mover(G && EST.state === 'run' ? G[min(gi | 0, G.length - 1)] : null);
   }
-  if ((EST.sT2 += dt) > 0.03) {
+  if ((EST.sT2 += dt) > (BAJO ? 0.06 : 0.03)) {
     sonar(EST.sT2);
     EST.sT2 = 0;
   }

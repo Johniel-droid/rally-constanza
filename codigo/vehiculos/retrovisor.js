@@ -10,7 +10,7 @@ import { R, S, anim } from '../render/escena.js';
 import { clod, dust } from '../render/particulas.js';
 
 /* ═════════ RETROVISORES ═════════
-   Lo que viene detrás se dibuja aparte, pequeño y uno de cada tres cuadros. Desde la cabina lo comparten los tres
+   Lo que viene detrás se dibuja aparte, pequeño y uno de cada tres cuadros (de cada seis en Ligera). Desde la cabina lo comparten los tres
    espejos del carro. En las demás cámaras sale un espejo en pantalla, pero solo mientras alguien te viene pisando los
    talones: así avisa por qué lado te van a pasar y no estorba ni cuesta nada el resto del tiempo. */
 const ojo = new T.PerspectiveCamera(24, 4, 0.5, 170);
@@ -31,7 +31,7 @@ const armar = () => {
 const hayEspejos = () => cal < (coarse ? 3 : 4);
 const dibujaAtras = () => {
   armar();
-  if (turno++ % (coarse ? 4 : 3)) return;
+  if (turno++ % (cal > 2 ? 6 : coarse ? 4 : 3)) return;
   const b = EST.b,
     m = EST.me.root,
     era = m.visible,

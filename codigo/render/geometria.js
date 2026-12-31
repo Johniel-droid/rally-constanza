@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { hsh } from '../nucleo/mate.js';
+import { BAJO } from './equipo.js';
 import { col } from './escena.js';
 
 export const tex = (w, h, draw, rep) => {
@@ -9,12 +10,17 @@ export const tex = (w, h, draw, rep) => {
   draw(c.getContext('2d'), w, h);
   const t = new T.CanvasTexture(c);
   t.encoding = T.sRGBEncoding;
-  t.anisotropy = 8;
+  t.anisotropy = BAJO ? 2 : 8;
   if (rep) t.wrapS = t.wrapT = T.RepeatWrapping;
   return t;
 };
-export const std = (o) =>
-  new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0, ...o });
+/* el material del paisaje. En equipos de bajos recursos la luz se calcula por vértice, que cuesta mucho menos */
+export const std = (o) => {
+  if (!BAJO)
+    return new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0, ...o });
+  const { roughness, metalness, envMap, envMapIntensity, flatShading, ...q } = o;
+  return new T.MeshLambertMaterial({ vertexColors: true, ...q });
+};
 /* une piezas {g,c,f} en una sola malla con color por vértice; f(y) aclara u oscurece según la altura */
 export const merge = (ps) => {
   const p = [],

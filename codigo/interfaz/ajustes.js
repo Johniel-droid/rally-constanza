@@ -15,7 +15,7 @@ import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
 import { $ } from '../nucleo/mate.js';
 import { calidad, medir, nivel } from '../render/calidad.js';
-import { nombreGpu } from '../render/equipo.js';
+import { BAJO, nombreGpu } from '../render/equipo.js';
 
 EST.camM = (sv.cam | 0) % 4;
 $('cam').onclick = $('cmo').onclick = camara;
@@ -63,7 +63,8 @@ const sG = () => {
   $('calq').textContent =
     sv.cal == null
       ? 'Se elige sola. Ahora: ' + NIV[Math.max(0, nivel())] + (g ? ', para tu ' + g : '')
-      : 'Fija: no se ajusta si va lento';
+      : 'Fija: no se ajusta si va lento' +
+        (BAJO && nivel() !== 3 && nivel() !== 4 ? '. Recarga la página para verla completa' : '');
 };
 sG();
 EST.alAjustes = sG;

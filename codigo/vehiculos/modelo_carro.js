@@ -670,6 +670,7 @@ export function hacerCarro({
   }
   return {
     escape: AC.escape,
+    rc,
     banda,
     Mo,
     root,

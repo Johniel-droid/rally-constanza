@@ -33,7 +33,7 @@ export let sps = [];
 export function start(m) {
   if (typeof m === 'string') EST.mode = m;
   subirSiSobra();
-  if (claveP() !== EST.pistaK) preparar(sv.stage);
+  if (claveP() !== EST.pistaK) preparar(sv.stage, true);
   sembrar(EST.semilla ?? (Math.random() * 2 ** 31) | 0);
   audio();
   const race = EST.mode === 'race',

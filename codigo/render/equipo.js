@@ -1,14 +1,18 @@
 import { coarse } from '../nucleo/mate.js';
-import { R } from './escena.js';
+import { save, sv } from '../nucleo/guardado.js';
 
 /* ═════════ QUÉ EQUIPO ES ═════════
    Por el nombre de la gráfica se sabe más o menos con qué calidad empezar; después se mide de verdad (calidad.js).
    Niveles: 5 Máxima, 0 Alta, 1 Media, 2 Fluida, 3 Ligera, 4 Mínima. */
 const leer = () => {
   try {
-    const g = R.getContext(),
-      e = g.getExtension('WEBGL_debug_renderer_info');
-    return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) || '');
+    // en un lienzo aparte: hay que saberlo antes de pedir el de verdad
+    const g = document.createElement('canvas').getContext('webgl'),
+      e = g.getExtension('WEBGL_debug_renderer_info'),
+      n = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''),
+      x = g.getExtension('WEBGL_lose_context');
+    if (x) x.loseContext();
+    return n;
   } catch (e) {
     return '';
   }
@@ -61,3 +65,29 @@ export const claveEquipo = () =>
   [GPU, Math.max(screen.width, screen.height), Math.min(screen.width, screen.height), devicePixelRatio, +coarse].join(
     '|',
   );
+
+/* ═════════ EQUIPO DE BAJOS RECURSOS ═════════
+   Lo que solo se puede decidir al abrir la página: texturas de la cuarta parte, luz por vértice en el paisaje, sin eco y
+   con un solo motor de rival sonando. Se decide con lo que pasó la vez anterior; la primera vez, por la gráfica.
+   sv.baj: 1 le tocó un nivel bajo; 2 además se probó con todo y no aguantó, así que no se vuelve a probar;
+   -1 así de ligero le sobró, y a la próxima se abre completo. */
+const conocido = sv.autK === claveEquipo();
+const bajo = (q) => q === 3 || q === 4;
+/* el nivel con el que se va a abrir */
+const INICIO = sv.cal ?? (conocido ? sv.aut2 : null) ?? estimar();
+export const BAJO = sv.cal == null && conocido && sv.baj ? sv.baj > 0 : bajo(INICIO);
+/* con efectos la escena se suaviza en su propio lienzo, y el de la página gastaría memoria sin verse. Sin efectos, solo
+   en Fluida y en celulares, donde sale casi gratis: en una gráfica integrada es más de la mitad del trabajo */
+export const SUAVE = coarse && !BAJO && INICIO === 2;
+/* apunta cómo le fue al equipo con el nivel `q` */
+export const anotar = (q, nuevo) => {
+  if (nuevo) sv.baj = 0;
+  sv.aut2 = q;
+  sv.autK = claveEquipo();
+  if (bajo(q)) sv.baj = sv.baj === 2 || (sv.baj === -1 && !BAJO) ? 2 : 1;
+  else if (BAJO && q !== 2 && sv.baj !== 2) {
+    sv.baj = -1;
+    sv.aut2 = 2; // completo se empieza por Fluida; si sobra, sube
+  }
+  save();
+};

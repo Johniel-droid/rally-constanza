@@ -2,7 +2,7 @@ import { verMontones } from '../mundo/bandas.js';
 import * as T from 'three';
 import { placeCam } from '../camara/camara.js';
 import { D, EST } from '../nucleo/estado.js';
-import { save, sv } from '../nucleo/guardado.js';
+import { sv } from '../nucleo/guardado.js';
 import { $, clamp, coarse, max, min } from '../nucleo/mate.js';
 import { TH } from '../pistas/pista.js';
 import { clima } from './clima.js';
@@ -11,19 +11,19 @@ import { gravaT, roadM } from './materiales.js';
 import { clod, conf, drop, dust, fire } from './particulas.js';
 import { dibujar } from './postproceso.js';
 import { size } from './tamano.js';
-import { claveEquipo, estimar } from './equipo.js';
+import { BAJO, anotar, claveEquipo, estimar } from './equipo.js';
 
 /* ── calidad gráfica: se mide el equipo al cargar y se ajusta sola ── */
 export const CAL = [
-  { n: 'Alta', pr: 1.5, fx: 1, sh: 2048, far: 1, ye: 1 },
-  { n: 'Media', pr: 1, fx: 1, sh: 1536, far: 0.85, ye: 0.9 },
-  { n: 'Fluida', pr: 1, fx: 0, sh: 1024, far: 0.68, ye: 0.75 },
-  { n: 'Ligera', pr: 0.8, fx: 0, sh: 1024, far: 0.5, ye: 0.55 },
-  { n: 'Mínima', pr: 0.62, fx: 0, sh: 768, far: 0.4, ye: 0 },
+  { n: 'Alta', pr: 1.5, fx: 1, sh: 2048, far: 1, ye: 1, den: 1, lod: 60 },
+  { n: 'Media', pr: 1, fx: 1, sh: 1536, far: 0.85, ye: 0.9, den: 1, lod: 40 },
+  { n: 'Fluida', pr: 1, fx: 0, sh: 1024, far: 0.68, ye: 0.75, den: 0.85, lod: 26 },
+  { n: 'Ligera', pr: 0.8, fx: 0, sh: 768, far: 0.5, ye: 0.55, den: 0.6, lod: 14 },
+  { n: 'Mínima', pr: 0.62, fx: 0, sh: 0, far: 0.4, ye: 0, den: 0.4, lod: 7 },
 ];
 /* solo para equipos sobrados: más nitidez, sombras finas y el paisaje entero */
 const ALTA = CAL[0];
-const LUJO = { n: 'Máxima', pr: coarse ? 2.6 : 2, fx: 1, sh: 4096, far: 1.15, ye: 1.3 };
+const LUJO = { n: 'Máxima', pr: coarse ? 2.6 : 2, fx: 1, sh: 4096, far: 1.15, ye: 1.3, den: 1, lod: 90 };
 /* la pantalla de un celular tiene muchos más puntos por centímetro: ahí la nitidez se reparte distinto */
 if (coarse) [1.9, 1.55, 1.3, 1.05, 0.8].forEach((v, i) => (CAL[i].pr = v));
 const FX0 = EST.FX;
@@ -46,7 +46,11 @@ export const calidad = (q) => {
   cal = q;
   EST.FX = fx;
   EST.prB = min(devicePixelRatio || 1, c.pr);
-  if (sun.shadow.mapSize.x !== c.sh && !(coarse && c.sh > 1024)) {
+  // en Mínima no hay mapa de sombras: cada carro lleva la suya pintada en el suelo (vehiculos/sombra.js)
+  sun.castShadow = c.sh > 0;
+  EST.den = c.den;
+  EST.lod = c.lod;
+  if (c.sh && sun.shadow.mapSize.x !== c.sh && !(coarse && c.sh > 1024)) {
     sun.shadow.mapSize.set(c.sh, c.sh);
     if (sun.shadow.map) {
       sun.shadow.map.dispose();
@@ -61,14 +65,13 @@ export const calidad = (q) => {
       v.right = v.top = EST.SR;
       v.updateProjectionMatrix();
     }
-    for (const [m, t] of [[roadM, gravaT]]) {
-      const z = q < 2 ? t.normalMap : null;
-      if (m.normalMap !== z) {
-        m.normalMap = z;
-        m.needsUpdate = true;
-      }
+    const z = q < 2 ? gravaT.normalMap : null;
+    if (!BAJO && roadM.normalMap !== z) {
+      roadM.normalMap = z;
+      roadM.needsUpdate = true;
     }
   }
+  if (EST.FX) EST.FX.muestras(q ? 2 : 4);
   if (muda) {
     R.shadowMap.type = q < 1 ? T.PCFSoftShadowMap : T.PCFShadowMap;
     R.toneMapping = EST.FX ? T.NoToneMapping : T.ACESFilmicToneMapping;
@@ -160,6 +163,8 @@ export const medir = (deNuevo) => {
   const k = claveEquipo(),
     visto = !deNuevo && sv.autK === k && sv.aut2 != null;
   calidad(visto ? sv.aut2 : estimar());
+  // ya se midió este mismo equipo: se confía en eso, y si algo cambió se corrige en carrera
+  if (visto) return;
   let subio = false;
   for (let v = 0; v < 8; v++) {
     placeCam(1);
@@ -174,14 +179,12 @@ export const medir = (deNuevo) => {
       if (nivel() === 4) break;
       calidad(subio ? peor() : peor(ms > TOPE * 2.3 ? 2 : 1));
       if (subio) break; // el de arriba no aguantó: se queda en el anterior, que ya se midió
-    } else if (!visto && ms < TOPE * 0.4 && nivel() !== 5) {
+    } else if (ms < TOPE * 0.4 && nivel() !== 5) {
       subio = true;
       calidad(mejor());
     } else break;
   }
-  sv.aut2 = nivel();
-  sv.autK = k;
-  save();
+  anotar(nivel(), true);
 };
 /* holgado: segundos con todo al máximo y sin perder cuadros. techo: el mejor nivel que se puede intentar (-1 Máxima) */
 export const MARGEN = { holgado: 0, techo: -1 };
@@ -190,8 +193,7 @@ export const bajar = () => {
   MARGEN.techo = puesto() + 1;
   MARGEN.holgado = 0;
   calidad(peor());
-  sv.aut2 = nivel();
-  save();
+  anotar(nivel());
 };
 /* si la carrera anterior fue sobrada, la siguiente prueba un nivel más. Nunca a mitad de carrera: subir da un tirón */
 export const subirSiSobra = () => {
@@ -201,8 +203,7 @@ export const subirSiSobra = () => {
   calidad(mejor());
   for (let i = 0; i < 2; i++) dibujar();
   if (costo(1, 4) > TOPE) return bajar();
-  sv.aut2 = nivel();
-  save();
+  anotar(nivel());
 };
 /* la pantalla va a 30 porque el equipo ahorra batería, no porque la gráfica no pueda: bajar la calidad no serviría de nada */
 export const limitada = (paso) => costo(1, 3) < paso * 450;

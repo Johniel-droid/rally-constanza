@@ -20,6 +20,7 @@ export const malla = (p, c, u, ix, m, no) => {
   else g.computeVertexNormals();
   const o = new T.Mesh(g, m);
   o.receiveShadow = true;
+  o.matrixAutoUpdate = false; // va en coordenadas del mundo y no se mueve
   return o;
 };
 export const letrero = (w, h, txt, bg, fg, px = 128) =>

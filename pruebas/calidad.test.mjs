@@ -152,3 +152,102 @@ test('con la calidad fija no se toca nada; si va sobrada sube un nivel, y si no 
   assert.deepEqual(b, [0, 5, 5, 5, 2, 2, 2]);
   await cerrar(p);
 });
+
+test('un equipo de bajos recursos se abre ligero, se recuerda, y si le sobra vuelve a completo', async () => {
+  const abre = async (g) => {
+    const p = await nuevo(g);
+    const r = await p.evaluate(() => [
+      rally.BAJO,
+      rally.landM.type === 'MeshLambertMaterial' && rally.roadM.type === 'MeshLambertMaterial',
+      rally.R.getContext().getContextAttributes().antialias,
+      rally.sv.baj,
+      rally.sv.autK,
+    ]);
+    return [p, r];
+  };
+  // la gráfica de estas pruebas es por programa: lo más bajo que hay
+  const [a, r] = await abre({});
+  assert.deepEqual(r.slice(0, 4), [true, true, false, 1]);
+  await mudo(a);
+  const sube = await a.evaluate(() => {
+    rally.D.hold = false;
+    rally.R.render = () => {};
+    const o = [];
+    for (let k = 0; k < 4; k++) {
+      rally.MARGEN.holgado = 60;
+      rally.subirSiSobra();
+      o.push([rally.nivel(), rally.sv.baj, rally.sv.aut2]);
+    }
+    rally.D.hold = true;
+    return o;
+  });
+  // completo se empieza por Fluida
+  assert.deepEqual(sube, [
+    [3, 1, 3],
+    [2, 1, 2],
+    [1, -1, 2],
+    [0, -1, 2],
+  ]);
+  await cerrar(a);
+  const autK = r[4];
+  const [b, s] = await abre({ autK, aut2: 2, baj: -1 });
+  assert.deepEqual(s.slice(0, 2), [false, false], 'se abre completo');
+  await mudo(b);
+  // no aguanta: queda anotado para siempre
+  const n = await b.evaluate(() => {
+    rally.start('tt');
+    rally.EST.state = 'run';
+    for (let i = 0; i < 9000 && rally.nivel() < 3; i++) rally.adaptar(i % 2 ? 1 / 60 : 2 / 60);
+    return [rally.nivel(), rally.sv.baj];
+  });
+  assert.deepEqual(n, [3, 2]);
+  await cerrar(b);
+  const [c, t] = await abre({ autK, aut2: 2, baj: 2 });
+  assert.equal(t[0], true, 'ligero aunque esté en Fluida');
+  await cerrar(c);
+  const [d, u] = await abre({ cal: 1 });
+  assert.equal(u[0], false, 'la que se elige a mano manda');
+  await cerrar(d);
+});
+
+test('Mínima con ocho carros cabe en su presupuesto, y un rival lejano vuelve entero al chocar', async () => {
+  const p = await nuevo({ cal: 4, stage: 6, modo: 'race' });
+  const r = await p.evaluate(() => {
+    rally.D.hold = true;
+    rally.semilla = 5;
+    rally.start('race');
+    rally.D.auto = 0.85;
+    let ll = 0,
+      tr = 0,
+      n = 0;
+    for (let i = 0; i < 900; i++) {
+      rally.tick(1 / 60);
+      if (i % 90 !== 89) continue;
+      rally.render();
+      ll += rally.R.info.render.calls;
+      tr += rally.R.info.render.triangles;
+      n++;
+    }
+    const m = rally.rm.find((q) => q.fus.on && q.fus.lejos && !q.fus.cerca);
+    const o = { ll: ll / n, tr: tr / n, sombra: rally.sun.castShadow, hay: !!m };
+    if (m) {
+      const antes = m.caja.children.length,
+        l = m.fus.lejos;
+      rally.separar(m);
+      o.piezas = [antes, m.caja.children.length > 10, m.caja.children.includes(m.fus.G), m.fus.G.children.length];
+      rally.tick(1 / 60);
+      for (let i = 0; i < 20; i++) rally.tick(1 / 60);
+      o.otra = [m.fus.on, m.caja.children.length, !!m.fus.lejos && m.fus.lejos !== l];
+      o.tri = m.fus.G.children.reduce((s, q) => s + (q.userData.lejos ? q.geometry.index.count / 3 : 0), 0);
+      o.entero = m.fus.G.children.reduce((s, q) => s + (q.userData.lejos ? 0 : q.geometry.index.count / 3), 0);
+    }
+    return o;
+  });
+  assert.ok(r.hay, 'ningún rival simplificado');
+  assert.ok(r.ll < 170 && r.tr < 260000, `${r.ll} llamadas, ${r.tr} triángulos`);
+  assert.equal(r.sombra, false);
+  assert.deepEqual(r.piezas, [1, true, true, 0]);
+  assert.deepEqual(r.otra, [true, 1, true]);
+  assert.ok(r.tri < r.entero * 0.45, `${r.tri} de ${r.entero}`);
+  await cerrar(p);
+});

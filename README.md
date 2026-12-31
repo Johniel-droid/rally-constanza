@@ -56,6 +56,8 @@ No hay servidor propio. Los navegadores se encuentran por servidores públicos d
 
 Se elige sola. Al abrir, el juego reconoce la gráfica del equipo, mide cuánto tarda en dibujar y se queda en el mejor de seis niveles (de Mínima a Máxima) que aguante con holgura. En carrera, si se pierden cuadros, baja la resolución y después el nivel; si va sobrado, la siguiente carrera prueba uno mejor. En Ajustes, Pantalla se ve cuál escogió y se puede fijar otro.
 
+En equipos de bajos recursos el juego se abre en modo ligero: texturas más pequeñas, luz más sencilla en el paisaje, sin eco y menos matas y yerba. En Mínima no se calculan sombras (cada carro lleva la suya pintada en el suelo). Nada de lo que se puede chocar se quita, y la física es la misma en todos los niveles.
+
 ## Retar con tu fantasma
 
 Al terminar una contrarreloj, **Retar a un amigo** crea un enlace con tu vuelta adentro. Él la corre cuando quiera contra tu fantasma; no hace falta que estén conectados a la vez.
@@ -89,7 +91,9 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - `estatico/` página, estilo y el arranque que avisa si algo falta.
 - Reglas de la sala: la lista está en `datos/normas.js` y se aplican con `juego/normas.js`. Una regla nueva se agrega en la lista y se lee de `EST.reg` en carrera. El clima sale de `conCielo()` (`datos/temas.js`) y `MOJADO` (`datos/pisos.js`).
 - `red/` la sala: mensajes, cifrado, quién manda y conexión directa. `juego/mesa.js` guarda lo que se sabe de cada quien y saca la clasificación, `juego/duelo.js` reparte salida y marcador, `juego/duelo_pos.js` pone a cada uno en la pista y `juego/mirar.js` es la cámara para ver a los demás. `pruebas/dos.mjs` abre varios navegadores con un servidor simulado.
-- Calidad automática: `render/equipo.js` (qué equipo es), `render/calidad.js` (niveles y medida) y `juego/bucle.js` (ajuste en carrera).
+- Calidad automática: `render/equipo.js` (qué equipo es), `render/calidad.js` (niveles y medida) y `juego/bucle.js` (ajuste en carrera). `BAJO` (`equipo.js`) se decide antes de crear la gráfica y vale para toda la visita; `sv.baj` recuerda cómo le fue al equipo.
+- Rivales: de cerca van juntos en pocas mallas (`vehiculos/fusion.js`) y de lejos simplificados (`vehiculos/lejano.js`); la distancia es `lod` en `calidad.js`. Lo que es solo adorno se marca con `adorno: true` al llamar a `inst()`, y `den` dice cuánto se dibuja. Algo con choque nunca lleva esa marca.
+- `node pruebas/medir.mjs dist/index.html 4 6` mide procesador con freno de 6 veces (calidad, tramo), y con `pintar` al final, cuánto tarda en pintar.
 - Celular: `entradas/tactil.js` (dedos), `entradas/botones.js` (panel) y `entradas/pantalla.js` (pantalla fija). Lo pisado se calcula siempre desde `e.touches`, nunca se guarda por botón; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
 - Reparar en `juego/reparar.js` (las reglas, en `datos/normas.js`). Rally completo: `juego/campeonato.js`, daño entre tramos en `dano_rally.js`, asistencia en `asistencia.js` y lo guardado en `rally_guardado.js`.
 - `render/calentar.js` prepara todos los materiales antes de la salida. Uno nuevo que aparezca en plena carrera da un tirón: la prueba `rally.test.mjs` lo detecta.

@@ -1,6 +1,8 @@
 import * as T from 'three';
 import { comun } from '../render/recursos.js';
-import { S, cam } from '../render/escena.js';
+import { EST } from '../nucleo/estado.js';
+import { S, cam, col } from '../render/escena.js';
+import { rebajar } from './lejano.js';
 
 /* ═════════ MENOS LLAMADAS DE DIBUJO, MISMO CARRO ═════════
    Un rival son unas 45 mallas. Mientras nadie lo toca se dibuja como una sola malla por material, con los mismos
@@ -12,7 +14,6 @@ const nm = new T.Matrix3();
 /* focos y testigos: colores fijos, así que el color va en los vértices y comparten material */
 const LUCES = comun(new T.MeshBasicMaterial({ vertexColors: true }));
 const esLuz = (m, o) => o.material.isMeshBasicMaterial && !o.material.map && !m.stop.includes(o);
-const LEJOS = 90; // metros: más allá no se distinguen los asientos ni las calcomanías
 
 const colgado = (o, m) => {
   for (let p = o; p && p !== m.caja; p = p.parent) if (!p.visible) return false;
@@ -120,6 +121,7 @@ const vaciar = (m) => {
     o.geometry.dispose();
     m.fus.G.remove(o);
   }
+  m.fus.lejos = null;
 };
 const juntar = (m) => {
   const F = m.fus;
@@ -140,12 +142,21 @@ const juntar = (m) => {
   F.l.forEach((o) => o.layers.disable(CAPA));
   F.noche = m.pod.visible;
   F.on = true;
+  if (m.mio) return;
+  // las piezas sueltas de un rival (más de cien) salen del árbol: ni se recorren ni se recalculan mientras va junto
+  F.hijos = m.caja.children;
+  m.caja.children = [F.G];
 };
 export const separar = (m) => {
   const F = m.fus;
   if (!F) return;
   if (!F.on) return;
   F.on = false;
+  if (F.hijos) {
+    m.caja.children = F.hijos;
+    F.hijos = null;
+    m.caja.updateMatrixWorld(true);
+  }
   F.l.forEach((o) => o.layers.enable(CAPA));
   vaciar(m);
 };
@@ -179,10 +190,53 @@ const rueda = (o) => {
   o.layers.disable(CAPA);
   if (I.count < MAXR) I.setMatrixAt(I.count++, o.matrixWorld);
 };
+/* de lejos: una rueda redonda sin tacos ni rayos, con el color de su rin. Todas en una sola llamada */
+const ruedaL = comun(
+  (() => {
+    const g = new T.LatheGeometry(
+        [
+          [0.02, -0.09],
+          [0.19, -0.09],
+          [0.2, -0.105],
+          [0.32, -0.09],
+          [0.32, 0.09],
+          [0.2, 0.105],
+          [0.19, 0.09],
+          [0.02, 0.09],
+        ].map(([r, x]) => new T.Vector2(r, x)),
+        12,
+      ).rotateZ(Math.PI / 2),
+      p = g.attributes.position,
+      c = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) c.fill(Math.hypot(p.getY(i), p.getZ(i)) < 0.195 ? 0.8 : 0.012, i * 3, i * 3 + 3);
+    g.setAttribute('color', new T.BufferAttribute(c, 3));
+    return g;
+  })(),
+);
+export const ruedaLM = comun(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
+const RC = new Map();
+const ruedaLejos = (Gi, rc) => {
+  let I = TANDA.get(ruedaL);
+  if (!I) {
+    I = new T.InstancedMesh(ruedaL, ruedaLM, MAXR);
+    I.instanceColor = new T.InstancedBufferAttribute(new Float32Array(MAXR * 3), 3);
+    I.castShadow = true;
+    I.frustumCulled = false;
+    I.count = 0;
+    TANDA.set(ruedaL, I);
+    S.add(I);
+  }
+  if (I.count >= MAXR) return;
+  let c = RC.get(rc);
+  if (!c) RC.set(rc, (c = col(rc)));
+  I.setColorAt(I.count, c);
+  I.instanceColor.needsUpdate = true;
+  I.setMatrixAt(I.count++, Gi.matrixWorld);
+};
 /* una vez por cuadro, con todos ya en su sitio */
 export const agrupar = (carros) => {
   for (const I of TANDA.values()) I.count = 0;
-  let turno = true; // juntar cuesta unos milisegundos: uno por cuadro
+  let turno = true; // juntar y simplificar cuestan unos milisegundos: uno por cuadro
   for (const m of carros) {
     if (!m.root.visible) continue;
     const F = m.fus;
@@ -192,12 +246,30 @@ export const agrupar = (carros) => {
       juntar(m);
       turno = false;
     }
-    const cerca = m.mio || m.root.position.distanceTo(cam.position) < LEJOS;
-    for (const o of F.G.children) o.visible = cerca || o.castShadow || o.material.transparent;
+    let cerca = !F.on || m.mio;
+    if (!cerca) {
+      // con un margen, para que en el límite no cambie de una a otra a cada rato
+      const d = m.root.position.distanceTo(cam.position) * cam.zoom;
+      cerca = d < EST.lod * (F.cerca ? 1.12 : 1);
+      if (!cerca && !F.lejos) {
+        if (turno) {
+          F.lejos = rebajar(m, F.G.children);
+          for (const o of F.lejos) F.G.add(o);
+          turno = false;
+        } else cerca = true;
+      }
+    }
+    F.cerca = cerca;
+    if (F.lejos) for (const o of F.G.children) o.visible = !!o.userData.lejos !== cerca;
     for (const r of m.rus) {
       if (!r.G.visible) continue;
-      r.G.updateWorldMatrix(true, true);
-      for (const o of r.Gi.children) rueda(o);
+      if (cerca) {
+        r.G.updateWorldMatrix(true, true);
+        for (const o of r.Gi.children) rueda(o);
+      } else {
+        r.Gi.updateWorldMatrix(true, false);
+        ruedaLejos(r.Gi, m.rc);
+      }
     }
   }
   for (const I of TANDA.values()) {

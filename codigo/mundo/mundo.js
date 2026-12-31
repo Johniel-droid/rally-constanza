@@ -113,6 +113,7 @@ export function mundo() {
   sun.color = col(th.sunC);
   sun.intensity = th.sunI;
   lamp.intensity = th.night ? 6 : 0;
+  lamp.visible = !!th.night; // una luz apagada se calcula igual en cada punto de la pantalla: de día no existe
   {
     // camino: se calcula una malla completa con sus normales y luego se reparte en trozos
     const D0 = [
@@ -740,7 +741,7 @@ export function mundo() {
         bu[i % 2].push({ x: w.x, y, z: w.z, k: 0.45 + r() * 0.75, ry: r() * 6, c: mix(th.g[2], th.tuft, r() * 0.8) });
     }
     rk.forEach((l, i) => inst(rockG[i], M.world, l, true, true, 150));
-    bu.forEach((l, i) => inst(bushG[i], M.hoja, l, false, true, 140));
+    bu.forEach((l, i) => inst(bushG[i], M.hoja, Object.assign(l, { adorno: true }), false, true, 140));
     const tf = [],
       fl = [];
     for (let i = 0; i < (coarse ? 5000 : 14000) * (open ? 0.25 : 1) * mato; i++) {
@@ -756,8 +757,8 @@ export function mundo() {
       if (i % 23 === 0 && !th.night && !open) fl.push({ ...q, c: [0xffffff, 0xffd43a, 0xf06a9a][floor(r() * 3)] });
       else tf.push({ ...q, c: mix(th.g[0], th.tuft, 0.3 + r() * 0.7) });
     }
-    inst(tuftG, M.yerba, tf, false, true, 85, 40);
-    inst(flowG, M.grass, fl, false, true, 60, 40);
+    inst(tuftG, M.yerba, Object.assign(tf, { adorno: true }), false, true, 85, 40);
+    inst(flowG, M.grass, Object.assign(fl, { adorno: true }), false, true, 60, 40);
     // troncos apilados
     const lg = [];
     if (!open && th.mato == null)

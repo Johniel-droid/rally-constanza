@@ -34,6 +34,8 @@ export const EST = {
   camM: 0,
   pad: null,
   cp: null,
+  den: 1, // cuánto adorno se dibuja (yerba, matas, caña)
+  lod: 60, // metros desde los que un carro se dibuja simplificado
   mitad: false, // dibujar uno de cada dos cuadros: último recurso de la calidad automática
   mira: 0, // amigo al que estoy viendo correr después de terminar
   foto: null, // modo foto abierto

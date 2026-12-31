@@ -1,6 +1,7 @@
 import { comun } from './recursos.js';
 import * as T from 'three';
 import { PI, abs, coarse, cos, exp, floor, hsh, hypot, lerp, rng, sin, ss } from '../nucleo/mate.js';
+import { BAJO } from './equipo.js';
 import { anim } from './escena.js';
 import { std } from './geometria.js';
 
@@ -32,7 +33,7 @@ export const M = {
   plain: std({ side: T.DoubleSide }),
 };
 /* ── texturas dibujadas aquí mismo: grava, asfalto, yerba y follaje ── */
-const TZ = coarse ? 512 : 1024;
+const TZ = BAJO ? 256 : coarse ? 512 : 1024;
 const rt = rng(9);
 const ruidoT = (n, q, s) => {
   const a = (i, j) => hsh((((i % q) + q) % q) + s * 37, ((j % q) + q) % q);
@@ -72,7 +73,7 @@ const textura = (n, pix, mano, fuerza) => {
   const mk = (cv) => {
       const t = new T.CanvasTexture(cv);
       t.wrapS = t.wrapT = T.RepeatWrapping;
-      t.anisotropy = 8;
+      t.anisotropy = BAJO ? 2 : 8;
       return t;
     },
     t = mk(c);
@@ -329,12 +330,19 @@ const sueloT = (() => {
     0.012,
   );
 })();
-export const roadM = std({ ...gravaT, side: T.FrontSide, roughness: 0.93, flatShading: false });
+export const roadM = BAJO
+  ? new T.MeshLambertMaterial({ map: gravaT.map, vertexColors: true })
+  : std({ ...gravaT, side: T.FrontSide, roughness: 0.93, flatShading: false });
 /* el camino lleva en cada vértice qué piso tiene (mz: tierra fina, grava, asfalto, humedad) y la mezcla sale irregular,
    como donde el asfalto se acaba de verdad */
 export const cieloC = { value: new T.Color() };
 export const landM = new T.MeshLambertMaterial({ map: sueloT.map, vertexColors: true });
-for (const m of [roadM]) {
+const MEZCLA = `vec4 tG=texture2D(map,vUv),tA=texture2D(mA,vUv),tF=texture2D(mF,vUv*2.);
+pz=max(vMz.xyz,0.)*(vec3(tF.g,tG.g,tA.g)*.9+.1);pz*=pz;pz*=pz;pz/=max(dot(pz,vec3(1.)),1e-5);
+vec4 texelColor=mapTexelToLinear(tF*pz.x+tG*pz.y+tA*pz.z);
+float ch=texture2D(mF,vUv*.23+.37).g;moj=clamp(vMz.w,0.,1.);moj*=mix(smoothstep(.85,.75,ch),1.,moj*moj*.85);
+texelColor.rgb*=1.-.3*moj;diffuseColor*=texelColor;`;
+const caminoFino = (m) => {
   m.normalScale.set(0.9, 0.9);
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
@@ -354,14 +362,7 @@ for (const m of [roadM]) {
           '#include <normal_fragment_begin>',
           'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;',
         )
-        .replace(
-          '#include <map_fragment>',
-          `vec4 tG=texture2D(map,vUv),tA=texture2D(mA,vUv),tF=texture2D(mF,vUv*2.);
-pz=max(vMz.xyz,0.)*(vec3(tF.g,tG.g,tA.g)*.9+.1);pz*=pz;pz*=pz;pz/=max(dot(pz,vec3(1.)),1e-5);
-vec4 texelColor=mapTexelToLinear(tF*pz.x+tG*pz.y+tA*pz.z);
-float ch=texture2D(mF,vUv*.23+.37).g;moj=clamp(vMz.w,0.,1.);moj*=mix(smoothstep(.85,.75,ch),1.,moj*moj*.85);
-texelColor.rgb*=1.-.3*moj;diffuseColor*=texelColor;`,
-        )
+        .replace('#include <map_fragment>', MEZCLA)
         .replace(
           '#include <normal_fragment_maps>',
           `#ifdef USE_NORMALMAP
@@ -376,5 +377,29 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         );
   };
   m.customProgramCacheKey = () => 'suelo';
-}
+};
+/* el mismo camino con la luz por vértice y sin relieve: el piso llena media pantalla y es lo que más pinta la gráfica */
+const caminoLiso = (m) => {
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { mA: { value: asfT.map }, mF: { value: finoT.map }, cielo: cieloC });
+    s.vertexShader =
+      'attribute vec4 mz;varying vec4 vMz;varying float vFz;\n' +
+      s.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMz=mz;')
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\nvFz=pow(1.-clamp(dot(normalize(transformedNormal),normalize(-mvPosition.xyz)),0.,1.),3.);',
+        );
+    s.fragmentShader =
+      'varying vec4 vMz;varying float vFz;uniform sampler2D mA,mF;uniform vec3 cielo;vec3 pz;float moj;\n' +
+      s.fragmentShader
+        .replace('#include <map_fragment>', MEZCLA)
+        .replace(
+          'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+          'outgoingLight=mix(outgoingLight,cielo,clamp(moj*(.1+vFz*.85),0.,.75));\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+        );
+  };
+  m.customProgramCacheKey = () => 'liso';
+};
+(BAJO ? caminoLiso : caminoFino)(roadM);
 comun([M, roadM, landM, gravaT, asfT, finoT]);

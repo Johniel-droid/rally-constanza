@@ -382,7 +382,7 @@ const CANA = (() => {
   }
   return merge(P);
 })();
-const canas = (sitios) => inst(CANA, M.world, sitios, false, true, 210);
+const canas = (sitios) => inst(CANA, M.world, Object.assign(sitios, { adorno: true }), false, true, 210);
 const vagon = () => {
   const P = [
     { g: box(2.3, 0.22, 5, 0, 0.85, 0), c: 0x5a3b28 },

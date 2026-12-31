@@ -1,9 +1,12 @@
 import * as T from 'three';
 import { EST } from '../nucleo/estado.js';
 import { $, coarse, min } from '../nucleo/mate.js';
+import { SUAVE } from './equipo.js';
 
-export const R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
+export const R = new T.WebGLRenderer({ canvas: $('c'), antialias: SUAVE, powerPreference: 'high-performance' });
 R.setPixelRatio(min(devicePixelRatio || 1, coarse ? 1.5 : 2));
+// comprobar cada programa obliga a esperar por la gráfica uno a uno; solo hace falta al desarrollar
+R.debug.checkShaderErrors = false;
 R.shadowMap.enabled = true;
 R.shadowMap.type = T.PCFSoftShadowMap;
 R.outputEncoding = T.sRGBEncoding;

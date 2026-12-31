@@ -3,6 +3,7 @@ import { D, EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { $, abs, coarse, floor, max, min } from '../nucleo/mate.js';
 import { CAL, MARGEN, bajar, cal, limitada } from '../render/calidad.js';
+import { BAJO } from '../render/equipo.js';
 import { dibujar } from '../render/postproceso.js';
 import { size } from '../render/tamano.js';
 
@@ -109,7 +110,9 @@ const saltar = (n) => {
     EST.state === 'pause' && !EST.foto
       ? max(1, Math.round(100 / rafM))
       : !coarse
-        ? 1
+        ? BAJO && EST.panel
+          ? 2
+          : 1
         : (rafM < 9.6 ? 2 : 1) * (EST.panel ? 2 : 1);
   if (EST.mitad && !EST.panel && turno % (2 * cada)) return true;
   return turno % cada !== 0;

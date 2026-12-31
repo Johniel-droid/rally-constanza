@@ -2,6 +2,7 @@ import { FS, GEN, MU, RPM, ar, cola, rz } from './sintesis.js';
 import { VOL } from '../datos/ajustes.js';
 import { callado } from '../nucleo/callado.js';
 import { EST } from '../nucleo/estado.js';
+import { BAJO } from '../render/equipo.js';
 import { PI, clamp, coarse, cos, exp, min, sin, sqrt } from '../nucleo/mate.js';
 
 // se generan de a poco, sin trabar la página
@@ -41,7 +42,7 @@ export class Motor {
     this.out = G(0, this.lp);
     this.lp.connect(this.pan);
     this.pan.connect(dst);
-    this.eco = G(0, B.eco);
+    this.eco = B.eco ? G(0, B.eco) : { gain: { value: 0, setTargetAtTime() {} } };
     this.lp.connect(this.eco);
     this.ids = ids;
     this.a = ids.map((i) => lazar(pre + i, this.out));
@@ -93,29 +94,8 @@ export function montarAudio(ctx) {
   lim.release.value = 0.16;
   lim.connect(G(0.8, ac.destination));
   B.todo = G(0.6, lim);
-  // eco de valle: rebotes tempranos y cola corta
-  const ir = ac.createBuffer(2, (ac.sampleRate * 1.7) | 0, ac.sampleRate);
-  for (let c = 0; c < 2; c++) {
-    const d = ir.getChannelData(c);
-    let lp = 0;
-    for (let i = 0; i < d.length; i++) {
-      const t = i / ac.sampleRate;
-      lp += (0.5 - 0.25 * min(1, t)) * (rz() - lp);
-      d[i] = lp * exp(-t / 0.3) * (t > 0.02 ? 1 : 0) * 0.5;
-    }
-    for (const [t, a] of [
-      [0.031, 0.5],
-      [0.058, 0.4],
-      [0.11, 0.34],
-      [0.27, 0.3],
-      [0.52, 0.18],
-    ])
-      d[((t + c * 0.006) * ac.sampleRate) | 0] += a;
-  }
-  const cv = ac.createConvolver();
-  cv.buffer = ir;
-  cv.connect(G(0.5, B.todo));
-  B.eco = G(1, cv);
+  // el eco es lo más caro del sonido: en equipos de bajos recursos no se monta
+  if (!BAJO) eco();
   for (const k of ['motor', 'efectos', 'ambiente', 'musica']) B[k] = G(0, B.todo);
   B.baja = G(1, B.motor);
   B.mus = G(1);
@@ -128,7 +108,7 @@ export function montarAudio(ctx) {
   B.mf.connect(B.mus2);
   VC = new Motor(B.baja, [0, 1, 2, 3, 4, 5, 6], true);
   EST.VM = VC;
-  EST.VR = (coarse ? [0, 1] : [0, 1, 2]).map(() => new Motor(B.motor, [1, 3, 5], false));
+  EST.VR = (BAJO ? [0] : coarse ? [0, 1] : [0, 1, 2]).map(() => new Motor(B.motor, [1, 3, 5], false));
   const pano = (d) => {
     const p = ac.createStereoPanner ? ac.createStereoPanner() : G(1);
     p.connect(d);
@@ -152,6 +132,31 @@ export function montarAudio(ctx) {
   listo = true;
   mezclar();
 }
+const eco = () => {
+  // eco de valle: rebotes tempranos y cola corta
+  const ir = ac.createBuffer(2, (ac.sampleRate * 1.7) | 0, ac.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c);
+    let lp = 0;
+    for (let i = 0; i < d.length; i++) {
+      const t = i / ac.sampleRate;
+      lp += (0.5 - 0.25 * min(1, t)) * (rz() - lp);
+      d[i] = lp * exp(-t / 0.3) * (t > 0.02 ? 1 : 0) * 0.5;
+    }
+    for (const [t, a] of [
+      [0.031, 0.5],
+      [0.058, 0.4],
+      [0.11, 0.34],
+      [0.27, 0.3],
+      [0.52, 0.18],
+    ])
+      d[((t + c * 0.006) * ac.sampleRate) | 0] += a;
+  }
+  const cv = ac.createConvolver();
+  cv.buffer = ir;
+  cv.connect(G(0.5, B.todo));
+  B.eco = G(1, cv);
+};
 export const audio = () => {
   if (ac) {
     if (ac.state === 'suspended') ac.resume().catch(() => {});
@@ -179,7 +184,7 @@ export const sfx = (k, { v = 1, r = 1, pan = 0, t = 0, bus = 'efectos', eco = 0.
     g.connect(o);
   }
   o.connect(B[bus]);
-  if (eco) o.connect(G(eco, B.eco));
+  if (eco && B.eco) o.connect(G(eco, B.eco));
   s.start(hora() + t);
 };
 export const agachar = (s = 1) => {

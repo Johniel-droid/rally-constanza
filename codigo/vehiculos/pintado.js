@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { BAJO } from '../render/equipo.js';
 import { PI, lerp, max, sin } from '../nucleo/mate.js';
 import { esquina, lunas } from './carroceria.js';
 import { ARR, AT, COL, DER, FRE, IZQ } from './malla.js';
@@ -565,7 +566,7 @@ const disenos = (q, dis, C1, C2, C3, zf, zr) => {
 
 /* fino: metros a píxeles; el carro del jugador lleva el doble de detalle que los rivales */
 export const pintar = ({ mod, S, c1, c2, c3, dis, n, cart, emblema, fino, retro }) => {
-  const s = fino ? 340 : 176,
+  const s = (fino ? 340 : 176) * (BAJO ? 0.6 : 1),
     q = Lienzo(s),
     { E, C } = S,
     LN = lunas(S),
@@ -773,6 +774,6 @@ export const pintar = ({ mod, S, c1, c2, c3, dis, n, cart, emblema, fino, retro 
   q.txt(ARR, zt, 0, lt * 1.45, n, '#15110d', { max: 0.42, giro: PI / 2 });
   const t = new T.CanvasTexture(q.cv);
   t.encoding = T.sRGBEncoding;
-  t.anisotropy = fino ? 8 : 4;
+  t.anisotropy = BAJO ? 1 : fino ? 8 : 4;
   return t;
 };
