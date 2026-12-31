@@ -452,3 +452,42 @@ test('reglas con basura se cambian por las de fábrica', async () => {
   assert.equal(new Set(l).size, 1);
   await cierra(A, C);
 });
+
+test('la sala y las reglas caben sin deslizar en celular y computadora', async () => {
+  const { A, C } = await juntos({}, { tr: 1 });
+  await pone(A, C, {
+    clima: 'tormenta',
+    serie: '3',
+    sig: 'azar',
+    vent: 'v3',
+    carro: 'igual',
+    cam: 'cabina',
+    guia: 'no',
+  });
+  const mide = (p) =>
+    p.evaluate(() => {
+      const u = document.getElementById('ui');
+      return [u.scrollHeight - u.clientHeight, u.scrollWidth - u.clientWidth];
+    });
+  for (const [w, h] of [
+    [1280, 720],
+    [844, 390],
+    [667, 375],
+    [390, 844],
+    [360, 740],
+  ]) {
+    const n = `${w}×${h}`;
+    for (const p of [A, C]) await p.setViewportSize({ width: w, height: h });
+    await A.waitForTimeout(150);
+    for (const p of [A, C]) assert.deepEqual(await mide(p), [0, 0], n + ' sala');
+    await toca(A, 'sarb');
+    for (const k of [0, 1, 2]) {
+      await A.evaluate((k) => document.querySelectorAll('#regt button')[k].click(), k);
+      assert.deepEqual(await mide(A), [0, 0], `${n} reglas, pestaña ${k}`);
+      await A.screenshot({ path: `/tmp/R_${w}_${k}.png` });
+    }
+    await A.evaluate(() => document.querySelector('#reglas [data-home]').click());
+    await A.screenshot({ path: `/tmp/R_${w}_s.png` });
+  }
+  await cierra(A, C);
+});

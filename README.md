@@ -29,6 +29,8 @@ Doce tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distint
 2. Toca **Crear enlace** y mándaselo a tu amigo. Deja la página abierta.
 3. Cuando él entre, los dos tocan **Estoy listo** y arranca la cuenta. Gana quien llegue primero.
 
+Quien crea la sala toca **Reglas** y decide, para los dos: caja de cambios, ayuda de dirección, carros propios o igualados, cámara, daños, choques entre ustedes, clima (lluvia, noche o las dos), espera al volver a la pista, serie a 2, 3 o 5 ganadas, si la pista cambia sola y si alguien sale con ventaja. Los estilos Relajada, Pareja y Rally real ponen varias de una vez. El otro ve las reglas en la sala, con las que cambiaron marcadas, y tiene que volver a decir que está listo.
+
 No hay servidor propio. Los dos navegadores se encuentran por servidores públicos de mensajes (MQTT), con todo cifrado por una clave que solo está en el enlace, y si la red lo permite pasan a una conexión directa (WebRTC).
 
 ## Retar con tu fantasma
@@ -60,6 +62,7 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - `codigo/` módulos: `nucleo` (estado, guardado, azar), `datos`, `pistas`, `fisica`, `vehiculos`, `mundo`, `render`, `camara`, `audio`, `red`, `entradas`, `interfaz`, `juego`.
 - Carros: siluetas en `datos/formas.js`, chapa en `vehiculos/carroceria.js`, pintura en `vehiculos/pintado.js` y `rostros.js`, y lo que va encima en `accesorios.js`. `node pruebas/estudio.mjs foto.jpg 0,1,2,3,4,5 tres,lado,atras` los retrata. Son diseños propios, sin marcas.
 - `estatico/` página, estilo y el arranque que avisa si algo falta.
+- Reglas de la sala: la lista está en `datos/normas.js` y se aplican con `juego/normas.js`. Una regla nueva se agrega en la lista y se lee de `EST.reg` en carrera. El clima sale de `conCielo()` (`datos/temas.js`) y `MOJADO` (`datos/pisos.js`).
 - `red/` la sala para dos: mensajes, cifrado y conexión directa. `juego/duelo.js` pone al amigo en la pista. `pruebas/dos.mjs` abre dos navegadores con un servidor simulado.
 - Celular: `entradas/tactil.js` y `entradas/pantalla.js`; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
 - Espejos en `vehiculos/retrovisor.js`; retos por enlace en `juego/reto*.js`; estrellas en `juego/estrellas.js`; bocina en `juego/bocina.js`.

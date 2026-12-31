@@ -165,7 +165,7 @@ export function tick(dt) {
         const fin = q.s > EST.FIN,
           i2 =
             qu || (EST.t < q.rt && EST.state === 'run')
-              ? { quieto: true, gas: 0.5 + 0.4 * sin(anim.value * (4 + q.pace * 3) + q.lane * 3) }
+              ? { quieto: true, gas: 0.5 + 0.4 * sin((qu ? -EST.cd : EST.t) * (4 + q.pace * 3) + q.lane * 3) }
               : fin
                 ? alto(q)
                 : bot(q, (q.pace + (EST.b.s < EST.FIN ? e : 0)) * 1.02, all);
