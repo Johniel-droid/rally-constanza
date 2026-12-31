@@ -49,6 +49,8 @@ export const rivales = () => (DU.sal ? DU.sal.q.filter((y) => y !== yo()) : []);
 /* segundos desde la salida, por el reloj común */
 export const corrido = () => (DU.sala && DU.sal ? (DU.sala.ahora() - DU.sal.T) / 1000 : 0);
 
+/* sigue corriendo: salió en esta carrera y no lleva mucho callado */
+const corre = (q) => !!q && q.cor === DU.n && performance.now() - q.p.visto < 20000;
 /* ── ¿quién ganó? ── cada uno: { y, e: meta | pista | fuera | ido, t, s }, de primero a último */
 export const clasif = () => {
   if (!DU.sal || DU.sal.n !== DU.n) return [];
@@ -60,7 +62,7 @@ export const clasif = () => {
       if (f) return { y, e: f.t != null ? 'meta' : 'fuera', t: f.t, s: f.s };
       return {
         y,
-        e: y === yo() ? (DU.cor === DU.n ? 'pista' : 'ido') : q && q.cor === DU.n ? 'pista' : 'ido',
+        e: y === yo() ? (DU.cor === DU.n ? 'pista' : 'ido') : corre(q) ? 'pista' : 'ido',
         t: null,
         s: 0,
       };

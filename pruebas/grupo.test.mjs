@@ -243,7 +243,7 @@ test('sin red quien manda, otro toma el relevo; al volver no quedan dos mandando
     s.canales = [];
     for (const c of window.cs) c.llega = () => {};
   });
-  await espera(l[1], () => rally.DU.sala.anfitrion, 25000);
+  await espera(l[1], () => rally.DU.sala.anfitrion, 70000);
   await espera(l[2], () => rally.DU.sala.jefe === rally.DU.otros.find((q) => q.as.nom === 'BETO').yo, 10000);
   await l[0].evaluate(() => {
     const s = rally.DU.sala;
@@ -256,6 +256,27 @@ test('sin red quien manda, otro toma el relevo; al volver no quedan dos mandando
   assert.equal(j.filter((q) => q[0]).length, 1, JSON.stringify(j));
   assert.equal(new Set(j.map((q) => q[1])).size, 1);
   await arranca(l);
+  await cierra(l);
+});
+
+test('salir unos segundos de la página no quita el puesto ni el mando', async () => {
+  const { l } = await sala(3);
+  await l[0].evaluate(() => {
+    const s = rally.DU.sala;
+    window.cs = s.canales;
+    s.canales = [];
+    for (const c of window.cs) c.llega = () => {};
+  });
+  await espera(l[1], () => /Sin señal/.test(document.getElementById('saga').textContent), 15000);
+  await l[0].waitForTimeout(17000);
+  assert.equal(await l[1].evaluate(() => rally.DU.sala.anfitrion), false);
+  await l[0].evaluate(() => {
+    const s = rally.DU.sala;
+    s.canales = window.cs;
+    for (const c of window.cs) c.llega = (b) => s.descifra(b);
+  });
+  await listosPara(l);
+  assert.deepEqual(await Promise.all(l.map((p) => p.evaluate(() => rally.DU.sala.anfitrion))), [true, false, false]);
   await cierra(l);
 });
 

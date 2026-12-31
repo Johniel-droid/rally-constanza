@@ -11,8 +11,10 @@ import { Canal, SERVIDORES } from './mqtt.js';
    y cuándo se sale, y su reloj es el de todos. Si se va, sigue el siguiente de la lista. `era` cuenta los relevos. */
 export const MAXIMO = 4;
 const CALLADO = 6000; // ms sin noticias para decir que no hay conexión
-const GUARDA = 25000; // ms que se le guarda el puesto a quien se cayó
-const HEREDA = 14000; // ms sin noticias del jefe para que siga otro
+/* Salir un momento a WhatsApp a mandar el enlace deja callado al celular: eso no puede costar el puesto ni el mando */
+const GUARDA = 90000; // ms que se le guarda el puesto a quien se cayó
+const HEREDA = 45000; // ms sin noticias del jefe para que siga otro
+const CEDE = 20000; // ms: con la sala llena, el puesto de quien lleva callado más que esto es para quien llega
 const utf = (t) => new TextEncoder().encode(t);
 const huella = async (t) => new Uint8Array(await crypto.subtle.digest('SHA-256', utf(t)));
 const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -114,6 +116,11 @@ export class Sala {
   con(p) {
     return !!p && performance.now() - p.visto < CALLADO;
   }
+  /* ms desde la última noticia de alguien de la lista */
+  callado(y) {
+    const p = this.gente.get(y);
+    return performance.now() - (p ? p.visto : (this.vistoEn && this.vistoEn[y]) || 0);
+  }
   /* los demás, en el orden de la sala */
   get lista() {
     return this.mesa.map((y) => this.gente.get(y)).filter(Boolean);
@@ -148,10 +155,7 @@ export class Sala {
     for (const p of this.lista) if (this.con(p)) p.dir.cuida();
     if (this.anfitrion) {
       // el puesto de quien se cayó se guarda un rato, por si recargó la página
-      const fuera = this.mesa.filter((y) => {
-        const p = this.gente.get(y);
-        return y !== this.yo && hoy - (p ? p.visto : this.vistoEn[y] || 0) > GUARDA;
-      });
+      const fuera = this.mesa.filter((y) => y !== this.yo && this.callado(y) > GUARDA);
       if (fuera.length) this.saca(fuera);
     } else if (this.dentro && this.enlinea) {
       const sinJefe = j ? hoy - j.visto : hoy - (this.vistoJefe || hoy);
@@ -366,7 +370,7 @@ export class Sala {
       if (m.jefe === this.yo && m.era > this.era) this.era = m.era;
       if (this.mesa.length >= MAXIMO) {
         // con la sala llena, el puesto de quien se cayó es para quien llega
-        const cae = this.mesa.find((q) => q !== this.yo && !this.con(this.gente.get(q)));
+        const cae = this.mesa.find((q) => q !== this.yo && this.callado(q) > CEDE);
         if (!cae) {
           this.texto({ k: 'llena' }, id);
           return false;
