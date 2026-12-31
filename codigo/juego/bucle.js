@@ -1,8 +1,8 @@
 import { tick } from './tick.js';
 import { D, EST } from '../nucleo/estado.js';
-import { save, sv } from '../nucleo/guardado.js';
+import { sv } from '../nucleo/guardado.js';
 import { $, abs, coarse, floor, max, min } from '../nucleo/mate.js';
-import { CAL, MARGEN, cal, calidad } from '../render/calidad.js';
+import { CAL, MARGEN, bajar, cal, limitada } from '../render/calidad.js';
 import { dibujar } from '../render/postproceso.js';
 import { size } from '../render/tamano.js';
 
@@ -14,6 +14,9 @@ let perd = 0;
 let bien = 0;
 let nq = 0;
 let topeE = 1;
+let malos = 0;
+let tope30 = false;
+let probado = false;
 const PISO = coarse ? 0.72 : 0.6;
 let fpsN = 0;
 let fpsT = 0;
@@ -41,20 +44,28 @@ export const adaptar = (dt) => {
   const f = perd / nq,
     nq0 = nq;
   nq = perd = 0;
-  if (f > 0.12 || paso0 > 0.0195) {
+  // va parejo pero a 30: si a la gráfica le sobra, es la pantalla la que manda
+  if (paso0 > 0.0195 && f < 0.12 && !EST.mitad && !tope30 && !probado) {
+    probado = true;
+    tope30 = limitada(paso0);
+  }
+  const lento = paso0 > 0.0195 && !tope30 && !EST.mitad;
+  if (f > 0.12 || lento) {
     bien = 0;
     MARGEN.holgado = 0;
     if (EST.esc > PISO + 0.02) {
       topeE = max(PISO, EST.esc - 0.04);
-      EST.esc = max(PISO, EST.esc - (f > 0.35 || paso0 > 0.0195 ? 0.2 : 0.1));
+      EST.esc = max(PISO, EST.esc - (f > 0.35 || lento ? 0.2 : 0.1));
       size();
     } else if (cal < 4) {
-      MARGEN.techo = cal + 1;
-      calidad(cal + 1);
+      bajar();
       EST.esc = topeE = 0.85;
       size();
-      sv.aut2 = cal;
-      save();
+    } else if (f > 0.35 && !EST.mitad && ++malos > 2) {
+      // con todo al mínimo sigue perdiendo cuadros: 30 parejos se sienten mejor que 45 a saltos
+      EST.mitad = true;
+      malos = 0;
+      anillo = [];
     }
     nq = -20;
   } else if (f < 0.02) {
@@ -76,6 +87,7 @@ const cuadros = (n) => {
       Math.round((fpsN * 1000) / (n - fpsT)) +
       ' FPS · ' +
       CAL[max(0, cal)].n +
+      (EST.mitad ? ' a 30' : '') +
       ' · ' +
       Math.round(EST.esc * 100) +
       ' %';
@@ -99,6 +111,7 @@ const saltar = (n) => {
       : !coarse
         ? 1
         : (rafM < 9.6 ? 2 : 1) * (EST.panel ? 2 : 1);
+  if (EST.mitad && !EST.panel && turno % (2 * cada)) return true;
   return turno % cada !== 0;
 };
 export const loop = (n) => {

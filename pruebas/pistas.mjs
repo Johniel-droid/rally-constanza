@@ -80,7 +80,9 @@ export const revisar = (pg, t) =>
   );
 if (process.argv[1].endsWith('pistas.mjs')) {
   const B = await navegador();
-  const pg = await abrir(B, process.argv[2] || 'dist/index.html', { guardado: '{"cal":4,"dano":"suave"}' });
+  const pg = await abrir(B, process.argv[2] || 'dist/index.html', {
+    guardado: '{"v":7,"fab":2,"cal":4,"dano":"suave"}',
+  });
   for (const t of (process.env.TRAMOS || '1,2,3,4,5,6,7,8,9,10,11,12').split(',').map(Number)) {
     const r = await revisar(pg, t);
     console.log(

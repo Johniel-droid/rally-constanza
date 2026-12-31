@@ -17,7 +17,7 @@ const cerrar = async (p) => {
   await p.context().close();
 };
 const nuevo = async (g = {}) => {
-  const p = await abrir(B, F, { guardado: JSON.stringify({ v: 6, fab: 2, stage: 1, cal: 4, ...g }) });
+  const p = await abrir(B, F, { guardado: JSON.stringify({ v: 7, fab: 2, stage: 1, cal: 4, ...g }) });
   await p.evaluate(() => {
     window.pasa = (s) => {
       for (let i = 0; i < s * 60; i++) rally.tick(1 / 60);
@@ -316,7 +316,7 @@ test('un rally guardado con basura se descarta sin tocar lo demás', async () =>
     ['hola', false],
   ];
   for (const [rally, vale] of casos) {
-    const p = await abrir(B, F, { guardado: JSON.stringify({ v: 6, fab: 2, cal: 4, copas: 3, modo: 'champ', rally }) });
+    const p = await abrir(B, F, { guardado: JSON.stringify({ v: 7, fab: 2, cal: 4, copas: 3, modo: 'champ', rally }) });
     const r = await p.evaluate(() => {
       document.getElementById('md-champ').click();
       return [window.rally.sv.copas, document.getElementById('rsig').hidden];

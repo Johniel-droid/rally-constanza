@@ -15,7 +15,7 @@ const CASOS = [
 ];
 const L = [];
 for (const [k, f] of [A, C].entries()) {
-  const pg = await abrir(B, f, { ancho: 960, alto: 540, guardado: '{"cal":0}' });
+  const pg = await abrir(B, f, { ancho: 960, alto: 540, guardado: '{"v":7,"fab":2,"cal":0}' });
   for (const [i, [, t, m, s, cam]] of CASOS.entries()) {
     await pg.evaluate(
       ([t, m, s, cam]) => {

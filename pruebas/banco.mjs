@@ -1,7 +1,7 @@
 // cómo se comporta cada piso con el Cordillera 4 en llano:  node pruebas/banco.mjs
 import { abrir, navegador } from './comun.mjs';
 const B = await navegador();
-const pg = await abrir(B, process.argv[2] || 'dist/index.html', { guardado: '{"cal":4}' });
+const pg = await abrir(B, process.argv[2] || 'dist/index.html', { guardado: '{"v":7,"fab":2,"cal":4}' });
 for (const p of [
   'asfalto',
   'asfaltoM',

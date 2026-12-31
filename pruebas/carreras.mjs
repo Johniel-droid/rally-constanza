@@ -2,7 +2,7 @@
 import { abrir, navegador } from './comun.mjs';
 const [N = '100', F = 'dist/index.html'] = process.argv.slice(2);
 const B = await navegador();
-const pg = await abrir(B, F, { ancho: 640, alto: 360, guardado: '{"cal":1}' });
+const pg = await abrir(B, F, { ancho: 640, alto: 360, guardado: '{"v":7,"fab":2,"cal":1}' });
 await pg.evaluate(() => {
   const g = rally.R.getContext();
   for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) g[k] = () => {};

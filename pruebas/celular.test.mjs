@@ -15,7 +15,7 @@ const abrir = async (w, h, tactil, g = {}, hash = '') => {
   p.on('pageerror', (e) => p.errores.push(e.message));
   await p.addInitScript(
     (x) => localStorage.getItem('rally-constanza-2') || localStorage.setItem('rally-constanza-2', x),
-    JSON.stringify({ v: 6, fab: 2, stage: 5, cal: 4, ...g }),
+    JSON.stringify({ v: 7, fab: 2, stage: 5, cal: 4, ...g }),
   );
   await p.goto('file://' + resolve(F) + hash);
   await p.waitForFunction(LISTO, null, { timeout: 90000 });

@@ -11,7 +11,7 @@ import { EST } from './estado.js';
 const KEY = 'rally-constanza-2';
 const VIEJA = 'rally-constanza-1';
 export const RESPALDO = KEY + '-respaldo';
-export const VERSION = 6;
+export const VERSION = 7;
 
 const num = (v) => typeof v === 'number' && isFinite(v);
 const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -120,8 +120,9 @@ const CAMPOS = {
   modo: [texto(/^[a-z]{2,8}$/)],
   cam: [entero(0, 3)],
   guia: [entero(0, 2)],
-  cal: [quizas(entero(0, 4))],
-  aut2: [entero(0, 4)],
+  cal: [quizas(entero(0, 5))],
+  aut2: [entero(0, 5)],
+  autK: [(v) => (typeof v === 'string' && v.length < 400 ? v : undefined)],
   fps: [logico],
   tac: [uno('botones', 'lados', 'palanca', 'timon', 'volante', 'inclina'), 'botones'],
   tam: [entero(0, 2), 1],
@@ -237,6 +238,11 @@ const MIG = {
   /* 5 → 6: en el celular se empieza con flechas; deslizar sigue estando, pero hay que escogerlo */
   5: (d) => {
     if (d.tac === 'volante') d.tac = 'botones';
+  },
+  /* 6 → 7: la calidad se elige sola según el equipo. Todos pasan a automática y se mide de nuevo */
+  6: (d) => {
+    delete d.cal;
+    delete d.aut2;
   },
 };
 export const migrar = (d) => {

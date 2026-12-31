@@ -63,7 +63,8 @@ import {
   obstacles,
   rios,
 } from './pistas/pista.js';
-import { cal, calidad, ver } from './render/calidad.js';
+import { MARGEN, cal, calidad, medir, nivel, subirSiSobra, ver } from './render/calidad.js';
+import { estimar, nombreGpu } from './render/equipo.js';
 import { R, S, cam, sun } from './render/escena.js';
 import { M, landM, roadM } from './render/materiales.js';
 import { apagarFX, dust, nF } from './render/particulas.js';
@@ -97,6 +98,13 @@ window.rally = {
   paso1: (q, i) => step(q, i),
   nuevo: (s, d, o) => fresh(s, d, o),
   calidad,
+  adaptar,
+  medir,
+  nivel,
+  MARGEN,
+  subirSiSobra,
+  estimar,
+  nombreGpu,
   ver,
   censo,
   set semilla(v) {

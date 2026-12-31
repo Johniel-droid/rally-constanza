@@ -19,7 +19,7 @@ const B = await navegador(),
 const pg = await abrir(B, process.env.JUEGO || 'dist/index.html', {
   ancho: w,
   alto: h,
-  guardado: JSON.stringify({ v: 4, fab: 2, cal: 0, stage: +tr, ...JSON.parse(extra) }),
+  guardado: JSON.stringify({ v: 7, fab: 2, cal: 0, stage: +tr, ...JSON.parse(extra) }),
 });
 const L = await pg.evaluate(
   ([ms, A, w, h]) => {

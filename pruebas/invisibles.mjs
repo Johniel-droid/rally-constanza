@@ -1,7 +1,7 @@
 // cada obstáculo fijo debe tener algo dibujado en su sitio: node pruebas/invisibles.mjs
 import { abrir, navegador } from './comun.mjs';
 const B = await navegador();
-const pg = await abrir(B, process.argv[2] || 'dist/index.html', { guardado: '{"cal":0}' });
+const pg = await abrir(B, process.argv[2] || 'dist/index.html', { guardado: '{"v":7,"fab":2,"cal":0}' });
 for (let t = 1; t < 13; t++)
   console.log(
     await pg.evaluate(

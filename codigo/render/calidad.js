@@ -11,6 +11,7 @@ import { gravaT, roadM } from './materiales.js';
 import { clod, conf, drop, dust, fire } from './particulas.js';
 import { dibujar } from './postproceso.js';
 import { size } from './tamano.js';
+import { claveEquipo, estimar } from './equipo.js';
 
 /* ── calidad gráfica: se mide el equipo al cargar y se ajusta sola ── */
 export const CAL = [
@@ -20,13 +21,25 @@ export const CAL = [
   { n: 'Ligera', pr: 0.8, fx: 0, sh: 1024, far: 0.5, ye: 0.55 },
   { n: 'Mínima', pr: 0.62, fx: 0, sh: 768, far: 0.4, ye: 0 },
 ];
+/* solo para equipos sobrados: más nitidez, sombras finas y el paisaje entero */
+const ALTA = CAL[0];
+const LUJO = { n: 'Máxima', pr: coarse ? 2.6 : 2, fx: 1, sh: 4096, far: 1.15, ye: 1.3 };
 /* la pantalla de un celular tiene muchos más puntos por centímetro: ahí la nitidez se reparte distinto */
 if (coarse) [1.9, 1.55, 1.3, 1.05, 0.8].forEach((v, i) => (CAL[i].pr = v));
 const FX0 = EST.FX;
 export let cal = -1;
+let lujo = false;
+/* el nivel puesto: 5 Máxima, 0 Alta … 4 Mínima. Para el resto del juego, Máxima es Alta con más de todo */
+export const nivel = () => (lujo ? 5 : cal);
+const puesto = (q = nivel()) => (q === 5 ? -1 : q);
+export const peor = (n = 1) => clamp(puesto() + n, 0, 4);
+export const mejor = () => (puesto() <= 0 ? 5 : puesto() - 1);
 export const calidad = (q) => {
-  q = clamp(q, 0, 4);
-  if (q === cal) return;
+  const l = q === 5;
+  q = l ? 0 : clamp(q, 0, 4);
+  if (q === cal && l === lujo) return;
+  lujo = l;
+  CAL[0] = l ? LUJO : ALTA;
   const c = CAL[q],
     fx = c.fx ? FX0 : null,
     muda = fx !== EST.FX;
@@ -41,7 +54,7 @@ export const calidad = (q) => {
     }
   }
   {
-    EST.SR = coarse || q > 0 ? 30 : 38;
+    EST.SR = l ? 46 : coarse || q > 0 ? 30 : 38;
     const v = sun.shadow.camera;
     if (v.right !== EST.SR) {
       v.left = v.bottom = -EST.SR;
@@ -125,42 +138,71 @@ export const precalentar = () => {
   size();
   ver();
 };
-export const medir = () => {
-  if (sv.cal >= 0) {
+/* cuánto tarda la gráfica en dibujar un cuadro de los de verdad, en ms */
+const costo = (tandas = 1, n = 6) => {
+  let ms = 1e3;
+  fin3();
+  for (let k = tandas; k--;) {
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) dibujar();
+    fin3();
+    ms = min(ms, (performance.now() - t0) / n);
+  }
+  return ms;
+};
+const TOPE = coarse ? 11 : 7.5; // ms por cuadro en el menú; en carrera hay más que dibujar
+/* ── AUTOMÁTICA ── empieza por lo que sugiere el equipo, mide, y baja o sube hasta donde aguante con holgura */
+export const medir = (deNuevo) => {
+  if (sv.cal != null) {
     calidad(sv.cal);
     return;
   }
-  calidad(sv.aut2 ?? (coarse ? 2 : 1));
-  for (;;) {
+  const k = claveEquipo(),
+    visto = !deNuevo && sv.autK === k && sv.aut2 != null;
+  calidad(visto ? sv.aut2 : estimar());
+  let subio = false;
+  for (let v = 0; v < 8; v++) {
     placeCam(1);
     cam.fov = 60;
     cam.updateProjectionMatrix();
     ver();
     for (let i = 0; i < 3; i++) dibujar();
-    fin3();
     // la gráfica de un celular arranca a media marcha para ahorrar batería: se cuenta la mejor de tres tandas
-    let ms = 1e3;
-    for (let k = coarse ? 3 : 1; k--;) {
-      const t0 = performance.now();
-      for (let i = 0; i < 6; i++) dibujar();
-      fin3();
-      ms = min(ms, (performance.now() - t0) / 6);
-    }
-    rally.ms = ms;
-    const tope = coarse ? 11 : 7.5;
-    if (ms > tope && cal < 4 && !D.fijo) calidad(ms > tope * 2.3 ? min(4, cal + 2) : cal + 1);
-    else break;
+    const ms = (rally.ms = costo(coarse ? 3 : 1));
+    if (D.fijo) break;
+    if (ms > TOPE) {
+      if (nivel() === 4) break;
+      calidad(subio ? peor() : peor(ms > TOPE * 2.3 ? 2 : 1));
+      if (subio) break; // el de arriba no aguantó: se queda en el anterior, que ya se midió
+    } else if (!visto && ms < TOPE * 0.4 && nivel() !== 5) {
+      subio = true;
+      calidad(mejor());
+    } else break;
   }
-  sv.aut2 = cal;
+  sv.aut2 = nivel();
+  sv.autK = k;
   save();
 };
-/* holgado: segundos con todo al máximo y sin perder cuadros. techo: la mejor calidad que ya no aguantó, más uno */
-export const MARGEN = { holgado: 0, techo: 0 };
-/* si la carrera anterior fue sobrada, la siguiente empieza un nivel mejor. Nunca a mitad de carrera: subir da un tirón */
-export const subirSiSobra = () => {
-  if (sv.cal != null || MARGEN.holgado < 40 || cal <= MARGEN.techo || cal < 1) return;
+/* holgado: segundos con todo al máximo y sin perder cuadros. techo: el mejor nivel que se puede intentar (-1 Máxima) */
+export const MARGEN = { holgado: 0, techo: -1 };
+/* no aguantó en carrera: un nivel menos, y no se vuelve a intentar este en la visita */
+export const bajar = () => {
+  MARGEN.techo = puesto() + 1;
   MARGEN.holgado = 0;
-  calidad(cal - 1);
-  sv.aut2 = cal;
+  calidad(peor());
+  sv.aut2 = nivel();
   save();
 };
+/* si la carrera anterior fue sobrada, la siguiente prueba un nivel más. Nunca a mitad de carrera: subir da un tirón */
+export const subirSiSobra = () => {
+  EST.mitad = false;
+  if (sv.cal != null || MARGEN.holgado < 40 || puesto() <= MARGEN.techo || D.hold) return;
+  MARGEN.holgado = 0;
+  calidad(mejor());
+  for (let i = 0; i < 2; i++) dibujar();
+  if (costo(1, 4) > TOPE) return bajar();
+  sv.aut2 = nivel();
+  save();
+};
+/* la pantalla va a 30 porque el equipo ahorra batería, no porque la gráfica no pueda: bajar la calidad no serviría de nada */
+export const limitada = (paso) => costo(1, 3) < paso * 450;

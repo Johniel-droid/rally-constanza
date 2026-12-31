@@ -1,7 +1,7 @@
 import { reflejos } from '../mundo/mundo.js';
 import { pause } from './pausa.js';
 import { EST } from '../nucleo/estado.js';
-import { cal, calidad, precalentar } from '../render/calidad.js';
+import { cal, calidad, peor, precalentar } from '../render/calidad.js';
 import { R } from '../render/escena.js';
 
 /* ═════════ LA GRÁFICA SE CAE Y VUELVE ═════════
@@ -33,7 +33,7 @@ lienzo.addEventListener('webglcontextrestored', () => {
   try {
     EST.sinGL = false;
     reflejos();
-    if (veces > 1 && cal < 4) calidad(cal + 1); // si se cae más de una vez, se le pide menos
+    if (veces > 1 && cal < 4) calidad(peor()); // si se cae más de una vez, se le pide menos
     precalentar();
     arranque.quitar();
   } catch (e) {

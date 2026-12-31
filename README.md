@@ -35,15 +35,26 @@ Cuando el carro se daña sale el botón **Reparar** (tecla T, B en el control). 
 
 Contra un amigo valen las reglas de la sala. Una llegada con reparaciones no cuenta para el reto «sin golpes».
 
-## Correr contra un amigo
+## Correr con amigos
 
-1. Entra en **Correr**, toca **Con un amigo** y escoge la pista.
-2. Toca **Crear enlace** y mándaselo a tu amigo. Deja la página abierta.
-3. Cuando él entre, los dos tocan **Estoy listo** y arranca la cuenta. Gana quien llegue primero.
+Hasta cuatro por sala.
 
-Quien crea la sala toca **Reglas** y decide, para los dos: caja de cambios, ayuda de dirección, carros propios o igualados, cámara, daños, si se puede reparar y cómo, choques entre ustedes, clima (lluvia, noche o las dos), espera al volver a la pista, serie a 2, 3 o 5 ganadas, si la pista cambia sola y si alguien sale con ventaja. Los estilos Relajada, Pareja y Rally real ponen varias de una vez. El otro ve las reglas en la sala, con las que cambiaron marcadas, y tiene que volver a decir que está listo.
+1. Toca **Con amigos** y escoge la pista.
+2. Toca **Crear enlace** y mándalo al grupo. Todos entran por el mismo. Deja la página abierta.
+3. Cuando todos toquen **Estoy listo** arranca la cuenta. Si alguien no contesta, quien manda puede arrancar sin él.
 
-No hay servidor propio. Los dos navegadores se encuentran por servidores públicos de mensajes (MQTT), con todo cifrado por una clave que solo está en el enlace, y si la red lo permite pasan a una conexión directa (WebRTC).
+Quien crea la sala manda: escoge la pista y toca **Reglas** para decidir, para todos: caja de cambios, ayuda de dirección, carros propios o igualados, cámara, daños, si se puede reparar y cómo, choques entre ustedes, clima, espera al volver a la pista, si la pista cambia sola y si alguien sale con ventaja. La serie puede ser a 2, 3 o 5 ganadas, o por puntos en 3 o 5 carreras (10, 7, 5 y 3). Los estilos Relajada, Pareja y Rally real ponen varias de una vez. Los demás ven las reglas en la sala, con las que cambiaron marcadas.
+
+- Si quien manda se va o se queda sin internet, otro toma el relevo con el mismo enlace y el mismo marcador.
+- Sobre cada carro va el nombre de quien maneja (se quita en Ajustes, Pantalla).
+- Quien termina primero puede ver correr a los que faltan.
+- Hay frases rápidas en la sala y al final de la carrera.
+
+No hay servidor propio. Los navegadores se encuentran por servidores públicos de mensajes (MQTT), con todo cifrado por una clave que solo está en el enlace, y si la red lo permite pasan a conexiones directas entre cada par (WebRTC).
+
+## Calidad gráfica
+
+Se elige sola. Al abrir, el juego reconoce la gráfica del equipo, mide cuánto tarda en dibujar y se queda en el mejor de seis niveles (de Mínima a Máxima) que aguante con holgura. En carrera, si se pierden cuadros, baja la resolución y después el nivel; si va sobrado, la siguiente carrera prueba uno mejor. En Ajustes, Pantalla se ve cuál escogió y se puede fijar otro.
 
 ## Retar con tu fantasma
 
@@ -77,7 +88,8 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - Carros: siluetas en `datos/formas.js`, chapa en `vehiculos/carroceria.js`, pintura en `vehiculos/pintado.js` y `rostros.js`, y lo que va encima en `accesorios.js`. `node pruebas/estudio.mjs foto.jpg 0,1,2,3,4,5 tres,lado,atras` los retrata. Son diseños propios, sin marcas.
 - `estatico/` página, estilo y el arranque que avisa si algo falta.
 - Reglas de la sala: la lista está en `datos/normas.js` y se aplican con `juego/normas.js`. Una regla nueva se agrega en la lista y se lee de `EST.reg` en carrera. El clima sale de `conCielo()` (`datos/temas.js`) y `MOJADO` (`datos/pisos.js`).
-- `red/` la sala para dos: mensajes, cifrado y conexión directa. `juego/duelo.js` pone al amigo en la pista. `pruebas/dos.mjs` abre dos navegadores con un servidor simulado.
+- `red/` la sala: mensajes, cifrado, quién manda y conexión directa. `juego/mesa.js` guarda lo que se sabe de cada quien y saca la clasificación, `juego/duelo.js` reparte salida y marcador, `juego/duelo_pos.js` pone a cada uno en la pista y `juego/mirar.js` es la cámara para ver a los demás. `pruebas/dos.mjs` abre varios navegadores con un servidor simulado.
+- Calidad automática: `render/equipo.js` (qué equipo es), `render/calidad.js` (niveles y medida) y `juego/bucle.js` (ajuste en carrera).
 - Celular: `entradas/tactil.js` (dedos), `entradas/botones.js` (panel) y `entradas/pantalla.js` (pantalla fija). Lo pisado se calcula siempre desde `e.touches`, nunca se guarda por botón; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
 - Reparar en `juego/reparar.js` (las reglas, en `datos/normas.js`). Rally completo: `juego/campeonato.js`, daño entre tramos en `dano_rally.js`, asistencia en `asistencia.js` y lo guardado en `rally_guardado.js`.
 - `render/calentar.js` prepara todos los materiales antes de la salida. Uno nuevo que aparezca en plena carrera da un tirón: la prueba `rally.test.mjs` lo detecta.

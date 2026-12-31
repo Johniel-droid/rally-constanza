@@ -6,7 +6,7 @@ const B = await navegador();
 const pg = await abrir(B, 'dist/index.html', {
   ancho: 960,
   alto: 540,
-  guardado: JSON.stringify({ cal: +cal, cam: +cam }),
+  guardado: JSON.stringify({ v: 7, fab: 2, cal: +cal, cam: +cam }),
 });
 if (pg.errores.length) console.log(pg.errores);
 const F = fr.split(',').map(Number);

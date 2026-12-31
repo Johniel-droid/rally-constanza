@@ -2,7 +2,12 @@
 import { abrir, navegador } from './comun.mjs';
 const [F = 'dist/index.html', cal = '0'] = process.argv.slice(2);
 const B = await navegador();
-const pg = await abrir(B, F, { red: 'three', ancho: 768, alto: 432, guardado: JSON.stringify({ cal: +cal }) });
+const pg = await abrir(B, F, {
+  red: 'three',
+  ancho: 768,
+  alto: 432,
+  guardado: JSON.stringify({ v: 7, fab: 2, cal: +cal }),
+});
 // contar no exige pintar: se anula el dibujo y queda la cuenta de Three.js
 await pg.evaluate(() => {
   const g = rally.R.getContext();

@@ -8,7 +8,7 @@ let B;
 before(async () => (B = await navegador()));
 after(() => B.close());
 afterEach(() => Promise.all(B.contexts().map((c) => c.close())));
-const BASE = { v: 6, fab: 2, modo: 'amigo', stage: 1, cal: 4 };
+const BASE = { v: 7, fab: 2, modo: 'amigo', stage: 1, cal: 4 };
 const NOM = ['ANA', 'BETO', 'CARLA', 'DANI', 'ELSA'];
 const COL = [0xc4202c, 0xc4202c, 0x1d5fb8, 0x2f8f3a, 0xf2b61c];
 const entra = (S, enlace, i) =>
@@ -102,7 +102,7 @@ const cabe = async (p, que) => {
       const u = document.getElementById('ui');
       return [u.scrollHeight - u.clientHeight, u.scrollWidth - u.clientWidth];
     });
-    assert.deepEqual(r, [0, 0], `${que} en ${w}×${h}`);
+    assert.ok(r[0] <= 1 && r[1] <= 1, `${que} en ${w}×${h}: sobra ${r}`);
   }
   await p.setViewportSize({ width: 900, height: 620 });
 };

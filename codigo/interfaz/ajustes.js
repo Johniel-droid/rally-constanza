@@ -14,7 +14,8 @@ import { inicio } from '../juego/pausa.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
 import { $ } from '../nucleo/mate.js';
-import { CAL, calidad } from '../render/calidad.js';
+import { calidad, medir, nivel } from '../render/calidad.js';
+import { nombreGpu } from '../render/equipo.js';
 
 EST.camM = (sv.cam | 0) % 4;
 $('cam').onclick = $('cmo').onclick = camara;
@@ -55,12 +56,23 @@ $('dan').onclick = () => {
   save();
   sD();
 };
-const sG = () => ($('cal').firstElementChild.textContent = sv.cal == null ? 'Auto' : CAL[sv.cal].n);
+const NIV = ['Alta', 'Media', 'Fluida', 'Ligera', 'Mínima', 'Máxima'];
+const sG = () => {
+  const g = nombreGpu();
+  $('cal').firstElementChild.textContent = sv.cal == null ? 'Automática' : NIV[sv.cal];
+  $('calq').textContent =
+    sv.cal == null
+      ? 'Se elige sola. Ahora: ' + NIV[Math.max(0, nivel())] + (g ? ', para tu ' + g : '')
+      : 'Fija: no se ajusta si va lento';
+};
 sG();
+EST.alAjustes = sG;
 $('cal').onclick = () => {
-  sv.cal = sv.cal == null ? 0 : sv.cal >= 4 ? null : sv.cal + 1;
+  // Automática, Máxima, Alta … Mínima y otra vez Automática, que vuelve a medir
+  sv.cal = sv.cal == null ? 5 : sv.cal === 5 ? 0 : sv.cal >= 4 ? null : sv.cal + 1;
   save();
-  calidad(sv.cal ?? sv.aut2 ?? 2);
+  if (sv.cal == null) medir(true);
+  else calidad(sv.cal);
   sG();
 };
 const sA = () => ($('gui').firstElementChild.textContent = GN[sv.guia ?? 0]);

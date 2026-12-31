@@ -58,7 +58,7 @@ for (const [n, g] of Object.entries(RAROS))
         resp: localStorage.getItem('rally-constanza-2-respaldo'),
       };
     });
-    assert.equal(r.v, 6);
+    assert.equal(r.v, 7);
     assert.ok(Number.isFinite(r.s) && r.s > 0);
     if (!['texto vacío', 'nulo'].includes(n)) assert.equal(r.resp, g, 'el original debe quedar en el respaldo');
     await cerrar(pg);
@@ -66,7 +66,7 @@ for (const [n, g] of Object.entries(RAROS))
 
 test('un guardado bueno se conserva entero', async () => {
   const g = {
-    v: 6,
+    v: 7,
     fab: 2,
     mod: 4,
     dis: 3,
@@ -125,7 +125,7 @@ test('migra un guardado anterior sin perder tiempos ni colores propios', async (
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 6]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 7]);
   assert.equal(sv.t['r4-constanza'].t, 171.5);
   await cerrar(pg);
 });
@@ -138,7 +138,7 @@ test('quien jugaba en moto vuelve a su carro: colores, tiempos de carro y los de
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 5, 6]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 5, 7]);
   assert.deepEqual(Object.keys(sv.t), ['r4-constanza']);
   assert.deepEqual([sv.ant['mx2-cerro-moto'].t, sv.ant['mx2-cerro-moto'].rec], [99, null]);
   for (const k of ['veh', 'mm', 'md', 'cas', 'rcm', 'pc']) assert.equal(k in sv, false, k);
@@ -194,7 +194,7 @@ test('si el código falla al arrancar, no se queda cargando', async () => {
 });
 
 test('perder la gráfica en carrera: pausa, avisa, vuelve igual y sigue', async () => {
-  const pg = await abrir(B, F, { guardado: '{"cal":1}' });
+  const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":1}' });
   const lum = () =>
     pg.evaluate(() => {
       rally.render();
@@ -266,7 +266,7 @@ test('si la gráfica no vuelve, ofrece recargar', async () => {
 });
 
 test('39 cambios de tramo no aumentan la memoria gráfica', async () => {
-  const pg = await abrir(B, F, { guardado: '{"cal":1}' });
+  const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":1}' });
   const r = await pg.evaluate(() => {
     const o = [];
     for (let k = 0; k < 39; k++) {
@@ -285,7 +285,7 @@ test('39 cambios de tramo no aumentan la memoria gráfica', async () => {
   await cerrar(pg);
 });
 test('20 cambios de carro no dejan restos', async () => {
-  const pg = await abrir(B, F, { guardado: '{"cal":1,"nom":"JOHNIEL","emb":3}' });
+  const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":1,"nom":"JOHNIEL","emb":3}' });
   const r = await pg.evaluate(() => {
     const o = [];
     for (let k = 0; k < 20; k++) {
@@ -399,7 +399,7 @@ for (const T of [
   [10, 11, 12],
 ])
   test(`tramos ${T.join(', ')}: se recorren enteros, sin nada fijo en el camino y con varios pisos`, async () => {
-    const pg = await abrir(B, F, { guardado: '{"cal":4,"dano":"suave"}' });
+    const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":4,"dano":"suave"}' });
     for (const t of T) {
       const r = await revisar(pg, t);
       assert.deepEqual(r.dentro, [], r.nombre + ': obstáculos en el camino');
@@ -430,7 +430,7 @@ for (const T of [
     await cerrar(pg);
   });
 test('fuera de la pista y trabado siempre se ofrece volver, y funciona', async () => {
-  const pg = await abrir(B, F, { guardado: '{"cal":4,"dano":"suave"}' });
+  const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":4,"dano":"suave"}' });
   for (const [t, s, d] of [
     [6, 809, -13],
     [8, 1974, 14],
