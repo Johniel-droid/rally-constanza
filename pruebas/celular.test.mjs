@@ -25,6 +25,12 @@ const abrir = async (w, h, tactil, g = {}, hash = '') => {
 };
 const cerrar = async (p) => {
   assert.deepEqual(p.errores, []);
+  // aquí la gráfica va por programa: si quedan cuadros en cola, la página siguiente espera hasta que terminen
+  await p.evaluate(() => {
+    const c = document.getElementById('c'),
+      g = c.getContext('webgl2') || c.getContext('webgl');
+    g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4));
+  });
   await p.context().close();
 };
 /* cajas visibles de una lista de selectores */
