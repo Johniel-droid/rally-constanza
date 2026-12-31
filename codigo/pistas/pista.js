@@ -107,6 +107,9 @@ export function cargarTrazo(st) {
   TH = TEMAS[st.tema];
   const qT = st.mx ? trazarMX(st) : trazar(st.seed, st.tema, st.real);
   ({ N: EST.N, K, X, Z, H, bump, hole, curves: EST.curves, pads, lips: EST.lips, notes: EST.notes, lag } = qT);
+  // listas de números puros: el motor las recorre bastante más rápido
+  [X, Z, H, K] = [X, Z, H, K].map((A) => Float64Array.from(A));
+  armarReja();
   per = [];
   llanos = [];
   rios = [];
@@ -120,7 +123,7 @@ export function cargarTrazo(st) {
     E = real(st.real).E;
     relieve(E);
   }
-  const raw = E ? E.slice() : X.map((x, i) => nat(x, Z[i]));
+  const raw = E ? E.slice() : Array.from(X, (x, i) => nat(x, Z[i]));
   base = raw.map((_, i) => {
     let t = 0;
     for (let j = -34; j <= 34; j++) t += raw[clamp(i + j, 0, EST.N - 1)];
@@ -300,6 +303,9 @@ export function cargarTrazo(st) {
   for (const q of rios) if (!q.vado) for (let i = q.s - 13; i <= q.s + 13; i++) riel[i] = 3;
   if (E) avisosDePiso();
   if (st.mx) cerrarMX(qT);
+  [base, bump, hole, cre, lad, anc, chA, bkL, bkR] = [base, bump, hole, cre, lad, anc, chA, bkL, bkR].map((A) =>
+    Float64Array.from(A),
+  );
 }
 /* ───────── ríos: el camino pasa por un puente y el terreno se hunde a los lados ───────── */
 export let rios = [];
@@ -377,6 +383,48 @@ export const surf = (s, d) => {
 // corte y barranco
 export const chop = (s, d) =>
   s < 0 ? 0 : at(chA, s) * (sin(s * 2.17 + d * 0.25) + 0.55 * sin(s * 1.37 + d * 0.9)) * (1 - ss(3.5, 4.7, abs(d)));
+/* rejilla del camino: para saber qué metro queda cerca de un punto sin repasar los miles que tiene el tramo */
+const CEL = 48;
+let reja = new Map();
+let rx0 = 0;
+let rz0 = 0;
+const armarReja = () => {
+  reja = new Map();
+  rx0 = min(...X);
+  rz0 = min(...Z);
+  for (let i = 0; i < X.length; i += 8) {
+    const k = floor((X[i] - rx0) / CEL) * 4096 + floor((Z[i] - rz0) / CEL);
+    const l = reja.get(k);
+    l ? l.push(i) : reja.set(k, [i]);
+  }
+};
+/* el más cercano de cada ocho; a igual distancia, el primero del recorrido */
+const cerca = (x, z) => {
+  let b = 1e9,
+    j = 0;
+  const cx = floor((x - rx0) / CEL),
+    cz = floor((z - rz0) / CEL),
+    prueba = (i) => {
+      const u = x - X[i],
+        v = z - Z[i],
+        q = u * u + v * v;
+      if (q < b || (q === b && i < j)) {
+        b = q;
+        j = i;
+      }
+    };
+  for (let r = 0; r < 5; r++) {
+    // lo que falte por mirar está al menos a r - 1 celdas: si ya hay algo más cerca, es ese
+    if (r > 1 && b < ((r - 1) * CEL) ** 2) return j;
+    for (let u = -r; u <= r; u++)
+      for (let v = -r; v <= r; v += abs(u) === r ? 1 : max(1, 2 * r)) {
+        const l = reja.get((cx + u) * 4096 + cz + v);
+        if (l) for (const i of l) if (i < EST.N) prueba(i);
+      }
+  }
+  for (let i = 0; i < EST.N; i += 8) prueba(i);
+  return j;
+};
 export const near = (x, z, i0, r) => {
   let b = 1e9,
     j = 0;
@@ -384,22 +432,15 @@ export const near = (x, z, i0, r) => {
     to = r ? min(EST.N - 1, i0 + r) : EST.N - 1;
   if (r)
     for (let i = from; i <= to; i++) {
-      const q = sq(x - X[i]) + sq(z - Z[i]);
+      const u = x - X[i],
+        v = z - Z[i],
+        q = u * u + v * v;
       if (q < b) {
         b = q;
         j = i;
       }
     }
-  else {
-    for (let i = 0; i < EST.N; i += 8) {
-      const q = sq(x - X[i]) + sq(z - Z[i]);
-      if (q < b) {
-        b = q;
-        j = i;
-      }
-    }
-    return near(x, z, j, 8);
-  }
+  else return near(x, z, cerca(x, z), 8);
   const dx = x - X[j],
     dz = z - Z[j],
     sh = sin(H[j]),

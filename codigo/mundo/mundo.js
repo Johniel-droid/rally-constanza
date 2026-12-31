@@ -244,30 +244,44 @@ function mundo1() {
     const tira = (lados, m, uv) => {
       for (let c0 = 0; c0 < EST.N - 1; c0 += TRAMO) {
         const end = min(EST.N - 1, c0 + TRAMO),
-          p = [],
-          c = [],
-          n = [],
-          u = [],
-          z = [],
-          ix = [];
+          fil = end - c0 + 1,
+          nv = lados.reduce((t, [A, B2]) => t + fil * (B2 - A + 1), 0),
+          p = new Float32Array(nv * 3),
+          c = new Float32Array(nv * 3),
+          n = new Float32Array(nv * 3),
+          u = new Float32Array(nv * 2),
+          z = uv ? new Float32Array(nv * 4) : null,
+          ix = new (nv > 65535 ? Uint32Array : Uint16Array)(
+            lados.reduce((t, [A, B2]) => t + (fil - 1) * (B2 - A) * 6, 0),
+          );
+        let v = 0,
+          t = 0;
         for (const [A, B2] of lados) {
           const W2 = B2 - A + 1,
-            v0 = p.length / 3;
-          for (let i = c0; i <= end; i++)
-            for (let j = A; j <= B2; j++) {
+            v0 = v;
+          for (let i = c0; i <= end; i++) {
+            const k0 = (i * Q + A) * 3,
+              k1 = (i * Q + B2 + 1) * 3;
+            p.set(P.subarray(k0, k1), v * 3);
+            c.set(C.subarray(k0, k1), v * 3);
+            n.set(NO.subarray(k0, k1), v * 3);
+            if (uv) z.set(TZ.subarray((i * Q + A) * 4, (i * Q + B2 + 1) * 4), v * 4);
+            for (let j = A; j <= B2; j++, v++) {
               const k = (i * Q + j) * 3;
-              p.push(P[k], P[k + 1], P[k + 2]);
-              c.push(C[k], C[k + 1], C[k + 2]);
-              n.push(NO[k], NO[k + 1], NO[k + 2]);
-              if (uv) for (let q = 0; q < 4; q++) z.push(TZ[(i * Q + j) * 4 + q]);
-              uv ? u.push(D[j] / 10 + 0.5, i / 10) : u.push(P[k] / 6, P[k + 2] / 6);
+              u[v * 2] = uv ? D[j] / 10 + 0.5 : P[k] / 6;
+              u[v * 2 + 1] = uv ? i / 10 : P[k + 2] / 6;
               if (i > c0 && j > A) {
-                const q = v0 + (i - c0) * W2 + j - A;
-                (i + j) % 2
-                  ? ix.push(q, q - 1, q - W2, q - 1, q - W2 - 1, q - W2)
-                  : ix.push(q, q - W2 - 1, q - W2, q, q - 1, q - W2 - 1);
+                const q = v0 + (i - c0) * W2 + j - A,
+                  par = (i + j) % 2;
+                ix[t++] = q;
+                ix[t++] = par ? q - 1 : q - W2 - 1;
+                ix[t++] = q - W2;
+                ix[t++] = par ? q - 1 : q;
+                ix[t++] = par ? q - W2 - 1 : q - 1;
+                ix[t++] = par ? q - W2 : q - W2 - 1;
               }
             }
+          }
         }
         const o = malla(p, c, u, ix, m, n);
         if (uv) o.geometry.setAttribute('mz', new T.Float32BufferAttribute(z, 4));

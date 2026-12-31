@@ -6,6 +6,7 @@ import { abs, clamp, floor, max, min, ss } from '../nucleo/mate.js';
 const CAMPO = ['lat', 'lon', 'pk', 'der', 'rod', 'ser', 'bac', 'asf', 'bl', 'hum', 'hue'];
 const G = {};
 let N = 1;
+let Glat, Glon, Gpk, Gder, Grod, Gser, Gbac, Gasf, Gbl;
 let lista = [PISOS.tierra];
 let cual = new Uint8Array(1);
 let ARC = PISOS.suelta;
@@ -73,6 +74,7 @@ export const armarPiso = (n, plan, tema, K, libre, vuelta) => {
     for (let i = 0; i < n; i++) A[i] = lista[cual[i]][k];
     G[k] = suave(A, 5);
   }
+  ({ lat: Glat, lon: Glon, pk: Gpk, der: Gder, rod: Grod, ser: Gser, bac: Gbac, asf: Gasf, bl: Gbl } = G);
 };
 const ix = (s) => clamp(floor(s) || 0, 0, N - 1);
 /* un dato del piso en el centro del camino */
@@ -85,9 +87,22 @@ export const pisoEn = (s, d = 0) => {
 /* agarre bajo una rueda, mezclando camino, arcén y campo */
 export const agarre = (s, d, o) => {
   const i = ix(s),
-    a = abs(d),
-    e = uniforme ? 0 : ss(4.3, 5, a),
-    f = uniforme ? 0 : ss(5.7, 6.7, a);
+    a = d < 0 ? -d : d;
+  // casi siempre las ruedas van por el camino: ahí no hay nada que mezclar
+  if (uniforme || a <= 4.3) {
+    o.lat = Glat[i];
+    o.lon = Glon[i];
+    o.pk = Gpk[i];
+    o.der = Gder[i];
+    o.rod = Grod[i];
+    o.ser = Gser[i];
+    o.bac = Gbac[i];
+    o.asf = Gasf[i];
+    o.bl = Gbl[i];
+    return o;
+  }
+  const e = ss(4.3, 5, a),
+    f = ss(5.7, 6.7, a);
   for (let q = 0; q < 9; q++) {
     const k = CAMPO[q],
       v = G[k][i],

@@ -8,12 +8,12 @@ import { START, at, ground, H, near, place } from '../pistas/pista.js';
    metros recorridos, distancia al centro, hacia dónde apunta y altura. Son 4 bytes cada 0,4 s; una vuelta de tres
    minutos queda en unos 2.000 caracteres. */
 const CADA = 4; // cuadros de la grabación (10 por segundo) entre muestra y muestra
-const b64 = (u) => {
+export const b64 = (u) => {
   let s = '';
   for (const v of u) s += String.fromCharCode(v);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
-const de64 = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+export const de64 = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const pasar = async (u, F, m, tope) => {
   const r = new Blob([u]).stream().pipeThrough(new F(m)).getReader(),
     l = [];

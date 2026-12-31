@@ -5,7 +5,8 @@ import { textoGo } from '../interfaz/arrancar.js';
 import { ficha } from '../interfaz/ficha.js';
 import { pintarMini } from '../interfaz/mapa.js';
 import { ESP, ancha, claveP } from './garaje.js';
-import { vigente } from './reto_datos.js';
+import { VER } from './duelo.js';
+import { aBytes, aGrabacion, b64, de64, vigente } from './reto_datos.js';
 import { mundo, reflejos } from '../mundo/mundo.js';
 import { DIA, deHoy } from '../datos/tramos.js';
 import { EST } from '../nucleo/estado.js';
@@ -34,7 +35,7 @@ export const ritmoG = () => {
     return n.s;
   }));
 };
-const cronometrar = () => {
+const correrOro = () => {
   const q = fresh(START, 0, EST.VEH ? { moto: 1, mm: 0, guia: 1 } : {}),
     P = SP();
   oroP = [];
@@ -59,6 +60,48 @@ const cronometrar = () => {
   }
   DANO.real = sv.dano === 'real';
   return s * 0.99;
+};
+/* la vuelta de oro se corre una sola vez por tramo y versión; después se lee de lo guardado, junto con su fantasma */
+const CAJON = 'rally-oro';
+const LLENO = 60; // tramos que se recuerdan
+const cajon = () => {
+  try {
+    const c = JSON.parse(localStorage.getItem(CAJON));
+    if (c && c.v === VER && c.m && typeof c.m === 'object') return c;
+  } catch (e) {}
+  return { v: VER, m: {} };
+};
+const leerOro = () => {
+  const q = cajon().m[ST.id];
+  try {
+    if (!q || !(q.t > 5) || !Array.isArray(q.p) || q.p.length !== 3 || typeof q.b !== 'string') return 0;
+    const rec = aGrabacion(de64(q.b));
+    let i = START;
+    EST.oroS = rec.map((f) => {
+      const n = near(f[0], f[2], i, 45);
+      i = n.i;
+      return n.s;
+    });
+    EST.oroR = rec;
+    oroP = q.p;
+    return q.t;
+  } catch (e) {
+    return 0;
+  }
+};
+const guardarOro = (t) => {
+  try {
+    const c = cajon(),
+      k = Object.keys(c.m);
+    if (k.length >= LLENO) delete c.m[k[0]];
+    c.m[ST.id] = { t, p: oroP, b: b64(aBytes(EST.oroR)) };
+    localStorage.setItem(CAJON, JSON.stringify(c));
+  } catch (e) {} // sin espacio: se vuelve a correr la próxima vez
+};
+const cronometrar = () => {
+  let t = leerOro();
+  if (!t) guardarOro((t = correrOro()));
+  return t;
 };
 export function preparar(i) {
   sv.stage = i;

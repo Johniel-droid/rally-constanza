@@ -15,7 +15,7 @@ export const malla = (p, c, u, ix, m, no) => {
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   if (c) g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
   if (u) g.setAttribute('uv', new T.Float32BufferAttribute(u, 2));
-  g.setIndex(ix);
+  g.setIndex(ix.length !== undefined && ix.BYTES_PER_ELEMENT ? new T.BufferAttribute(ix, 1) : ix);
   if (no) g.setAttribute('normal', new T.Float32BufferAttribute(no, 3));
   else g.computeVertexNormals();
   const o = new T.Mesh(g, m);

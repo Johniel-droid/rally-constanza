@@ -1,7 +1,7 @@
 import { abs, clamp, floor, lerp, ss } from '../nucleo/mate.js';
 
 /* TRAZADOS REALES. Curvatura cada 8 m y desnivel cada 32 m, sacados de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL)
-   y del relieve SRTM. Cada letra es un valor: 64 niveles con signo, más finos cerca de cero. */
+   y del relieve: SRTM en los ocho primeros, Copernicus GLO-90 en los demás. El largo sale de los datos. Cada letra es un valor: 64 niveles con signo, más finos cerca de cero. */
 const REAL = [
   [
     'mVZgkkheaXZeaYagfktuqwzrTJLKHGIDHQXo16420ysqojmtslkppnvwonpujHJOQVnpiRNSONVp2449ujonovsVKLWfhox01splgknqupXGAEOTltqpvoTUbabktvvwoXSVgejpqmbVTYUSWluulimpmbWVajjjis380rinWHVvutjZcaSJAADYgecYWcnxvjQQSSYdmqmpxtiZZcjihklnthDAAOXVSWmqwtonXLOou44wztocOMQJIOajluwnaWXdejqrnruojljhZQMWXUWdgkvzrhkqrlgjljhdXQKIRluws10pnnilstw0oROQYdddffjrtocSLRcmmfffeeedZYcrxsoyy34zuYWZWPACISXYdksuqw1uqqZQQntzukdgcZYbhegkpokp',
@@ -42,6 +42,48 @@ const REAL = [
     'ggegeeYSUbgegecaRGJOPauwzzwvkTPKLOSNRtxsyzwyriaVUOMNOSRXWOPlvw1wpsptwtsqijmmiegeeXPPSMJJSTYXPQahgegkqsmkookiorlhgegegegelw2tggltsUNTdYOPYdgjnmjXOQYXYbYjx0ypeVOOJMUYaddhpwvwwwvngegegcXWYURTSQOONKKWdefffffecYZcheegegegaURYcheegecWVbdeginnbMDPUKKXkolhehr40mhbTRWZMGSluumn07xyyVQWbTQWccRFMYdeefglsssuonvwqs7+6kdgegeeYRRYdegYNKUcYWZdgeWNMXgpzxxzqiggffeZSRaedXSVdeefis2ykXMNWaSKQadinnjfmy2qiefgkqpkhegijhff',
     'QTMFAAOLAAAtpAAAFlOMMEAAAAAAAFNUTMGCCCDCDHHEBCGGHJJHFFEEFDCGSlQJMjqZUXu3778yLDHOJAABVYZtz1yz9+++HAAA',
     123,
+  ],
+  // 8 Zona Colonial
+  [
+    'fffffgijjjhdZRHGPYcffffgghiihgffcZTPRk5+xmifffffeaTGAMXcfffcXODGSZdedcbbcejox61rkhfffecXPFISZdeedccdeefffgggggfffffffffggggggdZRGFPXcffffgghhhghiihggffedcccdefeaTDAPYdfffffgghhggff',
+    'opuxzuhSQPTXaTQPTZnkaXYbjmnkaXYYWUWfoqommtz0x',
+    17376,
+  ],
+  // 9 Pinar Quemado
+  [
+    'ppuuoZUUURQRPPQOMOZv00xurnnqqnnpokhebVSTYYUSRMJJIOkrrtxxwtpligjlmkhgffinuyzwtssrmdXVWZcdZTPQOJLPSTRPOTkw770tppndVQHGLMOWv240uqpkSJILRYdhkqtrnnpopw11yvrjUQNKLPUakoomossrvwnRNMKKNSXcmrtqpssoorwzzwmTPMLM',
+    '5997530y++++bAAAAq++++++AAU+++++lAAJ9++5svy25zoRUX',
+    19280,
+  ],
+  // 10 Las Mercedes
+  [
+    'YYbddaZZYUQNJKNSanoopruxvuwunklmlikoqpqutqniXWWUUSPQRRVabYWYcefffhjmnligfhkotxxzztnkhdbYXYZZYWUUUSRSSSWbilooonmcWRPRVVUXaYWXadfffecZZbjorqoppopolhfdaYYagmswxusnZVWXZbeffffffggggfffcZXWYYYZXWYbdaVSTWWWZchjmpqqqokhffffffecZWVVVUQOORUXhopoomjcZYZbdmrtssqmnomjgfecaZYWWVVVXahklnptvuqm',
+    'twqUNX1++3mW1+++439+9401332120urw35721142yttttuvssuxtstxxxxxxxz02zvsqn',
+    27824,
+  ],
+  // 11 Morquecho
+  [
+    'Ycefinrroostpjgfffffffjpy0tlgffcXRQVbeffffffjpvwqjgeZOBHUcfffffffffdYPKPXdfgkt77sjffffginssnjgffffffffffffgkprqlhffffffffffffffffffffffebWQPUaefffhlrtrlhffipx0ulgfffffeZPHLVcffcUIDPZefffffgks45skfffffffbTJHRZefffhny6yohfffffffdZUSUZdffffffffffffffglt1zqjffffdYRLPWceaWTVZdfffffgjpwyrkgffffffffjr45tkgffcXRQVaZRLNVbfecbabdffdaWWZcefcYTRVaeff',
+    'fbTOMRdolflmlfffosvsjURSTUVWXjqtqomkYVUUUUUUbrvsoffjmnhXUWZffbYXVTRPNRt33vjdkoWNJLQVW',
+    33563,
+  ],
+  // 12 El Rincón
+  [
+    'WJAMYdfgmw92qt22seTLMUbffhlrvtnifffeaTNPWbfebYXZceffffffffffhknomigeaQDHTinpnkbTLKTahmsurlkt+8rjhjnomigffffffffffffimqsojgks10rjdWIBNky4xbNIOYdfffffhmsvrlhebWSSXcfffffffdYOGLVcgkqvuokoutoiffffffcWRQVbegjptsmXSRVbefgkryynOKQZlonjhfffffffffffffffffhmtxtlVQPVbehlqtqldccefffebYWYbdbYXYbeghjjiklkjmpplYVXmsurkWRRWillkmomaTOPUdllnqsttseONWpturmgaXXYYYacbXVVWXadecbcdeffffffedbabdeeeilopniZVVZhmomdXVWYXXZZVRSYlonpttpoqojgfdbYXZiottkUSTRQUaikkiknqokikopnmppmibZZbYSPTXWWZccZXXVTUl1+7rhYXWRNOPRWXWZosqmhcYUUYcbWTVWSPTZlqspkYSOKHNZqw13zvrtwywpTLHIM',
+    'oorruuyy1133443300wwsspprrssnnVVRRSSWWbbooqqrrrrrrqqppnnllbbXXUUTTUUXXWWTTQQQQTTWWVVSSRRRRSSRROONNOOQQQQNNJJEEBBAAAADDGGJJMMOOTTbbnnoo',
+    52945,
+  ],
+  // 13 San Rafael a Paraíso
+  [
+    'fVRQRRTUWakotx143zwxuqmmljhhloonppmhbZWTTVVUUUUWVUXYUPNOPPRTXcfhknqrtutrolihigXSRRQRUZdghjlprrstuurlcWSPNNSYdffhkprrqommkhfffhjmpponmmmkhcZWTSTVXadffffffedaXVUVZdiloqstuuspmmkhgfffgillaVSPPSWbefffffffffdbYYaddaZacgknqrtvxxupgYacZVUXaaYZbaZZZXYbdbaacdbVQONPPNLMOQTZijlqvxxxwvupkcZWTQQRTUWamswvuuvwyxtsrpmkcWTRQRQQTYdfffgimqrrssrqpnjbZVROPSVZmqtutpkhfffffffffffecZXXYYXWXZZZYXYYYWVYabcefdbYYabZZababbaabdfffffffedaZacefffffffffgilnnoppomligfffffffffgjmnmmnoolifffeaWUTTVZZYZbaYWVWXadfffffffffffffffffffgjmoooonmllmonmnnllkigffffffffffffffghiibYXYXWVWXYabbcghhjmoomjhffffffecaYYXYYYZceffecbbcefebZYaddaXUTUWZdfghkllhbbdefffffffffffgijjklllkjij',
+    'nnjjaakkuu3399++++775522zzxxxxwwttqqoonnjjUUQQOOPPQQOOLLNNUUoottwwuuppZZVVUURRNNMMNNOONNNNkkwwvvkkRROOMMGGAAAABBHHOOmmyy3355554411wwssrrmmiiZZTTLLEEDDGGOOjjqqss',
+    63721,
+  ],
+  // 14 El Platón a La Ciénaga
+  [
+    'hlrw13zvsokhikmlidYSNJGIPZt01xrmjhdccdefffgjnpnjghjnomjgfffffebZYZcdaYZbdecZWXadffffffffcYSQUaefffffgikkigfffffffffffebYWYbeffhknolhffffffecaYZcedbZaceffffffffffffgjnqqrw1440vsplhdZXXadfeaVSVYXVXbefffedbabdeffffffffffeaUPQWcffffffffffffffffffffffffdaXYYUTWaefffffffffffffffffffffffffffffgilmljhjorpnoollnmjhfdaVSQOOPONPVaefgiloolijlmjhgimqpliffffffffffebXUVZdffffffffgjnrqmmoolntyxtokgecZXYbdfffgjmomknqplhffffffffffffffffghjkjhgfffffgilnligfffffffeaWSOKJLPVbeinv385wnhfdZVSPIBENUVVXaWQQVbdZURTURSXchkptuusuz1wpjgfffffffffffffffffffffffffffffginrsuz0wsqqnjgffffhjmljhfffdaURTYdffffffffffffhkopnjgfgjoqdQNKFEKQUZdcYTSVaefhknmkimt057yZPLMQTWbdZVTVadbYWYbeffffeaURUmsqlhfdbZYadffffffffffffffffffeZUQRTTUVYchjmmkhilnmjgfffilookcXSSWbegimomjhkqw12vnjmqqmigfhmqsqpqokgffimstpmopniZVTURNNQTUSRQPOPQTXbdfinrs',
+    'IIEECCBBBBBBAAAAAAAADDKKTTUUPPLLIIGGGGFFFFFFFFFFEECCAAAACCGGKKNNMMJJGGFFFFHHJJKKKKKKJJHHGGFFFFEECCAAAAAAAAAAAAAABBEEIIMMRRSSNNHHEEEEFFEEDDBBBBDDFFGGIIJJJJJJIIHHIILLNNQQTTWWVVQQNNKKFFBBAACCHHOOYYooppoo',
+    79309,
   ],
 ];
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-';
