@@ -131,6 +131,8 @@ export function start(m) {
   EST.rm.forEach((m) => (m.root.visible = race || duo));
   borrarHuella();
   EST.rrec = race ? RIV.map(() => []) : duo ? [[]] : [];
+  EST.rep = null;
+  EST.repN = 0;
   EST.gol = [];
   EST.zona = [0, 0, 0, 0];
   pintarDano();

@@ -13,7 +13,9 @@ export const marcha = (dg) => {
     cambiar_(EST.b, dg);
 };
 export const volver = () => {
-  if (EST.state !== 'run' || EST.b.muerto || parado()) return;
+  if (EST.state !== 'run' || EST.b.muerto || parado() || (EST.rep && EST.rep.sigue)) return;
+  EST.rep = null;
+  EST.b.lim = 1;
   recolocar(EST.b);
   EST.b.xT = null;
   EST.avT = 0;

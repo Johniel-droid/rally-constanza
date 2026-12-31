@@ -25,6 +25,7 @@ import { mover } from '../interfaz/mapa.js';
 import { volver } from './acciones.js';
 import { amigo, anotaGolpes, corrido, fija, mueveAmigo } from './duelo.js';
 import { parado } from './normas.js';
+import { enTaller, pintaReparar, puedeSeguir } from './reparar.js';
 import { apuntaPaso, diferencia } from './duelo_paso.js';
 import { charco, derrape, polvo } from './efectos.js';
 import { bocinas } from './bocina.js';
@@ -140,7 +141,7 @@ export function tick(dt) {
         (c.Q0 = c.Q0 || new T.Quaternion()).copy(c.Q);
       }
       const qu = EST.state === 'count';
-      const inp =
+      const inp0 =
         qu || parado()
           ? { ...(D.auto ? { gas: 0.6 } : human()), quieto: true, brake: 0 }
           : EST.state === 'done'
@@ -150,6 +151,7 @@ export function tick(dt) {
               : EST.abierto
                 ? { steer: 0, gas: 0, brake: EST.b.v > 1.5 ? 0.4 : 0 }
                 : human();
+      const inp = EST.rep && EST.state === 'run' ? enTaller(inp0) : inp0;
       if (D.auto && EST.b.pide) {
         EST.b.pide = false;
         volver();
@@ -179,6 +181,7 @@ export function tick(dt) {
         }
         if (q.muerto) q.ido = (q.ido || 0) + DT;
       }
+      if (EST.b.fant > 0) EST.b.fant -= DT;
       for (let i = 0; i < all.length; i++)
         for (let j = i + 1; j < all.length; j++)
           if (
@@ -187,7 +190,7 @@ export function tick(dt) {
             !(all[i].ido > 7 || all[j].ido > 7) &&
             !all[j].viejo
           ) {
-            if (EST.reg && EST.reg.choque === 'no') continue;
+            if ((EST.reg && EST.reg.choque === 'no') || all[i].fant > 0 || all[j].fant > 0) continue;
             entre(all[i], all[j]);
             if (all[j].red) fija(all[j]);
           }
@@ -280,7 +283,8 @@ export function tick(dt) {
             } catch (e) {}
           }
           EST.fueraT += DT;
-          if (EST.fueraT > (EST.camM > 1 ? 5.9 : 4.4)) {
+          // si puede reparar y seguir, tiene un poco más de tiempo para decidir
+          if (EST.fueraT > (EST.camM > 1 ? 5.9 : 4.4) + (puedeSeguir() ? 3.5 : 0)) {
             abandonar();
             break;
           }
@@ -362,7 +366,11 @@ export function tick(dt) {
     m.root.visible =
       !!q &&
       !(EST.riv[i] && EST.riv[i].ido > 7) &&
-      !(EST.reg && EST.reg.choque === 'no' && EST.state !== 'replay' && q.P.distanceTo(EST.b.P) < 2.7) &&
+      !(
+        ((EST.reg && EST.reg.choque === 'no') || EST.b.fant > 0 || q.fant > 0) &&
+        EST.state !== 'replay' &&
+        q.P.distanceTo(EST.b.P) < 2.7
+      ) &&
       !(EST.state !== 'replay' && !esPov() && q.P.distanceTo(cam.position) < 3.6);
     if (q) {
       pose(m, q, q.fre, dt);
@@ -586,6 +594,7 @@ export function tick(dt) {
     if (EST.state === 'run' && !EST.b.muerto) {
       if (
         parado() ||
+        EST.rep ||
         EST.b.xT == null ||
         abs(EST.b.s - EST.b.xS) > 3 ||
         !(keys.gas || keys.brake || (EST.pad && EST.pad.gas > 0.5))
@@ -627,6 +636,7 @@ export function tick(dt) {
     sonar(EST.sT2);
     EST.sT2 = 0;
   }
+  pintaReparar();
   if (!EST.panel) {
     const u = clamp(EST.b.rpm / 8000, 0, 1),
       c = consejo();

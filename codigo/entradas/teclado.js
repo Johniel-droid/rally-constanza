@@ -5,6 +5,7 @@ import { ESC } from '../interfaz/escuela.js';
 import { tocar } from '../juego/bocina.js';
 import { marcha, volver } from '../juego/acciones.js';
 import { cajaDe } from '../juego/normas.js';
+import { pedirReparar } from '../juego/reparar.js';
 import { inicio, pause, resume } from '../juego/pausa.js';
 import { salirRep } from '../juego/repeticion.js';
 import { keys } from '../nucleo/entradas.js';
@@ -50,6 +51,7 @@ addEventListener('keydown', (e) => {
   }
   if (run) {
     if (e.code === 'KeyR') volver();
+    if (e.code === 'KeyT') pedirReparar();
     if (e.code === 'KeyE') marcha(1);
     if (e.code === 'KeyQ') marcha(-1);
     if (/^Digit[0-5]$/.test(e.code) && cajaDe() === 'manual') marcha(+e.code[5] - EST.b.m.g);

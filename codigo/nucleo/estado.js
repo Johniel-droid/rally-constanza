@@ -81,6 +81,8 @@ export const EST = {
   abierto: false, // menú abierto con la carrera en marcha (contra un amigo no hay pausa)
   cua: [], // notas que canta el copiloto: las del tramo menos las que la persona apagó
   hoja: '', // pestaña abierta en Ajustes
+  rep: null, // reparación en marcha
+  repN: 0, // reparaciones usadas en esta carrera
   norma: null, // reglas de la sala en que estoy
   reg: null, // reglas de la carrera en marcha contra un amigo
   pasM: [], // a qué hora pasé cada 10 m, y a qué hora pasó mi amigo

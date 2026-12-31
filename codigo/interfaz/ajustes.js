@@ -4,6 +4,8 @@ import { CN, camara } from '../camara/cambiar.js';
 import { cineSalta } from '../camara/meta.js';
 import { CV, VOL } from '../datos/ajustes.js';
 import { GN, GUIA, LV } from '../datos/reglas.js';
+import { NORMAS, limpiaNormas } from '../datos/normas.js';
+import { filaRegla, marcaReglas } from './opciones.js';
 import { show } from './paneles.js';
 import { pestanas } from './pestanas.js';
 import { elegirNotas } from '../pistas/notas.js';
@@ -97,6 +99,20 @@ conmuta('esb', 'esp');
 const verFps = () => ($('fps').hidden = !sv.fps);
 conmuta('fpb', 'fps', verFps);
 verFps();
+/* ── cómo se repara, fuera de las salas ── */
+const reparo = () => limpiaNormas(sv.rep);
+$('repg').append(
+  ...NORMAS.filter((q) => q[0].startsWith('rep')).map((q) =>
+    filaRegla(q, (k, v, que) => {
+      const x = { ...reparo(), [k]: v };
+      sv.rep = { repa: x.repa, repn: x.repn, repf: x.repf };
+      save();
+      marcaReglas($('repg'), reparo());
+      $('repd').textContent = que;
+    }),
+  ),
+);
+marcaReglas($('repg'), reparo());
 /* ── las pestañas ── y volver a donde se abrió: el menú, la sala o la pausa */
 export const hojaAjustes = pestanas('ajt', 'ajustes', (k) => {
   if (EST.panel === 'ajustes') EST.hoja = k;

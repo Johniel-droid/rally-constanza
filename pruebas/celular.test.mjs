@@ -109,6 +109,8 @@ for (const [w, h] of TAM)
         rally.start('race');
         rally.D.auto = 0.9;
         for (let i = 0; i < 60 * 11; i++) rally.tick(1 / 60);
+        rally.golpe(6);
+        for (let i = 0; i < 12; i++) rally.tick(1 / 60);
       });
       await p.evaluate(() => (document.getElementById('note').style.opacity = 1));
       await p.waitForTimeout(260);
@@ -124,8 +126,13 @@ for (const [w, h] of TAM)
         '#pal',
         '#tim',
         '#ret2',
+        '#repb',
         '#touch button',
       ]);
+      assert.ok(
+        l.some((q) => q.s === '#repb'),
+        'con el carro dañado sale Reparar',
+      );
       assert.ok(l.length > 7, 'faltan controles: ' + l.map((q) => q.s));
       for (const q of l)
         assert.ok(

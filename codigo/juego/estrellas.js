@@ -34,7 +34,7 @@ export const premiar = (tt) => {
   if (st.hoy || !isFinite(tt) || EST.mode === 'amigo') return [];
   const antes = estrellasDe(st.id),
     n0 = total(),
-    limpio = EST.b.dn.tot < 0.05,
+    limpio = EST.b.dn.tot < 0.05 && !EST.repN,
     si = [EST.mode === 'tt' && tt <= EST.oro, EST.mode === 'race' && EST.order === 1 && sv.level > 0, limpio],
     ya = si.reduce((b, v, i) => b | (v ? 1 << i : 0), antes);
   if (ya === antes) return [];

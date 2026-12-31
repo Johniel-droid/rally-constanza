@@ -5,6 +5,7 @@ import { oir } from './bocina.js';
 import { DIA, STC } from '../datos/tramos.js';
 import { NORMAS, limpiaNormas } from '../datos/normas.js';
 import { EST } from '../nucleo/estado.js';
+import { reparar } from '../vehiculos/taller.js';
 import { sanear, save, sv } from '../nucleo/guardado.js';
 import { clamp, exp, max, min } from '../nucleo/mate.js';
 import { Sala } from '../red/sala.js';
@@ -315,7 +316,15 @@ const manda = () => {
   if (hoy - mandada < (s.dir.vivo ? 31 : 80)) return;
   mandada = hoy;
   vista.setUint8(0, DU.n & 255);
-  vista.setUint8(1, (c.air ? 1 : 0) | (c.muerto ? 2 : 0) | 0 | (c.fre ? 8 : 0) | (EST.boc > 0 ? 16 : 0));
+  vista.setUint8(
+    1,
+    (c.air ? 1 : 0) |
+      (c.muerto ? 2 : 0) |
+      (c.fre ? 8 : 0) |
+      (EST.boc > 0 ? 16 : 0) |
+      (EST.repN & 1 ? 32 : 0) |
+      (c.fant > 0 ? 64 : 0),
+  );
   vista.setInt8(2, c.m.g);
   vista.setFloat64(3, cuando);
   const l = [c.P.x, c.P.y, c.P.z, c.V.x, c.V.y, c.V.z, c.Q.x, c.Q.y, c.Q.z, c.Q.w, c.A.x, c.A.y, c.A.z];
@@ -433,11 +442,25 @@ export const mueveAmigo = (dt) => {
   if (u.f & 16 && !q.toca) oir(q);
   q.toca = u.f & 16;
   q.cae = u.f & 4 ? 1 : 0;
+  q.fant = u.f & 64 ? 1 : 0;
   const w = q.V.length() / 0.32;
   for (let i = 0; i < 4; i++) q.ry[i] += w * dt;
   if (u.f & 2 && !q.muerto) {
     q.muerto = { tipo: '', kmh: 0 };
     q.dn.motor = 0.7;
+  }
+  // quedó fuera pero reparó y siguió, o reparó en plena carrera
+  if (q.muerto && !(u.f & 2)) {
+    q.muerto = null;
+    q.ido = 0;
+  }
+  if ((u.f & 32) !== (q.rep || 0)) {
+    q.rep = u.f & 32;
+    q.dn = { motor: 0, dir: 0, tot: 0 };
+    if (EST.rm[0]) {
+      reparar(EST.rm[0]);
+      EST.rm[0].fat = 0;
+    }
   }
   if (q.muerto) q.ido = (q.ido || 0) + dt;
   espejo(q);

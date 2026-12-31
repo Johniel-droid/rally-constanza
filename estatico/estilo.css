@@ -73,3 +73,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @media (max-width:640px){.modo b{font-size:min(20px*var(--f),5.1vw)}}@media (max-height:520px) and (min-width:560px){.modo b{font-size:min(18px*var(--f),2.3vw)}}
 /* en el celular los marcadores ya van justos: crecen poco */
 @media (pointer:coarse){#hud{--f:min(var(--fh),1.06)}}
+/* ── reparar ── */
+#repb{--p:0;position:absolute;right:var(--sr);bottom:calc(var(--sb) + clamp(66px,11vw,96px));display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 10px;border-radius:22px;background:linear-gradient(90deg,#ff7d1fd9 calc(var(--p)*100%),#0b211de0 0);border:2px solid var(--hot);font-size:17px;font-weight:700;pointer-events:auto;text-shadow:0 1px 3px #06120f}#repb svg{width:24px;height:24px;fill:currentColor;flex:none}
+#repb.sigue{white-space:nowrap;right:50%;translate:50% 0;bottom:auto;top:56%;min-height:62px;padding:6px 26px 6px 20px;font-size:24px;background:var(--hot);color:var(--deep);border-color:#ffae6b;text-shadow:none;border-radius:31px}#repb.sigue svg{width:32px;height:32px}
+@media (pointer:coarse){#repb:not(.sigue){bottom:auto;top:calc(var(--st) - 2px);right:calc(var(--sr) + 104px);padding:2px 12px 2px 8px;font-size:15px}.solo-k-i{display:none}}
+@media (pointer:coarse) and (orientation:portrait){#repb:not(.sigue){right:var(--sr);top:calc(var(--st) + 200px + 10.5vw)}#msg:not(.n){top:calc(var(--st) + 262px + 10.5vw)!important}}
+#repg{display:grid;gap:12px}#repd{min-height:44px;color:#ffc79a!important}

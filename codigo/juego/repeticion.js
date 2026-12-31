@@ -76,6 +76,11 @@ export const verRep = (dt) => {
   q.d = n.d;
   EST.b = q;
   while (EST.gi2 < EST.gol.length && EST.gol[EST.gi2].t <= EST.rp) {
+    if (EST.gol[EST.gi2].rep) {
+      reparar(EST.me);
+      EST.gi2++;
+      continue;
+    }
     const g = EST.gol[EST.gi2++],
       c = g.k < 0 ? EST.b : cuad(EST.rrec[g.k], EST.rp);
     c.golpes = [

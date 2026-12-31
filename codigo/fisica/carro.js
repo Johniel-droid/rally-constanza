@@ -143,7 +143,7 @@ export function step(c, inp) {
     c.emb = 1;
   }
   c.gasE = gas;
-  const pot = (c.pow || 1) * (1 - 0.6 * c.dn.motor);
+  const pot = (c.pow || 1) * (c.lim || 1) * (1 - 0.6 * c.dn.motor);
   // ── altura del suelo bajo cada rueda y normal del plano
   let ny = 0;
   const gy = c._g || (c._g = [0, 0, 0, 0]),

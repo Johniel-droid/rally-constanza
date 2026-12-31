@@ -112,6 +112,23 @@ const CAMPOS = {
         : undefined,
   ],
   reg: [(v) => (obj(v) ? limpiaNormas(v) : undefined)],
+  rep: [
+    (v) => {
+      if (!obj(v)) return undefined;
+      const { repa, repn, repf } = limpiaNormas(v);
+      return { repa, repn, repf };
+    },
+  ], // cómo se repara en carrera, con las mismas reglas de la sala
+  hi: [
+    campos({
+      m: entero(0, 1e12),
+      car: entero(0, 1e9),
+      gan: entero(0, 1e9),
+      abn: entero(0, 1e9),
+      rep: entero(0, 1e9),
+      seg: entero(0, 1e12),
+    }),
+  ],
   copas: [entero(0, 1e6)],
   les: [entero(0, 20)],
   lh: [(v) => (Array.isArray(v) && v.length < 40 ? v.map((q) => (q ? 1 : 0)) : undefined)],

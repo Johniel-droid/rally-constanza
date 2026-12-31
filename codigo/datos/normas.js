@@ -84,6 +84,38 @@ export const GRUPOS = [
     ],
   ],
   [
+    'Reparar',
+    [
+      [
+        'repa',
+        'Reparar en carrera',
+        [
+          ['parado', 'Parado', 'Tocas Reparar, el carro frena y en 6 segundos queda como nuevo.'],
+          ['marcha', 'Rodando', 'Se arregla en 12 segundos sin parar, con menos motor mientras tanto.'],
+          ['ya', 'Al instante', 'Se arregla de una vez. En Contrarreloj y Rally completo suma 10 segundos.'],
+          ['no', 'No se puede', 'Con lo que se rompa, así se llega.'],
+        ],
+      ],
+      [
+        'repn',
+        'Cuántas veces por carrera',
+        [
+          ['3', '3', 'Tres reparaciones por carrera.'],
+          ['1', '1', 'Una sola reparación: escoge bien cuándo.'],
+          ['0', 'Sin límite', 'Todas las que hagan falta.'],
+        ],
+      ],
+      [
+        'repf',
+        'Si quedas fuera',
+        [
+          ['si', 'Reparas y sigues', 'Un choque fuerte gasta una reparación y 8 segundos, pero sigues corriendo.'],
+          ['no', 'Se acabó', 'Un choque fuerte te deja fuera, aunque te queden reparaciones.'],
+        ],
+      ],
+    ],
+  ],
+  [
     'Partida',
     [
       [
@@ -128,9 +160,51 @@ export const limpiaNormas = (x) => {
 };
 /* juegos de reglas de un toque. No cambian el clima ni la partida */
 export const ESTILOS = [
-  ['Relajada', { caja: 'libre', guia: 'libre', carro: 'propio', cam: 'libre', dano: 'no', choque: 'si', vuelta: '0' }],
-  ['Pareja', { caja: 'auto', guia: 'si', carro: 'igual', cam: 'libre', dano: 'suave', choque: 'si', vuelta: '3' }],
-  ['Rally real', { caja: 'semi', guia: 'no', carro: 'propio', cam: 'cabina', dano: 'real', choque: 'si', vuelta: '6' }],
+  [
+    'Relajada',
+    {
+      caja: 'libre',
+      guia: 'libre',
+      carro: 'propio',
+      cam: 'libre',
+      dano: 'no',
+      choque: 'si',
+      vuelta: '0',
+      repa: 'ya',
+      repn: '0',
+      repf: 'si',
+    },
+  ],
+  [
+    'Pareja',
+    {
+      caja: 'auto',
+      guia: 'si',
+      carro: 'igual',
+      cam: 'libre',
+      dano: 'suave',
+      choque: 'si',
+      vuelta: '3',
+      repa: 'parado',
+      repn: '1',
+      repf: 'si',
+    },
+  ],
+  [
+    'Rally real',
+    {
+      caja: 'semi',
+      guia: 'no',
+      carro: 'propio',
+      cam: 'cabina',
+      dano: 'real',
+      choque: 'si',
+      vuelta: '6',
+      repa: 'no',
+      repn: '1',
+      repf: 'no',
+    },
+  ],
 ];
 /* las reglas en pocas palabras: [clave, texto]. `n`: cómo llamar a quien creó la sala y a su invitado */
 const CORTO = {
@@ -147,6 +221,15 @@ export const resumen = (r, n) => [
   ['caja', CORTO.caja[r.caja] || 'Caja libre'],
   ...['guia', 'carro', 'cam', 'choque', 'clima'].filter((k) => CORTO[k][r[k]]).map((k) => [k, CORTO[k][r[k]]]),
   ...(r.vuelta !== '0' ? [['vuelta', 'Salirse cuesta ' + r.vuelta + ' s']] : []),
+  [
+    'repa repn repf',
+    r.repa === 'no'
+      ? 'Sin reparar'
+      : 'Reparar ' +
+        { parado: 'parado', marcha: 'rodando', ya: 'al instante' }[r.repa] +
+        (r.repn === '0' ? '' : r.repn === '1' ? ', 1 vez' : ', ' + r.repn + ' veces') +
+        (r.dano === 'real' && r.repf === 'no' ? ', no si quedas fuera' : ''),
+  ],
   ...(r.serie !== '0' ? [['serie', 'Serie a ' + r.serie + ' ganadas']] : []),
   ...(CORTO.sig[r.sig] ? [['sig', CORTO.sig[r.sig]]] : []),
   ...(r.vent !== '0' ? [['vent', `${n[r.vent[0] === 'c' ? 0 : 1]} ${r.vent[1]} s antes`]] : []),

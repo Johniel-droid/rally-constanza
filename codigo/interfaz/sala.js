@@ -19,6 +19,7 @@ import {
   serie,
 } from '../juego/duelo.js';
 import { CAJAS } from './caja.js';
+import { filaRegla, marcaReglas } from './opciones.js';
 import { pintaFin } from '../juego/duelo_fin.js';
 import { claveP } from '../juego/garaje.js';
 import { aparcar } from '../juego/pausa.js';
@@ -101,7 +102,7 @@ const pintaReglas = () => {
     ...l.map(([k, t]) => {
       const li = document.createElement('li');
       li.textContent = t;
-      if (DU.nuevas.includes(k)) li.className = 'nueva';
+      if (k.split(' ').some((q) => DU.nuevas.includes(q))) li.className = 'nueva';
       return li;
     }),
   );
@@ -234,7 +235,7 @@ const boton = (t, f) => {
 };
 const marca = () => {
   const r = reglas();
-  for (const b of $('regg').querySelectorAll('button')) b.setAttribute('aria-pressed', r[b.dataset.k] === b.dataset.v);
+  marcaReglas($('regg'), r);
   [...$('rege').querySelectorAll('button')].forEach((b, i) =>
     b.setAttribute(
       'aria-pressed',
@@ -263,26 +264,7 @@ $('regg').replaceChildren(
   ...GRUPOS.map(([n, l]) => {
     const s = document.createElement('section');
     s.setAttribute('aria-label', n);
-    s.append(
-      ...l.map(([k, t, ops]) => {
-        const d = document.createElement('div'),
-          p = document.createElement('span');
-        d.className = 'opc';
-        d.setAttribute('role', 'group');
-        d.setAttribute('aria-label', t);
-        p.textContent = t;
-        d.append(
-          p,
-          ...ops.map(([v, tx, que]) => {
-            const b = boton(tx, () => pon({ [k]: v }, que));
-            b.dataset.k = k;
-            b.dataset.v = v;
-            return b;
-          }),
-        );
-        return d;
-      }),
-    );
+    s.append(...l.map((q) => filaRegla(q, (k, v, que) => pon({ [k]: v }, que))));
     return s;
   }),
 );
