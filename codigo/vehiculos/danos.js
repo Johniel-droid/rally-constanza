@@ -3,12 +3,20 @@ import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { sfx } from '../audio/mezcla.js';
 import { CGY, qa, vA } from '../fisica/base.js';
-import { abs, hsh, hypot, min, rr } from '../nucleo/mate.js';
+import { abs, hypot, min, rr } from '../nucleo/mate.js';
 import { ground } from '../pistas/pista.js';
 import { S, col } from '../render/escena.js';
-import { BM } from './pintura.js';
 
 /* ── abolladuras: hunde los vértices cercanos al golpe y suelta las piezas que ya no aguantan ── */
+/* de 0 a 1, con aristas: dobleces de unos 25 cm y otros más finos encima */
+const pliegue = (x, y, z, s) => {
+  const o = (v) => 1 - abs(((((v % 1) + 1) % 1) - 0.5) * 2);
+  return (
+    0.68 * o(x * 2.1 + y * 1.3 + 0.35 * Math.sin(z * 5 + s) + s) * 0.5 +
+    0.68 * o(z * 2.3 - x * 1.1 + 0.3 * Math.sin(y * 7 + s * 2) + s * 1.7) * 0.5 +
+    0.32 * o(y * 5.3 + z * 4.1 - x * 3.7 + s * 0.6)
+  );
+};
 export const trozos = [];
 export function abollar(m, g, c) {
   separar(m);
@@ -25,17 +33,16 @@ export function abollar(m, g, c) {
     for (let i = 0; i < A.length; i += 3) {
       const d = hypot(A[i] - p.x, (A[i + 1] - p.y) * 0.75, A[i + 2] - p.z);
       if (d >= R0) continue;
-      const q = hsh(Math.round(Bs[i] * 40) + 7, Math.round(Bs[i + 1] * 40) * 3 + Math.round(Bs[i + 2] * 40) * 11),
-        f = am * (1 - d / R0) ** 1.3 * (0.55 + 0.9 * q);
-      let x = A[i] + g.n.x * f + (q - 0.5) * f * 0.5,
-        y =
-          A[i + 1] +
-          g.n.y * f * 0.6 +
-          (hsh(Math.round(Bs[i + 1] * 40) + 31, Math.round(Bs[i + 2] * 40) * 5 + Math.round(Bs[i] * 40)) - 0.5) *
-            f *
-            0.5 *
-            (q > 0.5 ? 1 : 0.6),
-        z = A[i + 2] + g.n.z * f;
+      // la chapa se arruga en pliegues grandes y continuos, no vértice por vértice
+      const u = Bs[i],
+        w = Bs[i + 1],
+        t = Bs[i + 2],
+        q = pliegue(u, w, t, 0),
+        q2 = pliegue(u, w, t, 2.1),
+        f = am * (1 - d / R0) ** 1.3 * (0.5 + 0.95 * q);
+      let x = A[i] + g.n.x * f + (q2 - 0.5) * f * 0.55,
+        y = A[i + 1] + g.n.y * f * 0.6 + (pliegue(t, u, w, 4.7) - 0.5) * f * 0.6,
+        z = A[i + 2] + g.n.z * f + (q2 - 0.5) * f * 0.25;
       const dx = x - Bs[i],
         dy = y - Bs[i + 1],
         dz = z - Bs[i + 2],
@@ -49,7 +56,7 @@ export function abollar(m, g, c) {
     if (toc) {
       a.needsUpdate = true;
       if (o === m.cuerpo) m.abo = true;
-      if (o.material === BM.g) o.material = BM.gf;
+      if (o.material === m.pin.g) o.material = m.pin.gf;
     }
   }
   if (g.rueda >= 0) {

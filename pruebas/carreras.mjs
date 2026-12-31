@@ -16,7 +16,7 @@ for (let n = 0; n < +N; n++) {
       modo = n % 5 === 4 ? 'tt' : 'race';
     window.semilla(1000 + n);
     rally.sv.dano = n % 3 ? 'suave' : 'real';
-    rally.sv.mod = n % 5;
+    rally.sv.mod = n % 6;
     rally.sv.mm = n % 6;
     if ((document.body.dataset.veh === 'moto') !== !!veh) rally.ponerVeh(veh);
     else rally.vestir();

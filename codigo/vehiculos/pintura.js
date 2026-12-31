@@ -27,8 +27,7 @@ export const BM = {
     side: T.DoubleSide,
   }),
 };
-for (const k of ['g', 'gf', 'v']) {
-  const m = BM[k];
+const ensuciar = (m, k) => {
   m.onBeforeCompile = (s) => {
     s.uniforms.mg = MUGRE;
     s.uniforms.mc = MUGC;
@@ -48,7 +47,59 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
         );
   };
   m.customProgramCacheKey = () => 'mugre' + k;
-}
+  return m;
+};
+for (const k of ['g', 'gf', 'v']) ensuciar(BM[k], k);
+/* pintura propia de cada carro: su lienzo con colores, calcomanías y huecos de ventanas. `d` es la misma chapa vista
+   desde adentro: oscura, pero con los mismos huecos */
+export const PINTAS = new Set();
+export const pinta = (map, env) => {
+  const o = {
+    g: ensuciar(
+      new T.MeshStandardMaterial({
+        vertexColors: true,
+        map,
+        alphaTest: 0.5,
+        roughness: 0.24,
+        metalness: 0.06,
+        side: T.DoubleSide,
+        envMap: env,
+        envMapIntensity: 0.7,
+      }),
+      'p',
+    ),
+    gf: ensuciar(
+      new T.MeshStandardMaterial({
+        vertexColors: true,
+        map,
+        alphaTest: 0.5,
+        roughness: 0.4,
+        metalness: 0.06,
+        flatShading: true,
+        side: T.DoubleSide,
+        envMap: env,
+        envMapIntensity: 0.7,
+      }),
+      'pf',
+    ),
+    d: new T.MeshStandardMaterial({ color: col(0x1c1f22), map, alphaTest: 0.5, roughness: 0.95, side: T.DoubleSide }),
+  };
+  o.d.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <map_fragment>',
+      'diffuseColor.a*=mapTexelToLinear(texture2D(map,vUv)).a;',
+    );
+  };
+  o.d.customProgramCacheKey = () => 'dentro';
+  PINTAS.add(o);
+  o.g.addEventListener('dispose', () => {
+    if (!PINTAS.delete(o)) return;
+    map.dispose();
+    o.gf.dispose();
+    o.d.dispose();
+  });
+  return o;
+};
 export const GM = new T.MeshBasicMaterial({
   color: col(0xffe6c4),
   transparent: true,

@@ -233,12 +233,17 @@ test('perder la gráfica en carrera: pausa, avisa, vuelve igual y sigue', async 
       return rally.b.s;
     });
     assert.ok(s2 > s + 5, 'la carrera no siguió: ' + s + ' → ' + s2);
-    // al soltar lo de la gráfica anterior el navegador anota un error; después no debe aparecer ninguno
+    // al soltar algo de la gráfica anterior (por ejemplo, un rival que se abolla) el navegador anota un error suelto.
+    // Uno de dibujo saldría en todos los cuadros: se exige que haya tramos seguidos sin ninguno
     const err = await pg.evaluate(() => {
       const g = rally.R.getContext();
-      while (g.getError());
-      for (let i = 0; i < 5; i++) (rally.tick(1 / 60), rally.render());
-      return g.getError();
+      let e = 1;
+      for (let k = 0; k < 8 && e; k++) {
+        while (g.getError());
+        for (let i = 0; i < 5; i++) (rally.tick(1 / 60), rally.render());
+        e = g.getError();
+      }
+      return e;
     });
     assert.equal(err, 0);
   }
@@ -455,5 +460,68 @@ test('fuera de la pista y trabado siempre se ofrece volver, y funciona', async (
     );
     assert.ok(r[0] && r[1], `tramo ${t} en ${s}: ${r}`);
   }
+  await cerrar(pg);
+});
+
+test('los seis carros son distintos, enteros, con ventanas abiertas y caben en su caja de choque', async () => {
+  const pg = await abrir(B, F);
+  const l = await pg.evaluate(() => {
+    const o = [];
+    for (let m = 0; m < 6; m++) {
+      rally.sv.mod = m;
+      rally.serie();
+      for (let i = 0; i < 3; i++) rally.tick(1 / 60);
+      const q = rally.me,
+        g = q.cuerpo.geometry,
+        P = g.attributes.position.array,
+        N = g.attributes.normal.array,
+        cv = q.pin.g.map.image,
+        x = cv.getContext('2d'),
+        U = g.attributes.uv,
+        mira = (z, y) => {
+          // alfa de la pintura en el costado, en ese punto
+          const u = (2.32 - z) / 4.64,
+            v = (1.6 - y) / 6.62;
+          return x.getImageData(Math.round(u * cv.width), Math.round(v * cv.height), 1, 1).data[3];
+        };
+      let malo = 0,
+        a = 0,
+        l0 = 0,
+        l1 = 0,
+        t = 0;
+      for (let i = 0; i < P.length; i += 3) {
+        if (![P[i], P[i + 1], P[i + 2], N[i], N[i + 1], N[i + 2]].every(isFinite)) malo++;
+        a = Math.max(a, Math.abs(P[i]));
+        l0 = Math.min(l0, P[i + 2]);
+        l1 = Math.max(l1, P[i + 2]);
+      }
+      q.root.traverse((o) => {
+        if (o.isMesh) t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+      });
+      o.push({
+        malo,
+        a,
+        l0,
+        l1,
+        t,
+        uv: U.count === P.length / 3,
+        puerta: mira(0.35, 0.55),
+        vidrio: mira(0.15, 1.12),
+        piezas: Object.keys(q.piezas).length,
+      });
+    }
+    return o;
+  });
+  for (const c of l) {
+    assert.equal(c.malo, 0);
+    assert.ok(c.uv);
+    assert.ok(c.a > 0.86 && c.a < 1.02, 'ancho ' + c.a);
+    assert.ok(c.l0 > -2.2 && c.l1 < 2.2, 'largo');
+    assert.equal(c.puerta, 255, 'la puerta va pintada');
+    assert.equal(c.vidrio, 0, 'la ventana va abierta');
+    assert.equal(c.piezas, 6);
+    assert.ok(c.t < 45000, 'triángulos ' + c.t);
+  }
+  assert.equal(new Set(l.map((c) => (c.l1 - c.l0).toFixed(2) + c.a.toFixed(2))).size, 6, 'siluetas distintas');
   await cerrar(pg);
 });

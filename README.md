@@ -35,6 +35,7 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 
 - Pisos en `datos/pisos.js`; qué piso, claros, niebla y puentes lleva cada región en `datos/regiones.js`; circuitos de moto en `pistas/circuitos.js`; elementos de cada lugar en `mundo/comarca.js`.
 - `codigo/` módulos: `nucleo` (estado, guardado, azar), `datos`, `pistas`, `fisica`, `vehiculos`, `mundo`, `render`, `camara`, `audio`, `red`, `entradas`, `interfaz`, `juego`.
+- Carros: siluetas en `datos/formas.js`, chapa en `vehiculos/carroceria.js`, pintura en `vehiculos/pintado.js` y `rostros.js`, y lo que va encima en `accesorios.js`. `node pruebas/estudio.mjs foto.jpg 0,1,2,3,4,5 tres,lado,atras` los retrata. Son diseños propios, sin marcas.
 - `estatico/` página, estilo y el arranque que avisa si algo falta.
 - `red/` la sala para dos: mensajes, cifrado y conexión directa. `juego/duelo.js` pone al amigo en la pista. `pruebas/dos.mjs` abre dos navegadores con un servidor simulado.
 - La física va a 120 pasos por segundo fijos y no importa nada de la pantalla ni del sonido.

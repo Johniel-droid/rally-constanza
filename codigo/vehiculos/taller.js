@@ -27,7 +27,7 @@ export function reparar(m) {
     const G = o.geometry;
     G.attributes.position.array.set(G.userData.base);
     G.attributes.position.needsUpdate = true;
-    if (o.material === BM.gf) o.material = BM.g;
+    if (m.pin && o.material === m.pin.gf) o.material = m.pin.g;
   }
   m.chueca = null;
   m.abo = false;

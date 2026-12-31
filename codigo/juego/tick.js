@@ -69,7 +69,7 @@ import { aire } from '../render/postproceso.js';
 import { cabina } from '../vehiculos/cabina.js';
 import { moverTrozos } from '../vehiculos/danos.js';
 import { manchar, moverParabrisas } from '../vehiculos/parabrisas.js';
-import { BM, MUGC, MUGRE } from '../vehiculos/pintura.js';
+import { MUGC, MUGRE } from '../vehiculos/pintura.js';
 import { pose } from '../vehiculos/pose.js';
 import { CB, cabeza } from '../vehiculos/rotura.js';
 import { animarRotura, moverCapo } from '../vehiculos/rotura_viva.js';
@@ -337,7 +337,7 @@ export function tick(dt) {
   else {
     EST.me.casco.visible = !cab && !(pil && pil.on);
     for (const q of EST.me.manos) q.G.visible = q.br.visible = cab;
-    EST.me.cuerpo.material = cab ? BM.dentro : EST.me.abo ? BM.gf : BM.g;
+    EST.me.cuerpo.material = EST.me.pin[cab ? 'd' : EST.me.abo ? 'gf' : 'g'];
     if (cab) cabina(EST.me, EST.b, dt);
     EST.me.vid.visible = !cab;
     if (EST.me.banda) EST.me.banda.visible = !cab;
