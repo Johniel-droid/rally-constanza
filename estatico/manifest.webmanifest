@@ -1,7 +1,7 @@
 {
   "name": "Rally Constanza",
   "short_name": "Rally",
-  "description": "Rally y motocross en el navegador",
+  "description": "Rally en caminos dominicanos reales",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

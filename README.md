@@ -41,7 +41,7 @@ Al terminar una contrarreloj, **Retar a un amigo** crea un enlace con tu vuelta 
 
 Flechas o WASD para manejar, Espacio para el freno de mano, V para la cámara, R para volver a la pista, P para la pausa. H toca la bocina (el rival de adelante puede darte paso) y N lava el parabrisas. También funciona con control.
 
-En el celular se gira deslizando el pulgar, con flechas o inclinando el aparato, y el gas puede ir en automático (Ajustes). La página se puede agregar a la pantalla de inicio y funciona sin conexión.
+En el celular se escoge cómo doblar en Ajustes o en la pausa, en **Botones para doblar**: flechas, lados de la pantalla, palanca, volante, deslizar o inclinar. Ahí también se cambian el tamaño, la mano, la rapidez y el gas automático. La página se puede agregar a la pantalla de inicio y funciona sin conexión.
 
 ## Desarrollo
 
@@ -64,7 +64,7 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - `estatico/` página, estilo y el arranque que avisa si algo falta.
 - Reglas de la sala: la lista está en `datos/normas.js` y se aplican con `juego/normas.js`. Una regla nueva se agrega en la lista y se lee de `EST.reg` en carrera. El clima sale de `conCielo()` (`datos/temas.js`) y `MOJADO` (`datos/pisos.js`).
 - `red/` la sala para dos: mensajes, cifrado y conexión directa. `juego/duelo.js` pone al amigo en la pista. `pruebas/dos.mjs` abre dos navegadores con un servidor simulado.
-- Celular: `entradas/tactil.js` y `entradas/pantalla.js`; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
+- Celular: `entradas/tactil.js` (dedos), `entradas/botones.js` (panel) y `entradas/pantalla.js` (pantalla fija). Lo pisado se calcula siempre desde `e.touches`, nunca se guarda por botón; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
 - Espejos en `vehiculos/retrovisor.js`; retos por enlace en `juego/reto*.js`; estrellas en `juego/estrellas.js`; bocina en `juego/bocina.js`.
 - La física va a 120 pasos por segundo fijos y no importa nada de la pantalla ni del sonido.
 - Todo lo que se cuelga de la escena se libera con `soltar()`; lo compartido se marca con `comun()` (`render/recursos.js`).

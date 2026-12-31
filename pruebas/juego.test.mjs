@@ -58,7 +58,7 @@ for (const [n, g] of Object.entries(RAROS))
         resp: localStorage.getItem('rally-constanza-2-respaldo'),
       };
     });
-    assert.equal(r.v, 5);
+    assert.equal(r.v, 6);
     assert.ok(Number.isFinite(r.s) && r.s > 0);
     if (!['texto vacío', 'nulo'].includes(n)) assert.equal(r.resp, g, 'el original debe quedar en el respaldo');
     await cerrar(pg);
@@ -66,7 +66,7 @@ for (const [n, g] of Object.entries(RAROS))
 
 test('un guardado bueno se conserva entero', async () => {
   const g = {
-    v: 5,
+    v: 6,
     fab: 2,
     mod: 4,
     dis: 3,
@@ -125,7 +125,7 @@ test('migra un guardado anterior sin perder tiempos ni colores propios', async (
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 5]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 6]);
   assert.equal(sv.t['r4-constanza'].t, 171.5);
   await cerrar(pg);
 });
@@ -138,7 +138,7 @@ test('quien jugaba en moto vuelve a su carro: colores, tiempos de carro y los de
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 5, 5]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 5, 6]);
   assert.deepEqual(Object.keys(sv.t), ['r4-constanza']);
   assert.deepEqual([sv.ant['mx2-cerro-moto'].t, sv.ant['mx2-cerro-moto'].rec], [99, null]);
   for (const k of ['veh', 'mm', 'md', 'cas', 'rcm', 'pc']) assert.equal(k in sv, false, k);

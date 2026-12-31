@@ -29,6 +29,7 @@ export const cuadro = (h, p, rows, again, re) => {
   $('again').firstElementChild.textContent = again;
   $('restart').hidden = $('fot').hidden = !re;
   $('replay').hidden = re !== false;
+  $('bmp').hidden = re === false; // los botones del celular se cambian en la pausa
   $('asala').hidden = !(enSala() && re === false);
   document.querySelector('#end [data-home]').firstElementChild.textContent = enSala() ? 'Salir de la sala' : 'Menú';
   fuera();

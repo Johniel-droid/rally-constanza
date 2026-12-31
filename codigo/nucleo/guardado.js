@@ -10,7 +10,7 @@ import { EST } from './estado.js';
 const KEY = 'rally-constanza-2';
 const VIEJA = 'rally-constanza-1';
 export const RESPALDO = KEY + '-respaldo';
-export const VERSION = 5;
+export const VERSION = 6;
 
 const num = (v) => typeof v === 'number' && isFinite(v);
 const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -89,7 +89,10 @@ const CAMPOS = {
   cal: [quizas(entero(0, 4))],
   aut2: [entero(0, 4)],
   fps: [logico],
-  tac: [uno('volante', 'botones', 'inclina'), 'volante'],
+  tac: [uno('botones', 'lados', 'palanca', 'timon', 'volante', 'inclina'), 'botones'],
+  tam: [entero(0, 2), 1],
+  sens: [entero(0, 2), 1],
+  zur: [logico, false],
   gasa: [logico, false],
   pant: [logico, true],
   esp: [logico, true],
@@ -172,6 +175,10 @@ const MIG = {
         (d.ant = d.ant || {})[k] = { t: d.t[k].t, rec: null, spl: d.t[k].spl };
         delete d.t[k];
       }
+  },
+  /* 5 → 6: en el celular se empieza con flechas; deslizar sigue estando, pero hay que escogerlo */
+  5: (d) => {
+    if (d.tac === 'volante') d.tac = 'botones';
   },
 };
 export const migrar = (d) => {

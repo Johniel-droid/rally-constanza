@@ -14,6 +14,7 @@ const PAN = [
   'sala',
   'reglas',
   'reto',
+  'mandos',
 ];
 export const show = (p) => {
   EST.panel = p;

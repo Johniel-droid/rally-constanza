@@ -74,6 +74,7 @@ import './juego/partida.js';
 import './interfaz/ajustes.js';
 import './entradas/teclado.js';
 import './entradas/pantalla.js';
+import './entradas/botones.js';
 import './juego/foto_modo.js';
 import './vehiculos/retrovisor.js';
 cocinar(1);

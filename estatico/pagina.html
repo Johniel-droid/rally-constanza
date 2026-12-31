@@ -6,7 +6,7 @@
 <link rel="artifact-thumbnail" href="portada.jpg">
 <meta property="og:image" content="portada.jpg">
 <meta name="claude:search" content="Juego de rally 3D en el navegador con carros que chocan, se abollan y pierden piezas. Doce tramos en caminos reales de República Dominicana, de 1,4 a 6,4 km: la Zona Colonial, cañaverales, cocotales, la costa de Barahona, dunas y montaña, y uno nuevo cada día. Caja automática, secuencial o manual con embrague, y una escuela de cambios. Contrarreloj, carrera de ocho, rally por etapas, carreras contra un amigo por enlace y retos con tu fantasma. Rally car racing game, crash physics, manual gearbox, learn to drive stick.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>/*ESTILO*/</style>
 </head>
 <body>
@@ -44,23 +44,23 @@
 #touch{position:fixed;inset:0;display:none;pointer-events:none;color:var(--cream)}@media (pointer:coarse){body.run #touch{display:block}}
 #touch button{pointer-events:auto;touch-action:none;border-radius:18px;background:#0b211d8c;border:2px solid #fff3da66;font-size:13px;line-height:1.1;padding:0;text-shadow:0 1px 3px #06120f;transition:transform .06s}
 #touch button.on{background:var(--hot);color:var(--deep);border-color:#ffd0a4;transform:scale(.95);text-shadow:none}#touch svg{width:26px;height:26px;display:block;margin:0 auto 3px;fill:currentColor}
-#zona{position:absolute;left:0;bottom:0;width:46%;height:64%;pointer-events:auto;touch-action:none}
+#zona{position:absolute;left:0;bottom:0;width:48%;height:72%;pointer-events:auto;touch-action:none}
 #aro{--u:0;--r:clamp(54px,10vw,84px);position:absolute;left:calc(var(--sl) + var(--r) + 30px);bottom:calc(var(--sb) + 18px);width:calc(2*var(--r) + 60px);height:64px;translate:-50% 0;border-radius:32px;background:#0b211d73;border:2px solid #fff3da4d;display:flex;justify-content:space-between;align-items:center;padding:0 9px;opacity:.85}
 #aro i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--cream);box-shadow:0 2px 8px #06120f99;transform:translateX(calc(var(--u)*var(--r)))}#aro.on{opacity:1;border-color:#fff3dab0}#aro.on i{background:var(--hot)}#aro svg{margin:0;opacity:.75}
-#touch .izq{position:absolute;left:var(--sl);bottom:calc(var(--sb) + 8px);display:flex;gap:12px}#touch .izq button{width:clamp(72px,17vw,92px);height:clamp(72px,17vw,92px)}
-#touch .der{position:absolute;right:var(--sr);bottom:calc(var(--sb) + 4px);display:grid;grid-template-areas:"me man ma" "emb fre gas";gap:10px;justify-items:center;align-items:end}
+#touch .izq{position:absolute;left:var(--sl);bottom:calc(var(--sb) + 8px);scale:var(--tb,1);transform-origin:0 100%;pointer-events:none}.fle{display:flex;gap:12px}#touch .izq button{width:clamp(72px,17vw,92px);height:clamp(72px,17vw,92px)}
+#touch .der{scale:var(--tb,1);transform-origin:100% 100%;position:absolute;right:var(--sr);bottom:calc(var(--sb) + 4px);display:grid;grid-template-areas:"me man ma" "emb fre gas";gap:10px;justify-items:center;align-items:end}
 #touch .me{grid-area:me}#touch .ma{grid-area:ma}#touch .embr{grid-area:emb}#touch .man{grid-area:man}#touch .fre{grid-area:fre}#touch .gas{grid-area:gas}
 #touch .der button{width:74px;height:70px}#touch .gas{width:84px!important;height:96px!important}#touch .gas svg{height:42px}#touch .fre{height:78px!important}#touch .cam{font-size:32px;font-weight:900;height:56px!important}
 #touch .cam,#touch .embr{display:none}[data-caja=semi] #touch .cam,[data-caja=manual] #touch .cam,[data-caja=manual] #touch .embr{display:block}
 [data-gasa="1"] #touch .gas{display:none}[data-gasa="1"] #touch .fre{grid-area:gas;width:84px!important;height:96px!important}[data-gasa="1"] #touch .man{grid-area:fre}
-body:not([data-tac=botones]) #touch .izq,body:not([data-tac=volante]) #zona,body:not([data-tac=volante]) #aro{display:none}
-#boc,#lav{position:absolute;left:var(--sl);bottom:calc(var(--sb) + 112px);width:54px;height:50px}#lav{left:calc(var(--sl) + 64px)}#touch #boc svg,#touch #lav svg{margin:auto}body:not([data-cabina="1"]) #lav{display:none}
+body:not([data-tac=botones]) .fle,body:not([data-tac=volante]) #aro,body:not([data-tac=palanca]) #pal,body:not([data-tac=timon]) #tim,body:not([data-tac=lados]) #lad,[data-tac=inclina] #zona{display:none!important}
+#boc,#lav{position:absolute;left:var(--sl);bottom:calc(var(--sb) + var(--ha,92px) + 18px);width:54px;height:50px}#lav{left:calc(var(--sl) + 64px)}#touch #boc svg,#touch #lav svg{margin:auto}body:not([data-cabina="1"]) #lav{display:none}
 #ret2{position:absolute;top:var(--st);left:clamp(150px,17vw,250px);width:clamp(170px,20vw,300px);aspect-ratio:4;border:3px solid #15191c;border-radius:7px;box-shadow:0 0 0 1px #fff3da55,0 3px 10px #06120f80}
 .solo-t{display:none!important}@media (pointer:coarse){.solo-t{display:revert!important}div.aj.solo-t{display:grid!important}.seg.solo-t{display:grid!important}.solo-k{display:none!important}}
 /* marcadores en el celular: arriba, porque abajo van las manos */
 @media (pointer:coarse){body.run #coach{bottom:auto;top:44%;white-space:nowrap}body.run #sp{bottom:auto;top:calc(var(--st) + 48px)}body.run #sp b{font-size:36px}body.run #sp small{font-size:13px}#dmg{width:24px;margin-right:9px;vertical-align:-9px}#tac{width:50px;margin-right:9px;vertical-align:-9px}#cam,#pause{width:52px;height:52px}
 body.run #mini{bottom:auto;top:calc(var(--st) + 112px);height:22vh}#msg:not(.n){top:34%}}
-@media (pointer:coarse) and (orientation:portrait){body.run #sp{top:calc(var(--st) + 62px)}body.run #mini{top:calc(var(--st) + 202px);height:18vh}#note{top:calc(var(--st) + 136px)!important}#ret2{left:auto;right:var(--sr);top:calc(var(--st) + 202px);width:42vw}#touch .izq{gap:8px}#touch .izq button{width:60px;height:72px}[data-caja=manual] #touch .der{gap:6px}[data-caja=manual] #touch .der button{width:60px}[data-caja=manual] #touch .gas{width:66px!important}}
+@media (pointer:coarse) and (orientation:portrait){body.run #sp{top:calc(var(--st) + 62px)}body.run #mini{top:calc(var(--st) + 202px);height:18vh}#note{top:calc(var(--st) + 136px)!important}#ret2{left:auto;right:var(--sr);top:calc(var(--st) + 202px);width:42vw}#touch .fle{gap:8px}#touch .izq button{width:60px;height:72px}[data-caja=manual] #touch .der{gap:6px}[data-caja=manual] #touch .der button{width:60px}[data-caja=manual] #touch .gas{width:66px!important}}
 @media (pointer:coarse) and (max-width:380px){#touch .der{gap:6px}#touch .der button{width:68px}#touch .gas,[data-gasa="1"] #touch .fre{width:76px!important}#touch .izq button{width:54px}[data-caja=manual] #touch .der button{width:56px}[data-caja=manual] #touch .gas{width:60px!important}}
 @media (pointer:coarse) and (orientation:landscape){#clock{font-size:30px}#delta{font-size:15px;top:calc(var(--st) + 32px)}#pos b{font-size:40px}#pos{font-size:15px}#gaps{font-size:14px;top:calc(var(--st) + 42px)}#note{top:calc(var(--st) + 54px);padding:4px 12px 4px 8px;gap:8px}#note svg{width:34px;height:34px}#note>div:nth-of-type(1){min-width:112px}#note b{font-size:17px;white-space:nowrap}#note span{font-size:13px}#note .nx{padding-left:7px}#note .nx svg{width:22px;height:22px}#note #n2{display:none}
 body.run[data-cabina="1"] #sp{display:none}
@@ -90,12 +90,13 @@ body.run #mini{top:calc(var(--st) + 88px);height:21vh;width:20vw}#msg:not(.n){to
 <div id="rep" hidden><i></i><i></i><b class="k">Repetición</b><button class="b" id="rx"><span>Salir</span></button></div>
 <div id="touch"><div id="zona" aria-label="Volante: desliza a los lados"></div><div id="aro" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5v14L6 12z"/></svg><i></i><svg viewBox="0 0 24 24"><path d="M9 5v14l9-7z"/></svg></div>
   <button id="boc" aria-label="Bocina"><svg viewBox="0 0 24 24"><path d="M3 9h4l9-5v16l-9-5H3zM18.5 8.5a5 5 0 0 1 0 7M21 6a8.5 8.5 0 0 1 0 12" fill-rule="evenodd"/></svg></button><button id="lav" aria-label="Lavar parabrisas"><svg viewBox="0 0 24 24"><path d="M12 3C9 7.500 7 10 7 13.500a5 5 0 0 0 10 0C17 10 15 7.500 12 3z"/></svg></button>
-  <div class="izq"><button data-k="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg></button><button data-k="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></button></div>
+  <div id="lad" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></div>
+  <div class="izq"><div class="fle"><button data-k="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg></button><button data-k="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></button></div><div id="pal" aria-hidden="true"><i></i></div><svg id="tim" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="#0b211d73" stroke="#06120f" stroke-width="15"/><circle cx="50" cy="50" r="41" fill="none" stroke="#fff3da" stroke-width="10"/><path d="M50 50H12M50 50h38M50 50v38" stroke="#fff3da" stroke-width="9"/><circle cx="50" cy="50" r="13" fill="#fff3da"/><path d="M50 4v13" stroke="#ff7a1a" stroke-width="11"/></svg></div>
   <div class="der"><button data-s="-1" class="cam me" aria-label="Bajar marcha">−</button><button data-s="1" class="cam ma" aria-label="Subir marcha">+</button><button data-k="emb" class="embr"><svg viewBox="0 0 24 24"><path d="M7 3h10v12a5 5 0 0 1-10 0z"/></svg>Embrague</button><button data-k="mano" class="man"><svg viewBox="0 0 24 24"><path d="M4 19h16v2.6H4zM9 18L16.5 3.4a1.7 1.7 0 0 1 3 1.6L13 18z"/></svg>Mano</button><button data-k="brake" class="fre"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3z"/></svg>Freno</button><button data-k="gas" class="gas"><svg viewBox="0 0 24 24"><path d="M8 2h8l2 20H6z"/></svg>Gas</button></div>
 </div>
 
 <style>
-#ui{position:fixed;inset:0;background:linear-gradient(90deg,#0b211df2 0,#0b211dd9 min(300px,26vw),#0b211d00 min(660px,62vw));overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;padding:var(--st) var(--sl) var(--sb) max(var(--sl),3.4vw)}
+#ui{position:fixed;inset:0;background:linear-gradient(90deg,#0b211df2 0,#0b211dd9 min(300px,26vw),#0b211d00 min(660px,62vw));overflow:auto;overscroll-behavior:none;touch-action:pan-y;display:flex;flex-direction:column;padding:var(--st) var(--sl) var(--sb) max(var(--sl),3.4vw)}
 .pan{width:min(420px,100%);margin-block:auto;display:grid;gap:10px;flex:none}
 #logo{margin:0 0 6px;font-size:84px}
 .row{display:flex;gap:8px}.row>*{flex:1}
@@ -197,10 +198,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     <div class="aj"><span>Daños</span><button class="b" id="dan"><span>Reales</span></button></div>
     <div class="aj"><span>Consejos de cambio</span><button class="b" id="coa"><span></span></button></div>
     <h3 class="solo-t">Pantalla táctil</h3>
-    <div class="seg solo-t" role="group" aria-label="Cómo giras"><button id="tc-volante">Deslizar</button><button id="tc-botones">Flechas</button><button id="tc-inclina">Inclinar</button></div>
-    <div id="tcd" class="solo-t"></div>
-    <div class="aj solo-t"><span>Acelerar solo</span><button class="b" id="gsa"><span></span></button></div>
-    <div class="aj solo-t"><span>Pantalla completa al correr</span><button class="b" id="pco"><span></span></button></div>
+    <button class="b solo-t" id="bma"><span>Botones para doblar</span></button>
     <h3>Más opciones</h3>
     <div class="tri"><button class="b" id="cbt"><span>Imagen</span></button><button class="b" id="snd"><span>Sonido</span></button><button class="b" id="how"><span>Controles</span></button></div>
   </div>
@@ -217,7 +215,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
   </div>
   <div class="pan" id="help" hidden>
     <h2 class="k">Controles</h2>
-    <p class="solo-t">Giras con la izquierda y aceleras y frenas con la derecha. Los pedales se pueden pisar a la vez. En Ajustes eliges entre deslizar, flechas o inclinar, y puedes dejar el gas en automático.</p>
+    <p class="solo-t">Giras con la izquierda y aceleras y frenas con la derecha. Los pedales se pueden pisar a la vez. En Ajustes, o desde la pausa, eliges cómo doblar: flechas, lados de la pantalla, palanca, volante, deslizar o inclinar.</p>
     <table class="solo-k"><tbody><tr><td>Gas, freno y reversa</td><td>↑ ↓ o W S</td></tr><tr><td>Girar</td><td>← → o A D</td></tr><tr><td>Freno de mano para derrapar</td><td>Espacio</td></tr><tr><td>Subir y bajar marcha</td><td>E y Q</td></tr><tr><td>Embrague (manual)</td><td>C o Mayús</td></tr><tr><td>Marcha directa (manual)</td><td>1 a 5, 0 neutro</td></tr><tr><td>Volver a la pista, +5 s</td><td>R</td></tr><tr><td>Cámara, mirar atrás</td><td>V, B</td></tr><tr><td>Bocina: pide paso al de adelante</td><td>H</td></tr><tr><td>Lavar el parabrisas (cabina)</td><td>N</td></tr><tr><td>Pausa</td><td>P</td></tr><tr><td>Control de consola</td><td>Gatillos, A, RB y LB, X; bocina con la cruceta arriba</td></tr></tbody></table>
     <p>Con daños reales, un choque fuerte o un vuelco te deja fuera. Con daños suaves puedes seguir.</p><p>Notas del copiloto: 1 es la curva más cerrada y 6 la más abierta. Para las horquillas: suelta el gas, gira y da un toque corto al freno de mano (Espacio). Cuando el carro se cruce, suéltalo y acelera. Si lo aguantas mucho, pierdes velocidad.</p>
     <button class="b main" data-aj><span>Entendido</span></button><p class="cred">Trazados: © colaboradores de OpenStreetMap (ODbL). Relieve: SRTM y Copernicus GLO-90.</p>
@@ -232,9 +230,20 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
       <div class="ebj"><div class="reloj"><svg id="eta" viewBox="0 0 160 142" aria-hidden="true"></svg><b class="k" id="ekm"></b></div>
         <div id="banco"><div id="ped"><button data-p="emb"><i id="p-emb"></i><span>Embrague<small>C</small></span></button><button data-p="fre"><i id="p-fre"></i><span>Freno<small>↓</small></span></button><button data-p="gas"><i id="p-gas"></i><span>Gas<small>↑</small></span></button></div><svg id="hsv" viewBox="0 -10 160 166" role="img" aria-label="Palanca de cambios"></svg></div></div></section></div>
   </div>
+  <div class="pan" id="mandos" hidden>
+    <div class="cab"><button class="atr" id="mav" aria-label="Volver">‹</button><h2 class="k">Botones</h2></div>
+    <div id="tcm" role="group" aria-label="Cómo doblas"><button id="tc-botones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5v14L2 12zM14 5v14l8-7z"/></svg>Flechas</button><button id="tc-lados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h9v16H2zM13 4h9v16h-9z" fill-rule="evenodd" opacity=".55"/><path d="M8.500 8v8L4.500 12zM15.500 8v8l4-4z"/></svg>Lados</button><button id="tc-palanca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="12" r="4.500"/></svg>Palanca</button><button id="tc-timon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 11h16v2.500H4zM10.800 12h2.500v8h-2.500z"/></svg>Volante</button><button id="tc-volante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7v10l-5-5zM17 7v10l5-5z"/><circle cx="12" cy="12" r="3.500"/></svg>Deslizar</button><button id="tc-inclina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8.500l13-4 3 10-13 4z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>Inclinar</button></div>
+    <div id="tcd" role="status"></div>
+    <div id="mao"><div class="aj"><span>Tamaño</span><button class="b" id="tam"><span></span></button></div>
+    <div class="aj"><span>Doblar con la mano</span><button class="b" id="zur"><span></span></button></div>
+    <div class="aj"><span>Rapidez al doblar</span><button class="b" id="sen"><span></span></button></div>
+    <div class="aj"><span>Acelerar solo</span><button class="b" id="gsa"><span></span></button></div>
+    <div class="aj"><span>Pantalla completa</span><button class="b" id="pco"><span></span></button></div></div>
+    <button class="b main" id="mal"><span>Listo</span></button>
+  </div>
   <div class="pan" id="end" hidden>
     <h2 class="k" id="et"></h2><p id="ep"></p><table><tbody id="eb"></tbody></table>
-    <button class="b main" id="again"><span>Otra vez</span></button><button class="b" id="retar" hidden><span>Retar a un amigo</span></button><input id="retl" readonly hidden aria-label="Enlace del reto"><div class="row"><button class="b" id="restart"><span>Reiniciar</span></button><button class="b" id="asala" hidden><span>Ir a la sala</span></button><button class="b" id="fot" hidden><span>Foto</span></button><button class="b" id="replay"><span>Ver repetición</span></button><button class="b" data-home><span>Menú</span></button></div>
+    <button class="b main" id="again"><span>Otra vez</span></button><button class="b" id="retar" hidden><span>Retar a un amigo</span></button><input id="retl" readonly hidden aria-label="Enlace del reto"><button class="b solo-t" id="bmp"><span>Botones para doblar</span></button><div class="row"><button class="b" id="restart"><span>Reiniciar</span></button><button class="b" id="asala" hidden><span>Ir a la sala</span></button><button class="b" id="fot" hidden><span>Foto</span></button><button class="b" id="replay"><span>Ver repetición</span></button><button class="b" data-home><span>Menú</span></button></div>
   </div>
 </div>
 

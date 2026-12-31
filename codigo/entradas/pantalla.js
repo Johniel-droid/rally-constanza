@@ -15,6 +15,15 @@ const completa = async () => {
     await screen.orientation.lock('landscape');
   } catch (e) {}
 };
+/* ── la pantalla no se mueve ── ni zoom con dos dedos, ni con doble toque, ni rebote al llegar al borde.
+   iPhone no hace caso a `user-scalable=no`, así que hay que quitárselo gesto por gesto */
+for (const n of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'])
+  document.addEventListener(n, (e) => e.preventDefault(), { passive: false });
+addEventListener('wheel', (e) => e.ctrlKey && e.preventDefault(), { passive: false });
+const fija = () => (scrollX || scrollY) && scrollTo(0, 0);
+addEventListener('scroll', fija, { passive: true });
+document.addEventListener('focusout', () => setTimeout(fija, 60)); // el teclado empuja la página al abrirse
+
 for (const k of ['go', 'again', 'sali']) $(k).addEventListener('click', completa);
 
 let luz = null;

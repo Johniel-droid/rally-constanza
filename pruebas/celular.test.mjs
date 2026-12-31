@@ -15,7 +15,7 @@ const abrir = async (w, h, tactil, g = {}, hash = '') => {
   p.on('pageerror', (e) => p.errores.push(e.message));
   await p.addInitScript(
     (x) => localStorage.getItem('rally-constanza-2') || localStorage.setItem('rally-constanza-2', x),
-    JSON.stringify({ v: 5, fab: 2, stage: 5, cal: 4, ...g }),
+    JSON.stringify({ v: 6, fab: 2, stage: 5, cal: 4, ...g }),
   );
   await p.goto('file://' + resolve(F) + hash);
   await p.waitForFunction(LISTO, null, { timeout: 90000 });
@@ -58,7 +58,7 @@ const TAM = [
   [360, 740],
 ];
 for (const [w, h] of TAM)
-  test(`en ${w}×${h} se arranca sin deslizar y nada se pisa en carrera`, async () => {
+  test(`en ${w}×${h} se arranca sin bajar y nada se pisa en carrera`, async () => {
     const p = await abrir(w, h, true);
     const dentro = async (id) => {
       const [r] = await cajas(p, ['#' + id]);
@@ -71,18 +71,26 @@ for (const [w, h] of TAM)
       await p.evaluate((m) => document.getElementById('md-' + m).click(), m);
       await dentro('go');
     }
-    for (const [tac, caja, gasa] of [
-      ['volante', 'auto', false],
-      ['botones', 'manual', false],
-      ['inclina', 'semi', true],
+    for (const [tac, caja, gasa, tam, zur] of [
+      ['volante', 'auto', false, 1, false],
+      ['botones', 'manual', false, 2, false],
+      ['botones', 'auto', false, 2, true],
+      ['lados', 'semi', true, 2, false],
+      ['palanca', 'manual', false, 2, false],
+      ['palanca', 'semi', false, 0, true],
+      ['timon', 'semi', false, 2, false],
+      ['timon', 'auto', false, 1, true],
+      ['inclina', 'semi', true, 1, false],
     ]) {
       await p.evaluate(
-        ([tac, caja]) => {
+        ([tac, caja, tam, zur]) => {
+          rally.sv.tam = tam;
+          rally.sv.zur = zur;
           document.getElementById('tc-' + tac).click();
           rally.ponerCaja(caja);
           document.body.dataset.gasa = 0;
         },
-        [tac, caja],
+        [tac, caja, tam, zur],
       );
       if (gasa) await p.evaluate(() => (document.body.dataset.gasa = 1));
       await p.evaluate(() => {
@@ -102,19 +110,27 @@ for (const [w, h] of TAM)
         '#pause',
         '#mini',
         '#aro',
+        '#pal',
+        '#tim',
         '#ret2',
         '#touch button',
       ]);
       assert.ok(l.length > 7, 'faltan controles: ' + l.map((q) => q.s));
       for (const q of l)
-        assert.ok(q.x >= -1 && q.y >= -1 && q.X <= w + 1 && q.Y <= h + 1, `${q.s} se sale en ${tac}/${caja}`);
+        assert.ok(
+          q.x >= -1 && q.y >= -1 && q.X <= w + 1 && q.Y <= h + 1,
+          `${q.s} se sale en ${tac}/${caja}/${tam}/${zur}`,
+        );
       for (let i = 0; i < l.length; i++)
         for (let j = i + 1; j < l.length; j++) {
           const a = l[i],
             b = l[j],
             ox = Math.min(a.X, b.X) - Math.max(a.x, b.x),
             oy = Math.min(a.Y, b.Y) - Math.max(a.y, b.y);
-          assert.ok(ox < 3 || oy < 3, `${a.s} pisa ${b.s} (${ox.toFixed(0)}×${oy.toFixed(0)}) en ${tac}/${caja}`);
+          assert.ok(
+            ox < 3 || oy < 3,
+            `${a.s} pisa ${b.s} (${ox.toFixed(0)}×${oy.toFixed(0)}) en ${tac}/${caja}/${tam}/${zur}`,
+          );
         }
       await p.evaluate(() => {
         rally.D.auto = 0;
@@ -126,36 +142,237 @@ for (const [w, h] of TAM)
     await cerrar(p);
   });
 
-test('deslizar gira en proporción, con el gas pisado a la vez, y al soltar se endereza', async () => {
-  const p = await abrir(844, 390, true);
-  const r = await p.evaluate(() => {
+/* dedos de verdad, por el protocolo del navegador: [[id, x, y], ...] son los que quedan puestos */
+const manos = async (p) => {
+  const c = await p.context().newCDPSession(p),
+    manda = (type, l) =>
+      c.send('Input.dispatchTouchEvent', { type, touchPoints: l.map(([id, x, y]) => ({ id, x, y })) });
+  let hay = [];
+  return async (l) => {
+    // en «touchEnd» van los que se levantan
+    const van = hay.filter((q) => !l.some((r) => r[0] === q[0])),
+      nuevos = l.some((r) => !hay.some((q) => q[0] === r[0]));
+    if (van.length) await manda('touchEnd', van);
+    if (l.length) await manda(nuevos ? 'touchStart' : 'touchMove', l);
+    hay = l;
+  };
+};
+const centro = (p, s) =>
+  p.evaluate((s) => {
+    const r = document.querySelector(s).getBoundingClientRect();
+    return [r.x + r.width / 2, r.y + r.height / 2];
+  }, s);
+const pisado = (p) =>
+  p.evaluate(() =>
+    Object.keys(rally.keys)
+      .filter((k) => rally.keys[k])
+      .sort()
+      .join(),
+  );
+const enPista = async (g) => {
+  const p = await abrir(844, 390, true, g);
+  await p.evaluate(() => {
     rally.start('tt');
     for (let i = 0; i < 60 * 5; i++) rally.tick(1 / 60);
-    const z = document.getElementById('zona'),
-      ev = (e, t, x, id) =>
-        e.dispatchEvent(
-          new PointerEvent(t, { pointerId: id, clientX: x, clientY: 300, bubbles: true, cancelable: true }),
-        ),
-      o = [];
-    ev(document.querySelector('#touch .gas'), 'pointerdown', 780, 2);
-    for (let i = 0; i < 60; i++) rally.tick(1 / 60);
-    o.push(rally.b.v);
-    ev(z, 'pointerdown', 150, 1);
-    ev(z, 'pointermove', 180, 1);
-    o.push(rally.tac.steer);
-    ev(z, 'pointermove', 400, 1);
-    o.push(rally.tac.steer);
-    ev(z, 'pointermove', 316, 1); // 84 px de vuelta: ya está en el centro
-    o.push(rally.tac.steer);
-    ev(z, 'pointerup', 316, 1);
-    o.push(rally.tac.steer);
-    return o;
   });
-  assert.ok(r[0] > 5, 'el gas no aceleró');
-  assert.ok(r[1] > 0.1 && r[1] < 0.6, 'giro parcial ' + r[1]);
-  assert.equal(r[2], 1);
-  assert.ok(Math.abs(r[3]) < 0.05, 'no volvió al centro ' + r[3]);
-  assert.equal(r[4], 0);
+  return [p, await manos(p), () => p.evaluate(() => rally.tac.steer)];
+};
+const IZQ = '#touch [data-k=left]',
+  DER = '#touch [data-k=right]',
+  GAS = '#touch .gas',
+  FRE = '#touch .fre';
+
+test('flechas: dos dedos a la vez, pasar de una a otra sin levantar, y nada queda pisado', async () => {
+  const [p, m] = await enPista({});
+  const [i, d, g, f] = [await centro(p, IZQ), await centro(p, DER), await centro(p, GAS), await centro(p, FRE)];
+  await m([[1, ...g]]);
+  assert.equal(await pisado(p), 'gas');
+  await m([[1, ...g], [2, ...i]]); // prettier-ignore
+  assert.equal(await pisado(p), 'gas,left');
+  await m([[1, ...g], [2, ...d]]); // prettier-ignore
+  assert.equal(await pisado(p), 'gas,right');
+  // por encima de las flechas, sin acertarles, también dobla
+  await m([[1, ...g], [2, i[0], i[1] - 90]]); // prettier-ignore
+  assert.equal(await pisado(p), 'gas,left');
+  await m([[1, ...f], [2, ...i]]); // prettier-ignore
+  assert.equal(await pisado(p), 'brake,left', 'del gas al freno sin levantar el dedo');
+  await m([[1, ...f]]);
+  assert.equal(await pisado(p), 'brake');
+  await m([]);
+  assert.equal(await pisado(p), '');
+  // cincuenta toques rápidos alternados
+  for (let k = 0; k < 50; k++) {
+    await m([[3, ...(k % 2 ? i : d)]]);
+    await m([]);
+  }
+  assert.equal(await pisado(p), '');
+  assert.equal(await p.evaluate(() => document.querySelectorAll('#touch .on').length), 0);
+  await cerrar(p);
+});
+
+test('si se pierde el aviso de levantar el dedo, el siguiente toque lo suelta; y también al pausar o cambiar de aplicación', async () => {
+  for (const tac of ['botones', 'volante', 'palanca', 'timon', 'lados']) {
+    const [p, m, giro] = await enPista({ tac });
+    const g = await centro(p, tac === 'lados' ? '#touch .man' : GAS);
+    // se pierde el «touchend» del dedo que dobla: el juego no se entera de que se levantó
+    await p.evaluate(() => {
+      window.sordo = (e) => window.pierde && e.stopImmediatePropagation();
+      for (const n of ['touchend', 'touchcancel']) window.addEventListener(n, window.sordo, true);
+    });
+    const dobla = async () => (await giro()) !== 0 || /left|right/.test(await pisado(p));
+    await m([[1, 60, 300]]);
+    await m([[1, 20, 260]]);
+    assert.ok(await dobla(), tac + ' no dobla');
+    await p.evaluate('window.pierde = true');
+    await m([]);
+    assert.ok(await dobla(), 'la prueba no reproduce el fallo');
+    await p.evaluate('window.pierde = false');
+    await m([[2, ...g]]);
+    assert.ok(!(await dobla()), tac + ' se quedó pisado');
+    await m([]);
+    for (const corta of [
+      () => document.getElementById('pause').click(),
+      () => dispatchEvent(new Event('blur')),
+      () => document.dispatchEvent(new Event('visibilitychange')),
+    ]) {
+      await m([[1, 60, 300]]);
+      await m([[1, 20, 260]]);
+      await p.evaluate(corta);
+      await p.evaluate(() => rally.tick(1 / 60));
+      assert.ok(!(await dobla()), tac + ' sigue doblando tras ' + corta);
+      await m([]);
+      await p.evaluate(() => rally.EST.panel && document.getElementById('again').click());
+    }
+    await cerrar(p);
+  }
+});
+
+test('cada forma de doblar: hacia el lado correcto, en proporción y de vuelta al centro', async () => {
+  let [p, m, giro] = await enPista({ tac: 'volante' });
+  // pegado al borde: poner el dedo no dobla nada
+  await m([[1, 8, 300]]);
+  assert.equal(await giro(), 0, 'dobla con solo poner el dedo en el borde');
+  await m([[1, 38, 300]]);
+  let v = await giro();
+  assert.ok(v > 0.1 && v < 0.6, 'giro parcial ' + v);
+  await m([[1, 258, 300]]);
+  assert.equal(await giro(), 1);
+  await m([[1, 174, 300]]); // 84 px de vuelta: ya está en el centro
+  assert.ok(Math.abs(await giro()) < 0.05);
+  await m([]);
+  assert.equal(await giro(), 0);
+  await cerrar(p);
+
+  [p, m, giro] = await enPista({ tac: 'palanca' });
+  let [x, y] = await centro(p, '#pal');
+  await m([[1, x, y]]);
+  assert.equal(await giro(), 0);
+  await m([[1, x - 30, y]]);
+  v = await giro();
+  assert.ok(v < -0.2 && v > -0.8, 'palanca ' + v);
+  await m([[1, x + 90, y]]);
+  assert.equal(await giro(), 1);
+  await m([]);
+  assert.equal(await giro(), 0);
+  await cerrar(p);
+
+  [p, m, giro] = await enPista({ tac: 'timon' });
+  [x, y] = await centro(p, '#tim');
+  const a = (g) => [[1, x + 55 * Math.sin(g), y - 55 * Math.cos(g)]];
+  await m(a(0));
+  assert.equal(await giro(), 0);
+  await m(a(0.6));
+  v = await giro();
+  assert.ok(v > 0.2 && v < 0.6, 'volante ' + v);
+  for (const g of [0.2, -0.4, -1, -1.6, -2]) await m(a(g));
+  assert.equal(await giro(), -1);
+  await m([]);
+  assert.equal(await giro(), 0);
+  await cerrar(p);
+
+  [p, m] = await enPista({ tac: 'lados' });
+  await p.evaluate(() => rally.tick(1 / 60));
+  assert.equal(await pisado(p), 'gas', 'el gas va solo');
+  await m([[1, 200, 200]]);
+  assert.equal(await pisado(p), 'gas,left');
+  await m([[1, 200, 200], [2, 600, 200]]); // prettier-ignore
+  await p.evaluate(() => rally.tick(1 / 60));
+  assert.equal(await pisado(p), 'brake', 'los dos lados frenan');
+  await m([[2, 600, 200]]);
+  await p.evaluate(() => rally.tick(1 / 60));
+  assert.equal(await pisado(p), 'gas,right');
+  await m([]);
+  await cerrar(p);
+});
+
+test('con el gas pisado se puede pausar, y desde la pausa se cambian los botones', async () => {
+  const [p, m] = await enPista({});
+  const g = await centro(p, GAS),
+    c = await centro(p, '#pause');
+  await m([[1, ...g]]);
+  await m([[1, ...g], [2, ...c]]); // prettier-ignore
+  await m([[1, ...g]]);
+  assert.equal(await p.evaluate(() => rally.EST.panel), 'end');
+  assert.equal(await pisado(p), '');
+  await m([]);
+  await p.tap('#bmp');
+  await p.tap('#tc-palanca');
+  await p.tap('#zur');
+  assert.deepEqual(await p.evaluate(() => [rally.sv.tac, rally.sv.zur, document.body.dataset.tac]), [
+    'palanca',
+    true,
+    'palanca',
+  ]);
+  await p.tap('#mav');
+  assert.equal(await p.evaluate(() => rally.EST.panel), 'end');
+  await p.tap('#again');
+  await p.evaluate(() => rally.tick(1 / 60));
+  const [x] = await centro(p, '#pal'),
+    [q] = await centro(p, GAS);
+  assert.ok(x > 600 && q < 250, `de zurdo: palanca en ${x}, gas en ${q}`);
+  await cerrar(p);
+});
+
+test('la pantalla queda fija: sin zoom con dos dedos ni con doble toque, y sin moverse', async () => {
+  const p = await abrir(844, 390, true);
+  const m = await manos(p);
+  const est = () => p.evaluate(() => [visualViewport.scale, scrollX, scrollY, visualViewport.offsetTop]);
+  const pellizca = async () => {
+    for (let k = 0; k < 12; k++) await m([[1, 380 - k * 22, 200], [2, 440 + k * 22, 200]]); // prettier-ignore
+    await m([]);
+    for (let k = 0; k < 2; k++) {
+      await m([[1, 700, 120]]);
+      await m([]);
+    }
+    await p.waitForTimeout(400);
+  };
+  await pellizca();
+  assert.deepEqual(await est(), [1, 0, 0, 0], 'en el menú');
+  await p.evaluate(() => {
+    rally.start('tt');
+    for (let i = 0; i < 300; i++) rally.tick(1 / 60);
+  });
+  await pellizca();
+  for (let k = 0; k < 10; k++) await m([[1, 420, 80 + k * 25]]);
+  await m([]);
+  assert.deepEqual(await est(), [1, 0, 0, 0], 'en carrera');
+  // iPhone no hace caso a la etiqueta: el gesto tiene que quedar anulado
+  const r = await p.evaluate(() =>
+    ['gesturestart', 'gesturechange', 'dblclick'].map(
+      (n) => !document.dispatchEvent(new Event(n, { cancelable: true, bubbles: true })),
+    ),
+  );
+  assert.deepEqual(r, [true, true, true]);
+  await cerrar(p);
+});
+
+test('quien tenía «deslizar» pasa a flechas, y puede volver a escogerlo', async () => {
+  const p = await abrir(844, 390, true, { v: 5, tac: 'volante' });
+  assert.deepEqual(await p.evaluate(() => [rally.sv.tac, rally.sv.v]), ['botones', 6]);
+  await p.evaluate(() => document.getElementById('tc-volante').click());
+  await p.reload();
+  await p.waitForFunction(LISTO, null, { timeout: 90000 });
+  assert.equal(await p.evaluate(() => rally.sv.tac), 'volante');
   await cerrar(p);
 });
 
