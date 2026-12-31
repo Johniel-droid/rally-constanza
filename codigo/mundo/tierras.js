@@ -363,26 +363,21 @@ const pedernales = (r, used, libre) => {
 
 /* ── cañaverales ── */
 const CANA = (() => {
-  const P = [
-    {
-      g: jig(new T.BoxGeometry(3.5, 1.7, 1.5, 5, 2, 1), 0.34, 3).translate(0, 0.75, 0),
-      c: 0xffffff,
-      f: (y) => 0.52 + 0.2 * max(0, y),
-    },
-  ];
-  // hojas largas, unas derechas y otras vencidas: rompen el borde y se leen como caña
-  for (let i = 0; i < 22; i++) {
-    const x = -1.75 + (i % 11) * 0.35 + (hsh(i, 2) - 0.5) * 0.22,
-      z = (i % 2 ? 0.6 : -0.6) + (hsh(i, 5) - 0.5) * 0.5,
-      h = 2 + hsh(i, 8) * 1.1;
+  // adentro, la sombra de la siembra; por fuera, dos filas de matas con las hojas abiertas hacia arriba
+  const P = [{ g: box(3.4, 1.7, 0.9, 0, 0.75, 0), c: 0xb4bb8c, f: (y) => 0.4 + 0.2 * max(0, y) }];
+  for (let i = 0; i < 26; i++) {
+    const e = i % 2 ? 1 : -1,
+      q = hsh(i, 8),
+      h = 1.9 + q * 1.3;
     P.push({
-      g: new T.ConeGeometry(0.2, h, 3, 1, true)
-        .translate(0, h / 2, 0)
-        .rotateX((hsh(i, 11) - 0.5) * 0.5)
-        .rotateZ((hsh(i, 13) - 0.5) * 0.55)
-        .translate(x, 0, z),
-      c: 0xffffff,
-      f: (y) => 0.5 + 0.21 * max(0, y),
+      g: new T.ConeGeometry(0.13 + 0.05 * q, h, 3, 1, true)
+        .rotateY(hsh(i, 3) * 6)
+        .translate(0, h / 2 - 0.1, 0)
+        .rotateX(e * (0.02 + hsh(i, 11) * 0.3))
+        .rotateZ((hsh(i, 13) - 0.5) * 0.6)
+        .translate(-1.75 + (i >> 1) * 0.29 + (hsh(i, 2) - 0.5) * 0.2, 0, e * (0.5 + hsh(i, 5) * 0.32)),
+      c: i % 5 === 2 ? 0xfff0b0 : 0xffffff,
+      f: (y) => 0.42 + 0.24 * max(0, y),
     });
   }
   return merge(P);

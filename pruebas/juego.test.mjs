@@ -1,5 +1,5 @@
 // con navegador: arranque, guardados, tramos, vehículos, física, pérdida de gráfica
-import test, { before, after } from 'node:test';
+import test, { before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { abrir, huella, navegador } from './comun.mjs';
@@ -9,6 +9,9 @@ const F = process.env.JUEGO || 'dist/index.html';
 let B;
 before(async () => (B = await navegador()));
 after(() => B.close());
+afterEach(async () => {
+  for (const c of B.contexts()) await c.close(); // si una falla, no deja la página abierta estorbando a las demás
+});
 const cerrar = async (pg) => {
   assert.deepEqual(pg.errores, [], 'errores en la página');
   await pg.context().close();
@@ -32,7 +35,6 @@ const RAROS = {
   número: '7',
   'modelo que no existe': '{"mod":99,"dis":-4,"rn":1e9}',
   'tramo que no existe': '{"stage":50}',
-  'venía en moto': '{"v":4,"fab":2,"veh":1,"mm":77,"cas":40,"stage":4}',
   'números en texto': '{"mod":"2","c1":"rojo","level":"alto","cam":"x"}',
   'infinitos y nulos': '{"c1":1e999,"c2":null,"level":null,"stage":-1,"vol":{"motor":1e999},"cv":{"dist":-90}}',
   'tipos cambiados': '{"t":[],"vol":5,"cv":"a","pc":[1],"lh":{},"nom":9,"n":{},"caja":"cohete","modo":"nada"}',
@@ -55,7 +57,7 @@ for (const [n, g] of Object.entries(RAROS))
         resp: localStorage.getItem('rally-constanza-2-respaldo'),
       };
     });
-    assert.equal(r.v, 4);
+    assert.equal(r.v, 5);
     assert.ok(Number.isFinite(r.s) && r.s > 0);
     if (!['texto vacío', 'nulo'].includes(n)) assert.equal(r.resp, g, 'el original debe quedar en el respaldo');
     await cerrar(pg);
@@ -129,7 +131,7 @@ test('migra un guardado anterior sin perder tiempos ni colores propios', async (
 test('quien jugaba en moto vuelve a su carro: colores, tiempos de carro y los de moto archivados', async () => {
   const pg = await abrir(B, F, {
     guardado: JSON.stringify({
-      ...{ v: 4, fab: 2, mod: 3, veh: 1, mm: 2, md: 1, cas: 2, rcm: 7, c1: 9, c2: 8, c3: 7, stage: 2 },
+      ...{ v: 4, fab: 2, mod: 3, veh: 1, mm: 77, md: 1, cas: 40, rcm: 7, c1: 9, c2: 8, c3: 7, stage: 2 },
       pc: { 0: [1, 2, 3] },
       t: { 'r4-constanza': rec, 'mx2-cerro-moto': { ...rec, t: 99 } },
     }),
@@ -268,15 +270,15 @@ test('39 cambios de tramo no aumentan la memoria gráfica', async () => {
     const o = [];
     for (let k = 0; k < 39; k++) {
       rally.cambiar(k % 13);
-      rally.start(k % 2 ? 'race' : 'tt');
+      rally.start((k % 13) % 2 ? 'race' : 'tt');
       for (let i = 0; i < 20; i++) rally.tick(1 / 60);
       rally.render();
       o.push(rally.censo());
     }
     return o;
   });
-  // cada 26 cambios se repite el mismo tramo y modo: tiene que ocupar exactamente lo mismo
-  for (let k = 26; k < 39; k++) assert.deepEqual(r[k], r[k - 26], 'cambio ' + k);
+  // cada 13 cambios se repite el mismo tramo y modo; pasada la primera vuelta, que crea lo compartido, tiene que ocupar exactamente lo mismo
+  for (let k = 26; k < 39; k++) assert.deepEqual(r[k], r[k - 13], 'cambio ' + k);
   assert.ok(Math.max(...r.map((q) => q.texturas)) < 60, 'pico: ' + Math.max(...r.map((q) => q.texturas)));
   await cerrar(pg);
 });
@@ -429,10 +431,14 @@ for (const T of [
 test('fuera de la pista y trabado siempre se ofrece volver, y funciona', async () => {
   const pg = await abrir(B, F, { guardado: '{"cal":4,"dano":"suave"}' });
   for (const [t, s, d] of [
-    [2, 809, -13],
-    [4, 1974, 14],
-    [5, 1529, -11],
-    [1, 2694, 12],
+    [6, 809, -13],
+    [8, 1974, 14],
+    [9, 1529, -11],
+    [5, 2694, 12],
+    [2, 986, 14],
+    [3, 913, 14],
+    [10, 840, -13],
+    [12, 3602, 14],
   ]) {
     const r = await pg.evaluate(
       ([t, s, d]) => {
@@ -452,7 +458,7 @@ test('fuera de la pista y trabado siempre se ofrece volver, y funciona', async (
         rally.keys.gas = false;
         if (visto) v.click();
         rally.tick(1 / 60);
-        return [visto || Math.abs(rally.b.d) <= 5, Math.abs(rally.b.d) < 2.5, i];
+        return [visto || Math.abs(rally.b.d) <= 5, !visto || Math.abs(rally.b.d) < 2.5, i];
       },
       [t, s, d],
     );

@@ -582,9 +582,11 @@ export function tick(dt) {
         EST.b.xS = EST.b.s;
         EST.b.xT = 0;
       } else EST.b.xT += dt;
+      EST.b.dT = abs(EST.b.d) > 9 ? (EST.b.dT || 0) + dt : 0; // dando vueltas por el campo
       const mal =
         EST.b.volc > 1.2 ||
         EST.b.xT > 4 ||
+        EST.b.dT > 5 ||
         (EST.b.quieto > 3 && (keys.gas || (EST.pad && EST.pad.gas > 0.5)) && EST.b.m.on && EST.b.m.g > 0);
       if (mal && (EST.avT += dt) > 0.1) $('volv').hidden = false;
       else if (!mal) {

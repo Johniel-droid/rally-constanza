@@ -1,14 +1,31 @@
 # Rally Constanza
 
-Juego de rally y motocross en caminos dominicanos. Se juega en el navegador, en computadora o celular, sin instalar nada.
+Juego de rally en caminos dominicanos reales. Se juega en el navegador, en computadora o celular, sin instalar nada.
 
 **Jugar: https://johniel-droid.github.io/rally-constanza/**
 
 ![Rally Constanza](portada.jpg)
 
+## Tramos
+
+Doce tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distinto cada día.
+
+| Tramo | Largo | Dónde |
+| --- | --- | --- |
+| Zona Colonial | 1,4 km | Santo Domingo |
+| Pinar Quemado | 1,6 km | Jarabacoa |
+| Las Mercedes | 2,2 km | Pedernales |
+| Morquecho | 2,7 km | Caminos de caña |
+| Constanza, Casabito, Dunas de Baní, Jarabacoa, Valle Nuevo | 3,2 km | Cordillera y sur |
+| El Rincón | 4,3 km | Samaná |
+| San Rafael | 5,1 km | Barahona |
+| El Platón | 6,4 km | Barahona |
+
+**Rally completo** los corre seguidos: Cordillera, Costa o Todo el país.
+
 ## Correr contra un amigo
 
-1. Entra en **Correr**, elige carro o moto, toca **Con un amigo** y escoge la pista.
+1. Entra en **Correr**, toca **Con un amigo** y escoge la pista.
 2. Toca **Crear enlace** y mándaselo a tu amigo. Deja la página abierta.
 3. Cuando él entre, los dos tocan **Estoy listo** y arranca la cuenta. Gana quien llegue primero.
 
@@ -32,14 +49,14 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
     npm run construir  # crea dist/ y docs/
     npm run probar     # construye y corre las pruebas
     npm run carreras   # 100 carreras seguidas en la misma página
-    node pruebas/dibujo.mjs dist/index.html 0 0   # llamadas de dibujo por tramo (calidad, 0 carro / 1 moto)
+    node pruebas/dibujo.mjs dist/index.html 0   # llamadas de dibujo por tramo (calidad)
     node pruebas/comparar.mjs a.html b.html carpeta   # capturas de dos versiones en los mismos instantes
 
-    node pruebas/pistas.mjs       # obstáculos, escalones, regreso a la pista y saltos
+    node pruebas/pistas.mjs       # obstáculos, escalones y regreso a la pista
     node pruebas/invisibles.mjs   # que cada choque tenga algo dibujado
     node pruebas/banco.mjs        # cómo frena, acelera y agarra cada piso
 
-- Pisos en `datos/pisos.js`; qué piso, claros, niebla y puentes lleva cada región en `datos/regiones.js`; circuitos de moto en `pistas/circuitos.js`; elementos de cada lugar en `mundo/comarca.js`.
+- Pisos en `datos/pisos.js`; qué piso, claros, niebla y puentes lleva cada región en `datos/regiones.js`; elementos de cada lugar en `mundo/comarca.js` y `mundo/tierras.js`; la lista de tramos en `datos/tramos.js` y los trazados en `datos/reales.js`.
 - `codigo/` módulos: `nucleo` (estado, guardado, azar), `datos`, `pistas`, `fisica`, `vehiculos`, `mundo`, `render`, `camara`, `audio`, `red`, `entradas`, `interfaz`, `juego`.
 - Carros: siluetas en `datos/formas.js`, chapa en `vehiculos/carroceria.js`, pintura en `vehiculos/pintado.js` y `rostros.js`, y lo que va encima en `accesorios.js`. `node pruebas/estudio.mjs foto.jpg 0,1,2,3,4,5 tres,lado,atras` los retrata. Son diseños propios, sin marcas.
 - `estatico/` página, estilo y el arranque que avisa si algo falta.
@@ -52,4 +69,4 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 
 ## Créditos
 
-Trazados: © colaboradores de OpenStreetMap (ODbL). Relieve: SRTM. Letra: Kanit (SIL OFL 1.1). Motor gráfico: Three.js (MIT).
+Trazados: © colaboradores de OpenStreetMap (ODbL). Relieve: SRTM y Copernicus GLO-90. Letra: Kanit (SIL OFL 1.1). Motor gráfico: Three.js (MIT).
