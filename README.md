@@ -21,7 +21,19 @@ Doce tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distint
 | San Rafael | 5,1 km | Barahona |
 | El Platón | 6,4 km | Barahona |
 
-**Rally completo** los corre seguidos: Cordillera, Costa o Todo el país.
+**Rally completo** los corre seguidos: Cordillera, Costa o Todo el país. El daño pasa de un tramo al siguiente y entre uno y otro hay 20 minutos de asistencia: si el golpe fue grande, toca escoger qué se arregla. El clima cambia de un tramo a otro y el rally se guarda al terminar cada uno, para seguir otro día. Las dos cosas se pueden quitar.
+
+En Contrarreloj y Carrera se escoge el clima (normal, lluvia, noche o las dos). Los rivales van de Suave a Experto, y en **Historial** está lo corrido y el mejor tiempo de cada tramo.
+
+## Reparar en carrera
+
+Cuando el carro se daña sale el botón **Reparar** (tecla T, B en el control). En **Ajustes, Reparar** se decide cómo funciona:
+
+- **Cómo:** parado (6 s), rodando con menos motor (12 s), al instante (suma 10 s donde manda el reloj) o no se puede.
+- **Cuántas veces** por carrera: una, tres o sin límite.
+- **Si quedas fuera:** reparas y sigues, o se acabó.
+
+Contra un amigo valen las reglas de la sala. Una llegada con reparaciones no cuenta para el reto «sin golpes».
 
 ## Correr contra un amigo
 
@@ -29,7 +41,7 @@ Doce tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distint
 2. Toca **Crear enlace** y mándaselo a tu amigo. Deja la página abierta.
 3. Cuando él entre, los dos tocan **Estoy listo** y arranca la cuenta. Gana quien llegue primero.
 
-Quien crea la sala toca **Reglas** y decide, para los dos: caja de cambios, ayuda de dirección, carros propios o igualados, cámara, daños, choques entre ustedes, clima (lluvia, noche o las dos), espera al volver a la pista, serie a 2, 3 o 5 ganadas, si la pista cambia sola y si alguien sale con ventaja. Los estilos Relajada, Pareja y Rally real ponen varias de una vez. El otro ve las reglas en la sala, con las que cambiaron marcadas, y tiene que volver a decir que está listo.
+Quien crea la sala toca **Reglas** y decide, para los dos: caja de cambios, ayuda de dirección, carros propios o igualados, cámara, daños, si se puede reparar y cómo, choques entre ustedes, clima (lluvia, noche o las dos), espera al volver a la pista, serie a 2, 3 o 5 ganadas, si la pista cambia sola y si alguien sale con ventaja. Los estilos Relajada, Pareja y Rally real ponen varias de una vez. El otro ve las reglas en la sala, con las que cambiaron marcadas, y tiene que volver a decir que está listo.
 
 No hay servidor propio. Los dos navegadores se encuentran por servidores públicos de mensajes (MQTT), con todo cifrado por una clave que solo está en el enlace, y si la red lo permite pasan a una conexión directa (WebRTC).
 
@@ -39,7 +51,7 @@ Al terminar una contrarreloj, **Retar a un amigo** crea un enlace con tu vuelta 
 
 ## Controles
 
-Flechas o WASD para manejar, Espacio para el freno de mano, V para la cámara, R para volver a la pista, P para la pausa. H toca la bocina (el rival de adelante puede darte paso) y N lava el parabrisas. También funciona con control.
+Flechas o WASD para manejar, Espacio para el freno de mano, V para la cámara, R para volver a la pista, T para reparar, P para la pausa. H toca la bocina (el rival de adelante puede darte paso) y N lava el parabrisas. También funciona con control.
 
 En el celular se escoge cómo doblar en Ajustes o en la pausa, en **Botones para doblar**: flechas, lados de la pantalla, palanca, volante, deslizar o inclinar. Ahí también se cambian el tamaño, la mano, la rapidez y el gas automático.
 
@@ -67,6 +79,8 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - Reglas de la sala: la lista está en `datos/normas.js` y se aplican con `juego/normas.js`. Una regla nueva se agrega en la lista y se lee de `EST.reg` en carrera. El clima sale de `conCielo()` (`datos/temas.js`) y `MOJADO` (`datos/pisos.js`).
 - `red/` la sala para dos: mensajes, cifrado y conexión directa. `juego/duelo.js` pone al amigo en la pista. `pruebas/dos.mjs` abre dos navegadores con un servidor simulado.
 - Celular: `entradas/tactil.js` (dedos), `entradas/botones.js` (panel) y `entradas/pantalla.js` (pantalla fija). Lo pisado se calcula siempre desde `e.touches`, nunca se guarda por botón; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
+- Reparar en `juego/reparar.js` (las reglas, en `datos/normas.js`). Rally completo: `juego/campeonato.js`, daño entre tramos en `dano_rally.js`, asistencia en `asistencia.js` y lo guardado en `rally_guardado.js`.
+- `render/calentar.js` prepara todos los materiales antes de la salida. Uno nuevo que aparezca en plena carrera da un tirón: la prueba `rally.test.mjs` lo detecta.
 - Espejos en `vehiculos/retrovisor.js`; retos por enlace en `juego/reto*.js`; estrellas en `juego/estrellas.js`; bocina en `juego/bocina.js`.
 - La física va a 120 pasos por segundo fijos y no importa nada de la pantalla ni del sonido.
 - Todo lo que se cuelga de la escena se libera con `soltar()`; lo compartido se marca con `comun()` (`render/recursos.js`).

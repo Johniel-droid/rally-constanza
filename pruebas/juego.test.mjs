@@ -280,7 +280,8 @@ test('39 cambios de tramo no aumentan la memoria gráfica', async () => {
   });
   // cada 13 cambios se repite el mismo tramo y modo; pasada la primera vuelta, que crea lo compartido, tiene que ocupar exactamente lo mismo
   for (let k = 26; k < 39; k++) assert.deepEqual(r[k], r[k - 13], 'cambio ' + k);
-  assert.ok(Math.max(...r.map((q) => q.texturas)) < 60, 'pico: ' + Math.max(...r.map((q) => q.texturas)));
+  // antes de la salida se suben también las de los vidrios rotos y la chapa abollada (render/calentar.js)
+  assert.ok(Math.max(...r.map((q) => q.texturas)) < 66, 'pico: ' + Math.max(...r.map((q) => q.texturas)));
   await cerrar(pg);
 });
 test('20 cambios de carro no dejan restos', async () => {

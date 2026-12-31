@@ -364,6 +364,33 @@ test('las reglas de quien crea la sala llegan al otro, quitan los listos y valen
   await cierra(A, C);
 });
 
+test('quien queda fuera repara y sigue, y el otro lo ve volver entero', async () => {
+  const { A, C } = await juntos({}, { tr: 1 });
+  await pone(A, C, { dano: 'real', repa: 'parado', repn: '1', repf: 'si' });
+  assert.ok(
+    (await C.evaluate(() => [...document.querySelectorAll('#sare li')].map((q) => q.textContent))).includes(
+      'Reparar parado, 1 vez',
+    ),
+  );
+  await arranca(A, C);
+  for (const p of [A, C]) await p.evaluate(() => (rally.D.auto = 0.8));
+  await espera(A, () => rally.EST.t > 4);
+  await C.evaluate(() => rally.golpe(30));
+  await espera(C, () => document.getElementById('repb').className.includes('sigue'));
+  await espera(A, () => !!rally.riv[0].muerto);
+  await toca(C, 'repb');
+  await espera(A, () => !rally.riv[0].muerto && rally.riv[0].fant === 1);
+  await espera(C, () => !rally.EST.rep && rally.b.dn.tot === 0, 20000);
+  await espera(A, () => rally.riv[0].rep === 32 && !rally.EST.rm[0].abo && !rally.EST.rm[0].fat);
+  await C.evaluate(() => rally.golpe(6));
+  await C.waitForTimeout(400);
+  assert.equal(await C.evaluate(() => document.getElementById('repb').hidden), true, 'solo había una');
+  const s = await A.evaluate(() => rally.riv[0].s);
+  await A.waitForTimeout(3000);
+  assert.ok((await A.evaluate(() => rally.riv[0].s)) > s + 5, 'el otro lo ve andar');
+  await cierra(A, C);
+});
+
 test('ventaja al salir, espera al volver a la pista y carros que se atraviesan', async () => {
   const { A, C } = await juntos({}, { tr: 1 });
   await pone(A, C, { vent: 'v3', vuelta: '3', choque: 'no', dano: 'suave' });

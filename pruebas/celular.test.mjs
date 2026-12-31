@@ -351,6 +351,24 @@ test('con el gas pisado se puede pausar, y desde la pausa se cambian los botones
   await cerrar(p);
 });
 
+test('Reparar se toca con el gas pisado, y el gas sigue pisado', async () => {
+  const [p, pon] = await enPista({ rep: { repa: 'marcha', repn: '3', repf: 'si' } });
+  await p.evaluate(() => {
+    rally.golpe(6);
+    for (let i = 0; i < 12; i++) rally.tick(1 / 60);
+  });
+  const g = [1, ...(await centro(p, GAS))],
+    r = [2, ...(await centro(p, '#repb'))];
+  await pon([g]);
+  await pon([g, r]);
+  await pon([g]);
+  assert.equal(await p.evaluate(() => rally.EST.rep && rally.EST.rep.modo), 'marcha');
+  assert.equal(await pisado(p), 'gas');
+  await pon([]);
+  assert.equal(await pisado(p), '');
+  await cerrar(p);
+});
+
 test('la pantalla queda fija: sin zoom con dos dedos ni con doble toque, y sin moverse', async () => {
   const p = await abrir(844, 390, true);
   const m = await manos(p);

@@ -221,15 +221,20 @@ export const resumen = (r, n) => [
   ['caja', CORTO.caja[r.caja] || 'Caja libre'],
   ...['guia', 'carro', 'cam', 'choque', 'clima'].filter((k) => CORTO[k][r[k]]).map((k) => [k, CORTO[k][r[k]]]),
   ...(r.vuelta !== '0' ? [['vuelta', 'Salirse cuesta ' + r.vuelta + ' s']] : []),
-  [
-    'repa repn repf',
-    r.repa === 'no'
-      ? 'Sin reparar'
-      : 'Reparar ' +
-        { parado: 'parado', marcha: 'rodando', ya: 'al instante' }[r.repa] +
-        (r.repn === '0' ? '' : r.repn === '1' ? ', 1 vez' : ', ' + r.repn + ' veces') +
-        (r.dano === 'real' && r.repf === 'no' ? ', no si quedas fuera' : ''),
-  ],
+  // sin daños no hay nada que reparar
+  ...(r.dano === 'no'
+    ? []
+    : [
+        [
+          'repa repn repf',
+          r.repa === 'no'
+            ? 'Sin reparar'
+            : 'Reparar ' +
+              { parado: 'parado', marcha: 'rodando', ya: 'al instante' }[r.repa] +
+              (r.repn === '0' ? '' : r.repn === '1' ? ', 1 vez' : ', ' + r.repn + ' veces') +
+              (r.dano === 'real' && r.repf === 'no' ? ', no si quedas fuera' : ''),
+        ],
+      ]),
   ...(r.serie !== '0' ? [['serie', 'Serie a ' + r.serie + ' ganadas']] : []),
   ...(CORTO.sig[r.sig] ? [['sig', CORTO.sig[r.sig]]] : []),
   ...(r.vent !== '0' ? [['vent', `${n[r.vent[0] === 'c' ? 0 : 1]} ${r.vent[1]} s antes`]] : []),
