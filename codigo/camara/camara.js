@@ -6,7 +6,7 @@ import { EY } from '../fisica/base.js';
 import { keys } from '../nucleo/entradas.js';
 import { EST } from '../nucleo/estado.js';
 import { PI, abs, ang, atan2, calm, clamp, cos, exp, lerp, max, min, sin, ss, vn } from '../nucleo/mate.js';
-import { H, TH, at, chA, ground } from '../pistas/pista.js';
+import { H, at, chA, ground } from '../pistas/pista.js';
 import { anim, cam } from '../render/escena.js';
 import { pt, vG } from '../render/particulas.js';
 import { CB } from '../vehiculos/rotura.js';
@@ -70,20 +70,12 @@ export function placeCam(k, dt = 1) {
       hV += (-hY * 210 - hV * 19 - ay * (calm ? 0.04 : 0.14)) * h;
       hY = clamp(hY + hV * h, -0.035, 0.025);
     }
-    if (EST.b.moto)
-      pt(
-        EST.b,
-        cab && EST.me.ojo ? EST.me.ojo.x * 1.3 : 0,
-        cab ? (EST.me.ojo ? EST.me.ojo.y + 0.03 : 1.74) : 1.36,
-        cab ? (EST.me.ojo ? EST.me.ojo.z - 0.02 : 0) : 0.66 - cAc * 0.004,
-      );
-    else
-      pt(
-        EST.b,
-        (cab ? 0.36 : 0) - cL * (cab ? 0.0042 : 0),
-        (cab ? 1.198 + (CV.alt - 1) * 0.09 : 1.2) - abs(cL) * 0.0008 + (cab ? hY : hY * 0.4),
-        (cab ? -0.075 - (CV.dist - 1) * 0.22 : 1.0) - cAc * (cab ? 0.005 : 0.003),
-      );
+    pt(
+      EST.b,
+      (cab ? 0.36 : 0) - cL * (cab ? 0.0042 : 0),
+      (cab ? 1.198 + (CV.alt - 1) * 0.09 : 1.2) - abs(cL) * 0.0008 + (cab ? hY : hY * 0.4),
+      (cab ? -0.075 - (CV.dist - 1) * 0.22 : 1.0) - cAc * (cab ? 0.005 : 0.003),
+    );
     cam.position.copy(vG);
     const vd = EST.b.vel > 6 && EST.b.v > 2 ? ang(atan2(EST.b.vx, EST.b.vz) - EST.b.h) : 0,
       cm = EST.b.v > 3 ? ang(at(H, EST.b.s + 5 + EST.b.v * 0.55) - EST.b.h) : 0,
@@ -92,13 +84,13 @@ export function placeCam(k, dt = 1) {
     qp.copy(EST.b.rQ || EST.b.Q);
     {
       const e = _eu.setFromQuaternion(qp, 'YXZ');
-      e.z *= EST.b.moto ? 0.68 : 0.45;
-      e.x *= EST.b.moto ? 0.62 : 0.8;
+      e.z *= 0.45;
+      e.x *= 0.8;
       qp.setFromEuler(e);
     }
     qp.multiply(qc.setFromAxisAngle(EY, cM))
       .multiply(QY)
-      .multiply(qc.setFromAxisAngle(EX, (EST.b.moto ? (cab ? -0.33 : -0.16) : cab ? -0.075 : -0.05) + cAc * 0.0022));
+      .multiply(qc.setFromAxisAngle(EX, (cab ? -0.075 : -0.05) + cAc * 0.0022));
     if (!cam.qb) cam.qb = new T.Quaternion();
     if (nu) cam.quaternion.copy(qp);
     else cam.quaternion.copy(cam.qb).slerp(qp, f(cab ? 17 : 20));

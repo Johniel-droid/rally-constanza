@@ -1,41 +1,19 @@
-import { CN } from '../camara/cambiar.js';
 import { RUTAS } from '../datos/reglas.js';
 import { ESC } from './escuela.js';
 import { show } from './paneles.js';
 import { AFUERA, textoGo } from './arrancar.js';
 import { abrirSala } from './sala.js';
-import { VT, pinV } from './selector.js';
 import { amigo, listo } from '../juego/duelo.js';
 import { pintaFin } from '../juego/duelo_fin.js';
 import { campeonato, irTramo, ruta } from '../juego/campeonato.js';
 import { claveP } from '../juego/garaje.js';
 import { cerrarSala, inicio, pause, resume } from '../juego/pausa.js';
-import { cambiar } from '../juego/preparar.js';
 import { start } from '../juego/salida.js';
-import { ponerVeh } from '../juego/vehiculo.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
 import { $, coma } from '../nucleo/mate.js';
 
 /* menú por pasos: primero qué quieres hacer, luego modo y tramo */
-const elegirV = (v) => {
-  if (v === EST.VEH) return;
-  ponerVeh(v);
-  pinV();
-  $('cmo').firstElementChild.textContent = CN[EST.camM];
-  if (sv.modo === 'champ') pintaRuta();
-  if (EST.state === 'menu') {
-    cambiar(sv.stage);
-  }
-};
-setTimeout(() => {
-  for (const p of VT) {
-    $(p + 'c').onclick = () => elegirV(0);
-    $(p + 'm').onclick = () => elegirV(1);
-  }
-  document.body.dataset.veh = EST.VEH ? 'moto' : 'carro';
-  pinV();
-});
 const MODOS = {
   tt: ['Contrarreloj', 'Tú solo contra el reloj y el fantasma del oro.'],
   race: ['Carrera', 'Ocho a la vez, en pista ancha. Gana el primero en llegar.'],
@@ -51,7 +29,7 @@ const MODOS = {
 export const pintaRuta = () => {
   const [, L] = ruta();
   $('rut').replaceChildren(
-    ...RUTAS[EST.VEH].map(([n], i) => {
+    ...RUTAS.map(([n], i) => {
       const q = document.createElement('button');
       q.textContent = n;
       q.setAttribute('aria-pressed', i === (sv.ruta | 0));

@@ -75,15 +75,14 @@ export async function abrir(
   }
   return pg;
 }
-export const huella = (pg, veh, tramo, modo, seg = 45) =>
+export const huella = (pg, tramo, modo, seg = 45) =>
   pg.evaluate(
-    ([veh, tramo, modo, seg]) => {
+    ([tramo, modo, seg]) => {
       window.semilla(3);
       if (rally.sv.cal !== 2) {
         rally.sv.cal = 2;
         rally.calidad(2);
       }
-      if ((document.body.dataset.veh === 'moto') !== !!veh) rally.ponerVeh(veh);
       rally.cambiar(tramo);
       window.semilla(7 + tramo);
       rally.semilla = 7 + tramo; // la carrera tiene su propio azar
@@ -107,5 +106,5 @@ export const huella = (pg, veh, tramo, modo, seg = 45) =>
       }
       return h + ':' + rally.b.s.toFixed(4);
     },
-    [veh, tramo, modo, seg],
+    [tramo, modo, seg],
   );

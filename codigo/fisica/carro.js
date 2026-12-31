@@ -34,7 +34,6 @@ import {
   vF,
   vN,
 } from './base.js';
-import { entreMoto, marchaM, stepMoto } from './moto.js';
 import { EST } from '../nucleo/estado.js';
 import { PI, abs, atan2, clamp, cos, exp, floor, hypot, lerp, max, min, rr, sin, ss, sq, vn } from '../nucleo/mate.js';
 import { H, K, ST, at, hole, near, obstacles, riel, terr } from '../pistas/pista.js';
@@ -44,7 +43,6 @@ const PS = [{}, {}, {}, {}]; // el piso bajo cada rueda
 const PM = {}; // y el promedio de las cuatro
 
 export function cambiar_(c, dg) {
-  if (c.moto) return marchaM(c, dg);
   const g = c.m.g + dg;
   if (g < -1 || g > 5 || c.cd > 0) return false;
   if (c.modo === 'manual' && c.emb < 0.55) {
@@ -65,7 +63,6 @@ export function cambiar_(c, dg) {
   return true;
 }
 export function step(c, inp) {
-  if (c.moto) return stepMoto(c, inp);
   c.ev = null;
   if (c.muerto) inp = { steer: c.dn.dir * 4, gas: 0, brake: 0.3 };
   const m = AUTO.masa;
@@ -499,7 +496,6 @@ export function step(c, inp) {
 }
 /* carro contra carro */
 export function entre(a, o) {
-  if (a.moto) return entreMoto(a, o);
   const dx = o.P.x - a.P.x,
     dz = o.P.z - a.P.z;
   if (dx * dx + dz * dz > 20 || abs(a.P.y - o.P.y) > 1.3) return;

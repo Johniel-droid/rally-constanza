@@ -18,7 +18,7 @@ export const tocar = () => {
   if (!corre() || espera > 0) return;
   espera = 0.4;
   EST.boc = 0.5; // la mano va al centro del volante, las luces destellan y el amigo la oye
-  sfx('bocina', { v: 0.55, r: EST.VEH ? 1.55 : TONO[sv.mod] || 1, eco: 0.3 });
+  sfx('bocina', { v: 0.55, r: TONO[sv.mod] || 1, eco: 0.3 });
   if (EST.state !== 'run') return;
   for (const q of EST.riv) {
     const ds = q.s - EST.b.s;

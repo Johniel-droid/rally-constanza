@@ -4,7 +4,7 @@ import { bot } from '../fisica/piloto.js';
 import { textoGo } from '../interfaz/arrancar.js';
 import { ficha } from '../interfaz/ficha.js';
 import { pintarMini } from '../interfaz/mapa.js';
-import { ESP, ancha, claveP } from './garaje.js';
+import { ancha, claveP } from './garaje.js';
 import { VER } from './duelo.js';
 import { aBytes, aGrabacion, b64, de64, vigente } from './reto_datos.js';
 import { mundo, reflejos } from '../mundo/mundo.js';
@@ -35,31 +35,44 @@ export const ritmoG = () => {
     return n.s;
   }));
 };
+/* si el piloto de oro choca o pide ayuda, prueba con un ritmo algo menor y vale la vuelta más rápida */
 const correrOro = () => {
-  const q = fresh(START, 0, EST.VEH ? { moto: 1, mm: 0, guia: 1 } : {}),
+  let m = null;
+  for (const ritmo of [1, 0.975, 0.95]) {
+    const r = vueltaOro(ritmo);
+    if (!m || r.t < m.t) m = { ...r, P: oroP, R: EST.oroR, S: EST.oroS };
+    if (r.limpia) break;
+  }
+  [oroP, EST.oroR, EST.oroS] = [m.P, m.R, m.S];
+  return m.t;
+};
+const vueltaOro = (ritmo) => {
+  const q = fresh(START, 0, {}),
     P = SP();
   oroP = [];
   EST.oroR = [];
   EST.oroS = [];
   DANO.real = false;
-  let s = 0;
+  let s = 0,
+    limpia = true;
   while (q.s < EST.FIN && s < 400) {
     if (oroP.length < 3 && q.s > P[oroP.length]) oroP.push(s);
     if (EST.oroR.length <= (s * 10) / 0.99 + 1e-6) {
       EST.oroR.push(foto(q));
       EST.oroS.push(q.s);
     }
-    step(q, bot(q, 1));
+    step(q, bot(q, ritmo));
+    if (q.golpes.some((g) => g.vi > 6)) limpia = false;
     q.golpes.length = 0;
     if (q.pide) {
-      q.pide = false;
+      q.pide = limpia = false;
       recolocar(q);
       s += 5;
     }
     s += DT;
   }
   DANO.real = sv.dano === 'real';
-  return s * 0.99;
+  return { t: s * 0.99, limpia };
 };
 /* la vuelta de oro se corre una sola vez por tramo y versión; después se lee de lo guardado, junto con su fantasma */
 const CAJON = 'rally-oro';
@@ -106,11 +119,10 @@ const cronometrar = () => {
 export function preparar(i) {
   sv.stage = i;
   save();
-  PISTA.moto = EST.VEH;
   PISTA.ancha = ancha() ? 1 : 0;
   EST.pistaK = claveP();
   EST.pistaT = i;
-  cargarTrazo({ ...EST.STAGES[i], id: EST.STAGES[i].id + (EST.VEH ? '-moto' : '') + (PISTA.ancha ? '-ancha' : '') });
+  cargarTrazo({ ...EST.STAGES[i], id: EST.STAGES[i].id + '' + (PISTA.ancha ? '-ancha' : '') });
   reflejos();
   armarClima();
   for (const k in BM) {
@@ -132,7 +144,7 @@ export function preparar(i) {
   if (!EST.FX) huellaM.uniforms.c.value.convertLinearToSRGB();
   borrarHuella();
   EST.oro = cronometrar();
-  EST.b = fresh(START, 0, ESP());
+  EST.b = fresh(START, 0);
   EST.riv = [];
   EST.state = 'menu';
   EST.camH = EST.b.h;
@@ -145,7 +157,7 @@ export function preparar(i) {
 }
 export const cambiar = (i) => {
   EST.reto = null;
-  if (!i) EST.STAGES[0] = deHoy(EST.VEH, DIA); // un reto o una sala pudieron traer el de otra fecha
+  if (!i) EST.STAGES[0] = deHoy(DIA); // un reto o una sala pudieron traer el de otra fecha
   $('go').disabled = $('race').disabled = true;
   $('go').firstElementChild.textContent = 'Preparando tramo…';
   document.querySelectorAll('.st').forEach((q, j) => q.setAttribute('aria-pressed', i === j));

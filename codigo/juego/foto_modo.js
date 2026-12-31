@@ -15,7 +15,7 @@ export const abrirFoto = () => {
   EST.foto = F;
   F.a = 0.75;
   F.e = 0.16;
-  F.d = EST.VEH ? 4.4 : 6;
+  F.d = 6;
   show('');
   fuera();
   $('hud').hidden = true;
@@ -32,7 +32,7 @@ export const cerrarFoto = (panel = 'end') => {
 export const camFoto = () => {
   const b = EST.b,
     a = b.h + F.a,
-    y0 = b.y + (EST.VEH ? 0.85 : 0.65),
+    y0 = b.y + 0.65,
     x = b.x + sin(a) * cos(F.e) * F.d,
     z = b.z + cos(a) * cos(F.e) * F.d;
   cam.position.set(x, max(y0 + sin(F.e) * F.d, ground(x, z, b.i).y + 0.25), z);

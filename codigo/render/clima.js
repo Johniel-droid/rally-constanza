@@ -3,7 +3,7 @@ import { soltar } from './recursos.js';
 import * as T from 'three';
 import { EST } from '../nucleo/estado.js';
 import { coarse, cos, hypot, min, sin } from '../nucleo/mate.js';
-import { ST, TH, at, chop, hole, near, terr } from '../pistas/pista.js';
+import { ST, at, chop, hole, near, terr } from '../pistas/pista.js';
 import { S, anim, col } from './escena.js';
 
 /* ───────── CLIMA: lluvia, nieve, arena que vuela o polen, en una caja que sigue a la cámara ───────── */
@@ -124,7 +124,7 @@ const huellas = [Huella(), Huella()];
 export const borrarHuella = () => huellas.forEach((h) => h.borrar());
 export const marcar = (b) =>
   huellas.forEach((h, k) => {
-    const e = b.moto ? (k ? 0.02 : -0.02) : k ? -0.76 : 0.76,
+    const e = k ? -0.76 : 0.76,
       x = b.x - sin(b.h) * 1.23 + cos(b.h) * e,
       z = b.z - cos(b.h) * 1.23 - sin(b.h) * e,
       liso = pisoEn(b.s, b.d).asf,

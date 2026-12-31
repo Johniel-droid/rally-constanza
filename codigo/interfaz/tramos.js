@@ -28,6 +28,6 @@ export const tarjetas = () => {
     q.setAttribute('aria-pressed', i === sv.stage);
     $('stages').append(q);
   });
-  $('md-champ').textContent = EST.VEH ? 'Campeonato' : 'Rally completo';
+  $('md-champ').textContent = 'Rally completo';
 };
 tarjetas();

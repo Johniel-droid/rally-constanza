@@ -1,9 +1,8 @@
 // revisión de las pistas: obstáculos, escalones, regreso desde fuera y saltos a fondo:  node pruebas/pistas.mjs
 import { abrir, navegador } from './comun.mjs';
-export const revisar = (pg, veh, t) =>
+export const revisar = (pg, t) =>
   pg.evaluate(
-    ([veh, t]) => {
-      if ((document.body.dataset.veh === 'moto') !== !!veh) rally.ponerVeh(veh);
+    ([t]) => {
       rally.cambiar(t);
       const A = rally.arreglos(),
         N = A.base.length,
@@ -15,7 +14,6 @@ export const revisar = (pg, veh, t) =>
           enEscalon: 0,
           vuelve: 0,
           noVuelve: [],
-          salto: [],
           paso: 1 / 120,
         };
       // 1. nada fijo dentro del camino
@@ -57,7 +55,6 @@ export const revisar = (pg, veh, t) =>
           c.golpes.length = 0;
           if (!isFinite(c.P.x)) return 'NaN';
           if (!gasFijo && Math.abs(c.d) < 3 && c.vel > 3) return 'bien'; // ya está en el camino y rodando
-          if (gasFijo && c.cae > 0) return 'cae';
           if (gasFijo && !c.air && i > 60 && c.s > gasFijo) return 'bien';
         }
         return Math.abs(c.d) < 4.8 && c.vel > 3 ? 'bien' : 'fuera';
@@ -77,35 +74,19 @@ export const revisar = (pg, veh, t) =>
           );
         }
       }
-      // 4. saltos de moto a cuatro velocidades, con el gas a fondo
-      if (veh) {
-        const v2 = new Set();
-        for (const n of rally.notes.filter((q) => q.f && !q.a && q.s < N / 2)) {
-          const r = [];
-          for (const v of [11, 14, 17, 20]) {
-            const c = rally.lanzar(n.s - 5, 0, v);
-            c.modo = 'auto';
-            r.push(sale(c, 5, n.s + 48));
-          }
-          v2.add(`${n.f}@${n.s | 0}: ${r.join(' ')}`);
-        }
-        o.salto = [...v2].filter((q) => /cae|NaN|fuera/.test(q));
-        o.saltos = v2.size;
-      }
       return o;
     },
-    [veh, t],
+    [t],
   );
 if (process.argv[1].endsWith('pistas.mjs')) {
   const B = await navegador();
   const pg = await abrir(B, process.argv[2] || 'dist/index.html', { guardado: '{"cal":4,"dano":"suave"}' });
-  for (const veh of (process.env.V || '0,1').split(',').map(Number))
-    for (let t = 1; t < 6; t++) {
-      const r = await revisar(pg, veh, t);
-      console.log(
-        `${r.nombre}: fijos dentro ${r.dentro.length} ${r.dentro.slice(0, 5).join(', ')} · mayor escalón ${r.escalon.toFixed(2)} m/m en ${r.enEscalon} · vuelven ${r.vuelve}/40 ${r.noVuelve.slice(0, 12).join('; ')}${veh ? ` · saltos ${r.saltos}, con caída: ${r.salto.join(' | ')}` : ''}`,
-      );
-    }
+  for (const t of (process.env.TRAMOS || '1,2,3,4,5,6,7,8,9,10,11,12').split(',').map(Number)) {
+    const r = await revisar(pg, t);
+    console.log(
+      `${r.nombre}: fijos dentro ${r.dentro.length} ${r.dentro.slice(0, 5).join(', ')} · mayor escalón ${r.escalon.toFixed(2)} m/m en ${r.enEscalon} · vuelven ${r.vuelve}/40 ${r.noVuelve.slice(0, 12).join('; ')}`,
+    );
+  }
   console.log(pg.errores);
   await B.close();
 }

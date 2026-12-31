@@ -1,8 +1,7 @@
-// fotos de un tramo en varios puntos: node pruebas/fotos.mjs veh tramo salida.png [fracciones] [cámara] [calidad]
+// fotos de un tramo en varios puntos: node pruebas/fotos.mjs tramo salida.png [fracciones] [cámara] [calidad]
 import { writeFileSync } from 'node:fs';
 import { abrir, navegador } from './comun.mjs';
-const [veh = '0', t = '1', sal = '/tmp/f.png', fr = '0.05,0.2,0.35,0.5,0.65,0.8', cam = '0', cal = '1'] =
-  process.argv.slice(2);
+const [t = '1', sal = '/tmp/f.png', fr = '0.05,0.2,0.35,0.5,0.65,0.8', cam = '0', cal = '1'] = process.argv.slice(2);
 const B = await navegador();
 const pg = await abrir(B, 'dist/index.html', {
   ancho: 960,
@@ -12,8 +11,7 @@ const pg = await abrir(B, 'dist/index.html', {
 if (pg.errores.length) console.log(pg.errores);
 const F = fr.split(',').map(Number);
 const lienzo = await pg.evaluate(
-  async ([veh, t, F]) => {
-    if (veh) rally.ponerVeh(1);
+  async ([t, F]) => {
     rally.cambiar(t);
     rally.start('tt');
     rally.D.auto = 0.9;
@@ -39,7 +37,7 @@ const lienzo = await pg.evaluate(
     }
     return c.toDataURL('image/jpeg', 0.85);
   },
-  [+veh, +t, F],
+  [+t, F],
 );
 writeFileSync(sal, Buffer.from(lienzo.split(',')[1], 'base64'));
 if (pg.errores.length) console.log(pg.errores);

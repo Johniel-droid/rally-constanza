@@ -4,7 +4,7 @@ import { say } from '../interfaz/avisos.js';
 import { CHA } from '../mundo/decorado.js';
 import { EST } from '../nucleo/estado.js';
 import { abs, ang, atan2, floor, max, min } from '../nucleo/mate.js';
-import { ANG, ST, TH, at, hole } from '../pistas/pista.js';
+import { ANG, ST, at, hole } from '../pistas/pista.js';
 import { col } from '../render/escena.js';
 import { puff, roost, splash } from '../render/particulas.js';
 import { manchar } from '../vehiculos/parabrisas.js';

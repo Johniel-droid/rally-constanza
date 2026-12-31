@@ -1,4 +1,4 @@
-import { agua, alrededor, comarca } from './comarca.js';
+import { agua, comarca } from './comarca.js';
 import { soltar } from '../render/recursos.js';
 import * as T from 'three';
 import { O, band, far, inst } from './bandas.js';
@@ -27,10 +27,8 @@ import {
   ss,
   vn,
 } from '../nucleo/mate.js';
-import { SMX } from '../pistas/circuitos.js';
 import {
   K,
-  NV,
   RL,
   ST,
   START,
@@ -39,7 +37,6 @@ import {
   Y,
   Z,
   at,
-  base,
   bosque,
   chop,
   hole,
@@ -83,31 +80,7 @@ const normales = (P, O2, n, q, sg) => {
       O2[k + 2] = z * l;
     }
 };
-/* en un circuito solo se construye una vuelta; la segunda pasa por el mismo sitio */
 export function mundo() {
-  if (!ST.mx) {
-    mundo1();
-    return;
-  }
-  const g = [EST.N, EST.FIN, EST.notes, EST.lips, EST.curves];
-  EST.FIN -= ST.L;
-  EST.N = NV;
-  const v = (q) => q.s < EST.N - 4;
-  EST.notes = EST.notes.filter(v);
-  EST.lips = EST.lips.filter(v);
-  EST.curves = EST.curves.filter(v);
-  try {
-    mundo1();
-  } finally {
-    [EST.N, EST.FIN, EST.notes, EST.lips, EST.curves] = g;
-  }
-  for (const o of obstacles)
-    if (o.s >= SMX - 8) {
-      const b = max(0, floor((o.s + ST.L) / 8));
-      (EST.obIdx[b] = EST.obIdx[b] || []).push(o);
-    }
-}
-function mundo1() {
   soltar(EST.W);
   EST.W = new T.Group();
   S.add(EST.W);
@@ -178,7 +151,7 @@ function mundo1() {
         a = abs(d);
         const w = place(i, d);
         let y = terr(w.x, w.z, { i, s: i, d });
-        if (a > 5.5 && (RL || ST.mx)) {
+        if (a > 5.5 && RL) {
           const g = near(w.x, w.z);
           if (abs(g.i - i) > 24 && abs(g.d) < a + 1) {
             y = min(y, terr(w.x, w.z, g)) - 1.4;
@@ -350,7 +323,7 @@ function mundo1() {
           .lerp(gc[1], ss(0.45, 0.7, q))
           .lerp(gc[2], ss(0.48, 0.3, q))
           .lerp(bk, ss(0.66, 0.8, vn(x * 0.06 + 9, z * 0.06)) * 0.5);
-        if ((ST.real != null || ST.mx) && th.campos !== 0) parcela(x, z, a, cc);
+        if (ST.real != null && th.campos !== 0) parcela(x, z, a, cc);
         const s = 0.92 + 0.14 * hsh(i, j + 7);
         P[k + 1] = y;
         K2[k] = cc.r * s;
@@ -507,16 +480,14 @@ function mundo1() {
   if (ST.real != null) {
     caserios(r, used);
     comarca(r, used, libre);
-  } else if (ST.mx) alrededor(r, used, libre);
-  const zonas = ST.mx
-    ? [START + 6, EST.FIN - 4]
-    : EST.notes
-        .filter(
-          (q) =>
-            q.f === 'salto' || q.f === 'doble' || q.f === 'vado' || ((q.f === 'rampa' || q.f === 'mesa') && q.s % 2),
-        )
-        .map((q) => q.s + 20)
-        .concat(ST.real != null ? horq() : [], [START + 6, EST.FIN - 4]);
+  } else {
+  }
+  const zonas = EST.notes
+    .filter(
+      (q) => q.f === 'salto' || q.f === 'doble' || q.f === 'vado' || ((q.f === 'rampa' || q.f === 'mesa') && q.s % 2),
+    )
+    .map((q) => q.s + 20)
+    .concat(ST.real != null ? horq() : [], [START + 6, EST.FIN - 4]);
   {
     // cinta que cuelga entre estacas, público, carpas, vallas
     const post = [],
@@ -555,12 +526,7 @@ function mundo1() {
     zonas.forEach((z, i) => {
       const e = i % 2 ? 1 : -1,
         w = place(z + ((i % 3) - 1) * 9, e * 16);
-      if (
-        !libre(w.x, w.z, 4) ||
-        (ST.mx && abs(near(w.x, w.z).d) < 12) ||
-        (lag > 0 && (abs(z - lag) < 48 || hypot(w.x - X[lag], w.z - Z[lag]) < 40))
-      )
-        return;
+      if (!libre(w.x, w.z, 4) || (lag > 0 && (abs(z - lag) < 48 || hypot(w.x - X[lag], w.z - Z[lag]) < 40))) return;
       used.push({ x: w.x, z: w.z, r: 4.5 });
       for (const a of [-2, 2])
         for (const c of [-2, 2])
@@ -634,9 +600,9 @@ function mundo1() {
         rad = k.l / ((abs(k.a) * PI) / 180);
       for (let u = 0.15; u < 1; u += (rad < 30 ? 4.6 : 7) / k.l) {
         const s = k.s + u * k.l,
-          w = place(s, e * (ST.mx ? 8.8 : 6.9)),
+          w = place(s, e * 6.9),
           y = Y(w.x, w.z);
-        if (abs(near(w.x, w.z).d) < 6.2 || (ST.mx && ((u * k.l) | 0) % 2)) continue;
+        if (abs(near(w.x, w.z).d) < 6.2) continue;
         if (!th.riel && rad < 30) {
           used.push({ x: w.x, z: w.z, r: 1.2 });
           bale.push({ x: w.x, y: y + 0.33, z: w.z, ry: w.h + PI / 2 + (r() - 0.5) * 0.2 });
@@ -706,10 +672,10 @@ function mundo1() {
         w = place(s0, e0 * (near1 ? 7.3 + r() ** 1.4 * 8 : 12 + r() ** 1.2 * 135)),
         n = near(w.x, w.z),
         a = abs(n.d);
-      if (a < (ST.mx ? 12.5 : 7.3) || (at(hole, n.s) > 0 && a < 34) || (ST.mx && a < 20 && r() > 0.16)) continue;
+      if (a < 7.3 || (at(hole, n.s) > 0 && a < 34)) continue;
       if (
         a > 26 &&
-        (ST.real != null || ST.mx) &&
+        ST.real != null &&
         !open &&
         r() > 0.12 + 0.88 * ss(0.5, 0.57, vn(w.x * 0.0105 + 31, w.z * 0.0105 + 7))
       )
@@ -754,7 +720,7 @@ function mundo1() {
       const w = place(r() * EST.N, (r() < 0.5 ? -1 : 1) * (6.1 + r() * r() * 38)),
         n = near(w.x, w.z),
         a = abs(n.d);
-      if (a < (ST.mx ? 9.5 : 5.8) || !libre(w.x, w.z, 0.7) || at(hole, n.s) > 0) continue;
+      if (a < 5.8 || !libre(w.x, w.z, 0.7) || at(hole, n.s) > 0) continue;
       const y = terr(w.x, w.z, n);
       if (i % 3 === 0) {
         const k = 0.14 + r() ** 3 * 1.25;
@@ -783,7 +749,7 @@ function mundo1() {
       const w = place(s, d);
       if (vn(w.x * 0.22, w.z * 0.22) < 0.36) continue;
       const nn = near(w.x, w.z);
-      if (abs(nn.d) < (ST.mx ? 6.6 : 4.75)) continue;
+      if (abs(nn.d) < 4.75) continue;
       const y = terr(w.x, w.z, nn) - 0.04,
         q = { x: w.x, y, z: w.z, ry: r() * 6, k: 0.7 + r() * 0.95 };
       if (i % 23 === 0 && !th.night && !open) fl.push({ ...q, c: [0xffffff, 0xffd43a, 0xf06a9a][floor(r() * 3)] });

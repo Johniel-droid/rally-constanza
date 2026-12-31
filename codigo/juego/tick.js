@@ -9,7 +9,7 @@ import { CV } from '../datos/ajustes.js';
 import { cAc, lk, lx, ly, placeCam, sd } from '../camara/camara.js';
 import { camChoque } from '../camara/choque.js';
 import { cine, cineLento } from '../camara/meta.js';
-import { animarPiloto, camVuelo, pil, volando } from '../camara/piloto.js';
+import { animarPiloto, pil } from '../camara/piloto.js';
 import { esPov } from '../camara/vista.js';
 import { mandos } from '../entradas/mandos.js';
 import { gasSolo } from '../entradas/tactil.js';
@@ -25,7 +25,6 @@ import { mover } from '../interfaz/mapa.js';
 import { volver } from './acciones.js';
 import { amigo, anotaGolpes, corrido, fija, mueveAmigo } from './duelo.js';
 import { charco, derrape, polvo } from './efectos.js';
-import { motoEscena } from './escena_moto.js';
 import { bocinas } from './bocina.js';
 import { golpear } from './golpes.js';
 import { abandonar, finish } from './llegada.js';
@@ -64,7 +63,7 @@ import {
   vn,
 } from '../nucleo/mate.js';
 import { dibujo, frase, nota, numc } from '../pistas/notas.js';
-import { ST, TH, at, ground, hole, near, numVuelta } from '../pistas/pista.js';
+import { ST, TH, at, ground, hole, near } from '../pistas/pista.js';
 import { cal, ver } from '../render/calidad.js';
 import { clima, marcar } from '../render/clima.js';
 import { R, anim, cam, col, hemi, lamp, sun } from '../render/escena.js';
@@ -130,17 +129,7 @@ export function tick(dt) {
       mueveAmigo(dt);
       if (EST.state === 'run' && corrido() > EST.t + 0.1) EST.t = corrido();
     }
-    EST.acc +=
-      dt *
-      (duo
-        ? 1
-        : EST.b.cae > 2.45
-          ? 0.35
-          : EST.fueraT > 0 && EST.fueraT < (volando() ? 0.85 : 0.5)
-            ? volando()
-              ? 0.24
-              : 0.3
-            : cineLento());
+    EST.acc += dt * (duo ? 1 : EST.fueraT > 0 && EST.fueraT < 0.5 ? 0.3 : cineLento());
     const all = [EST.b, ...EST.riv];
     while (EST.acc >= DT) {
       EST.acc -= DT;
@@ -254,14 +243,6 @@ export function tick(dt) {
           vibrar(h, 140);
           if (EST.b.lastAir > 0.75) say('Salto: ' + EST.b.lastAir.toFixed(1) + ' s', 1.1);
         }
-        if (ST.mx) {
-          const v = numVuelta(EST.b.s);
-          if (v !== EST.vtA) {
-            EST.vtA = v;
-            $('vta').textContent = 'Vuelta ' + v + ' de 2';
-            if (v === 2) say('¡Última vuelta!', 1.6);
-          }
-        }
         const j = EST.spl.length;
         if (j < 3 && EST.b.s >= sps[j]) {
           EST.spl.push(EST.t);
@@ -282,14 +263,7 @@ export function tick(dt) {
         if (DANO.real && EST.b.volc > 0.9) romper(EST.b, 'vuelco');
         if (EST.b.muerto) {
           if (EST.fueraT < 0.55 && EST.fueraT + DT >= 0.55)
-            say(
-              EST.b.muerto.tipo === 'vuelco'
-                ? '¡Volcaste!'
-                : volando()
-                  ? '¡El piloto salió volando!'
-                  : '¡Fuera de carrera!',
-              2.6,
-            );
+            say(EST.b.muerto.tipo === 'vuelco' ? '¡Volcaste!' : '¡Fuera de carrera!', 2.6);
           if (!EST.fueraT) {
             $('msg').style.opacity = 0;
             sfx('calado', { v: 1, t: 0.15 });
@@ -302,7 +276,7 @@ export function tick(dt) {
             } catch (e) {}
           }
           EST.fueraT += DT;
-          if (EST.fueraT > (volando() ? 5.4 : EST.camM > 1 ? 5.9 : 4.4)) {
+          if (EST.fueraT > (EST.camM > 1 ? 5.9 : 4.4)) {
             abandonar();
             break;
           }
@@ -344,12 +318,11 @@ export function tick(dt) {
   const cab = (esPov() && EST.camM === 2) || (EST.state === 'menu' && EST.panel === 'camp' && EST.camM === 2);
   if (cab) AGI.value.copy(EST.me.root.matrixWorld).invert();
   else AGI.value.makeTranslation(9e5, 0, 0);
-  if (EST.cabina !== (cab && !EST.VEH)) {
-    EST.cabina = cab && !EST.VEH;
+  if (EST.cabina !== cab) {
+    EST.cabina = cab;
     document.body.dataset.cabina = EST.cabina ? 1 : 0;
   }
-  if (EST.VEH) motoEscena(dt, cab);
-  else {
+  {
     EST.me.casco.visible = !cab && !(pil && pil.on);
     for (const q of EST.me.manos) q.G.visible = q.br.visible = cab;
     EST.me.cuerpo.material = EST.me.pin[cab ? 'd' : EST.me.abo ? 'gf' : 'g'];
@@ -359,7 +332,7 @@ export function tick(dt) {
     if (EST.me.banda) EST.me.banda.visible = !cab;
     {
       const lt = dt * (EST.fueraT > 0 && EST.fueraT < 0.5 ? 0.5 : 1);
-      animarPiloto(dt * (EST.fueraT < 0.85 ? 0.24 : 1));
+      animarPiloto();
       if (EST.state !== 'pause' && EST.state !== 'menu') {
         if (EST.b.air && !calm) CB.v.y += dt * 2.6;
         cabeza(lt, !!EST.b.muerto);
@@ -448,7 +421,7 @@ export function tick(dt) {
   EST.shake *= exp(-6 * dt);
   if (EST.state === 'menu' && EST.panel === 'camp') {
     placeCam(1);
-    EST.fov = EST.camM > 1 ? abierto(EST.camM === 2 ? (EST.VEH ? 118 : 98) : 106) : 54;
+    EST.fov = EST.camM > 1 ? abierto(EST.camM === 2 ? 98 : 106) : 54;
   } else if (EST.state === 'menu') {
     EST.orbit += dt * 0.1;
     const w = innerWidth > 640,
@@ -477,9 +450,7 @@ export function tick(dt) {
     look.set(EST.b.x, EST.b.y + 0.8, EST.b.z).lerp(lk, u);
     cam.lookAt(look);
     EST.fov = lerp(46, 54, u);
-  } else if ((EST.state === 'run' || EST.state === 'done') && volando() && (EST.fueraT > 0.1 || EST.b.cae > 0))
-    camVuelo(dt);
-  else if (EST.state === 'done' && !EST.b.muerto && cine(dt));
+  } else if (EST.state === 'done' && !EST.b.muerto && cine(dt));
   else if (
     (EST.state === 'run' || EST.state === 'done') &&
     EST.b.muerto &&
@@ -491,7 +462,7 @@ export function tick(dt) {
     const p2 = esPov();
     EST.fov +=
       ((p2
-        ? abierto((EST.camM === 2 ? (EST.VEH ? 116 : 96) : 104) + min(36, max(0, EST.b.v)) * 0.36)
+        ? abierto((EST.camM === 2 ? 96 : 104) + min(36, max(0, EST.b.v)) * 0.36)
         : 52 + 26 * ss(6, 37, EST.b.v) + max(0, EST.b.v - 37) * 0.4) -
         clamp(-cAc, 0, 14) * 0.45 -
         EST.fov) *
@@ -644,15 +615,10 @@ export function tick(dt) {
     EST.sT2 = 0;
   }
   if (!EST.panel) {
-    const u = clamp(EST.b.rpm / (EST.VEH ? 11400 : 8000), 0, 1),
+    const u = clamp(EST.b.rpm / 8000, 0, 1),
       c = consejo();
     $('ta').style.strokeDashoffset = 132 * (1 - u);
-    $('ta').style.stroke =
-      EST.b.rpm > (EST.VEH ? 10300 : 6900)
-        ? '#ff4a2a'
-        : EST.b.rpm > (EST.VEH ? 6000 : 4000) && EST.b.rpm < (EST.VEH ? 9800 : 6600)
-          ? '#58c46a'
-          : '';
+    $('ta').style.stroke = EST.b.rpm > 6900 ? '#ff4a2a' : EST.b.rpm > 4000 && EST.b.rpm < 6600 ? '#58c46a' : '';
     $('mg').textContent = EST.b.m.g === 0 ? 'N' : EST.b.m.g < 0 ? 'R' : EST.b.m.g;
     $('clu').style.width = 100 - EST.b.emb * 100 + '%';
     if ($('coach').textContent !== c) {

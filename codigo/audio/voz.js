@@ -11,7 +11,7 @@ try {
   speechSynthesis.onvoiceschanged = v;
 } catch (e) {}
 export const hablar = (x, cola) => {
-  if (EST.VEH || !EST.sound || !voz) return;
+  if (!EST.sound || !voz) return;
   try {
     if (!cola || speechSynthesis.pending) speechSynthesis.cancel();
     if (VOL.voz < 0.02) return;

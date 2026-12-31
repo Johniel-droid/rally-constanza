@@ -96,8 +96,8 @@ export const cine = (dt) => {
   if (cineS === 2) {
     cineT2 += dt;
     const h = EST.b.h,
-      al = EST.VEH ? 0.03 : max(MOD[sv.mod].C[1], 1.39) + 0.03,
-      w = pt(EST.b, EST.VEH ? 0.85 : 0, al, -0.2),
+      al = max(MOD[sv.mod].C[1], 1.39) + 0.03,
+      w = pt(EST.b, 0, al, -0.2),
       cae = (1 - ss(0, 0.35, cineT2)) * 0.7;
     dePie(pil.p, w.x, w.y + cae, w.z, cineA + PI * 0, cineT2, 'fiesta');
     if (Math.random() < dt * (calm ? 6 : 55)) confeti(EST.b.x + rr(5), EST.b.y + 4.6, EST.b.z + rr(5), 2, 0.4, 1.2);
@@ -127,7 +127,7 @@ export const cine = (dt) => {
     EST.fov = 44;
   } else {
     const a = EST.b.h + 0.62 - (calm ? 0 : cineT2 * 0.13),
-      D2 = (EST.VEH ? 4.8 : 7.2) - 0.8 * ss(0, 4, cineT2);
+      D2 = 7.2 - 0.8 * ss(0, 4, cineT2);
     cineA = a;
     cam.position.set(
       EST.b.x + sin(a) * D2,
@@ -136,7 +136,7 @@ export const cine = (dt) => {
     );
     look.set(
       EST.b.x + cos(a) * (innerWidth > 640 ? 0.9 : 0),
-      EST.b.y + (EST.VEH ? 1.05 : 1.72),
+      EST.b.y + 1.72,
       EST.b.z - sin(a) * (innerWidth > 640 ? 0.9 : 0),
     );
     cam.lookAt(look);

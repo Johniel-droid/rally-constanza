@@ -2,14 +2,6 @@ import { real } from '../datos/reales.js';
 import { TEMAS } from '../datos/temas.js';
 import { PI, abs, clamp, cos, floor, max, rng, sin, ss, barajar } from '../nucleo/mate.js';
 
-const MIXM = {
-  tierra: ['mesa', 'dubis', 'rampa', 'doble', 'vado', 'mesa', 'rampa'],
-  arena: ['dubis', 'mesa', 'doble', 'rampa', 'dubis'],
-  lodo: ['mesa', 'rampa', 'vado', 'dubis', 'doble'],
-  escarcha: ['rampa', 'mesa', 'vado', 'doble', 'dubis'],
-  asfalto: ['mesa', 'rampa', 'dubis', 'mesa'],
-};
-for (const k of ['coco', 'roja', 'cana', 'costa', 'ciudad', 'estadio']) MIXM[k] = MIXM.tierra;
 export const LARGO = {
   cresta: 66,
   salto: 86,
@@ -24,33 +16,7 @@ export const LARGO = {
   puente: 42,
   estrecho: 40,
 };
-/* saltos de motocross: cara cóncava, labio seco y recepción en bajada */
-const cara = (u, a, b, h) => (u <= a ? 0 : u >= b ? h : h * Math.pow((u - a) / (b - a), 1.55));
-const LABM = { salto: [28], rampa: [22], mesa: [25], doble: [27, 75] };
-const obstM = (f, u) =>
-  f === 'salto'
-    ? u <= 28
-      ? cara(u, 15, 28, 1.6)
-      : 1.6 * (1 - ss(28, 54, u))
-    : f === 'rampa'
-      ? u <= 22
-        ? cara(u, 12, 22, 1.05)
-        : 1.05 * (1 - ss(22, 42, u))
-      : f === 'mesa'
-        ? u <= 25
-          ? cara(u, 12, 25, 1.75)
-          : 1.75 * (1 - ss(38, 56, u))
-        : f === 'dubis'
-          ? u > 4 && u < 53
-            ? 0.25 * (1 - cos(((u - 4) / 7) * 2 * PI))
-            : 0
-          : f === 'doble'
-            ? u <= 27
-              ? cara(u, 14, 27, 1.55)
-              : u < 75
-                ? max(1.55 * (1 - ss(27, 36, u)), 1.4 * ss(37, 45, u) * (1 - ss(46, 60, u)), cara(u, 62, 75, 1.5))
-                : 1.5 * (1 - ss(75, 100, u))
-            : obst(f, u);
+const SEGUIDAS = ['dubis', 'lomas', 'ondas'];
 const obst = (f, u) =>
   f === 'cresta'
     ? 1.25 * ss(4, 30, u) * (1 - ss(33, 58, u))
@@ -139,8 +105,8 @@ function piezas(seed, tema) {
   return out;
 }
 // 0 abierto, 1 monte cerrado
-/* PISTA: qué se corre. En carrera el camino se ensancha; la moto trae más saltos */
-export const PISTA = { moto: 0, ancha: 0 };
+/* PISTA: qué se corre. En carrera el camino se ensancha */
+export const PISTA = { ancha: 0 };
 // mitad del ancho del camino, en metros
 export function trazar(seed, tema, re) {
   const K0 = [],
@@ -221,8 +187,7 @@ export function trazar(seed, tema, re) {
     }
   if (RE) {
     /* el trazado es el real; encima va lo que hace rally a un tramo: saltos, crestas, baches, lomas y un vado, siempre donde hay espacio para caer */
-    const MT = PISTA.moto,
-      M = MT ? MIXM[tema] : TEMAS[tema].mix,
+    const M = TEMAS[tema].mix,
       ok = (a, l) => {
         let t = 0;
         for (let i = a; i < a + l; i++) {
@@ -257,6 +222,7 @@ export function trazar(seed, tema, re) {
         if ((c === 'vado' && vd) || (c === 'doble' && !ok(u, 100))) continue;
         if (
           ok(u, LARGO[c] - (c === 'ondas' || c === 'dubis' ? 4 : 6)) &&
+          !(re > 7 && SEGUIDAS.includes(c) && caida(u, LARGO[c] + 26, 0.0036)) && // ondas seguidas: solo en recta
           !(c === 'lomas' && caida(u + 60, 45, 0.03)) &&
           !((c === 'rampa' || c === 'mesa') && caida(u + 34, 34, 0.027)) &&
           !(c === 'cresta' && caida(u + 36, 50, 0.03))
@@ -270,13 +236,12 @@ export function trazar(seed, tema, re) {
         continue;
       }
       for (let i = 0; i < LARGO[f]; i++) {
-        T.bump[u + i] = (MT ? obstM : obst)(f, i);
+        T.bump[u + i] = obst(f, i);
         if (f === 'vado') T.hole[u + i] = 1.05 * ss(12, 25, i) * (1 - ss(37, 50, i));
       }
       T.notes.push({ s: u + 10, f });
-      if (MT && LABM[f]) for (const l of LABM[f]) T.lips.push({ s: u + l, f });
-      else if (f === 'cresta' || f === 'salto' || f === 'rampa' || f === 'mesa') T.lips.push({ s: u + 33, f });
-      if (f === 'doble' && !MT) T.lips.push({ s: u + 29, f }, { s: u + 79, f });
+      if (f === 'cresta' || f === 'salto' || f === 'rampa' || f === 'mesa') T.lips.push({ s: u + 33, f });
+      if (f === 'doble') T.lips.push({ s: u + 29, f }, { s: u + 79, f });
       if (f === 'vado') {
         T.lag = u + 31;
         vd = 1;

@@ -16,11 +16,10 @@ const CASOS = [
 const L = [];
 for (const [k, f] of [A, C].entries()) {
   const pg = await abrir(B, f, { ancho: 960, alto: 540, guardado: '{"cal":0}' });
-  for (const [i, [veh, t, m, s, cam]] of CASOS.entries()) {
+  for (const [i, [, t, m, s, cam]] of CASOS.entries()) {
     await pg.evaluate(
-      ([veh, t, m, s, cam]) => {
+      ([t, m, s, cam]) => {
         window.semilla(3);
-        if ((document.body.dataset.veh === 'moto') !== !!veh) rally.ponerVeh(veh);
         rally.cambiar(t);
         window.semilla(9);
         rally.start(m);
@@ -30,7 +29,7 @@ for (const [k, f] of [A, C].entries()) {
         for (let j = 0; j < s * 60; j++) rally.tick(1 / 60);
         rally.render();
       },
-      [veh, t, m, s, cam],
+      [t, m, s, cam],
     );
     const p = `${dir}/${i}_${k ? 'despues' : 'antes'}.png`;
     await pg.screenshot({ path: p });

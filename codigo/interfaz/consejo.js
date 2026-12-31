@@ -1,5 +1,4 @@
 import { CAJA, RPS, RR } from '../fisica/base.js';
-import { RMX } from '../fisica/moto.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { coarse, sqrt } from '../nucleo/mate.js';
@@ -23,14 +22,6 @@ export const consejo = () => {
   if (g < 0) return '';
   if (EST.b.modo === 'manual' && EST.b.vel < 3 && g === 1 && EST.b.emb > 0.6)
     return 'Da gas y suelta el embrague poco a poco';
-  if (EST.VEH) {
-    const u = EST.b.rpm / RMX;
-    return u > 0.94 && g < 5 && EST.b.gasE > 0.3
-      ? `Sube a ${O1(g + 1)} (${tU()})`
-      : u < 0.42 && g > 1 && EST.b.gasE > 0.3
-        ? `Baja a ${O1(g - 1)} (${tD()})`
-        : '';
-  }
   const n = EST.notes.find((q) => q.a && q.s > EST.b.s - 2);
   if (n) {
     const vc = sqrt(9.81 * dato('lat', n.s) * 0.8 * n.r),

@@ -3,7 +3,7 @@ import { DIA } from '../datos/tramos.js';
 import { RIV } from '../datos/reglas.js';
 import { CGY, RPS, espejo, suelo } from '../fisica/base.js';
 import { oir } from './bocina.js';
-import { STC, STM } from '../datos/tramos.js';
+import { STC } from '../datos/tramos.js';
 import { EST } from '../nucleo/estado.js';
 import { sanear, sv } from '../nucleo/guardado.js';
 import { clamp, exp, max, min } from '../nucleo/mate.js';
@@ -31,25 +31,7 @@ export const DU = {
   alSalir: () => {},
 };
 export const VER = '@@VERSION@@';
-const VISTE = [
-  'c1',
-  'c2',
-  'c3',
-  'rc',
-  'rcm',
-  'n',
-  'nom',
-  'mod',
-  'dis',
-  'ale',
-  'rn',
-  'vd',
-  'emb',
-  'pat',
-  'mm',
-  'md',
-  'cas',
-];
+const VISTE = ['c1', 'c2', 'c3', 'rc', 'n', 'nom', 'mod', 'dis', 'ale', 'rn', 'vd', 'emb', 'pat'];
 const num = (v, a = -1e9, z = 1e9) => (typeof v === 'number' && v >= a && v <= z ? v : null);
 const ent = (v, a, z) => (Number.isInteger(v) && v >= a && v <= z ? v : null);
 export const enSala = () => !!DU.sala;
@@ -59,7 +41,7 @@ export const hayOtro = () => !!DU.sala && DU.sala.conectado && !!DU.otro;
 
 /* ── lo que digo de mí, una vez por segundo y cuando algo cambia ── */
 let cfgA = '';
-const config = () => ({ veh: EST.VEH, tr: sv.stage, dia: DIA, dano: sv.dano });
+const config = () => ({ tr: sv.stage, dia: DIA, dano: sv.dano });
 const mio = () => {
   const h = DU.sala && DU.sala.anfitrion,
     o = {
@@ -119,11 +101,9 @@ const leer = (m) => {
     gs: Array.isArray(m.gs) ? m.gs.slice(0, 6).map(golpe).filter(Boolean) : [],
   };
   if (m.cfg && typeof m.cfg === 'object') {
-    const veh = ent(m.cfg.veh, 0, 1),
-      tr = ent(m.cfg.tr, 0, (veh ? STM : STC).length - 1),
+    const tr = ent(m.cfg.tr, 0, STC.length - 1),
       dia = ent(m.cfg.dia, 20200101, 21000101);
-    if (veh != null && tr != null && dia != null)
-      o.cfg = { veh, tr, dia, dano: m.cfg.dano === 'suave' ? 'suave' : 'real' };
+    if (tr != null && dia != null) o.cfg = { tr, dia, dano: m.cfg.dano === 'suave' ? 'suave' : 'real' };
   }
   if (m.sal && ent(m.sal.n, 1, 1e6) != null && num(m.sal.T, 0, 1e12) != null) o.sal = { n: m.sal.n, T: m.sal.T };
   if (Array.isArray(m.mar) && m.mar.length === 2 && m.mar.every((x) => ent(x, 0, 9999) != null)) o.mar = m.mar;
@@ -278,10 +258,7 @@ const manda = () => {
   if (hoy - mandada < (s.dir.vivo ? 31 : 80)) return;
   mandada = hoy;
   vista.setUint8(0, DU.n & 255);
-  vista.setUint8(
-    1,
-    (c.air ? 1 : 0) | (c.muerto ? 2 : 0) | (c.cae > 0 ? 4 : 0) | (c.fre ? 8 : 0) | (EST.boc > 0 ? 16 : 0),
-  );
+  vista.setUint8(1, (c.air ? 1 : 0) | (c.muerto ? 2 : 0) | 0 | (c.fre ? 8 : 0) | (EST.boc > 0 ? 16 : 0));
   vista.setInt8(2, c.m.g);
   vista.setFloat64(3, cuando);
   const l = [c.P.x, c.P.y, c.P.z, c.V.x, c.V.y, c.V.z, c.Q.x, c.Q.y, c.Q.z, c.Q.w, c.A.x, c.A.y, c.A.z];
@@ -399,7 +376,7 @@ export const mueveAmigo = (dt) => {
   if (u.f & 16 && !q.toca) oir(q);
   q.toca = u.f & 16;
   q.cae = u.f & 4 ? 1 : 0;
-  const w = q.V.length() / (q.moto ? 0.35 : 0.32);
+  const w = q.V.length() / 0.32;
   for (let i = 0; i < 4; i++) q.ry[i] += w * dt;
   if (u.f & 2 && !q.muerto) {
     q.muerto = { tipo: '', kmh: 0 };
@@ -413,7 +390,7 @@ export const mueveAmigo = (dt) => {
     for (const h of DU.otro.gs)
       if (h.i > golV) {
         golV = h.i;
-        if (h.n === DU.n && !q.moto)
+        if (h.n === DU.n)
           q.golpes.push({
             p: h.p.clone(),
             n: h.q.clone(),

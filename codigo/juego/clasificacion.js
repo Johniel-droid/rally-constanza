@@ -26,7 +26,7 @@ export const cierre = (tit, txt) => {
           (gano
             ? 'Llevas ' + sv.copas + (sv.copas === 1 ? ' copa.' : ' copas.')
             : 'Quedaste ' + ORD[EST.cp.gral].toLowerCase() + ' en la general.')
-      : txt + ' En la asistencia te dejan ' + (EST.VEH ? 'la moto como nueva.' : 'el carro como nuevo.'),
+      : txt + ' En la asistencia te dejan ' + 'el carro como nuevo.',
     tabla(),
     ult ? 'Volver al menú' : 'Siguiente tramo',
     false,

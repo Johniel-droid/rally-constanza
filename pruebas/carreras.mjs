@@ -11,15 +11,12 @@ const R = [];
 const t0 = Date.now();
 for (let n = 0; n < +N; n++) {
   const r = await pg.evaluate((n) => {
-    const veh = n % 2,
-      t = (n >> 1) % 6,
+    const t = n % 13,
       modo = n % 5 === 4 ? 'tt' : 'race';
     window.semilla(1000 + n);
     rally.sv.dano = n % 3 ? 'suave' : 'real';
     rally.sv.mod = n % 6;
-    rally.sv.mm = n % 6;
-    if ((document.body.dataset.veh === 'moto') !== !!veh) rally.ponerVeh(veh);
-    else rally.vestir();
+    rally.vestir();
     rally.cambiar(t);
     rally.start(modo);
     rally.D.auto = 0.88 + (n % 7) * 0.02;
@@ -40,7 +37,6 @@ for (let n = 0; n < +N; n++) {
     const q = rally.info();
     const o = {
       n,
-      veh,
       t,
       modo,
       fin: q[0],

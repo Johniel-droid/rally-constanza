@@ -2,25 +2,14 @@ import { separar } from './fusion.js';
 import { soltar } from '../render/recursos.js';
 import { S } from '../render/escena.js';
 import { trozos } from './danos.js';
-import { montarM } from './modelo_moto.js';
 import { BM } from './pintura.js';
 import { limpiarRotura } from './rotura.js';
 
 export const tirar = (m) => {
-  if (m.moto) {
-    montarM(m);
-    if (m.pb) soltar(m.pb.o);
-    soltar(m.gu);
-  } else reparar(m);
+  reparar(m);
   soltar(m.root);
 };
 export function reparar(m) {
-  if (m.moto) {
-    montarM(m);
-    m.torc = 0;
-    m.rider.visible = true;
-    return;
-  }
   separar(m);
   limpiarRotura(m);
   for (const o of m.defs) {

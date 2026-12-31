@@ -1,14 +1,12 @@
 import { pisoEn } from '../pistas/piso.js';
-import { B, LZ, VC, VO, VO2, VRo, hora, listo, mezclar, sfx, sua } from './mezcla.js';
+import { B, LZ, hora, listo, mezclar, sfx, sua } from './mezcla.js';
 import { Mu } from './musica.js';
 import { VOL } from '../datos/ajustes.js';
-import { MOTOS } from '../datos/vehiculos.js';
 import { CAJA, RPS } from '../fisica/base.js';
 import { ESC } from '../interfaz/escuela.js';
 import { fogatas } from '../mundo/lugares.js';
 import { callado } from '../nucleo/callado.js';
 import { ESCUELA, EST } from '../nucleo/estado.js';
-import { sv } from '../nucleo/guardado.js';
 import { $, abs, clamp, cos, hypot, lerp, max, min, sin, ss } from '../nucleo/mate.js';
 import { ST, START, TH, at, chA, obstacles } from '../pistas/pista.js';
 import { anim, cam } from '../render/escena.js';
@@ -57,18 +55,6 @@ export const sonar = (dt) => {
     dentro = EST.camM === 2 && run,
     M0 = esc ? ESCUELA.q.m : EST.b.m;
   {
-    if (!EST.VRc.length) EST.VRc = EST.VR;
-    const mo = EST.VEH && !esc,
-      n = mo ? (MOTOS[(rep ? sv.mm : EST.b.mm) || 0].dos ? VO2 : VO) : VC;
-    if (EST.VM !== n) {
-      EST.VM.set(1200, 0, 0);
-      EST.VM = n;
-      EST.VR.forEach((q) => q.set(2500, 0, 0));
-      EST.VR = mo ? VRo : EST.VRc;
-    }
-  }
-  const MOT = EST.VEH && !esc;
-  {
     const gas = esc
         ? ESC.q.gas
         : run
@@ -77,7 +63,7 @@ export const sonar = (dt) => {
             ? EST.b.gasE
             : 0,
       q = rep ? EST.b.rpm : M0 ? M0.we * RPS : 900,
-      sue = (EST.b.sue = rev.gas > 0.5 && gas < 0.15 && rev.rpm > (MOT ? 6500 : 3600));
+      sue = (EST.b.sue = rev.gas > 0.5 && gas < 0.15 && rev.rpm > 3600);
     rev.rpm = lerp(rev.rpm, q, min(1, dt * 30));
     rev.gas = lerp(rev.gas, gas, min(1, dt * 16));
     if (M0 && M0.lim > 0) rev.cut = 0.03;
@@ -113,7 +99,7 @@ export const sonar = (dt) => {
         dentro ? 1300 + 3600 * rev.gas : 2300 + 9000 * rev.gas,
       );
     }
-    const u = on && vivo && !rep && !MOT ? 1 : 0;
+    const u = on && vivo && !rep ? 1 : 0;
     sua(LZ.silba.g, u * rev.boost ** 2 * 0.13, 0.06);
     LZ.silba.r.setTargetAtTime(0.35 + (rev.rpm / 6200) * (0.5 + 0.5 * rev.boost), hora(), 0.08);
     const om = esc ? ESC.q.m.om : M0 ? M0.om : 0,
@@ -133,7 +119,7 @@ export const sonar = (dt) => {
         return;
       }
       m.set(
-        clamp((l.q.rpm || 3000) * (1 + (l.i - 2) * 0.02), 900, MOT ? 11600 : 7700),
+        clamp((l.q.rpm || 3000) * (1 + (l.i - 2) * 0.02), 900, 7700),
         l.q.gasE || 0.6,
         l.s.d < 120 ? 1.2 * l.s.vol : 0,
         l.s.pan,

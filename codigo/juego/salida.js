@@ -5,12 +5,12 @@ import { placeCam } from '../camara/camara.js';
 import { cineOff } from '../camara/meta.js';
 import { pil } from '../camara/piloto.js';
 import { GUIA, PACE, RIV } from '../datos/reglas.js';
-import { CASC, MOD, MOTOS } from '../datos/vehiculos.js';
+import { MOD } from '../datos/vehiculos.js';
 import { DANO, fresh } from '../fisica/base.js';
 import { pintarRivales } from '../interfaz/mapa.js';
 import { show } from '../interfaz/paneles.js';
 import { DU, amigo, corrido, danoSala, ropa } from './duelo.js';
-import { ESP, claveP } from './garaje.js';
+import { claveP } from './garaje.js';
 import { pintarDano } from './golpes.js';
 import { subirSiSobra } from '../render/calidad.js';
 import { preparar } from './preparar.js';
@@ -18,11 +18,10 @@ import { restaurar } from '../mundo/pacas.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { $, floor, fmt } from '../nucleo/mate.js';
-import { SP, ST, START, TH } from '../pistas/pista.js';
+import { SP, START } from '../pistas/pista.js';
 import { borrarHuella } from '../render/clima.js';
 import { S } from '../render/escena.js';
 import { hacerCarro } from '../vehiculos/modelo_carro.js';
-import { hacerMoto } from '../vehiculos/modelo_moto.js';
 import { limpiarParabrisas } from '../vehiculos/parabrisas.js';
 import { reparar, tirar } from '../vehiculos/taller.js';
 
@@ -36,8 +35,8 @@ export function start(m) {
   const race = EST.mode === 'race',
     duo = amigo(),
     lado = duo && DU.sala.anfitrion ? 0 : 1,
-    par = (i) => (ST.mx ? [START - 3, i ? 1.3 : -1.3] : [START - 3, i ? 1.85 : -1.85]),
-    pos = (i) => (ST.mx ? [START - 3, -3.15 + 0.9 * i] : [START - 3 - 6.2 * floor(i / 2), i % 2 ? 1.85 : -1.85]);
+    par = (i) => [START - 3, i ? 1.85 : -1.85],
+    pos = (i) => [START - 3 - 6.2 * floor(i / 2), i % 2 ? 1.85 : -1.85];
   // los modelos de los rivales sirven de una carrera a otra; se rehacen al cambiar de tipo o de amigo
   const rk = race ? 'race' : duo ? JSON.stringify(ropa()) : EST.rmK;
   if (rk !== EST.rmK && EST.rm.length) {
@@ -48,39 +47,27 @@ export function start(m) {
   EST.rmK = rk;
   if (duo && !EST.rm.length) {
     const a = ropa(),
-      o = EST.VEH
-        ? hacerMoto({ ...a, rc: a.rcm, cas: a.cas < 0 ? null : CASC[a.cas][1] })
-        : hacerCarro({ ...a, cart: a.pat });
+      o = hacerCarro({ ...a, cart: a.pat });
     S.add(o.root);
     fundir(o);
     EST.rm = [o];
   }
   if (race && !EST.rm.length)
     EST.rm = RIV.map((q, i) => {
-      const o = EST.VEH
-        ? hacerMoto({
-            c1: q[0],
-            c2: q[1],
-            c3: q[5],
-            n: q[2],
-            mm: i % 5,
-            md: i % 4,
-            rc: [0x2b2d30, q[1], 0xd9a13a][i % 3],
-          })
-        : hacerCarro({
-            c1: q[0],
-            c2: q[1],
-            n: q[2],
-            cart: i,
-            mod: q[3],
-            dis: q[4],
-            c3: q[5],
-            ale: 1 + (i % 3),
-            rn: i % 5,
-            rc: [0xd9a13a, 0xe8e6df, 0x2a2c2e, 0xd8d9da, 0xc92f2f][i % 5],
-            emb: [0, 3, 6, 2, 7, 1, 8][i],
-            vd: i % 2,
-          });
+      const o = hacerCarro({
+        c1: q[0],
+        c2: q[1],
+        n: q[2],
+        cart: i,
+        mod: q[3],
+        dis: q[4],
+        c3: q[5],
+        ale: 1 + (i % 3),
+        rn: i % 5,
+        rc: [0xd9a13a, 0xe8e6df, 0x2a2c2e, 0xd8d9da, 0xc92f2f][i % 5],
+        emb: [0, 3, 6, 2, 7, 1, 8][i],
+        vd: i % 2,
+      });
       S.add(o.root);
       fundir(o);
       return o;
@@ -97,16 +84,6 @@ export function start(m) {
     muA: MOD[sv.mod].as,
     der: MOD[sv.mod].der,
     ...(MOD[sv.mod].du !== 1 ? { duro: MOD[sv.mod].du } : {}),
-    ...(EST.VEH
-      ? {
-          ...ESP(),
-          pow: 1,
-          muK: MOTOS[sv.mm].ti,
-          muA: undefined,
-          muB: MOTOS[sv.mm].ba,
-          duro: undefined,
-        }
-      : {}),
   });
   EST.b.lane = 0;
   EST.riv = race
@@ -114,7 +91,7 @@ export function start(m) {
         fresh(...pos(i < 6 ? i : 7), {
           lane: [-1.2, 1.2, -0.4, 1.5, 0.4, -1.6, 0.9][i],
           duro: 0.55,
-          ...(EST.VEH ? { moto: 1, mm: i % 5, guia: 1 } : {}),
+
           rt: 0.05 + azar() * 0.3,
           pace: PACE[sv.level] + [0.02, -0.01, 0.0, -0.03, -0.045, -0.02, -0.06][i],
         }),
@@ -125,7 +102,6 @@ export function start(m) {
       fresh(...par(1 - lado), {
         red: 1,
         viejo: true,
-        ...(EST.VEH ? { moto: 1, mm: DU.otro ? DU.otro.as.mm : 0 } : {}),
       }),
     ];
   sps = SP();
@@ -154,9 +130,6 @@ export function start(m) {
   EST.rec = [];
   EST.spl = [];
   EST.state = 'count';
-  EST.vtA = 1;
-  $('vta').hidden = !ST.mx;
-  $('vta').textContent = 'Vuelta 1 de 2';
   EST.camH = EST.b.h;
   EST.acc = 0;
   EST.order = race ? RIV.length + 1 : 1;

@@ -15,7 +15,7 @@ const abrir = async (w, h, tactil, g = {}, hash = '') => {
   p.on('pageerror', (e) => p.errores.push(e.message));
   await p.addInitScript(
     (x) => localStorage.getItem('rally-constanza-2') || localStorage.setItem('rally-constanza-2', x),
-    JSON.stringify({ v: 4, fab: 2, stage: 1, cal: 4, ...g }),
+    JSON.stringify({ v: 5, fab: 2, stage: 5, cal: 4, ...g }),
   );
   await p.goto('file://' + resolve(F) + hash);
   await p.waitForFunction(LISTO, null, { timeout: 90000 });
@@ -211,22 +211,19 @@ test('los retrovisores dibujan en las calidades altas y se apagan en la mínima'
   await cerrar(p);
 });
 
-test('un reto viaja en el enlace y el fantasma llega igual, en carro y en moto', async () => {
-  for (const [veh, stage, pide] of [
-    [0, 1, 'Constanza, en carro'],
-    [1, 2, 'La Cantera, en moto'],
+test('un reto viaja en el enlace y el fantasma llega igual, en tramo corto y largo', async () => {
+  for (const [stage, id, pide] of [
+    [1, 'r5-colonial', 'Zona Colonial'],
+    [12, 'r5-platon', 'El Platón'],
   ]) {
-    const p = await abrir(1000, 600, false, { veh, stage, nom: 'ANA' });
-    const a = await p.evaluate(
-      async ([k, tr]) => {
-        rally.start('tt');
-        rally.D.auto = 0.93;
-        for (let i = 0; i < 60 * 40; i++) rally.tick(1 / 60);
-        const rec = rally.rec.map((f) => f.slice(0, 3));
-        return { txt: await rally.cifrar({ v: 1, k, tr, t: 171.5, n: 'ANA' }, rally.rec), rec };
-      },
-      [veh, stage],
-    );
+    const p = await abrir(1000, 600, false, { stage, nom: 'ANA' });
+    const a = await p.evaluate(async (id) => {
+      rally.start('tt');
+      rally.D.auto = 0.93;
+      for (let i = 0; i < 60 * 40; i++) rally.tick(1 / 60);
+      const rec = rally.rec.map((f) => f.slice(0, 3));
+      return { txt: await rally.cifrar({ v: 2, id, t: 171.5, n: 'ANA' }, rally.rec), rec };
+    }, id);
     await cerrar(p);
     assert.ok(a.txt.length < 1200, 'enlace largo: ' + a.txt.length);
     const q = await abrir(1000, 600, false, {}, '#reto=' + a.txt);
@@ -271,14 +268,14 @@ test('un reto cortado o con basura no rompe nada', async () => {
 });
 
 test('las estrellas se ganan una sola vez y el acabado cerrado no se aplica', async () => {
-  const p = await abrir(1000, 600, false, { aca: 4, es: { 'r4-bani': 7, malo: 99, 'mx2-rodeo': 1 } });
+  const p = await abrir(1000, 600, false, { aca: 4, es: { 'r4-bani': 7, malo: 99, 'r5-pinar': 1 } });
   const r = await p.evaluate(() => {
     const o = [rally.me.pin.g.metalness < 0.1, JSON.stringify(rally.sv.es)];
     rally.start('tt');
     o.push(rally.premiar(10).length, rally.premiar(10).length, rally.sv.es['r4-constanza']);
     return o;
   });
-  assert.deepEqual(r, [true, '{"r4-bani":7,"mx2-rodeo":1}', 2, 0, 5]);
+  assert.deepEqual(r, [true, '{"r4-bani":7,"r5-pinar":1}', 2, 0, 5]);
   await cerrar(p);
 });
 

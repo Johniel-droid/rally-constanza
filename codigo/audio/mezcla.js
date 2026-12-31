@@ -1,4 +1,4 @@
-import { FS, GEN, MU, RPM, RPMD, RPMM, ar, cola, rz } from './sintesis.js';
+import { FS, GEN, MU, RPM, ar, cola, rz } from './sintesis.js';
 import { VOL } from '../datos/ajustes.js';
 import { callado } from '../nucleo/callado.js';
 import { EST } from '../nucleo/estado.js';
@@ -10,9 +10,6 @@ export let ac = null;
 export let B = {};
 export let AB = {};
 export let VC = null;
-export let VO = null;
-export let VO2 = null;
-export let VRo = [];
 export let LZ = {};
 export let listo = false;
 export const hora = () => ac.currentTime;
@@ -48,7 +45,7 @@ export class Motor {
     this.lp.connect(this.eco);
     this.ids = ids;
     this.a = ids.map((i) => lazar(pre + i, this.out));
-    this.c = full ? ids.map((i) => lazar((pre === 'h' ? 'k' : pre === 'd' ? 'f' : 'c') + i, this.out)) : null;
+    this.c = full ? ids.map((i) => lazar('c' + i, this.out)) : null;
   }
   set(rpm, gas, vol, pan = 0, dop = 1, corte = 14000) {
     const R2 = this.ids.map((i) => this.rp[i]),
@@ -130,10 +127,7 @@ export function montarAudio(ctx) {
   B.mus2 = G(1, B.bomba);
   B.mf.connect(B.mus2);
   VC = new Motor(B.baja, [0, 1, 2, 3, 4, 5, 6], true);
-  VO = new Motor(B.baja, [0, 1, 2, 3, 4, 5, 6], true, 'h', RPMM);
-  VO2 = new Motor(B.baja, [0, 1, 2, 3, 4], true, 'd', RPMD);
   EST.VM = VC;
-  VRo = (coarse ? [0, 1] : [0, 1, 2]).map(() => new Motor(B.motor, [1, 3, 5], false, 'h', RPMM));
   EST.VR = (coarse ? [0, 1] : [0, 1, 2]).map(() => new Motor(B.motor, [1, 3, 5], false));
   const pano = (d) => {
     const p = ac.createStereoPanner ? ac.createStereoPanner() : G(1);

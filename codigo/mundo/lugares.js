@@ -134,7 +134,7 @@ export const lugares = () => {
         }
     }
     inst(bushG[0], M.hoja, c, false, true);
-    for (let k = 0; k < (ST.reg && !ST.mx ? 0 : 6); k++) {
+    for (let k = 0; k < (ST.reg ? 0 : 6); k++) {
       const P = [];
       for (let i = 0; i < 3; i++) {
         P.push({

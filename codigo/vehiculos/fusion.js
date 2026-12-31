@@ -129,7 +129,6 @@ export const separar = (m) => {
 };
 /* prepara un carro para dibujarse junto; `aparte` son las piezas que se mueven o cambian y siguen sueltas */
 export const fundir = (m, aparte = []) => {
-  if (m.moto) return;
   if (m.tab && !m.mio) m.tab.o.visible = false; // la pantalla del tablero solo se enciende en el carro del jugador
   m.fus = { G: new T.Group(), aparte: aparte.filter(Boolean), l: [], on: false, noche: false };
   m.caja.add(m.fus.G);
@@ -164,13 +163,6 @@ export const agrupar = (carros) => {
   let turno = true; // juntar cuesta unos milisegundos: uno por cuadro
   for (const m of carros) {
     if (!m.root.visible) continue;
-    if (m.moto) {
-      for (const G of [m.front, m.rear]) {
-        G.updateWorldMatrix(true, false);
-        for (const o of G.children) (o.updateWorldMatrix(false, false), rueda(o));
-      }
-      continue;
-    }
     const F = m.fus;
     if (!F) continue;
     if (F.on && F.noche !== m.pod.visible) separar(m);

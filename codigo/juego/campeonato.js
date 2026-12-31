@@ -8,7 +8,7 @@ import { sv } from '../nucleo/guardado.js';
 import { $ } from '../nucleo/mate.js';
 
 /* la ruta elegida: nombre y tramos, por su puesto en la lista */
-export const ruta = () => RUTAS[EST.VEH][sv.ruta | 0] || RUTAS[EST.VEH][0];
+export const ruta = () => RUTAS[sv.ruta | 0] || RUTAS[0];
 export const campeonato = () => {
   EST.mode = 'tt';
   EST.cp = {

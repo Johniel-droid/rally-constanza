@@ -139,8 +139,8 @@ export const pt = (b, x, y, z) =>
 export const puff = (b, n, k = 1) => {
   const h = tone(pisoEn(b.s, b.d).dust, 1);
   while (n-- > 0) {
-    const e = Math.random() < 0.5 ? (b.moto ? 0.05 : 0.76) : b.moto ? -0.05 : -0.76,
-      p = pt(b, e, 0.1, b.moto ? -0.85 : -1.45);
+    const e = Math.random() < 0.5 ? 0.76 : -0.76,
+      p = pt(b, e, 0.1, -1.45);
     dust.add(
       p.x + rr(0.4 * k),
       p.y + 0.1,
@@ -162,7 +162,7 @@ export const roost = (b, n) => {
   if (q.pie > 1 && Math.random() < q.pie - 1) n++;
   while (n-- > 0) {
     const s = 3 + Math.random() * 5,
-      p = pt(b, Math.random() < 0.5 ? (b.moto ? 0.05 : 0.76) : b.moto ? -0.05 : -0.76, 0.1, b.moto ? -0.85 : -1.5);
+      p = pt(b, Math.random() < 0.5 ? 0.76 : -0.76, 0.1, -1.5);
     clod.add(
       p.x,
       p.y + 0.05,

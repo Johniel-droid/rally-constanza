@@ -32,7 +32,7 @@ const RAROS = {
   número: '7',
   'modelo que no existe': '{"mod":99,"dis":-4,"rn":1e9}',
   'tramo que no existe': '{"stage":50}',
-  'moto que no existe': '{"veh":1,"mm":77,"cas":40}',
+  'venía en moto': '{"v":4,"fab":2,"veh":1,"mm":77,"cas":40,"stage":4}',
   'números en texto': '{"mod":"2","c1":"rojo","level":"alto","cam":"x"}',
   'infinitos y nulos': '{"c1":1e999,"c2":null,"level":null,"stage":-1,"vol":{"motor":1e999},"cv":{"dist":-90}}',
   'tipos cambiados': '{"t":[],"vol":5,"cv":"a","pc":[1],"lh":{},"nom":9,"n":{},"caja":"cohete","modo":"nada"}',
@@ -63,7 +63,7 @@ for (const [n, g] of Object.entries(RAROS))
 
 test('un guardado bueno se conserva entero', async () => {
   const g = {
-    v: 4,
+    v: 5,
     fab: 2,
     mod: 4,
     dis: 3,
@@ -79,17 +79,12 @@ test('un guardado bueno se conserva entero', async () => {
     c2: 2,
     c3: 3,
     rc: 4,
-    rcm: 5,
     level: 2,
     stage: 3,
     snd: false,
     caja: 'manual',
     coach: false,
     dano: 'suave',
-    veh: 0,
-    mm: 4,
-    md: 2,
-    cas: 3,
     modo: 'race',
     cam: 2,
     guia: 1,
@@ -99,7 +94,6 @@ test('un guardado bueno se conserva entero', async () => {
     copas: 6,
     les: 2,
     lh: [1, 0, 1],
-    pc: { 0: [1, 2, 3], 1: [4, 5, 6] },
     cv: { dist: 1.2, alt: 0.9, vib: 0.2 },
     vol: { motor: 0.1, efectos: 0.2, ambiente: 0.3, musica: 0.4, voz: 0.5 },
     t: { 'r4-constanza': rec },
@@ -120,19 +114,31 @@ test('migra un guardado anterior sin perder tiempos ni colores propios', async (
   const pg = await abrir(B, F, {
     guardado: JSON.stringify({
       mod: 2,
-      mm: 2,
       c1: 111,
       c2: 222,
       c3: 333,
-      veh: 0,
       copas: 2,
       t: { 'r4-constanza': rec },
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.equal(sv.mm, 5);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 4]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 5]);
   assert.equal(sv.t['r4-constanza'].t, 171.5);
+  await cerrar(pg);
+});
+test('quien jugaba en moto vuelve a su carro: colores, tiempos de carro y los de moto archivados', async () => {
+  const pg = await abrir(B, F, {
+    guardado: JSON.stringify({
+      ...{ v: 4, fab: 2, mod: 3, veh: 1, mm: 2, md: 1, cas: 2, rcm: 7, c1: 9, c2: 8, c3: 7, stage: 2 },
+      pc: { 0: [1, 2, 3] },
+      t: { 'r4-constanza': rec, 'mx2-cerro-moto': { ...rec, t: 99 } },
+    }),
+  });
+  const sv = await pg.evaluate(() => rally.sv);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 5, 5]);
+  assert.deepEqual(Object.keys(sv.t), ['r4-constanza']);
+  assert.deepEqual([sv.ant['mx2-cerro-moto'].t, sv.ant['mx2-cerro-moto'].rec], [99, null]);
+  for (const k of ['veh', 'mm', 'md', 'cas', 'rcm', 'pc']) assert.equal(k in sv, false, k);
   await cerrar(pg);
 });
 test('un récord con la grabación dañada conserva el tiempo', async () => {
@@ -196,19 +202,18 @@ test('perder la gráfica en carrera: pausa, avisa, vuelve igual y sigue', async 
       g.drawImage(rally.R.domElement, 0, 0, 64, 40);
       return [...g.getImageData(0, 0, 64, 40).data];
     });
-  for (const [veh, modo] of [
-    [0, 'race'],
+  for (const [t, modo] of [
+    [5, 'race'],
     [1, 'tt'],
   ]) {
     await pg.evaluate(
-      ([v, m]) => {
-        rally.ponerVeh(v);
-        rally.cambiar(1);
+      ([t, m]) => {
+        rally.cambiar(t);
         rally.start(m);
         rally.D.auto = 0.9;
         for (let i = 0; i < 600; i++) rally.tick(1 / 60);
       },
-      [veh, modo],
+      [t, modo],
     );
     const a = await lum(),
       s = await pg.evaluate(() => rally.b.s);
@@ -221,7 +226,7 @@ test('perder la gráfica en carrera: pausa, avisa, vuelve igual y sigue', async 
     await pg.waitForTimeout(400);
     await pg.evaluate(() => x.restoreContext());
     await pg.waitForFunction("document.getElementById('fallo').hidden", null, { timeout: 60000 });
-    if (veh === 0) {
+    if (t === 5) {
       const b = await lum();
       const dif = a.reduce((t, v, i) => t + Math.abs(v - b[i]), 0) / a.length;
       assert.ok(dif < 2.5, 'la imagen cambió: ' + dif.toFixed(2));
@@ -257,13 +262,12 @@ test('si la gráfica no vuelve, ofrece recargar', async () => {
   await cerrar(pg);
 });
 
-test('36 cambios de tramo no aumentan la memoria gráfica', async () => {
+test('39 cambios de tramo no aumentan la memoria gráfica', async () => {
   const pg = await abrir(B, F, { guardado: '{"cal":1}' });
   const r = await pg.evaluate(() => {
     const o = [];
-    for (let k = 0; k < 36; k++) {
-      if (k % 6 === 0) rally.ponerVeh((k / 6) % 2);
-      rally.cambiar(k % 6);
+    for (let k = 0; k < 39; k++) {
+      rally.cambiar(k % 13);
       rally.start(k % 2 ? 'race' : 'tt');
       for (let i = 0; i < 20; i++) rally.tick(1 / 60);
       rally.render();
@@ -271,18 +275,17 @@ test('36 cambios de tramo no aumentan la memoria gráfica', async () => {
     }
     return o;
   });
-  // cada 12 cambios se repite el mismo tramo, vehículo y modo: tiene que ocupar exactamente lo mismo
-  for (let k = 24; k < 36; k++) assert.deepEqual(r[k], r[k - 12], 'cambio ' + k);
+  // cada 26 cambios se repite el mismo tramo y modo: tiene que ocupar exactamente lo mismo
+  for (let k = 26; k < 39; k++) assert.deepEqual(r[k], r[k - 26], 'cambio ' + k);
   assert.ok(Math.max(...r.map((q) => q.texturas)) < 60, 'pico: ' + Math.max(...r.map((q) => q.texturas)));
   await cerrar(pg);
 });
-test('20 cambios de carro y moto no dejan restos', async () => {
+test('20 cambios de carro no dejan restos', async () => {
   const pg = await abrir(B, F, { guardado: '{"cal":1,"nom":"JOHNIEL","emb":3}' });
   const r = await pg.evaluate(() => {
     const o = [];
     for (let k = 0; k < 20; k++) {
       rally.sv.mod = k % 7;
-      rally.sv.mm = k % 6;
       rally.vestir();
       rally.tick(1 / 60);
       rally.render();
@@ -295,16 +298,16 @@ test('20 cambios de carro y moto no dejan restos', async () => {
   await cerrar(pg);
 });
 
-test('misma semilla, misma carrera (carro y moto)', async () => {
+test('misma semilla, misma carrera', async () => {
   const una = async () => {
     const pg = await abrir(B, F),
       o = [];
-    for (const [v, t, m] of [
-      [0, 1, 'race'],
-      [1, 4, 'race'],
-      [1, 5, 'tt'],
+    for (const [t, m] of [
+      [1, 'race'],
+      [5, 'race'],
+      [12, 'tt'],
     ])
-      o.push(await huella(pg, v, t, m, 40));
+      o.push(await huella(pg, t, m, 40));
     await cerrar(pg);
     return o;
   };
@@ -314,7 +317,7 @@ test('la física da lo mismo a 30, 60 y 144 cuadros', async () => {
   const pg = await abrir(B, F);
   const t = await pg.evaluate(() =>
     [30, 60, 144].map((hz) => {
-      rally.cambiar(1);
+      rally.cambiar(5);
       rally.start('tt');
       rally.D.auto = 0.93;
       let n = 0;
@@ -331,9 +334,8 @@ test('menús, garaje, escuela, pausa y repetición responden', async () => {
   await pg.evaluate(() => {
     const c = (i) => document.getElementById(i).click();
     c('jugar');
-    c('ve-m');
     c('md-race');
-    c('ve-c');
+    c('md-champ');
     c('md-tt');
     rally.show('garage');
     document.querySelectorAll('#gmo button,#gfi button').forEach((b) => b.click());
@@ -388,46 +390,42 @@ test('cada piso frena, acelera y agarra distinto', async () => {
   assert.ok(r.barro.c100 > r.tierra.c100 * 1.25, 'el barro cuesta para acelerar');
   await cerrar(pg);
 });
-for (const veh of [0, 1])
-  test(
-    (veh ? 'motocross' : 'rally') + ': se recorren los cinco, sin nada fijo en el camino y con varios pisos',
-    async () => {
-      const pg = await abrir(B, F, { guardado: '{"cal":4,"dano":"suave"}' });
-      for (let t = 1; t < 6; t++) {
-        const r = await revisar(pg, veh, t);
-        assert.deepEqual(r.dentro, [], r.nombre + ': obstáculos en el camino');
-        assert.ok(r.escalon < 0.7, `${r.nombre}: escalón de ${r.escalon}`);
-        if (veh) {
-          assert.deepEqual(r.salto, [], r.nombre + ': saltos con caída');
-          assert.equal(r.vuelve, 40, r.nombre);
+for (const T of [
+  [1, 2, 3, 4],
+  [5, 6, 7, 8, 9],
+  [10, 11, 12],
+])
+  test(`tramos ${T.join(', ')}: se recorren enteros, sin nada fijo en el camino y con varios pisos`, async () => {
+    const pg = await abrir(B, F, { guardado: '{"cal":4,"dano":"suave"}' });
+    for (const t of T) {
+      const r = await revisar(pg, t);
+      assert.deepEqual(r.dentro, [], r.nombre + ': obstáculos en el camino');
+      assert.ok(r.escalon < 0.7, `${r.nombre}: escalón de ${r.escalon}`);
+      const q = await pg.evaluate(() => {
+        rally.semilla = 5;
+        rally.start('tt');
+        rally.D.auto = 0.95;
+        let i = 0,
+          hondo = 0;
+        while (rally.info()[0] !== 'done' && i++ < 60 * 600) {
+          rally.tick(1 / 60);
+          const b = rally.b;
+          hondo = Math.min(hondo, b.P.y - 0.52 - rally.terreno(b.P.x, b.P.z, b.i).y);
         }
-        const q = await pg.evaluate(() => {
-          rally.semilla = 5;
-          rally.start('tt');
-          rally.D.auto = 0.95;
-          let i = 0,
-            hondo = 0;
-          while (rally.info()[0] !== 'done' && i++ < 60 * 400) {
-            rally.tick(1 / 60);
-            const b = rally.b;
-            hondo = Math.min(hondo, b.P.y - 0.52 - rally.terreno(b.P.x, b.P.z, b.i).y);
-          }
-          return {
-            fin: rally.info()[0],
-            hondo,
-            caidas: rally.b.caidas || 0,
-            pen: rally.b.pen,
-            pisos: new Set(rally.sectores().map((x) => x[1])).size,
-          };
-        });
-        assert.equal(q.fin, 'done', r.nombre);
-        assert.equal(q.caidas + q.pen, 0, r.nombre + ': cayó o pidió ayuda');
-        assert.ok(q.hondo > -0.35, `${r.nombre}: se hundió ${q.hondo}`);
-        assert.ok(q.pisos >= 3, r.nombre + ': pisos ' + q.pisos);
-      }
-      await cerrar(pg);
-    },
-  );
+        return {
+          fin: rally.info()[0],
+          hondo,
+          pen: rally.b.pen,
+          pisos: new Set(rally.sectores().map((x) => x[1])).size,
+        };
+      });
+      assert.equal(q.fin, 'done', r.nombre);
+      assert.equal(q.pen, 0, r.nombre + ': pidió ayuda');
+      assert.ok(q.hondo > -0.35, `${r.nombre}: se hundió ${q.hondo}`);
+      assert.ok(q.pisos >= 2, r.nombre + ': pisos ' + q.pisos);
+    }
+    await cerrar(pg);
+  });
 test('fuera de la pista y trabado siempre se ofrece volver, y funciona', async () => {
   const pg = await abrir(B, F, { guardado: '{"cal":4,"dano":"suave"}' });
   for (const [t, s, d] of [

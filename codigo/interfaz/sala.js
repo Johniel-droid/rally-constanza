@@ -1,16 +1,14 @@
 import { audio } from '../audio/mezcla.js';
-import { STC, STM, deHoy } from '../datos/tramos.js';
-import { MOD, MOTOS } from '../datos/vehiculos.js';
+import { STC, deHoy } from '../datos/tramos.js';
+import { MOD } from '../datos/vehiculos.js';
 import { AFUERA, textoGo } from './arrancar.js';
 import { show } from './paneles.js';
-import { pinV } from './selector.js';
 import { DU, amigo, armada, enSala, entra, hayOtro, listo, nombre, revisaPista } from '../juego/duelo.js';
 import { pintaFin } from '../juego/duelo_fin.js';
 import { claveP } from '../juego/garaje.js';
 import { aparcar } from '../juego/pausa.js';
 import { preparar } from '../juego/preparar.js';
 import { start } from '../juego/salida.js';
-import { ponerVeh } from '../juego/vehiculo.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { $ } from '../nucleo/mate.js';
@@ -51,12 +49,7 @@ const armaPista = () => {
         show('sala');
       }
       if (g) {
-        const L = g.veh ? STM : STC;
-        L[0] = deHoy(g.veh, g.dia);
-        if (g.veh !== EST.VEH) {
-          ponerVeh(g.veh);
-          pinV();
-        }
+        STC[0] = deHoy(g.dia);
         sv.stage = g.tr;
       }
       EST.mode = 'amigo';
@@ -71,7 +64,7 @@ const armaPista = () => {
     armaPista(); // por si cambió mientras tanto
   }, 40);
 };
-const vehiculo = (a) => (EST.VEH ? MOTOS[a.mm] : MOD[a.mod]).n;
+const vehiculo = (a) => MOD[a.mod].n;
 const fila = (n, det, est, ok) => {
   const li = document.createElement('li'),
     b = document.createElement('b'),
@@ -95,14 +88,12 @@ export const pintaSala = () => {
     yo = DU.lis === k,
     el = hay && q.lis === k && q.c === DU.c,
     corre = DU.sal && DU.sal.n === DU.n && EST.state === 'menu' && s.ahora() < DU.sal.T,
-    st = h ? EST.STAGES[sv.stage] : q && q.cfg ? (q.cfg.veh ? STM : STC)[q.cfg.tr] : null,
+    st = h ? EST.STAGES[sv.stage] : q && q.cfg ? STC[q.cfg.tr] : null,
     tarde = performance.now() - creada > 9000;
   document.body.dataset.sala = h ? 'casa' : 'visita';
   $('salk').value = enlace();
   $('saen').hidden = hay || !h;
-  $('sapi').textContent = st
-    ? (q && q.cfg && !h ? 'Tu amigo eligió ' : '') + st.name + (EST.VEH ? ', en moto.' : ', en carro.')
-    : '';
+  $('sapi').textContent = st ? (q && q.cfg && !h ? 'Tu amigo eligió ' : '') + st.name + ', en carro.' : '';
   $('sacb').hidden = !h;
   $('saga').replaceChildren(
     fila(sv.nom || 'Tú', vehiculo(sv), yo ? 'Listo' : 'Falta decir listo', yo),

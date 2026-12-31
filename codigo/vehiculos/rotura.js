@@ -159,7 +159,6 @@ export function armarRotura(m) {
   limpiarRotura(m);
 }
 export function limpiarRotura(m) {
-  if (m.moto) return;
   m.capoA = m.capoV = m.capoB = 0;
   const c = m.piezas.capo;
   if (c) {

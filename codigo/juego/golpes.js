@@ -1,5 +1,4 @@
 import { agachar, sfx } from '../audio/mezcla.js';
-import { volando } from '../camara/piloto.js';
 import { esPov } from '../camara/vista.js';
 import { vibrar } from '../entradas/vibrar.js';
 import { CGY } from '../fisica/base.js';
@@ -36,7 +35,7 @@ export const golpear = (c, m, k) => {
       }
       romperCabina(m, g, c, mue);
       if (mue && !EST.panel) {
-        EST.golpeT = volando() ? 8.95 : 0;
+        EST.golpeT = 0;
         sfx('pitido', { v: 0.5 });
         sfx('vapor', { v: 0.55, t: 0.35, eco: 0.1 });
         agachar(0.8);

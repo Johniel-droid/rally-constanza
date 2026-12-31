@@ -7,7 +7,7 @@ import { rev, sonar } from './audio/motor.js';
 import { Mu, Qm, paso } from './audio/musica.js';
 import { GEN, MU, cocinar } from './audio/sintesis.js';
 import { VOL } from './datos/ajustes.js';
-import { STC, STM } from './datos/tramos.js';
+import { STC } from './datos/tramos.js';
 import { RAPIDEZ } from './entradas/volante.js';
 import { CAJA, DT, RR, espejo, fresh, recolocar } from './fisica/base.js';
 import { step } from './fisica/carro.js';
@@ -15,7 +15,6 @@ import { bot } from './fisica/piloto.js';
 import { ponerCaja } from './interfaz/caja.js';
 import { marchaPara } from './interfaz/consejo.js';
 import { ESC } from './interfaz/escuela.js';
-import { pinV } from './interfaz/selector.js';
 import './interfaz/menu.js';
 import { textoGo } from './interfaz/arrancar.js';
 import { entrarPorEnlace } from './interfaz/sala.js';
@@ -35,7 +34,6 @@ import { premiar } from './juego/estrellas.js';
 import { repetir } from './juego/repeticion.js';
 import { start } from './juego/salida.js';
 import { tick } from './juego/tick.js';
-import { ponerVeh } from './juego/vehiculo.js';
 import { keys } from './nucleo/entradas.js';
 import { D, EST } from './nucleo/estado.js';
 import { AVISO, sv } from './nucleo/guardado.js';
@@ -60,7 +58,6 @@ import {
   lag,
   llanos,
   obstacles,
-  per,
   rios,
 } from './pistas/pista.js';
 import { cal, calidad, ver } from './render/calidad.js';
@@ -86,10 +83,6 @@ window.rally = {
   DU,
   ropa,
   serie: () => serie(),
-  ponerVeh: (v) => {
-    ponerVeh(v);
-    EST.pistaK = '';
-  },
   get bus() {
     return B.todo ? +B.todo.gain.value.toFixed(3) : null;
   },
@@ -107,7 +100,7 @@ window.rally = {
   },
   K: (s) => at(K, s),
   arreglos: () =>
-    Object.fromEntries(Object.entries({ X, Z, H, K, bump, base, anc, cre, chA, per }).map(([k, v]) => [k, [...v]])),
+    Object.fromEntries(Object.entries({ X, Z, H, K, bump, base, anc, cre, chA }).map(([k, v]) => [k, [...v]])),
   perf: (a, z) => {
     const o = [];
     for (let i = a; i < z; i += 6)
@@ -262,14 +255,10 @@ window.rally = {
   },
   bot,
   pasos: () => ({ anc: [...anc], rios: rios.map((q) => ({ ...q })), llanos }),
-  /* pone el carro o la moto en un punto, a cierta velocidad y rumbo */
+  /* pone el carro en un punto, a cierta velocidad y rumbo */
   lanzar: (s, d, v, giro = 0) => {
-    const q = fresh(s, d, EST.VEH ? { moto: 1, mm: EST.b.mm, guia: EST.b.guia } : {});
+    const q = fresh(s, d, {});
     q.V.set(sin(q.h + giro) * v, 0, cos(q.h + giro) * v);
-    if (EST.VEH) {
-      q.hd = q.h + giro;
-      q.vv = v;
-    }
     q.m.g = max(1, marchaPara(v));
     return q;
   },
@@ -365,11 +354,8 @@ let ready = false;
 const go = () => {
   if (ready) return;
   ready = true;
-  EST.VEH = sv.veh ? 1 : 0;
-  EST.STAGES = EST.VEH ? STM : STC;
+  EST.STAGES = STC;
   tarjetas();
-  document.body.dataset.veh = EST.VEH ? 'moto' : 'carro';
-  pinV();
   vestir();
   fantasma();
   const i = clamp(sv.stage | 0, 0, EST.STAGES.length - 1);

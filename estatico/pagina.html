@@ -5,7 +5,7 @@
 <title>Rally Constanza</title>
 <link rel="artifact-thumbnail" href="portada.jpg">
 <meta property="og:image" content="portada.jpg">
-<meta name="claude:search" content="Juego de rally 3D en el navegador con carros que chocan, se abollan y pierden piezas, y modo motocross con saltos, caídas y carreras de ocho motos. Tiene caja automática, secuencial o manual con embrague, y una escuela de cambios para quien nunca ha manejado con palanca. Un tramo nuevo cada día y cinco fijos: tierra, asfalto, arena, lodo y escarcha de noche; contrarreloj, carrera contra cinco rivales, rally de cinco tramos con abandono si el carro se rompe, y repetición. Rally car racing game, crash physics, manual gearbox, learn to drive stick.">
+<meta name="claude:search" content="Juego de rally 3D en el navegador con carros que chocan, se abollan y pierden piezas. Doce tramos en caminos reales de República Dominicana, de 1,4 a 6,4 km: la Zona Colonial, cañaverales, cocotales, la costa de Barahona, dunas y montaña, y uno nuevo cada día. Caja automática, secuencial o manual con embrague, y una escuela de cambios. Contrarreloj, carrera de ocho, rally por etapas, carreras contra un amigo por enlace y retos con tu fantasma. Rally car racing game, crash physics, manual gearbox, learn to drive stick.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>/*ESTILO*/</style>
 </head>
@@ -18,7 +18,7 @@
 #fps{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:3;font:600 14px/1 Kanit,Arial,sans-serif;color:#fff3da;background:#0b211dcc;padding:7px 10px;border-radius:6px;pointer-events:none;font-variant-numeric:tabular-nums}#fps[hidden]{display:none}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,#0000 58%,#06120f8c)}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 6px #06120fb0}
-#vta{position:absolute;right:14px;top:calc(var(--st) + 50px);font-size:17px}#clock{position:absolute;left:0;right:0;top:var(--st);text-align:center;font-size:clamp(30px,5.4vw,46px)}
+#clock{position:absolute;left:0;right:0;top:var(--st);text-align:center;font-size:clamp(30px,5.4vw,46px)}
 #delta{position:absolute;left:0;right:0;top:calc(var(--st) + clamp(32px,5.8vw,50px));text-align:center;font-size:18px}
 #pos{position:absolute;left:var(--sl);top:var(--st);font-size:18px}#pos b{font-size:clamp(40px,7vw,60px)}
 #pause{position:absolute;right:calc(var(--sr) - 6px);top:calc(var(--st) - 6px);width:48px;height:48px;background:none;pointer-events:auto}
@@ -58,7 +58,7 @@ body:not([data-tac=botones]) #touch .izq,body:not([data-tac=volante]) #zona,body
 #ret2{position:absolute;top:var(--st);left:clamp(150px,17vw,250px);width:clamp(170px,20vw,300px);aspect-ratio:4;border:3px solid #15191c;border-radius:7px;box-shadow:0 0 0 1px #fff3da55,0 3px 10px #06120f80}
 .solo-t{display:none!important}@media (pointer:coarse){.solo-t{display:revert!important}div.aj.solo-t{display:grid!important}.seg.solo-t{display:grid!important}.solo-k{display:none!important}}
 /* marcadores en el celular: arriba, porque abajo van las manos */
-@media (pointer:coarse){body.run #coach{bottom:auto;top:44%;white-space:nowrap}body.run #sp{bottom:auto;top:calc(var(--st) + 48px)}body.run #sp b{font-size:36px}body.run #sp small{font-size:13px}#dmg{width:24px;margin-right:9px;vertical-align:-9px}#tac{width:50px;margin-right:9px;vertical-align:-9px}#cam,#pause{width:52px;height:52px}#vta{top:calc(var(--st) + 100px)}
+@media (pointer:coarse){body.run #coach{bottom:auto;top:44%;white-space:nowrap}body.run #sp{bottom:auto;top:calc(var(--st) + 48px)}body.run #sp b{font-size:36px}body.run #sp small{font-size:13px}#dmg{width:24px;margin-right:9px;vertical-align:-9px}#tac{width:50px;margin-right:9px;vertical-align:-9px}#cam,#pause{width:52px;height:52px}
 body.run #mini{bottom:auto;top:calc(var(--st) + 112px);height:22vh}#msg:not(.n){top:34%}}
 @media (pointer:coarse) and (orientation:portrait){body.run #sp{top:calc(var(--st) + 62px)}body.run #mini{top:calc(var(--st) + 202px);height:18vh}#note{top:calc(var(--st) + 136px)!important}#ret2{left:auto;right:var(--sr);top:calc(var(--st) + 202px);width:42vw}#touch .izq{gap:8px}#touch .izq button{width:60px;height:72px}[data-caja=manual] #touch .der{gap:6px}[data-caja=manual] #touch .der button{width:60px}[data-caja=manual] #touch .gas{width:66px!important}}
 @media (pointer:coarse) and (max-width:380px){#touch .der{gap:6px}#touch .der button{width:68px}#touch .gas,[data-gasa="1"] #touch .fre{width:76px!important}#touch .izq button{width:54px}[data-caja=manual] #touch .der button{width:56px}[data-caja=manual] #touch .gas{width:60px!important}}
@@ -76,7 +76,7 @@ body.run #mini{top:calc(var(--st) + 88px);height:21vh;width:20vw}#msg:not(.n){to
 <div id="lod" aria-hidden="true"></div><div id="vig"></div><div id="golpeV" style="opacity:0"></div><div id="fps" hidden></div>
 <div id="hud" hidden>
   <div id="pos"><b class="k" id="place">8.º</b> de <span id="poc">8</span></div>
-  <div id="vta" class="k" hidden></div><div id="clock" class="k">0:00.000</div><div id="delta" class="k"></div>
+  <div id="clock" class="k">0:00.000</div><div id="delta" class="k"></div>
   <button id="cam" aria-label="Cambiar cámara"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff3da" stroke-width="2.4" stroke-linejoin="round"><path d="M3 7h11v10H3zM14 11l7-4v10l-7-4z"/></svg></button><button id="pause" aria-label="Pausa"><i></i><i></i></button>
   <div id="note" style="opacity:0"><svg viewBox="0 0 48 48" fill="none" stroke="#ff7d1f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path id="np"/></svg><div><b class="k" id="nt"></b><span id="nd"></span></div><div id="n1" class="nx"><svg viewBox="0 0 48 48" fill="none" stroke="#fff3da" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path/></svg><i></i></div><div id="n2" class="nx"><svg viewBox="0 0 48 48" fill="none" stroke="#fff3da" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path/></svg><i></i></div></div>
   <div id="ret2" hidden aria-hidden="true"></div><div id="msg" class="k" role="status"></div>
@@ -108,7 +108,7 @@ body.run #mini{top:calc(var(--st) + 88px);height:21vh;width:20vw}#msg:not(.n){to
 .st svg{display:block;width:100%;height:84px;overflow:hidden}.st div{padding:7px 10px 9px}.st b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st span{font-size:14px;color:#bcd0c6}
 .mn{display:grid;gap:4px;margin-top:10px}.mn .main{min-height:76px;font-size:36px;margin-bottom:14px}.mn>button:not(.b){display:grid;gap:1px;text-align:left;background:none;border:0;border-left:4px solid #fff3da30;padding:9px 0 9px 18px;transition:border-color .15s,padding .15s}.mn>button:not(.b) b{font-size:27px;line-height:1.1}.mn>button:not(.b) span{font-size:16px;color:#c8d8cd}.mn>button:not(.b):hover,.mn>button:not(.b):focus-visible{border-color:var(--hot);padding-left:26px}
 .cab{display:flex;align-items:center;gap:14px;margin-bottom:4px}.atr{width:48px;height:48px;border-radius:50%;background:var(--mid);font-size:32px;line-height:1;padding:0 3px 5px 0}.atr:hover{background:#1f574b}
-.seg{display:grid;grid-template-columns:repeat(3,auto);background:#06120f;border-radius:10px;padding:4px;gap:4px}.seg button{min-height:46px;border-radius:7px;background:none;font-size:17px;font-weight:700;padding:4px 8px;color:#c8d8cd}.seg button[aria-pressed=true]{background:var(--cream);color:var(--deep)}.seg.dos{grid-template-columns:1fr 1fr}body:not([data-veh=moto]) .solo-m,body[data-veh=moto] .solo-c,body[data-veh=moto] #dmg{display:none!important}#mdd{font-size:16px;color:#d5e2da;min-height:44px}
+.seg{display:grid;grid-template-columns:repeat(3,auto);background:#06120f;border-radius:10px;padding:4px;gap:4px}.seg button{min-height:46px;border-radius:7px;background:none;font-size:17px;font-weight:700;padding:4px 8px;color:#c8d8cd}.seg button[aria-pressed=true]{background:var(--cream);color:var(--deep)}#mdd{font-size:16px;color:#d5e2da;min-height:44px}
 .aj{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:14px;font-size:17px}.aj[hidden],#stages[hidden],#inf[hidden]{display:none}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ajustes h3{margin:12px 0 0;font-size:17px;color:#a9c0b5;font-weight:600}
 #ui.medio{background:linear-gradient(90deg,#0b211df5 0,#0b211de6 min(440px,38vw),#0b211d00 min(900px,80vw))}#tramo{width:min(620px,100%);gap:14px}#tramo .main{margin-top:4px;position:sticky;bottom:4px}#ruta{display:grid;gap:12px}#rul{font-size:16px;color:#d5e2da}#tramo #inf{display:grid;gap:10px}
 #via{font-size:15px;color:#d5e2da;margin-top:-8px}#rec{font-size:16px;color:#d5e2da;min-height:22px}
@@ -143,7 +143,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
 @media (max-height:520px) and (min-width:560px){
 #ui{padding-left:max(var(--sl),20px);padding-right:var(--sr)}h2{font-size:28px}.b{min-height:42px;font-size:16px}
 #home{width:min(560px,74vw);margin-block:auto 6px;gap:6px}#logo{font-size:52px}.mn{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}.mn .main{grid-column:1/-1;min-height:58px;font-size:28px;margin-bottom:6px}.mn>button:not(.b){padding:8px 4px 8px 12px;background:#0b211dc4;border-radius:0 8px 8px 0}.mn>button:not(.b) b{font-size:21px}.mn>button:not(.b) span{display:none}
-#ui.medio{background:linear-gradient(0deg,#0b211df5 0,#0b211de0 70%,#0b211d99 100%)}#tramo{width:100%;margin-block:auto;gap:8px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tramo>*{grid-column:1/-1}#tramo .cab{grid-column:1;margin:0}#tramo .seg.dos{grid-column:2}.atr{width:44px;height:44px}.seg button{min-height:40px;font-size:16px}#mdd{min-height:0;font-size:15px}
+#ui.medio{background:linear-gradient(0deg,#0b211df5 0,#0b211de0 70%,#0b211d99 100%)}#tramo{width:100%;margin-block:auto;gap:8px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tramo>*{grid-column:1/-1}#tramo .cab{grid-column:1;margin:0}#mdd{grid-column:2!important;grid-row:1;align-self:center}.atr{width:44px;height:44px}.seg button{min-height:40px;font-size:16px}#mdd{min-height:0;font-size:15px}
 #stages{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.st svg{height:clamp(34px,11vh,50px)!important}.st div{padding:3px 6px 4px}.st b{font-size:clamp(11px,1.55vw,14px)}.st span{display:none}
 #ui:not(.medio):not(.lleno):not(:has(#home:not([hidden]))){background:linear-gradient(90deg,#0b211df5 0,#0b211de8 min(620px,72%),#0b211d40 100%)}
 #tramo #inf{grid-column:1;align-content:center;gap:0}#via{margin:0;font-size:13px}#rec{font-size:14px;min-height:0}#tramo #go{grid-column:2;margin:0;min-height:54px}#tramo #riv{grid-column:1;grid-template-columns:auto 110px;justify-content:start;font-size:16px}#tramo:has(#riv:not([hidden])) #inf{grid-column:1/-1;display:flex;gap:6px 18px;flex-wrap:wrap}
@@ -153,11 +153,10 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
 <div id="ui">
   <div class="pan" id="home">
     <h1 id="logo" aria-label="Rally Constanza"><span class="lg"><i>Rally</i><b>Constanza</b><u></u></span></h1>
-    <p id="avi" role="status" hidden></p><nav class="mn"><button class="b main" id="jugar"><span>Correr</span></button><button id="gar"><b class="k">Garaje</b><span>Carro, moto y colores</span></button><button id="esc"><b class="k">Escuela</b><span>Aprende a pasar cambios</span></button><button id="aju"><b class="k">Ajustes</b><span>Manejo, imagen y sonido</span></button></nav>
+    <p id="avi" role="status" hidden></p><nav class="mn"><button class="b main" id="jugar"><span>Correr</span></button><button id="gar"><b class="k">Garaje</b><span>Carro y colores</span></button><button id="esc"><b class="k">Escuela</b><span>Aprende a pasar cambios</span></button><button id="aju"><b class="k">Ajustes</b><span>Manejo, imagen y sonido</span></button></nav>
   </div>
   <div class="pan" id="tramo" hidden>
     <div class="cab"><button class="atr" data-home aria-label="Volver al menú">‹</button><h2 class="k">Correr</h2></div>
-    <div class="seg dos" role="group" aria-label="Vehículo"><button id="ve-c">Carro</button><button id="ve-m">Moto</button></div>
     <div class="seg cuatro" role="group" aria-label="Modo de juego"><button id="md-tt">Contrarreloj</button><button id="md-race">Carrera</button><button id="md-champ">Rally completo</button><button id="md-amigo">Con un amigo</button></div>
     <p id="mdd"></p>
     <div id="stages" role="group" aria-label="Tramos"></div>
@@ -198,9 +197,9 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     <div class="tri"><button class="b" id="cbt"><span>Imagen</span></button><button class="b" id="snd"><span>Sonido</span></button><button class="b" id="how"><span>Controles</span></button></div>
   </div>
   <div class="pan" id="garage" hidden>
-    <h2 class="k">Garaje</h2><div class="seg dos" role="group" aria-label="Vehículo"><button id="vg-c">Carro</button><button id="vg-m">Moto</button></div><div id="gmo"></div><p id="gde"></p><div id="gst"></div><div id="gfi"></div><p id="gac"></p>
-    <div class="gco"><span>Color principal</span><div class="sw" id="s1"></div><span>Segundo color</span><div class="sw" id="s2"></div><span>Detalles</span><div class="sw" id="s3"></div><span>Color de rines</span><div class="sw solo-c" id="s4"></div><div class="sw solo-m" id="s5"></div></div>
-    <div class="gtx"><label>Número<input id="num" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="solo-c">Nombre en el vidrio<input id="nom" maxlength="14" autocomplete="off" placeholder="Opcional"></label></div><div class="row"><button class="b" id="ser"><span>De serie</span></button><button class="b" id="azar"><span>Al azar</span></button><button class="b main" data-home><span>Listo</span></button></div>
+    <h2 class="k">Garaje</h2><div id="gmo"></div><p id="gde"></p><div id="gst"></div><div id="gfi"></div><p id="gac"></p>
+    <div class="gco"><span>Color principal</span><div class="sw" id="s1"></div><span>Segundo color</span><div class="sw" id="s2"></div><span>Detalles</span><div class="sw" id="s3"></div><span>Color de rines</span><div class="sw" id="s4"></div></div>
+    <div class="gtx"><label>Número<input id="num" inputmode="numeric" maxlength="3" autocomplete="off"></label><label>Nombre en el vidrio<input id="nom" maxlength="14" autocomplete="off" placeholder="Opcional"></label></div><div class="row"><button class="b" id="ser"><span>De serie</span></button><button class="b" id="azar"><span>Al azar</span></button><button class="b main" data-home><span>Listo</span></button></div>
   </div>
   <div class="pan" id="sonido" hidden>
     <h2 class="k">Sonido</h2><div id="vols" class="vols"></div><button class="b" id="mute"><span>Silenciar todo</span></button><button class="b main" data-aj><span>Listo</span></button>
@@ -211,9 +210,9 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
   <div class="pan" id="help" hidden>
     <h2 class="k">Controles</h2>
     <p class="solo-t">Giras con la izquierda y aceleras y frenas con la derecha. Los pedales se pueden pisar a la vez. En Ajustes eliges entre deslizar, flechas o inclinar, y puedes dejar el gas en automático.</p>
-    <table class="solo-k"><tbody><tr><td>Gas, freno y reversa</td><td>↑ ↓ o W S</td></tr><tr><td>Girar</td><td>← → o A D</td></tr><tr><td>Freno de mano (en moto, freno trasero) para derrapar</td><td>Espacio</td></tr><tr><td>Subir y bajar marcha</td><td>E y Q</td></tr><tr><td>Embrague (manual)</td><td>C o Mayús</td></tr><tr><td>Marcha directa (manual)</td><td>1 a 5, 0 neutro</td></tr><tr><td>Volver a la pista, +5 s</td><td>R</td></tr><tr><td>Cámara, mirar atrás</td><td>V, B</td></tr><tr><td>Bocina: pide paso al de adelante</td><td>H</td></tr><tr><td>Lavar el parabrisas (cabina)</td><td>N</td></tr><tr><td>Pausa</td><td>P</td></tr><tr><td>Control de consola</td><td>Gatillos, A, RB y LB, X; bocina con la cruceta arriba</td></tr></tbody></table>
-    <p>En moto, en el aire: el gas levanta la rueda delantera y el freno la baja. Si te caes, te levantas y sigues.</p><p>Con daños reales, un choque fuerte o un vuelco te deja fuera. Con daños suaves puedes seguir.</p><p>Notas del copiloto: 1 es la curva más cerrada y 6 la más abierta. Para las horquillas: suelta el gas, gira y da un toque corto al freno de mano (Espacio). Cuando el carro se cruce, suéltalo y acelera. Si lo aguantas mucho, pierdes velocidad.</p>
-    <button class="b main" data-aj><span>Entendido</span></button><p class="cred">Trazados: © colaboradores de OpenStreetMap (ODbL). Relieve: SRTM.</p>
+    <table class="solo-k"><tbody><tr><td>Gas, freno y reversa</td><td>↑ ↓ o W S</td></tr><tr><td>Girar</td><td>← → o A D</td></tr><tr><td>Freno de mano para derrapar</td><td>Espacio</td></tr><tr><td>Subir y bajar marcha</td><td>E y Q</td></tr><tr><td>Embrague (manual)</td><td>C o Mayús</td></tr><tr><td>Marcha directa (manual)</td><td>1 a 5, 0 neutro</td></tr><tr><td>Volver a la pista, +5 s</td><td>R</td></tr><tr><td>Cámara, mirar atrás</td><td>V, B</td></tr><tr><td>Bocina: pide paso al de adelante</td><td>H</td></tr><tr><td>Lavar el parabrisas (cabina)</td><td>N</td></tr><tr><td>Pausa</td><td>P</td></tr><tr><td>Control de consola</td><td>Gatillos, A, RB y LB, X; bocina con la cruceta arriba</td></tr></tbody></table>
+    <p>Con daños reales, un choque fuerte o un vuelco te deja fuera. Con daños suaves puedes seguir.</p><p>Notas del copiloto: 1 es la curva más cerrada y 6 la más abierta. Para las horquillas: suelta el gas, gira y da un toque corto al freno de mano (Espacio). Cuando el carro se cruce, suéltalo y acelera. Si lo aguantas mucho, pierdes velocidad.</p>
+    <button class="b main" data-aj><span>Entendido</span></button><p class="cred">Trazados: © colaboradores de OpenStreetMap (ODbL). Relieve: SRTM y Copernicus GLO-90.</p>
   </div>
   <div class="pan ancha" id="escuela" hidden>
     <div class="etop"><h2 class="k">Escuela de cambios</h2><div id="elk" role="group" aria-label="Lecciones"></div><button class="b" id="ecl"><span>Salir</span></button></div>

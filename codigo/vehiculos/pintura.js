@@ -116,17 +116,7 @@ export const pinta = (map, env) => {
   });
   return o;
 };
-/* acabados que se ganan con estrellas. En la moto la chapa es un material compartido, así que el piloto lleva el suyo */
-let deMoto = null;
-export const chapaMoto = (i, env) => {
-  if (!i) return BM.g;
-  if (!deMoto) {
-    deMoto = comun(ensuciar(BM.g.clone(), 'g'));
-    PINTAS.add({ g: deMoto, gf: deMoto });
-  }
-  deMoto.envMap = env;
-  return acabar(deMoto, i);
-};
+/* acabados que se ganan con estrellas */
 export const acabar = (m, i) => {
   [, , m.roughness, m.metalness, m.envMapIntensity] = ACABADOS[i];
   return m;

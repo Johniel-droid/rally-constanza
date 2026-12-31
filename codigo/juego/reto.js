@@ -3,11 +3,9 @@ import { enSala } from './duelo.js';
 import { aparcar } from './pausa.js';
 import { preparar } from './preparar.js';
 import { start } from './salida.js';
-import { ponerVeh } from './vehiculo.js';
-import { STC, STM, deHoy } from '../datos/tramos.js';
+import { STC, deHoy } from '../datos/tramos.js';
 import { AFUERA } from '../interfaz/arrancar.js';
 import { show } from '../interfaz/paneles.js';
-import { pinV } from '../interfaz/selector.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
 import { $, coarse, fmt } from '../nucleo/mate.js';
@@ -39,7 +37,6 @@ export const armarReto = async () => {
     const k = await cifrar(
       {
         v: 2,
-        k: EST.VEH,
         ...(sv.stage ? { id: EST.STAGES[sv.stage].id } : { id: 'hoy', d: +ST.id.match(/\d{8}/)[0] }),
         t: +EST.t.toFixed(3),
         n: sv.nom || '',
@@ -75,7 +72,7 @@ $('retar').onclick = async () => {
   }
 };
 /* ── recibir ── */
-const donde = (r) => (r.k ? STM : STC)[r.tr].name;
+const donde = (r) => STC[r.tr].name;
 let llegado = null;
 export const recibirReto = async () => {
   const m = /#reto=([\w.-]+)/.exec(location.hash);
@@ -89,7 +86,7 @@ export const recibirReto = async () => {
   $('rea').hidden = !r;
   $('ret').textContent = r ? 'Te retaron' : 'Enlace incompleto';
   $('rep1').textContent = r
-    ? `${r.n} hizo ${fmt(r.t)} en ${r.tr ? donde(r) : 'el tramo de hoy'}, en ${r.k ? 'moto' : 'carro'}. Su fantasma corre contigo.`
+    ? `${r.n} hizo ${fmt(r.t)} en ${r.tr ? donde(r) : 'el tramo de hoy'}. Su fantasma corre contigo.`
     : 'Este reto llegó cortado o dañado. Pide que te lo manden otra vez.';
   show('reto');
 };
@@ -99,9 +96,7 @@ $('rea').onclick = () => {
   texto($('rea'), 'Preparando la pista…');
   setTimeout(() => {
     try {
-      if (!r.tr) (r.k ? STM : STC)[0] = deHoy(r.k, r.d);
-      ponerVeh(r.k);
-      pinV();
+      if (!r.tr) STC[0] = deHoy(r.d);
       sv.stage = r.tr;
       EST.mode = sv.modo = 'tt';
       save();

@@ -1,8 +1,7 @@
 import * as T from 'three';
-import { ALE, CASC, DIS, DISM, EMB, MOD, MOTOS, RINN, VID } from '../datos/vehiculos.js';
+import { ALE, DIS, EMB, MOD, RINN, VID } from '../datos/vehiculos.js';
 import { ACABADOS, TOPE, total } from '../juego/estrellas.js';
 import { vestir } from '../juego/garaje.js';
-import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
 import { $, clamp, floor } from '../nucleo/mate.js';
 
@@ -13,16 +12,11 @@ const CO = [
 const CR3 = [0xd9a13a, 0xe8e6df, 0x2a2c2e, 0xc92f2f, 0x1d5fb8, 0x2f8f3a, 0xe8431c, 0x9aa1a6];
 /* garaje: cada fila cambia una pieza y el carro se rearma al momento */
 export const barras = () => {
-  const m = EST.VEH ? MOTOS[sv.mm] : MOD[sv.mod],
-    v = EST.VEH
-      ? ['Potencia', 'Agarre en tierra', 'Agarre en barro', 'Control en el aire', 'Suspensión'].map((n, i) => [
-          n,
-          (m.b[i] - 0.66) / 0.32,
-        ])
-      : ['Potencia', 'Agarre en tierra', 'Agarre en asfalto', 'Derrape', 'Resistencia'].map((n, i) => [
-          n,
-          (m.b[i] - 0.62) / 0.36,
-        ]);
+  const m = MOD[sv.mod],
+    v = ['Potencia', 'Agarre en tierra', 'Agarre en asfalto', 'Derrape', 'Resistencia'].map((n, i) => [
+      n,
+      (m.b[i] - 0.62) / 0.36,
+    ]);
   $('gst').innerHTML = v
     .map(([n, x]) => `<span>${n}</span><i><b style="width:${Math.round(clamp(x, 0.08, 1) * 100)}%"></b></i>`)
     .join('');
@@ -30,22 +24,16 @@ export const barras = () => {
 };
 /* colores de serie: se ponen solos al cambiar de modelo, salvo que ya hayas pintado el carro a tu gusto */
 const deSerie = () =>
-  [[0xf1ece0, 0xe8431c, 0xf4efe2], ...MOD.map((m) => m.col), ...MOTOS.map((m) => m.col)].some(
+  [[0xf1ece0, 0xe8431c, 0xf4efe2], ...MOD.map((m) => m.col)].some(
     (q) => q[0] === sv.c1 && q[1] === sv.c2 && q[2] === sv.c3,
   );
 export const serie = () => {
-  const m = EST.VEH ? MOTOS[sv.mm] : MOD[sv.mod];
+  const m = MOD[sv.mod];
   [sv.c1, sv.c2, sv.c3] = m.col;
-  if (EST.VEH) {
-    sv.rcm = m.col[3];
-    sv.md = 0;
-    sv.cas = -1;
-  } else {
-    sv.rc = m.col[3];
-    sv.dis = m.ds;
-    sv.rn = m.rs;
-    sv.ale = 1;
-  }
+  sv.rc = m.col[3];
+  sv.dis = m.ds;
+  sv.rn = m.rs;
+  sv.ale = 1;
   save();
   pinG();
   vestir();
@@ -53,9 +41,6 @@ export const serie = () => {
 export let pinG = () => {};
 const FIL = [
   ['mod', 'Modelo', MOD.map((m) => m.n)],
-  ['mm', 'Modelo', MOTOS.map((m) => m.n), 1],
-  ['md', 'Diseño', DISM, 1],
-  ['cas', 'Casco', ['Como la moto', ...CASC.map((q) => q[0])], 1],
   ['dis', 'Diseño', DIS],
   ['ale', 'Alerón', ALE],
   ['rn', 'Rines', RINN],
@@ -63,17 +48,16 @@ const FIL = [
   ['emb', 'Emblema', EMB],
   ['pat', 'Patrocinador', ['Café Cordillera', 'Taller El Moro', 'Fresas Valle Nuevo', 'Gomas Yaque']],
   ['far', 'Faros extra', ['Solo de noche', 'Siempre']],
-  ['aca', 'Acabado', ACABADOS.map((q) => q[0]), 2],
+  ['aca', 'Acabado', ACABADOS.map((q) => q[0])],
 ];
 for (const [k, n, L] of FIL) {
   const d = document.createElement('div');
-  d.className = 'fil ' + ['solo-c', 'solo-m', ''][FIL.find((q) => q[0] === k)[3] || 0];
-  const des = k === 'cas' ? 1 : 0;
+  d.className = 'fil';
   d.innerHTML = `<span>${n}</span><button aria-label="${n}: anterior">‹</button><output></output><button aria-label="${n}: siguiente">›</button>`;
   const [a, z] = d.querySelectorAll('button'),
     o = d.querySelector('output'),
     pin = () => {
-      o.textContent = L[sv[k] + des] || L[0];
+      o.textContent = L[sv[k]] || L[0];
       if (k === 'aca') {
         const falta = ACABADOS[sv.aca][1] - total();
         o.classList.toggle('cerrado', falta > 0);
@@ -84,17 +68,19 @@ for (const [k, n, L] of FIL) {
       }
     },
     go = (q) => {
-      sv[k] = ((sv[k] + des + q + L.length) % L.length) - des;
+      sv[k] = (sv[k] + q + L.length) % L.length;
       save();
       pin();
       vestir();
-      if (k === 'mod' || k === 'mm') barras();
-      if ((k === 'mod' || k === 'mm') && deSerie()) serie();
+      if (k === 'mod') {
+        barras();
+        if (deSerie()) serie();
+      }
     };
   a.onclick = () => go(-1);
   z.onclick = () => go(1);
   pin();
-  $(k === 'mod' || k === 'mm' ? 'gmo' : 'gfi').append(d);
+  $(k === 'mod' ? 'gmo' : 'gfi').append(d);
   if (k === 'aca') $('gar').addEventListener('click', pin);
 }
 barras();
@@ -103,7 +89,6 @@ barras();
   ['s2', 'c2', CO],
   ['s3', 'c3', CO],
   ['s4', 'rc', CR3],
-  ['s5', 'rcm', CR3],
 ].forEach(([id, k, L]) => {
   L.forEach((v) => {
     const q = document.createElement('button'),
@@ -136,25 +121,21 @@ $('nom').oninput = () => {
 };
 pinG = () => {
   {
-    const F = FIL.filter((q) => q[0] !== 'mod' && q[0] !== 'mm');
+    const F = FIL.filter((q) => q[0] !== 'mod');
     document
       .querySelectorAll('#gfi .fil')
-      .forEach((d, i) => (d.querySelector('output').textContent = F[i][2][sv[F[i][0]] + (F[i][0] === 'cas' ? 1 : 0)]));
+      .forEach((d, i) => (d.querySelector('output').textContent = F[i][2][sv[F[i][0]]]));
   }
   [
     ['s1', 'c1', CO],
     ['s2', 'c2', CO],
     ['s3', 'c3', CO],
     ['s4', 'rc', CR3],
-    ['s5', 'rcm', CR3],
   ].forEach(([id, k, L]) => [...$(id).children].forEach((o, i) => o.setAttribute('aria-pressed', L[i] === sv[k])));
 };
 $('azar').onclick = () => {
   const r = (n) => floor(Math.random() * n);
   Object.assign(sv, {
-    md: r(4),
-    cas: r(7) - 1,
-    rcm: CR3[r(8)],
     dis: r(DIS.length),
     ale: r(4),
     rn: r(RINN.length),

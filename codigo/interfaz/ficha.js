@@ -1,28 +1,25 @@
 import * as T from 'three';
 import { TEMAS } from '../datos/temas.js';
 import { EST } from '../nucleo/estado.js';
-import { RETOS, RETOS_M, estrellasDe } from '../juego/estrellas.js';
+import { RETOS, estrellasDe } from '../juego/estrellas.js';
 import { sv } from '../nucleo/guardado.js';
 import { $, fmt, max, min } from '../nucleo/mate.js';
-import { trazarMX } from '../pistas/circuitos.js';
 import { ST, START } from '../pistas/pista.js';
 import { trazar } from '../pistas/trazador.js';
 
 export const ficha = () => {
   const q = sv.t[ST.id];
-  $('via').textContent = ST.mx
-    ? 'Circuito cerrado de ' + Math.round(ST.L / 10) * 10 + ' m. Dos vueltas.'
-    : ST.via
-      ? ST.hoy
-        ? 'Trazado real: ' + ST.via + (ST.real < 0 ? ', en sentido contrario.' : '.')
-        : 'Trazado real: ' + ST.via + '.'
-      : '';
+  $('via').textContent = ST.via
+    ? ST.hoy
+      ? 'Trazado real: ' + ST.via + (ST.real < 0 ? ', en sentido contrario.' : '.')
+      : 'Trazado real: ' + ST.via + '.'
+    : '';
   // de los tres retos del tramo se enseña uno: el siguiente que falta
   const st = EST.STAGES[sv.stage],
     b = st.hoy ? 7 : estrellasDe(st.id),
     k = [0, 1, 2].find((i) => !(b & (1 << i)));
   $('rts').hidden = k == null;
-  $('rts').textContent = k == null ? '' : '☆ ' + (EST.VEH ? RETOS_M : RETOS)[k];
+  $('rts').textContent = k == null ? '' : '☆ ' + RETOS[k];
   $('rec').textContent = q
     ? `Tu récord: ${fmt(q.t)}. ${medalla(q.t)}`
     : `Oro: ${fmt(EST.oro, 2)}. Sin tiempo tuyo todavía.`;
@@ -44,7 +41,7 @@ export const mapa = (st) => {
   return d;
 };
 const dibuja = (st) => {
-  const q = st.mx ? trazarMX(st) : trazar(st.seed, st.tema, st.real),
+  const q = trazar(st.seed, st.tema, st.real),
     th = TEMAS[st.tema],
     x0 = min(...q.X),
     x1 = max(...q.X),

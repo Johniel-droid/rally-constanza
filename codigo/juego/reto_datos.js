@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { STC, STM } from '../datos/tramos.js';
+import { STC } from '../datos/tramos.js';
 import { EST } from '../nucleo/estado.js';
 import { PI, abs, ang, atan2, clamp, cos, floor, max, min, sin } from '../nucleo/mate.js';
 import { START, at, ground, H, near, place } from '../pistas/pista.js';
@@ -121,7 +121,7 @@ export const aGrabacion = (u) => {
   }
   return o;
 };
-/* ficha: v versión del formato, k moto, id del tramo, d día (solo el tramo de hoy), t tiempo, n nombre */
+/* ficha: v versión del formato, id del tramo, d día (solo el tramo de hoy), t tiempo, n nombre */
 export const cifrar = async (ficha, rec) => {
   const u = aBytes(rec),
     z = window.CompressionStream ? 1 : 0,
@@ -129,21 +129,17 @@ export const cifrar = async (ficha, rec) => {
   return b64(new TextEncoder().encode(JSON.stringify({ ...ficha, z }))) + '.' + b64(c);
 };
 /* lo que llega en un enlace puede ser cualquier cosa: se revisa campo por campo. Devuelve null si no sirve */
-const VIEJOS = [
-  ['hoy', 'r4-constanza', 'r4-casabito', 'r4-bani', 'r4-jarabacoa', 'r4-valle'],
-  ['hoy', 'mx2-rodeo', 'mx2-cantera', 'mx2-yaque', 'mx2-cerro', 'mx2-valle'],
-];
+const VIEJOS = ['hoy', 'r4-constanza', 'r4-casabito', 'r4-bani', 'r4-jarabacoa', 'r4-valle'];
 export const descifrar = async (txt) => {
   try {
     if (txt.length > 20000) return null;
     const [a, b] = txt.split('.'),
       f = JSON.parse(new TextDecoder().decode(de64(a))),
       num = (x, i, j) => Number.isFinite(x) && x >= i && x <= j;
-    if ((f.v !== 1 && f.v !== 2) || !num(f.t, 5, 3600)) return null;
+    if ((f.v !== 1 && f.v !== 2) || f.k || !num(f.t, 5, 3600)) return null;
     // los primeros enlaces llevaban el número del tramo en la lista de entonces
-    const L = f.k ? STM : STC,
-      id = f.v === 1 ? VIEJOS[f.k ? 1 : 0][f.tr] : f.id,
-      tr = id === 'hoy' ? 0 : L.findIndex((t) => t.id === id);
+    const id = f.v === 1 ? VIEJOS[f.tr] : f.id,
+      tr = id === 'hoy' ? 0 : STC.findIndex((t) => t.id === id);
     if (tr < 0 || typeof id !== 'string') return null;
     if (!tr && !(Number.isInteger(f.d) && num(f.d, 20240101, 21000101))) return null;
     let u = de64(b);
@@ -153,7 +149,7 @@ export const descifrar = async (txt) => {
       .replace(/[<>\u0000-\u001f]/g, '')
       .trim()
       .slice(0, 14);
-    return { k: f.k ? 1 : 0, tr, d: f.d, t: +f.t, n: n || 'Tu amigo', u };
+    return { tr, d: f.d, t: +f.t, n: n || 'Tu amigo', u };
   } catch (e) {
     return null;
   }

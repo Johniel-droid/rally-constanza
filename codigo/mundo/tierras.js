@@ -6,14 +6,13 @@ import { EST } from '../nucleo/estado.js';
 import { PI, abs, cos, floor, hsh, max, sin, vn } from '../nucleo/mate.js';
 import { K, START, Y, at, enPueblo, hole, near, place, rios } from '../pistas/pista.js';
 import { mix } from '../render/escena.js';
-import { bola, box, cyl, jig, merge, pegar } from '../render/geometria.js';
+import { bola, box, cyl, jig, merge } from '../render/geometria.js';
 import { M } from '../render/materiales.js';
 
 /* ═════════ TIERRAS NUEVAS ═════════
    Zona Colonial: calles de piedra entre casas de color, una iglesia y la torre. Pinar Quemado: aserradero y pinos.
    Pedernales: tierra roja de bauxita, roca blanca y maquinaria de mina. Morquecho: cañaverales, vagones y el ingenio.
-   Samaná: cocotales, ranchos de yagua y yolas. Barahona: puestos a la orilla y miradores sobre el mar.
-   Y los cuatro circuitos de moto que van en esos lugares. */
+   Samaná: cocotales, ranchos de yagua y yolas. Barahona: puestos a la orilla y miradores sobre el mar. */
 
 /* ── ciudad ── */
 const TINTA = [0xe9d3a2, 0xd98f5c, 0xe7e0d0, 0x8fb4b0, 0xd9b04f, 0xc98276, 0xb9c49a, 0xe3c1a4, 0x9db6cc];
@@ -615,161 +614,6 @@ const barahona = (r, used, libre) => {
   cocos(r, used, libre, 2, 9);
 };
 
-/* ═════════ circuitos de moto ═════════ */
-const mx6 = ({ x0, x1, z0, z1, libre, used }) => {
-  // El Estadio: muro alrededor, torres de luz y pantalla. Sin gradas
-  const c = [],
-    a = x0 - 30,
-    b = x1 + 30,
-    e = z0 - 24,
-    f = z1 + 30,
-    C2 = [0x1d5fb8, 0xe8431c, 0xf2b61c, 0xf4efe2, 0x14857c];
-  let i = 0;
-  const pon = (x, z, ry) => {
-    c.push({ x, y: Y(x, z) - 0.2, z, ry, c: C2[floor(i++ / 3) % 5] });
-    choca({ x, z, y: Y(x, z) }, near(x, z).s, 1.6, 4);
-  };
-  for (let x = a; x <= b; x += 6.1) (pon(x, e, 0), pon(x, f, PI));
-  for (let z = e + 3; z < f; z += 6.1) (pon(a, z, PI / 2), pon(b, z, -PI / 2));
-  inst(
-    merge([
-      { g: box(6, 2.8, 0.7, 0, 1.4, 0), c: 0xffffff },
-      { g: box(6.04, 0.5, 0.8, 0, 2.7, 0), c: 0x1b2026 },
-      { g: box(6.04, 0.3, 0.9, 0, 0.12, 0), c: 0x3a4046 },
-    ]),
-    M.world,
-    c,
-    true,
-    true,
-    500,
-  );
-  const T0 = [];
-  for (const [x, z] of [
-    [a - 4, e - 4],
-    [b + 4, e - 4],
-    [a - 4, f + 4],
-    [b + 4, f + 4],
-    [a - 5, (e + f) / 2],
-    [b + 5, (e + f) / 2],
-  ])
-    T0.push({ x, y: Y(x, z), z, ry: Math.atan2((a + b) / 2 - x, (e + f) / 2 - z) });
-  const P = [];
-  for (const [x, z] of [
-    [-0.8, -0.8],
-    [0.8, -0.8],
-    [0.8, 0.8],
-    [-0.8, 0.8],
-  ])
-    P.push({ g: cyl([x, -1, z], [x * 0.5, 23, z * 0.5], 0.1, 0.08, 5), c: 0xb8c0c4 });
-  for (let k = 0; k < 9; k++)
-    P.push({ g: cyl([-0.7, k * 2.5, 0.6], [0.7, k * 2.5 + 2.4, 0.6], 0.05, 0.05, 4), c: 0x9aa4aa });
-  P.push({ g: box(6.4, 3.6, 0.3, 0, 24, 0.2, 0.32), c: 0x23292e });
-  inst(merge(P), M.world, T0, false, false);
-  const F = [];
-  for (let u = -2; u <= 2; u++)
-    for (let v = -1; v <= 1; v++) F.push(new T.CircleGeometry(0.5, 12).translate(u * 1.22, v * 1.12, 0));
-  const g = pegar(F).rotateX(0.32).translate(0, 24, 0.42);
-  inst(g, new T.MeshBasicMaterial({ color: new T.Color(3.2, 3.1, 2.8), fog: false }), T0, false, false);
-  used.push({ x: (a + b) / 2, z: f, r: 9 });
-};
-const mx7 = ({ r, used, libre, varios, x0, x1, z0, z1 }) => {
-  // La Playa: palmas, ranchos y yolas
-  const L = [[], [], []],
-    R = [],
-    A = [];
-  varios(9, 17, 3.6, (w) => {
-    R.push({ x: w.x, y: w.y, z: w.z, ry: w.ry });
-    choca(w, w.s, 2.3, 3);
-  });
-  varios(9, 16, 2.4, (w, i) => {
-    A.push({ x: w.x, y: w.y, z: w.z, ry: w.ry, rz: 0.1, c: [0x2f8fb8, 0xe8c23a, 0xd9563a, 0x3f9a6a][i % 4] });
-    choca(w, w.s, 1.3, 1);
-  });
-  varios(130, 14, 1, (w, i) => {
-    const t = 0.86 + r() * 0.28;
-    L[i % 3].push({ x: w.x, y: w.y - 0.1, z: w.z, ry: w.ry, k: 0.95 + r() * 0.5, c: new T.Color(t, t, t * 0.92) });
-    choca(w, w.s, 0.33, 8, 'arbol');
-  });
-  inst(RANCHO, M.world, R, true, true, 300);
-  inst(YOLA[0], M.plain, A, true, true, 260);
-  inst(
-    YOLA[1],
-    M.world,
-    A.map((q) => ({ ...q, c: 0xffffff })),
-    true,
-    true,
-    160,
-  );
-  L.forEach((l, i) => inst(treeGeo.palm[i % treeGeo.palm.length][0], M.tree, l, true, false, 340));
-};
-const mx8 = ({ r, varios }) => {
-  const MO = [],
-    RO = [];
-  varios(26, 17, 5, (w) => {
-    const k = 1.6 + r() ** 2 * 3.6;
-    MO.push({
-      x: w.x,
-      y: w.y - 0.25,
-      z: w.z,
-      sx: k * 1.3,
-      sy: k * 0.8,
-      sz: k * 1.2,
-      ry: w.ry,
-      c: mix(0xa23e1f, 0xc4623a, r()),
-    });
-    choca(w, w.s, k * 0.95, k * 0.6, 'piedra');
-  });
-  varios(150, 13, 0.8, (w) => {
-    const k = 0.3 + r() ** 2 * 1.2;
-    RO.push({
-      x: w.x,
-      y: w.y + k * 0.2,
-      z: w.z,
-      sx: k,
-      sy: k * 1.5,
-      sz: k * 0.8,
-      ry: w.ry,
-      c: mix(0xd9d3c4, 0xb5ac9a, r()),
-    });
-    if (k > 0.5) choca(w, w.s, k * 0.8, k, 'piedra');
-  });
-  inst(MONTON, M.world, MO, true, true, 340);
-  inst(rockG[1], M.world, RO, true, true, 220);
-  varios(4, 18, 4.4, (w, i) => {
-    monta(volquete([0xd9a21c, 0xc4422a, 0xe8e2d0, 0xd9a21c][i]), w.x, w.z, w.ry, 320);
-    for (const u of [-1.7, 1.7]) choca({ x: w.x + sin(w.ry) * u, z: w.z + cos(w.ry) * u, y: w.y }, w.s, 1.6, 3.4);
-  });
-  varios(1, 24, 8, (w) => {
-    monta(cinta(), w.x, w.z, w.ry, 400);
-    choca(w, w.s, 2.4, 6);
-  });
-};
-const mx9 = ({ r, used, libre, varios, x0, x1, z0, z1 }) => {
-  const C = [];
-  varios(1, 34, 20, (w) => {
-    monta(ingenio(), w.x, w.z, w.ry, 900);
-    for (const u of [-10, -5, 0, 5, 10]) choca({ x: w.x + cos(w.ry) * u, z: w.z - sin(w.ry) * u, y: w.y }, w.s, 6, 11);
-  });
-  varios(7, 16, 3.4, (w) => {
-    monta(vagon(), w.x, w.z, w.ry, 260);
-    for (const u of [-1.5, 1.5]) choca({ x: w.x + sin(w.ry) * u, z: w.z + cos(w.ry) * u, y: w.y }, w.s, 1.3, 2.6);
-  });
-  for (let z = z0 - 20; z < z1 + 20; z += 2.5)
-    for (let x = x0 - 24; x < x1 + 24; x += 3.6) {
-      if (vn(x * 0.02 + 9, z * 0.03) < 0.44 || abs(near(x, z).d) < 13 || !libre(x, z, 1.2)) continue;
-      C.push({
-        x,
-        y: Y(x, z) - 0.1,
-        z,
-        ry: r() * 6.3,
-        sx: 1,
-        sy: 0.85 + r() * 0.4,
-        sz: 1.25,
-        c: mix(0x93b23e, 0xc6c266, r()),
-      });
-    }
-  canas(C);
-};
 export const TIERRAS = {
   colonial: colonialCiudad,
   pinar,
@@ -777,8 +621,4 @@ export const TIERRAS = {
   canaveral,
   samana,
   barahona,
-  mx6,
-  mx7,
-  mx8,
-  mx9,
 };

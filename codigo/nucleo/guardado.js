@@ -1,5 +1,5 @@
 import { VOL } from '../datos/ajustes.js';
-import { ALE, CASC, DIS, DISM, EMB, MOD, MOTOS, RINN, VID } from '../datos/vehiculos.js';
+import { ALE, DIS, EMB, MOD, RINN, VID } from '../datos/vehiculos.js';
 import { EST } from './estado.js';
 
 /* ═════════ GUARDADO ═════════
@@ -63,7 +63,6 @@ const CAMPOS = {
   c2: [color, 0xe8431c],
   c3: [color, 0xf4efe2],
   rc: [color, 0xd9a13a],
-  rcm: [color, 0x2b2d30],
   n: [texto(/^\d{1,3}$/), '25'],
   nom: [texto(/^[^<>]{0,14}$/), ''],
   level: [entero(0, 2), 1],
@@ -81,10 +80,6 @@ const CAMPOS = {
   emb: [entero(0, EMB.length - 1), 0],
   pat: [entero(0, 3), 1],
   far: [entero(0, 1), 0],
-  veh: [entero(0, 1), 0],
-  mm: [entero(0, MOTOS.length - 1), 0],
-  md: [entero(0, DISM.length - 1), 0],
-  cas: [entero(-1, CASC.length - 1), -1],
   t: [records, {}],
   ant: [records],
   modo: [texto(/^[a-z]{2,8}$/)],
@@ -109,7 +104,6 @@ const CAMPOS = {
   copas: [entero(0, 1e6)],
   les: [entero(0, 20)],
   lh: [(v) => (Array.isArray(v) && v.length < 40 ? v.map((q) => (q ? 1 : 0)) : undefined)],
-  pc: [campos({ 0: terna, 1: terna })],
   cv: [campos({ dist: entre(0.65, 1.6), alt: entre(0.6, 1.7), vib: entre(0, 1), fov: entre(0.85, 1.2) })],
   vol: [
     campos({ motor: entre(0, 1), efectos: entre(0, 1), ambiente: entre(0, 1), musica: entre(0, 1), voz: entre(0, 1) }),
@@ -141,22 +135,14 @@ const MIG = {
      recibe los colores de serie de su modelo */
   1: (d) => {
     if (d.fab === 2) return;
-    if (d.mm === 2) d.mm = 5;
     d.fab = 2;
-    const deSerie = [SERIE0, ...MOD.map((m) => m.col), ...MOTOS.map((m) => m.col)].some(
-      (q) => q[0] === d.c1 && q[1] === d.c2 && q[2] === d.c3,
-    );
-    if (!deSerie) return;
-    if (d.veh) {
-      d.pc = { 0: MOD[d.mod].col.slice(0, 3) };
-      [d.c1, d.c2, d.c3, d.rcm] = MOTOS[d.mm].col;
-    } else {
-      const m = MOD[d.mod];
-      [d.c1, d.c2, d.c3, d.rc] = m.col;
-      d.dis = m.ds;
-      d.rn = m.rs;
-      d.ale = 1;
-    }
+    const deSerie = [SERIE0, ...MOD.map((m) => m.col)].some((q) => q[0] === d.c1 && q[1] === d.c2 && q[2] === d.c3);
+    if (!deSerie || d.veh) return;
+    const m = MOD[d.mod];
+    [d.c1, d.c2, d.c3, d.rc] = m.col;
+    d.dis = m.ds;
+    d.rn = m.rs;
+    d.ale = 1;
   },
   /* 2 → 3: aparece el número de versión; los datos no cambian */
   2: () => {},
@@ -170,9 +156,20 @@ const MIG = {
       delete d.t[k];
     }
   },
-  /* 4 → 5: llegan los tramos nuevos y la lista va de corto a largo; el elegido sigue siendo el mismo lugar */
+  /* 4 → 5: llegan los tramos nuevos y la lista va de corto a largo; el elegido sigue siendo el mismo lugar. El juego
+     deja las motos: los tiempos de moto pasan a `ant`, sin la grabación, y si estabas en una, el carro recupera sus colores */
   4: (d) => {
-    d.stage = (d.veh ? [0, 3, 4, 5, 6, 7] : [0, 5, 6, 7, 8, 9])[d.stage] ?? 0;
+    d.stage = d.veh ? 5 : ([0, 5, 6, 7, 8, 9][d.stage] ?? 0);
+    if (d.veh) {
+      const q = obj(d.pc) && terna(d.pc[0]);
+      [d.c1, d.c2, d.c3] = q || MOD[d.mod].col;
+    }
+    for (const k of ['veh', 'mm', 'md', 'cas', 'rcm', 'pc']) delete d[k];
+    for (const k of Object.keys(d.t))
+      if (/-moto/.test(k)) {
+        (d.ant = d.ant || {})[k] = { t: d.t[k].t, rec: null, spl: d.t[k].spl };
+        delete d.t[k];
+      }
   },
 };
 export const migrar = (d) => {

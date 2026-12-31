@@ -9,9 +9,9 @@ before(async () => (B = await navegador()));
 after(() => B.close());
 afterEach(() => Promise.all(B.contexts().map((c) => c.close())));
 const BASE = { v: 4, fab: 2, modo: 'amigo' };
-const juntos = async (red, { veh = 0, tr = 4, a = {}, b = {}, directo = false } = {}) => {
+const juntos = async (red, { tr = 8, a = {}, b = {}, directo = false } = {}) => {
   const S = new Servidor(red),
-    A = await persona(B, S, { directo, guardado: { ...BASE, veh, stage: tr, nom: 'ANA', ...a } });
+    A = await persona(B, S, { directo, guardado: { ...BASE, v: 5, stage: tr, nom: 'ANA', ...a } });
   await toca(A, 'jugar');
   assert.equal(await dice(A, 'go'), 'Crear enlace');
   await toca(A, 'go');
@@ -45,7 +45,7 @@ const cerca = (p, m, v = 20) =>
   p.evaluate(
     ([m, v]) => {
       const b = rally.b,
-        q = rally.nuevo(rally.fin - m, 0, b.moto ? { moto: 1, mm: b.mm } : {});
+        q = rally.nuevo(rally.fin - m, 0);
       b.P.copy(q.P);
       b.Q.copy(q.Q);
       b.i = q.i;
@@ -75,11 +75,10 @@ const cuadroFinal = (p) =>
 
 for (const [n, red, o] of [
   ['carro', { atraso: 60 }, {}],
-  ['moto, red mala (180 ms, 5 % perdido)', { atraso: 150, varia: 60, pierde: 0.05 }, { veh: 1, tr: 1 }],
+  ['red mala (180 ms, 5 % perdido)', { atraso: 150, varia: 60, pierde: 0.05 }, { tr: 1 }],
 ])
   test('salida pareja, el otro se ve en su sitio y gana quien llega primero: ' + n, async () => {
     const { S, A, C } = await juntos(red, o);
-    assert.equal(await C.evaluate(() => rally.b.moto || 0), o.veh || 0, 'el invitado corre en lo mismo');
     await arranca(A, C);
     await A.evaluate(() => (rally.D.auto = 0.93));
     await C.evaluate(() => (rally.D.auto = 0.88));
@@ -130,23 +129,20 @@ test('conexión directa cuando la red la permite', async () => {
   await cierra(A, C);
 });
 
-test('cambiar de pista y de vehículo le llega al invitado y anula los listos', async () => {
+test('cambiar de pista le llega al invitado y anula los listos', async () => {
   const { A, C } = await juntos({});
   await toca(C, 'sali');
   await espera(A, () => rally.DU.otro.lis === 1);
   await toca(A, 'sacb');
   await A.evaluate(() => document.querySelectorAll('.st')[2].click());
-  await A.waitForTimeout(300);
-  await toca(A, 've-m');
   await A.waitForTimeout(2500);
   assert.equal(await dice(A, 'go'), 'Usar esta pista');
   await toca(A, 'go');
-  await espera(C, () => document.body.dataset.veh === 'moto' && rally.DU.c > 1, 30000);
+  await espera(C, () => rally.sv.stage === 2 && rally.DU.c > 1, 30000);
   await listosPara(A, C);
   assert.equal(await C.evaluate(() => rally.sv.stage), 2);
   assert.equal(await C.evaluate(() => rally.DU.lis), 0);
   await arranca(A, C);
-  assert.equal(await C.evaluate(() => rally.riv[0].moto), 1);
   await cierra(A, C);
 });
 

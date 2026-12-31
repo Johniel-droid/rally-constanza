@@ -2,7 +2,7 @@ import * as T from 'three';
 import { band, inst } from './bandas.js';
 import { rockG } from './plantas.js';
 import { EST } from '../nucleo/estado.js';
-import { PI, abs, clamp, coarse, cos, floor, lerp, sin, vn } from '../nucleo/mate.js';
+import { PI, abs, clamp, cos, floor, lerp, sin, vn } from '../nucleo/mate.js';
 import {
   ANG,
   K,
@@ -17,14 +17,13 @@ import {
   hole,
   near,
   obstacles,
-  per,
   place,
   pueb,
   riel,
   surf,
 } from '../pistas/pista.js';
 import { col, mix } from '../render/escena.js';
-import { box, cyl, jig, merge, pegar, tex } from '../render/geometria.js';
+import { box, cyl, jig, merge, pegar } from '../render/geometria.js';
 import { M } from '../render/materiales.js';
 
 /* señales de un tramo cronometrado: control, salida, kilómetros, meta volante y parada */
@@ -48,7 +47,7 @@ export const orillas = (r) => {
     for (const e of [-1, 1]) {
       if (li && riel[clamp(floor(i), 0, EST.N - 1)] & (e > 0 ? 1 : 2)) continue;
       const s = i + (li ? 0 : (r() - 0.5) * 2),
-        d = e * (4.85 + (li ? 0 : r() * 0.35) + (ST.mx ? 0.9 + abs(at(per, s)) * 3 : 0)),
+        d = e * (4.85 + (li ? 0 : r() * 0.35) + 0),
         w = place(s, d);
       if (at(hole, s) > 0 || abs(near(w.x, w.z).i - s) > 12) continue;
       L.push({
@@ -85,7 +84,7 @@ export const orillas = (r) => {
     C = [];
   let an = null;
   for (let s = START + 18; s < EST.FIN + 30; s += 34) {
-    if (ST.mx || (ST.real != null && !enPueblo(s, 120))) {
+    if (ST.real != null && !enPueblo(s, 120)) {
       an = null;
       continue;
     }
@@ -132,7 +131,7 @@ export const orillas = (r) => {
   const F = [[], [], []];
   let u = 0;
   for (const n of EST.notes) {
-    if (ST.mx || !n.a || n.r > 27 || n.s - u < 95 || n.s < 170 || n.s > EST.FIN - 40) continue;
+    if (!n.a || n.r > 27 || n.s - u < 95 || n.s < 170 || n.s > EST.FIN - 40) continue;
     u = n.s;
     const e = n.a > 0 ? 1 : -1;
     [25, 50, 75].forEach((m, i) => {
@@ -441,7 +440,7 @@ export const senales = () => {
     pl(EST.FIN - 3, e, ro, cuadros);
     pl(EST.FIN + 58, e, ro, txt('STOP', 38));
   }
-  for (let k = 1; !ST.mx && k * 500 < EST.FIN - START - 120; k++)
+  for (let k = 1; k * 500 < EST.FIN - START - 120; k++)
     pl(START + k * 500, k % 2 ? 1 : -1, '#f4f1e8', txt((k * 0.5).toFixed(1).replace('.', ',')));
   H.fillStyle = '#b9bec2';
   H.fillRect(384, 896, 128, 128);

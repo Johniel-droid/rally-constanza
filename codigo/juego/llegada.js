@@ -1,7 +1,7 @@
 import { sfx } from '../audio/mezcla.js';
 import { cineIni } from '../camara/meta.js';
 import { ORD, RIV } from '../datos/reglas.js';
-import { STC, STM } from '../datos/tramos.js';
+import { STC } from '../datos/tramos.js';
 import { show } from '../interfaz/paneles.js';
 import { cuadro } from '../interfaz/cuadro.js';
 import { tarjetas } from '../interfaz/tramos.js';
@@ -40,7 +40,7 @@ export function abandonar() {
     por =
       m.tipo === 'vuelco'
         ? 'El carro quedó volcado.'
-        : `Pegaste ${CAUSA[m.tipo] || ''} a ${m.kmh} km/h y ${EST.VEH ? 'la moto' : 'el carro'} ya no funciona.`;
+        : `Pegaste ${CAUSA[m.tipo] || ''} a ${m.kmh} km/h y ${'el carro'} ya no funciona.`;
   $('hud').hidden = true;
   EST.abierto = false;
   if (amigo()) {
@@ -65,9 +65,7 @@ export function abandonar() {
             ? 'Motor roto'
             : EST.b.llanta
               ? 'Rueda rota'
-              : EST.VEH
-                ? 'Moto destruida'
-                : 'Carrocería destruida',
+              : 'Carrocería destruida',
       ],
     ],
     'Intentar otra vez',
@@ -75,7 +73,6 @@ export function abandonar() {
   );
 }
 const dano = () => {
-  if (EST.VEH) return EST.b.caidas ? EST.b.caidas + (EST.b.caidas === 1 ? ' caída' : ' caídas') : 'Sin caídas';
   const d = EST.b.dn.tot;
   return d < 0.05 ? 'Carro intacto' : d < 0.3 ? 'Rasguños' : d < 0.65 ? 'Golpeado' : 'Destrozado';
 };
@@ -100,7 +97,7 @@ export function finish() {
   if (nuevas.length) tarjetas();
   if (won) sv.t[ST.id] = { t: tt, rec: EST.rec, spl: EST.spl };
   Object.keys(sv.t)
-    .filter((k) => k.startsWith('hoy-') && !k.startsWith(STC[0].id) && !k.startsWith(STM[0].id))
+    .filter((k) => k.startsWith('hoy-') && !k.startsWith(STC[0].id))
     .forEach((k) => delete sv.t[k]);
   if (EST.cp) sumar(tt);
   save();

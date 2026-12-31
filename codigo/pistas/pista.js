@@ -2,7 +2,6 @@ import { real } from '../datos/reales.js';
 import { TEMAS } from '../datos/temas.js';
 import { EST } from '../nucleo/estado.js';
 import { PI, abs, clamp, cos, exp, fbm, floor, hypot, lerp, max, min, sin, ss, vn, sq } from '../nucleo/mate.js';
-import { SMX, trazarMX } from './circuitos.js';
 import { armarPiso, dato, sectores } from './piso.js';
 import { PISTA, trazar } from './trazador.js';
 
@@ -91,29 +90,24 @@ const nat = (x, z) => {
 const nat0 = (x, z) =>
   ST.seed === -1
     ? 0
-    : ST.mx
-      ? (ST.alt || 1) *
-          (9 * (fbm(x * 0.0075 + (ST.seed % 97), z * 0.0075) - 0.5) + 1.3 * (vn(x * 0.035, z * 0.035 + 5) - 0.5)) +
-        cerros(x, z)
-      : (RL ? altR(x, z) : z * (ST.sube || 0)) +
-        TH.amp *
-          ((fbm(x * 0.011 + (ST.seed % 97), z * 0.011) - 0.5) * (RL ? 2 : 3) +
-            (vn(x * 0.045, z * 0.045 + 5) - 0.5) * 0.55) +
-        min(TH.amp, 9) * (RL ? 2 : 4.4) * (vn(x * 0.0052 + (ST.seed % 31), z * 0.0072) - 0.5) +
-        // dunas: lomo largo de barlovento y cresta afilada
-        (TH.duna ? TH.duna * (1 - abs(2 * vn(x * 0.017 + z * 0.006, z * 0.011 - x * 0.003) - 1)) ** 2 : 0);
+    : (RL ? altR(x, z) : z * (ST.sube || 0)) +
+      TH.amp *
+        ((fbm(x * 0.011 + (ST.seed % 97), z * 0.011) - 0.5) * (RL ? 2 : 3) +
+          (vn(x * 0.045, z * 0.045 + 5) - 0.5) * 0.55) +
+      min(TH.amp, 9) * (RL ? 2 : 4.4) * (vn(x * 0.0052 + (ST.seed % 31), z * 0.0072) - 0.5) +
+      // dunas: lomo largo de barlovento y cresta afilada
+      (TH.duna ? TH.duna * (1 - abs(2 * vn(x * 0.017 + z * 0.006, z * 0.011 - x * 0.003) - 1)) ** 2 : 0);
 export function cargarTrazo(st) {
   ST = st;
   TH = TEMAS[st.tema];
-  const qT = st.mx ? trazarMX(st) : trazar(st.seed, st.tema, st.real);
+  const qT = trazar(st.seed, st.tema, st.real);
   ({ N: EST.N, K, X, Z, H, bump, hole, curves: EST.curves, pads, lips: EST.lips, notes: EST.notes, lag } = qT);
   // listas de números puros: el motor las recorre bastante más rápido
   [X, Z, H, K] = [X, Z, H, K].map((A) => Float64Array.from(A));
   armarReja();
-  per = [];
   llanos = [];
   rios = [];
-  armarPiso(EST.N, st.pisos, st.tema, K, st.seed === -1, st.mx ? { ini: SMX, largo: qT.L } : null);
+  armarPiso(EST.N, st.pisos, st.tema, K, st.seed === -1, null);
   EST.FIN = EST.N - 86;
   obstacles.length = 0;
   EST.obIdx = null;
@@ -131,7 +125,7 @@ export function cargarTrazo(st) {
   });
   {
     // un camino real no pasa de cierta pendiente: se limita y se vuelve a suavizar
-    const g = E ? 0.125 : st.mx ? 0.17 : 0.085 + abs(st.sube || 0) * 0.45,
+    const g = E ? 0.125 : 0.085 + abs(st.sube || 0) * 0.45,
       A = base.slice(),
       B = base.slice();
     for (let i = 1; i < EST.N; i++) A[i] = clamp(A[i], A[i - 1] - g, A[i - 1] + g);
@@ -212,14 +206,10 @@ export function cargarTrazo(st) {
   }
   {
     // el ancho cambia: angosto en el monte y en los pasos, amplio en las horquillas
-    const f = PISTA.ancha ? (PISTA.moto ? 1.2 : 1.16) : PISTA.moto ? 0.98 : TH.liso ? 0.8 : 0.71,
+    const f = PISTA.ancha ? 1.16 : TH.liso ? 0.8 : 0.71,
       A = [];
     for (let i = 0; i < EST.N; i++) {
-      let v =
-        f +
-        (PISTA.ancha ? 0.08 : TH.liso ? 0.09 : PISTA.moto ? 0.16 : 0.26) *
-          (vn(i * 0.013, (st.seed % 37) + 0.5) - 0.5) *
-          1.5;
+      let v = f + (PISTA.ancha ? 0.08 : TH.liso ? 0.09 : 0.26) * (vn(i * 0.013, (st.seed % 37) + 0.5) - 0.5) * 1.5;
       v = max(v, lerp(v, max(f + 0.04, 0.94), ss(0.028, 0.055, abs(K[i]))));
       if (hole[i] > 0) v = PISTA.ancha ? 1.1 : 0.8;
       if (!PISTA.ancha) for (const q of rios) if (!q.vado && abs(i - q.s) < 26) v = min(v, 0.66);
@@ -311,7 +301,6 @@ export function cargarTrazo(st) {
   }
   for (const q of rios) if (!q.vado) for (let i = q.s - 13; i <= q.s + 13; i++) riel[i] = 3;
   if (E) avisosDePiso();
-  if (st.mx) cerrarMX(qT);
   [base, bump, hole, cre, lad, anc, chA, bkL, bkR] = [base, bump, hole, cre, lad, anc, chA, bkL, bkR].map((A) =>
     Float64Array.from(A),
   );
@@ -383,8 +372,8 @@ export const surf = (s, d) => {
     at(bump, s) * (1 - ss(5, 8.5, a)) -
     0.022 * min(a, HW) +
     (clamp(o, -4.4, 4.4) / 4.4) * min(0.24, abs(k) * 7) * (1 - ss(4.6, 8, a)) + // lomo del camino y peralte
-    (TH.calle ? 0.12 * ss(4.9, 5.15, a) : -(ST.mx ? 0.08 : 0.26) * exp(-sq((a - 4.95) / 0.42))) + // acera o cuneta
-    (ST.mx ? berma(s, d) : 0) +
+    (TH.calle ? 0.12 * ss(4.9, 5.15, a) : -0.26 * exp(-sq((a - 4.95) / 0.42))) + // acera o cuneta
+    0 +
     at(d > 0 ? bkR : bkL, s) * 0.55 * ss(5, 6.6, a) +
     (l > 0 ? l * ss(5.2, 8.6, a) : l * ss(5.3, 15.5, a))
   );
@@ -487,52 +476,4 @@ export const place = (s, d) => {
   return { x: at(X, s) - cos(h) * d, z: at(Z, s) + sin(h) * d, h };
 };
 export const Y = (x, z) => terr(x, z, near(x, z));
-export let per = [];
-export let NV = 0;
-/* deja la segunda vuelta idéntica a la primera y une la recta de salida con el circuito */
-function cerrarMX(q) {
-  const L = q.L,
-    S0 = SMX;
-  per = q.per;
-  ST.L = L;
-  NV = S0 + L + 2;
-  const can = (j) => (j < 150 ? S0 + L + j : S0 + j),
-    per2 = (A) => {
-      const c = [];
-      for (let j = 0; j < L; j++) c.push(A[can(j)]);
-      for (let i = S0; i < EST.N; i++) A[i] = c[(i - S0) % L];
-    };
-  for (const A of [chA, bkL, bkR, cre]) per2(A);
-  {
-    const o = base[S0];
-    per2(base);
-    const df = base[S0] - o;
-    for (let i = 0; i < S0; i++) base[i] += df * ss(0, S0, i);
-    for (let i = S0 - 34; i < S0; i++) {
-      let m = 1e9,
-        k = 0;
-      for (let j = S0 + L - 60; j < S0 + L; j++) {
-        const d = hypot(X[i] - X[j], Z[i] - Z[j]);
-        if (d < m) {
-          m = d;
-          k = j;
-        }
-      }
-      base[i] = lerp(base[i], base[k], 1 - ss(3, 13, m));
-    }
-  }
-  lad = new Array(EST.N).fill(0);
-  for (let i = 0; i < EST.N; i++) {
-    bkL[i] *= 0.35;
-    bkR[i] *= 0.35;
-  }
-  const f = PISTA.ancha ? 1.4 : 1.18;
-  anc = base.map((_, i) => lerp(1.62, f, ss(S0 - 46, S0 + 14, i)));
-}
-export const berma = (s, d) => {
-  const p = at(per, s),
-    o = d * Math.sign(p);
-  return p && o > 0 ? abs(p) * 1.45 * ss(0.7, 4.4, o) * (1 - ss(5.3, 8.4, o)) : 0;
-};
-export const numVuelta = (s) => (ST.mx ? clamp(floor((s - SMX) / ST.L) + 1, 1, 2) : 0);
 export const SP = () => [0.27, 0.52, 0.77].map((f) => START + f * (EST.FIN - START));

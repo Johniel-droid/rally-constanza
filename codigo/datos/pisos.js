@@ -215,7 +215,6 @@ export const ORILLA = {
   roja: ['suelta', 'suelta'],
   cana: ['hierba', 'hierba'],
   ciudad: ['adoquin', 'adoquin'],
-  estadio: ['suelta', 'suelta'],
 };
 /* si nadie dice otra cosa, el piso propio de cada ambiente */
 export const PROPIO = {
@@ -229,5 +228,4 @@ export const PROPIO = {
   roja: 'suelta',
   cana: 'tierra',
   ciudad: 'adoquin',
-  estadio: 'tierra',
 };

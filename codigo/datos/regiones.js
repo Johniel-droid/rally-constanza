@@ -186,7 +186,6 @@ export const REGIONES = {
     niebla: [[0.02, 0.26, 0.5]],
     puente: 0.8,
   },
-  estadio: { arboles: ['palm'], tema: 'estadio', pisos: [[0, 'tierra']] },
 };
 /* a qué región pertenece cada trazado de datos/reales.js */
 export const DONDE = [
@@ -206,92 +205,3 @@ export const DONDE = [
   'barahona',
   'platon',
 ];
-/* circuitos de moto: el mismo lugar, con su propio reparto de pisos por vuelta */
-export const CIRCUITOS = {
-  1: {
-    reg: 'constanza',
-    pisos: [
-      [0, 'tierra'],
-      [0.3, 'suelta'],
-      [0.62, 'humeda'],
-      [0.8, 'tierra'],
-    ],
-  },
-  2: {
-    reg: 'bani',
-    pisos: [
-      [0, 'suelta'],
-      [0.2, 'arena'],
-      [0.52, 'grava'],
-      [0.72, 'arena'],
-      [0.9, 'suelta'],
-    ],
-  },
-  3: {
-    reg: 'jarabacoa',
-    pisos: [
-      [0, 'humeda'],
-      [0.18, 'barro'],
-      [0.46, 'arena'],
-      [0.6, 'barro'],
-      [0.86, 'humeda'],
-    ],
-  },
-  4: {
-    reg: 'casabito',
-    pisos: [
-      [0, 'tierra'],
-      [0.24, 'hierba'],
-      [0.44, 'grava'],
-      [0.66, 'suelta'],
-      [0.86, 'tierra'],
-    ],
-  },
-  5: {
-    reg: 'vallenuevo',
-    pisos: [
-      [0, 'tierra'],
-      [0.22, 'escarcha'],
-      [0.5, 'humeda'],
-      [0.68, 'escarcha'],
-      [0.88, 'tierra'],
-    ],
-  },
-  6: {
-    reg: 'estadio',
-    pisos: [
-      [0, 'tierra'],
-      [0.4, 'arena'],
-      [0.58, 'suelta'],
-      [0.82, 'tierra'],
-    ],
-  },
-  7: {
-    reg: 'samana',
-    pisos: [
-      [0, 'arena'],
-      [0.3, 'tierra'],
-      [0.56, 'arena'],
-      [0.84, 'suelta'],
-    ],
-  },
-  8: {
-    reg: 'pedernales',
-    pisos: [
-      [0, 'suelta'],
-      [0.28, 'tierra'],
-      [0.6, 'suelta'],
-      [0.84, 'grava'],
-    ],
-  },
-  9: {
-    reg: 'canaveral',
-    pisos: [
-      [0, 'tierra'],
-      [0.24, 'suelta'],
-      [0.44, 'barro'],
-      [0.58, 'tierra'],
-      [0.8, 'hierba'],
-    ],
-  },
-};

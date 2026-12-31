@@ -162,89 +162,12 @@ function motorLazo(rpm, gas) {
     }
   return norm(o, 0.2, 0.98);
 }
-/* motor de moto: un cilindro, seco y agudo */
-export const RPMD = [1900, 3400, 5600, 8200, 11300];
-export const RPMM = [1700, 2600, 3900, 5500, 7300, 9300, 11400];
-function motorMoto(rpm, gas, dos) {
-  const cy = ((dos ? 60 : 120) / rpm) * FS,
-    n = max(8, Math.round((0.95 * rpm) / (dos ? 60 : 120))),
-    L = Math.round(n * cy),
-    o = new Float32Array(L),
-    e = new Float32Array(L);
-  for (let k = 0; k < n; k++) {
-    const am = gas ? 1 + rz() * 0.13 : (ar() < 0.16 ? 0.35 : 0.75) + rz() * 0.2,
-      p0 = k * cy + rz() * cy * (gas ? 0.008 : 0.02),
-      t1 = gas ? 0.00075 : 0.0011,
-      t2 = gas ? 0.0034 : 0.005;
-    for (let j = 0; j < 0.03 * FS; j++) {
-      const t = j / FS,
-        i = (((Math.round(p0) + j) % L) + L) % L;
-      e[i] +=
-        am * ((t / t1) * exp(1 - t / t1) - 0.42 * (t / t2) * exp(1 - t / t2)) +
-        (gas ? 0.55 : 0.22) * am * rz() * exp(-t / 0.0042);
-    }
-    const q = p0 + cy * 0.52;
-    for (let j = 0; j < 0.012 * FS; j++) {
-      const t = j / FS,
-        i = (((Math.round(q) + j) % L) + L) % L;
-      e[i] += (gas ? 0.2 : 0.05) * rz() * sin((PI * t) / 0.012);
-    }
-    for (const m of [0.12, 0.38, 0.63, 0.87]) {
-      const i0 = Math.round(p0 + cy * m);
-      for (let j = 0; j < 60; j++) e[(((i0 + j) % L) + L) % L] += 0.075 * exp(-j / 9) * sin(j * (1.05 + m * 0.35));
-    }
-  }
-  const D = dos ? 71 : 106,
-    ln = new Float32Array(D),
-    D2 = 39,
-    l2 = new Float32Array(D2);
-  let i1 = 0,
-    i2 = 0,
-    lp = 0,
-    lp3 = 0;
-  const kz = dos ? 1.55 : 1,
-    b1 = filtro('bp', 165 * kz, 1.3),
-    b2 = filtro('bp', 420 * kz, 1.6),
-    b3 = filtro('bp', 980 * kz, 1.4),
-    b4 = filtro('bp', 2300 * kz, 1.1),
-    hp = filtro('hp', 70),
-    pz = filtro('bp', 1500, 0.5),
-    pq = filtro('hp', 330),
-    lo = filtro('lp', gas ? 6800 : 2300, 0.6);
-  for (let v = 0; v < 2; v++)
-    for (let i = 0; i < L; i++) {
-      const r = ln[i1];
-      lp += 0.52 * (r - lp);
-      let x = e[i] - 0.66 * lp;
-      ln[i1] = x;
-      i1 = (i1 + 1) % D;
-      const r2 = l2[i2];
-      lp3 += 0.6 * (r2 - lp3);
-      x += -0.36 * lp3;
-      l2[i2] = x;
-      i2 = (i2 + 1) % D2;
-      let y = x * 0.3 + b1(x) * 0.5 + b2(x) * 1.5 + b3(x) * (gas ? 2.3 : 1.1) + b4(x) * (gas ? 2 : 0.45);
-      y = Math.tanh(y * (gas ? 2.4 : 1.3));
-      y = y * 0.5 + pq(y) * 0.55 + pz(y) * (gas ? 0.9 : 0.45);
-      y = lo(hp(y));
-      if (v) o[i] = y;
-    }
-  return norm(o, 0.2, 0.98);
-}
 const RP2 = [3800, 6800, 10600];
 export const GEN = {};
 // nombre → función que devuelve la muestra
 RPM.forEach((r, i) => {
   GEN['g' + i] = () => motorLazo(r, true);
   GEN['c' + i] = () => motorLazo(r, false);
-});
-RPMD.forEach((r, i) => {
-  GEN['d' + i] = () => motorMoto(r, true, true);
-  GEN['f' + i] = () => motorMoto(r, false, true);
-});
-RPMM.forEach((r, i) => {
-  GEN['h' + i] = () => motorMoto(r, true);
-  GEN['k' + i] = () => motorMoto(r, false);
 });
 Object.assign(GEN, {
   rasca() {

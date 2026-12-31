@@ -2,11 +2,9 @@ import { pisoEn } from '../pistas/piso.js';
 import { CGY, RR, RU, SUSP } from '../fisica/base.js';
 import { PI, clamp, lerp, min, vn } from '../nucleo/mate.js';
 import { TH } from '../pistas/pista.js';
-import { poseMoto } from './moto.js';
 
 /* coloca el modelo según la física */
 export const pose = (m, c, fr, dt = 0.016) => {
-  if (m.moto) return poseMoto(m, c, fr, dt);
   m.root.position.copy(c.rP || c.P);
   m.root.quaternion.copy(c.rQ || c.Q);
   {

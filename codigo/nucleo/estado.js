@@ -36,7 +36,6 @@ export const EST = {
   cp: null,
   foto: null, // modo foto abierto
   reto: null, // fantasma que llegó en un enlace
-  vtA: 0,
   rrec: [],
   gol: [],
   gi2: 0,
@@ -77,7 +76,6 @@ export const EST = {
   zona: [0, 0, 0, 0],
   avT: 0,
   cals: 0,
-  VEH: 0,
   pistaK: '',
   pistaT: -1,
   abierto: false, // menú abierto con la carrera en marcha (contra un amigo no hay pausa)
