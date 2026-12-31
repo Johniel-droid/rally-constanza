@@ -150,6 +150,14 @@ export const manchar = (m, n, c, agua) => {
   q.s = min(1, q.s + n * 0.006);
   if (q.s > 0.3) q.ciclos = max(q.ciclos, 2);
 };
+/* chorro de agua: ablanda lo pegado y las plumillas dan tres pasadas */
+export const lavar = (m) => {
+  const q = m && m.pb;
+  if (!q || EST.state !== 'run' || q.lava > 0) return;
+  q.lava = 0.7;
+  q.ciclos = max(q.ciclos, 3);
+  sfx('agua', { v: 0.12, r: 2.2, eco: 0 });
+};
 const ANG0 = -1.42;
 const ANG1 = 0.42;
 // posición de reposo y tope
@@ -197,6 +205,20 @@ export const moverParabrisas = (m, c, dt, ver) => {
         if (q.s > 0.42) q.ciclos = max(q.ciclos, 2);
       }
     }
+  }
+  // chorritos del lavaparabrisas: salen de abajo y suben en abanico
+  if (q.lava > 0) {
+    q.lava -= dt;
+    for (let i = 0; i < 5; i++) {
+      const x = i % 2 ? 0.27 : 0.68,
+        a = (r() - 0.5) * 0.5;
+      gota(q, x + a * 0.6, 0.25 + r() * 0.55, 1.5 + r() * 3.5, 1);
+    }
+    q.lg.globalCompositeOperation = 'destination-out';
+    q.lg.fillStyle = 'rgba(0,0,0,' + min(1, dt * 1.6) + ')';
+    q.lg.fillRect(0, 0, q.lo.width, q.lo.height);
+    q.lg.globalCompositeOperation = 'source-over';
+    q.muda = 1;
   }
   // plumillas
   const an0 = q.an;

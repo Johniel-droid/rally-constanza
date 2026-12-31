@@ -4,7 +4,7 @@
   "description": "Juego de rally y motocross en el navegador",
   "scripts": {
     "construir": "node construir.mjs",
-    "probar": "node construir.mjs && node --test --test-concurrency=1 pruebas/estructura.test.mjs pruebas/juego.test.mjs pruebas/amigo.test.mjs",
+    "probar": "node construir.mjs && node --test --test-concurrency=1 pruebas/estructura.test.mjs pruebas/juego.test.mjs pruebas/amigo.test.mjs pruebas/celular.test.mjs",
     "carreras": "node pruebas/carreras.mjs",
     "huella": "node pruebas/huella.mjs"
   },

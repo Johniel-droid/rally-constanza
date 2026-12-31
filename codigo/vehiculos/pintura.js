@@ -1,6 +1,7 @@
 import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { col } from '../render/escena.js';
+import { ACABADOS } from '../juego/estrellas.js';
 
 /* ───────── CARRO: carrocería por secciones, con piezas que se abollan y se desprenden ───────── */
 /* tierra pegada a la carrocería: sube desde los bajos y detrás de las ruedas a medida que avanza el tramo */
@@ -114,6 +115,21 @@ export const pinta = (map, env) => {
     o.d.dispose();
   });
   return o;
+};
+/* acabados que se ganan con estrellas. En la moto la chapa es un material compartido, así que el piloto lleva el suyo */
+let deMoto = null;
+export const chapaMoto = (i, env) => {
+  if (!i) return BM.g;
+  if (!deMoto) {
+    deMoto = comun(ensuciar(BM.g.clone(), 'g'));
+    PINTAS.add({ g: deMoto, gf: deMoto });
+  }
+  deMoto.envMap = env;
+  return acabar(deMoto, i);
+};
+export const acabar = (m, i) => {
+  [, , m.roughness, m.metalness, m.envMapIntensity] = ACABADOS[i];
+  return m;
 };
 export const GM = new T.MeshBasicMaterial({
   color: col(0xffe6c4),

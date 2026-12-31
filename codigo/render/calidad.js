@@ -140,7 +140,7 @@ export const medir = () => {
     fin3();
     // la gráfica de un celular arranca a media marcha para ahorrar batería: se cuenta la mejor de tres tandas
     let ms = 1e3;
-    for (let k = coarse ? 3 : 1; k--; ) {
+    for (let k = coarse ? 3 : 1; k--;) {
       const t0 = performance.now();
       for (let i = 0; i < 6; i++) dibujar();
       fin3();
@@ -151,6 +151,16 @@ export const medir = () => {
     if (ms > tope && cal < 4 && !D.fijo) calidad(ms > tope * 2.3 ? min(4, cal + 2) : cal + 1);
     else break;
   }
+  sv.aut2 = cal;
+  save();
+};
+/* holgado: segundos con todo al máximo y sin perder cuadros. techo: la mejor calidad que ya no aguantó, más uno */
+export const MARGEN = { holgado: 0, techo: 0 };
+/* si la carrera anterior fue sobrada, la siguiente empieza un nivel mejor. Nunca a mitad de carrera: subir da un tirón */
+export const subirSiSobra = () => {
+  if (sv.cal != null || MARGEN.holgado < 40 || cal <= MARGEN.techo || cal < 1) return;
+  MARGEN.holgado = 0;
+  calidad(cal - 1);
   sv.aut2 = cal;
   save();
 };

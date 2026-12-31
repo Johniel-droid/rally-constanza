@@ -9,6 +9,7 @@ import { ficha } from '../interfaz/ficha.js';
 import { show } from '../interfaz/paneles.js';
 import { restaurar } from '../mundo/pacas.js';
 import { DU, amigo, enSala, hayOtro, nombre, sale } from './duelo.js';
+import { cerrarFoto } from './foto_modo.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { $, fmt } from '../nucleo/mate.js';
@@ -44,6 +45,7 @@ export function pause() {
   );
 }
 export function resume() {
+  cerrarFoto('');
   audio();
   if (EST.abierto) EST.abierto = false;
   else EST.state = held;
@@ -53,6 +55,7 @@ export function resume() {
 }
 /* recoge la carrera y deja el vehículo quieto en la salida */
 export function aparcar() {
+  cerrarFoto('');
   EST.fueraT = 0;
   EST.abierto = false;
   cineOff();

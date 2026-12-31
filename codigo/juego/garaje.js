@@ -1,6 +1,7 @@
 import { fundir } from '../vehiculos/fusion.js';
 import * as T from 'three';
 import { CASC } from '../datos/vehiculos.js';
+import { acabado } from './estrellas.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { S } from '../render/escena.js';
@@ -8,7 +9,7 @@ import { hacerCarro } from '../vehiculos/modelo_carro.js';
 import { hacerMoto } from '../vehiculos/modelo_moto.js';
 import { armarVisor } from '../vehiculos/moto.js';
 import { armarParabrisas } from '../vehiculos/parabrisas.js';
-import { LUZ } from '../vehiculos/pintura.js';
+import { LUZ, acabar } from '../vehiculos/pintura.js';
 import { armarRotura } from '../vehiculos/rotura.js';
 import { tirar } from '../vehiculos/taller.js';
 
@@ -36,6 +37,7 @@ export const vestir = () => {
       mm: sv.mm,
       md: sv.md,
       cas: sv.cas < 0 ? null : CASC[sv.cas][1],
+      aca: acabado(),
     });
     armarVisor(EST.me);
     if (EST.me.Mo.faro) {
@@ -61,6 +63,7 @@ export const vestir = () => {
     emb: sv.emb,
     nom: sv.nom,
   });
+  if (acabado()) for (const m of [EST.me.pin.g, EST.me.pin.gf]) acabar(m, acabado());
   EST.me.far = sv.far;
   EST.me.mio = true;
   armarRotura(EST.me);

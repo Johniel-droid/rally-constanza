@@ -12,7 +12,7 @@ import { show } from '../interfaz/paneles.js';
 import { DU, amigo, corrido, danoSala, ropa } from './duelo.js';
 import { ESP, claveP } from './garaje.js';
 import { pintarDano } from './golpes.js';
-import { subirSiSobra } from './bucle.js';
+import { subirSiSobra } from '../render/calidad.js';
 import { preparar } from './preparar.js';
 import { restaurar } from '../mundo/pacas.js';
 import { EST } from '../nucleo/estado.js';

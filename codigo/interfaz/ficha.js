@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { TEMAS } from '../datos/temas.js';
 import { EST } from '../nucleo/estado.js';
+import { RETOS, RETOS_M, estrellasDe } from '../juego/estrellas.js';
 import { sv } from '../nucleo/guardado.js';
 import { $, fmt, max, min } from '../nucleo/mate.js';
 import { trazarMX } from '../pistas/circuitos.js';
@@ -16,6 +17,12 @@ export const ficha = () => {
         ? 'Trazado real: ' + ST.via + (ST.real < 0 ? ', en sentido contrario.' : '.')
         : 'Trazado real: ' + ST.via + '.'
       : '';
+  // de los tres retos del tramo se enseña uno: el siguiente que falta
+  const st = EST.STAGES[sv.stage],
+    b = st.hoy ? 7 : estrellasDe(st.id),
+    k = [0, 1, 2].find((i) => !(b & (1 << i)));
+  $('rts').hidden = k == null;
+  $('rts').textContent = k == null ? '' : '☆ ' + (EST.VEH ? RETOS_M : RETOS)[k];
   $('rec').textContent = q
     ? `Tu récord: ${fmt(q.t)}. ${medalla(q.t)}`
     : `Oro: ${fmt(EST.oro, 2)}. Sin tiempo tuyo todavía.`;

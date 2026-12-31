@@ -95,6 +95,16 @@ const CAMPOS = {
   tac: [uno('volante', 'botones', 'inclina'), 'volante'],
   gasa: [logico, false],
   pant: [logico, true],
+  esp: [logico, true],
+  aca: [entero(0, 4), 0],
+  es: [
+    (v) =>
+      obj(v)
+        ? Object.fromEntries(
+            Object.entries(v).filter(([k, b]) => /^[a-z0-9-]{3,24}$/.test(k) && Number.isInteger(b) && b > 0 && b < 8),
+          )
+        : undefined,
+  ],
   copas: [entero(0, 1e6)],
   les: [entero(0, 20)],
   lh: [(v) => (Array.isArray(v) && v.length < 40 ? v.map((q) => (q ? 1 : 0)) : undefined)],

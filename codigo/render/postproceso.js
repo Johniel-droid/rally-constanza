@@ -3,7 +3,6 @@ import { EST } from '../nucleo/estado.js';
 import { $, calm, coarse, max, ss } from '../nucleo/mate.js';
 import { TH } from '../pistas/pista.js';
 import { R, S, anim, cam, cc, col } from './escena.js';
-import { mirarAtras } from '../vehiculos/retrovisor.js';
 
 /* ───────── ACABADO DE IMAGEN: brillo, color, viñeta y desenfoque de velocidad ───────── */
 export const armarFX = () => {
@@ -151,7 +150,8 @@ export const aire = (() => {
   };
 })();
 export const dibujar = () => {
-  if (EST.cabina) mirarAtras();
+  if (EST.antesDeDibujar) EST.antesDeDibujar();
   if (EST.FX) EST.FX.draw(EST.veloc);
   else R.render(S, cam);
+  if (EST.trasDibujar) EST.trasDibujar();
 };

@@ -8,7 +8,7 @@ import { col } from '../render/escena.js';
 import { bola, box, cyl, merge, tex } from '../render/geometria.js';
 import { accesorios, aleron, luzFoco, luzFreno } from './accesorios.js';
 import { carroceria, lunas } from './carroceria.js';
-import { luna } from './retrovisor.js';
+import { luna } from './luna.js';
 import { bulto, lisa, unida } from './malla.js';
 import { pintar } from './pintado.js';
 import { BM, GM, LUZ, pinta } from './pintura.js';

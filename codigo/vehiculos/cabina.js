@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { EST } from '../nucleo/estado.js';
 import { EY } from '../fisica/base.js';
 import { PI, abs, clamp, cos, lerp, max, min, sin, ss } from '../nucleo/mate.js';
 import { anim } from '../render/escena.js';
@@ -37,6 +38,11 @@ export const cabina = (m, c, dt) => {
         _k.set(-0.03, 0.965, 0.075);
         _h.lerp(_k, m.fmP);
       }
+    }
+    if (q.e > 0) {
+      // la izquierda baja a tocar la bocina
+      m.boP = lerp(m.boP || 0, EST.boc > 0.12 ? 1 : 0, min(1, dt * 20));
+      if (m.boP > 0.01) _h.lerp(_k.copy(m.vol.position).add(_u.set(0.01, 0.012, -0.045)), m.boP);
     }
     {
       const V = m.rot,
@@ -87,6 +93,17 @@ export const cabina = (m, c, dt) => {
     x.fillText((Math.round((c.rpm || 0) / 100) / 10).toFixed(1), 246, 80);
     x.font = '500 14px Kanit,Arial';
     x.fillText('x1000 rpm', 246, 98);
+    // testigos: freno de mano y cambio de luces
+    const tes = (t, c, y) => {
+      x.fillStyle = c;
+      x.fillRect(172, y, 24, 20);
+      x.fillStyle = '#07110f';
+      x.textAlign = 'center';
+      x.font = '900 16px Kanit,Arial';
+      x.fillText(t, 184, y + 16);
+    };
+    if ((c.mn || 0) > 0.5) tes('P', '#ff3a22', 40);
+    if (EST.boc > 0) tes('L', '#6fb6ff', 66);
     if (r > 0.86 && ((performance.now() / 70) | 0) % 2) {
       x.strokeStyle = '#ff3a22';
       x.lineWidth = 6;

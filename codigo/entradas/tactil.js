@@ -2,7 +2,8 @@ import { marcha } from '../juego/acciones.js';
 import { keys } from '../nucleo/entradas.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
-import { $, PI, abs, clamp, coarse, cos, max, min, sin } from '../nucleo/mate.js';
+import { $, PI, abs, clamp, coarse, cos, max, sin } from '../nucleo/mate.js';
+import { lavar } from '../vehiculos/parabrisas.js';
 
 /* ═════════ PANTALLA TÁCTIL ═════════
    Tres maneras de girar: deslizar el pulgar (analógico, sale donde pongas el dedo), dos flechas o inclinar el celular.
@@ -78,7 +79,7 @@ export const pedirInclinar = async () => {
 };
 
 /* ── botones ── */
-document.querySelectorAll('#touch button').forEach((q) => {
+document.querySelectorAll('#touch button[data-k],#touch button[data-s]').forEach((q) => {
   const set = (v) => (e) => {
     e.preventDefault();
     if (v) pulso();
@@ -94,6 +95,10 @@ document.querySelectorAll('#touch button').forEach((q) => {
     set(true)(e);
   });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) q.addEventListener(n, set(false));
+});
+$('lav').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  lavar(EST.me);
 });
 /* con «Acelerar solo», el gas va a fondo mientras no frenes */
 export const gasSolo = () => {

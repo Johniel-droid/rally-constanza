@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { ALE, CASC, DIS, DISM, EMB, MOD, MOTOS, RINN, VID } from '../datos/vehiculos.js';
+import { ACABADOS, total } from '../juego/estrellas.js';
 import { vestir } from '../juego/garaje.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
@@ -62,16 +63,25 @@ const FIL = [
   ['emb', 'Emblema', EMB],
   ['pat', 'Patrocinador', ['Café Cordillera', 'Taller El Moro', 'Fresas Valle Nuevo', 'Gomas Yaque']],
   ['far', 'Faros extra', ['Solo de noche', 'Siempre']],
+  ['aca', 'Acabado', ACABADOS.map((q) => q[0]), 2],
 ];
 for (const [k, n, L] of FIL) {
   const d = document.createElement('div');
-  d.className = 'fil ' + (FIL.find((q) => q[0] === k)[3] ? 'solo-m' : 'solo-c');
+  d.className = 'fil ' + ['solo-c', 'solo-m', ''][FIL.find((q) => q[0] === k)[3] || 0];
   const des = k === 'cas' ? 1 : 0;
   d.innerHTML = `<span>${n}</span><button aria-label="${n}: anterior">‹</button><output></output><button aria-label="${n}: siguiente">›</button>`;
   const [a, z] = d.querySelectorAll('button'),
     o = d.querySelector('output'),
     pin = () => {
       o.textContent = L[sv[k] + des] || L[0];
+      if (k === 'aca') {
+        const falta = ACABADOS[sv.aca][1] - total();
+        o.classList.toggle('cerrado', falta > 0);
+        $('gac').textContent =
+          falta > 0
+            ? `${ACABADOS[sv.aca][0]} se abre con ${ACABADOS[sv.aca][1]} estrellas. Llevas ${total()} de 30.`
+            : `Llevas ${total()} de 30 estrellas. Se ganan con los retos de cada tramo.`;
+      }
     },
     go = (q) => {
       sv[k] = ((sv[k] + des + q + L.length) % L.length) - des;
@@ -85,6 +95,7 @@ for (const [k, n, L] of FIL) {
   z.onclick = () => go(1);
   pin();
   $(k === 'mod' || k === 'mm' ? 'gmo' : 'gfi').append(d);
+  if (k === 'aca') $('gar').addEventListener('click', pin);
 }
 barras();
 [

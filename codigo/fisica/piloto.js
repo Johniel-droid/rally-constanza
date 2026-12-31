@@ -6,8 +6,10 @@ import { PISTA } from '../pistas/trazador.js';
 /* PILOTO AUTOMÁTICO: rivales y tiempos de medalla */
 const PJ = {};
 export const bot = (c, skill = 1, all) => {
-  let lane = c.lane || 0;
-  if (all)
+  // si le pidieron paso se abre y levanta un poco el pie
+  const cede = c.cede > 0;
+  let lane = cede ? c.cedeL : c.lane || 0;
+  if (all && !cede)
     for (const o of all)
       if (o !== c && o.s > c.s && o.s - c.s < 14 && abs(o.d - lane) < (c.moto ? 1.2 : 2))
         lane = o.d + (o.d > 0 ? -2.5 : 2.5);
@@ -35,6 +37,7 @@ export const bot = (c, skill = 1, all) => {
     const f = at(bump, c.s + j);
     if (f > 0.75) lim = min(lim, sqrt(sq(c.moto ? 16.2 : 22) + 2 * fre * 0.5 * j));
   }
+  if (cede) lim *= 0.95;
   if (c.lejos || c.volc > 1.6 || (c.quieto > 3.2 && !c.air)) c.pide = true;
   return {
     steer: clamp(-e * 2.5, -1, 1),

@@ -2,7 +2,7 @@ import { tick } from './tick.js';
 import { D, EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
 import { $, abs, coarse, floor, max, min } from '../nucleo/mate.js';
-import { CAL, cal, calidad } from '../render/calidad.js';
+import { CAL, MARGEN, cal, calidad } from '../render/calidad.js';
 import { dibujar } from '../render/postproceso.js';
 import { size } from '../render/tamano.js';
 
@@ -14,8 +14,6 @@ let perd = 0;
 let bien = 0;
 let nq = 0;
 let topeE = 1;
-let holgado = 0; // segundos seguidos con todo al máximo y sin perder cuadros
-let techo = 0; // la mejor calidad que este equipo ya demostró que no aguanta, más uno
 const PISO = coarse ? 0.72 : 0.6;
 let fpsN = 0;
 let fpsT = 0;
@@ -45,13 +43,13 @@ export const adaptar = (dt) => {
   nq = perd = 0;
   if (f > 0.12 || paso0 > 0.0195) {
     bien = 0;
-    holgado = 0;
+    MARGEN.holgado = 0;
     if (EST.esc > PISO + 0.02) {
       topeE = max(PISO, EST.esc - 0.04);
       EST.esc = max(PISO, EST.esc - (f > 0.35 || paso0 > 0.0195 ? 0.2 : 0.1));
       size();
     } else if (cal < 4) {
-      techo = cal + 1;
+      MARGEN.techo = cal + 1;
       calidad(cal + 1);
       EST.esc = topeE = 0.85;
       size();
@@ -60,7 +58,7 @@ export const adaptar = (dt) => {
     }
     nq = -20;
   } else if (f < 0.02) {
-    if (EST.esc > 0.99) holgado += nq0 / 60;
+    if (EST.esc > 0.99) MARGEN.holgado += nq0 / 60;
     if (++bien % 14 === 0) topeE = min(1, topeE + 0.08);
     if (bien > 7 && EST.esc < topeE - 0.01) {
       bien = 0;
@@ -69,14 +67,6 @@ export const adaptar = (dt) => {
       nq = -20;
     }
   } else bien = 0;
-};
-/* si la carrera anterior fue sobrada, la siguiente empieza un nivel mejor. Nunca a mitad de carrera: subir da un tirón */
-export const subirSiSobra = () => {
-  if (sv.cal != null || holgado < 40 || cal <= techo || cal < 1) return;
-  holgado = 0;
-  calidad(cal - 1);
-  sv.aut2 = cal;
-  save();
 };
 const cuadros = (n) => {
   if (!sv.fps) return;
@@ -104,7 +94,11 @@ const saltar = (n) => {
   if (d > 2 && d < 40) rafM += (d - rafM) * 0.05;
   turno++;
   const cada =
-    EST.state === 'pause' ? max(1, Math.round(100 / rafM)) : !coarse ? 1 : (rafM < 9.6 ? 2 : 1) * (EST.panel ? 2 : 1);
+    EST.state === 'pause' && !EST.foto
+      ? max(1, Math.round(100 / rafM))
+      : !coarse
+        ? 1
+        : (rafM < 9.6 ? 2 : 1) * (EST.panel ? 2 : 1);
   return turno % cada !== 0;
 };
 export const loop = (n) => {

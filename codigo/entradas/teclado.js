@@ -1,7 +1,8 @@
-import { ac, sfx } from '../audio/mezcla.js';
+import { ac } from '../audio/mezcla.js';
 import { camara } from '../camara/cambiar.js';
 import { cineFn, cineSalta } from '../camara/meta.js';
 import { ESC } from '../interfaz/escuela.js';
+import { tocar } from '../juego/bocina.js';
 import { marcha, volver } from '../juego/acciones.js';
 import { inicio, pause, resume } from '../juego/pausa.js';
 import { salirRep } from '../juego/repeticion.js';
@@ -9,6 +10,7 @@ import { keys } from '../nucleo/entradas.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { $ } from '../nucleo/mate.js';
+import { lavar } from '../vehiculos/parabrisas.js';
 
 const MAP = {
   ArrowUp: 'gas',
@@ -52,7 +54,8 @@ addEventListener('keydown', (e) => {
     if (e.code === 'KeyQ') marcha(-1);
     if (/^Digit[0-5]$/.test(e.code) && sv.caja === 'manual') marcha(+e.code[5] - EST.b.m.g);
     if (e.code === 'KeyV') camara();
-    if (e.code === 'KeyH') sfx('bocina', { v: 0.5, eco: 0.3 });
+    if (e.code === 'KeyH') tocar();
+    if (e.code === 'KeyN') lavar(EST.me);
   }
   if (e.code === 'KeyP' || e.code === 'Escape')
     EST.state === 'pause' || EST.abierto ? resume() : EST.state === 'menu' ? inicio() : pause();

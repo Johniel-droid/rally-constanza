@@ -63,6 +63,13 @@ $('fpb').onclick = () => {
   save();
   sF();
 };
+const sE = () => ($('esb').firstElementChild.textContent = sv.esp ? 'Sí' : 'No');
+sE();
+$('esb').onclick = () => {
+  sv.esp = !sv.esp;
+  save();
+  sE();
+};
 $('cal').onclick = () => {
   sv.cal = sv.cal == null ? 0 : sv.cal >= 4 ? null : sv.cal + 1;
   save();

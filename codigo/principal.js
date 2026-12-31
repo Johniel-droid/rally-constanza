@@ -27,6 +27,11 @@ import { volver } from './juego/acciones.js';
 import { adaptar, loop, paso0, ritmo } from './juego/bucle.js';
 import { fantasma, vestir } from './juego/garaje.js';
 import { preparar } from './juego/preparar.js';
+import { tocar } from './juego/bocina.js';
+import { lavar } from './vehiculos/parabrisas.js';
+import { recibirReto } from './juego/reto.js';
+import { aGrabacion, cifrar, descifrar } from './juego/reto_datos.js';
+import { premiar } from './juego/estrellas.js';
 import { repetir } from './juego/repeticion.js';
 import { start } from './juego/salida.js';
 import { tick } from './juego/tick.js';
@@ -71,6 +76,8 @@ import './juego/partida.js';
 import './interfaz/ajustes.js';
 import './entradas/teclado.js';
 import './entradas/pantalla.js';
+import './juego/foto_modo.js';
+import './vehiculos/retrovisor.js';
 cocinar(1);
 window.rally = {
   get fin() {
@@ -134,6 +141,19 @@ window.rally = {
   mezclar,
   Qm,
   D,
+  premiar,
+  tocar,
+  lavar: () => lavar(EST.me),
+  cifrar,
+  descifrar,
+  aGrabacion,
+  tac: EST.tac,
+  get reto() {
+    return EST.reto;
+  },
+  get rec() {
+    return EST.rec;
+  },
   get STAGES() {
     return EST.STAGES;
   },
@@ -368,6 +388,7 @@ const go = () => {
   $('go').disabled = false;
   textoGo();
   entrarPorEnlace();
+  recibirReto();
   requestAnimationFrame(loop);
   setTimeout(() => {
     const c = $('carga');

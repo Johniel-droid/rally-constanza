@@ -1,6 +1,7 @@
 import { PISOS } from '../datos/pisos.js';
 import { TEMAS } from '../datos/temas.js';
 import { mapa } from './ficha.js';
+import { dibujaEstrellas } from '../juego/estrellas.js';
 import { cambiar } from '../juego/preparar.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
@@ -19,7 +20,7 @@ export const tarjetas = () => {
     q.className = 'st';
     q.innerHTML =
       mapa(st) +
-      `<div><b class="k">${st.name}</b><span>${pisosDe(st)}${TEMAS[st.tema].night ? '. De noche' : ''}</span></div>`;
+      `<div><b class="k">${st.name}</b>${st.hoy ? '' : `<em aria-label="Estrellas">${dibujaEstrellas(st.id)}</em>`}<span>${pisosDe(st)}${TEMAS[st.tema].night ? '. De noche' : ''}</span></div>`;
     q.onclick = () => {
       if (sv.stage !== i) cambiar(i);
     };

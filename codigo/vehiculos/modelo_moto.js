@@ -6,7 +6,8 @@ import { ground } from '../pistas/pista.js';
 import { S } from '../render/escena.js';
 import { bola, box, cyl, merge, pegar, miembro, tex } from '../render/geometria.js';
 import { puffP } from '../render/particulas.js';
-import { BM, GM } from './pintura.js';
+import { EST } from '../nucleo/estado.js';
+import { BM, GM, chapaMoto } from './pintura.js';
 
 // perfil lateral [z,y] extruido a lo ancho; x es el centro
 const ladoM = (pts, w, x = 0, bev = 0.012) => {
@@ -76,7 +77,7 @@ const numM = (n, bg, fg) =>
     g.textBaseline = 'middle';
     g.fillText(n, w / 2, h / 2 + 5, w * 0.9);
   });
-export function hacerMoto({ c1, c2, c3 = 0xf4efe4, rc = 0x2b2d30, n, ghost, mm = 0, md = 0, cas = null }) {
+export function hacerMoto({ c1, c2, c3 = 0xf4efe4, rc = 0x2b2d30, n, ghost, mm = 0, md = 0, cas = null, aca = 0 }) {
   const Mo = MOTOS[mm] || MOTOS[0],
     cH = cas ?? c1,
     cP = [c1, c1, c2, c1][md] ?? c1,
@@ -113,7 +114,7 @@ export function hacerMoto({ c1, c2, c3 = 0xf4efe4, rc = 0x2b2d30, n, ghost, mm =
     for (const k of ['g', 'gl', 'm', 'c']) {
       const q = P.filter((p) => p.k === k);
       if (!q.length) continue;
-      const o = new T.Mesh(merge(q), ghost ? GM : BM[k]);
+      const o = new T.Mesh(merge(q), ghost ? GM : k === 'g' && aca ? chapaMoto(aca, EST.env) : BM[k]);
       // las piezas mínimas (hebillas, tacones) no dan sombra propia: la tapa la del resto
       o.castShadow = !ghost && o.geometry.attributes.position.count > (k === 'c' ? 3000 : 400);
       o.receiveShadow = !ghost;

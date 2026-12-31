@@ -7,7 +7,7 @@ import { TH } from '../pistas/pista.js';
 import { col } from '../render/escena.js';
 import { box, cyl, merge } from '../render/geometria.js';
 import { BM } from './pintura.js';
-import { luna } from './retrovisor.js';
+import { luna } from './luna.js';
 
 /* ═════════ EL CHOQUE VISTO DESDE ADENTRO ═════════
    Vidrios que se astillan, la cabeza que se va hacia adelante, el capó que se dobla, piezas sueltas y el tablero que se apaga. */
@@ -37,7 +37,7 @@ export const PANES = [
   })),
 ];
 export const ESTR = 70;
-const ESPEJO = [0.07, 1.358, 0.31];
+const ESPEJO = [0.07, 1.345, 0.31];
 export function armarRotura(m) {
   const V = {
     p: PANES.map((P) => {
@@ -124,7 +124,10 @@ export function armarRotura(m) {
     vid.position.set(0, -0.045, -0.0125);
     giro.rotation.set(0.12, -0.42, 0, 'YXZ'); // vuelto hacia el piloto
     giro.add(caja, vid);
-    V.esp.add(giro, new T.Mesh(merge([{ c: 0x1b1e21, g: cyl([0, -0.03, 0.01], [-0.02, 0.05, 0.03], 0.007, 0.007, 6) }]), BM.i));
+    V.esp.add(
+      giro,
+      new T.Mesh(merge([{ c: 0x1b1e21, g: cyl([0, -0.03, 0.01], [-0.02, 0.05, 0.03], 0.007, 0.007, 6) }]), BM.i),
+    );
     m.lunas.push([vid, '']);
   }
   V.esp.position.set(...ESPEJO);

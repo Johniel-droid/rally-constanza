@@ -5,7 +5,9 @@ import { textoGo } from '../interfaz/arrancar.js';
 import { ficha } from '../interfaz/ficha.js';
 import { pintarMini } from '../interfaz/mapa.js';
 import { ESP, ancha, claveP } from './garaje.js';
+import { vigente } from './reto_datos.js';
 import { mundo, reflejos } from '../mundo/mundo.js';
+import { DIA, deHoy } from '../datos/tramos.js';
 import { EST } from '../nucleo/estado.js';
 import { foto } from '../nucleo/foto.js';
 import { save, sv } from '../nucleo/guardado.js';
@@ -22,7 +24,7 @@ import { BM, PINTAS, REBOTE } from '../vehiculos/pintura.js';
 let cal0 = 0;
 export let oroP = [];
 export const ritmoG = () => {
-  const r = sv.t[ST.id];
+  const r = vigente() || sv.t[ST.id];
   if (!r || !r.rec) return EST.oroS;
   if (EST.recS) return EST.recS;
   let i = START;
@@ -99,6 +101,8 @@ export function preparar(i) {
   ficha();
 }
 export const cambiar = (i) => {
+  EST.reto = null;
+  if (!i) EST.STAGES[0] = deHoy(EST.VEH, DIA); // un reto o una sala pudieron traer el de otra fecha
   $('go').disabled = $('race').disabled = true;
   $('go').firstElementChild.textContent = 'Preparando tramo…';
   document.querySelectorAll('.st').forEach((q, j) => q.setAttribute('aria-pressed', i === j));

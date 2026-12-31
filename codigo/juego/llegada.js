@@ -4,9 +4,12 @@ import { NT, ORD, RIV } from '../datos/reglas.js';
 import { STC, STM } from '../datos/tramos.js';
 import { show } from '../interfaz/paneles.js';
 import { cuadro } from '../interfaz/cuadro.js';
+import { tarjetas } from '../interfaz/tramos.js';
 import { medalla } from '../interfaz/ficha.js';
 import { amigo, corrido, resultado, termina } from './duelo.js';
 import { cierreAmigo } from './duelo_fin.js';
+import { premiar } from './estrellas.js';
+import { finReto } from './reto_datos.js';
 import { cierre, sumar } from './clasificacion.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
@@ -92,6 +95,9 @@ export function finish() {
     race = EST.mode === 'race',
     pos = EST.order,
     won = isFinite(tt) && (!old || tt < old.t);
+  const rt = finReto(tt);
+  const nuevas = premiar(tt);
+  if (nuevas.length) tarjetas();
   if (won) sv.t[ST.id] = { t: tt, rec: EST.rec, spl: EST.spl };
   Object.keys(sv.t)
     .filter((k) => k.startsWith('hoy-') && !k.startsWith(STC[0].id) && !k.startsWith(STM[0].id))
@@ -114,9 +120,11 @@ export function finish() {
           : ORD[pos]
         : EST.cp
           ? ORD[EST.cp.puesto]
-          : won && old
-            ? '¡Nuevo récord!'
-            : '¡Meta!',
+          : rt
+            ? rt[0]
+            : won && old
+              ? '¡Nuevo récord!'
+              : '¡Meta!',
     fmt(tt) + (race || duo || EST.cp ? '' : '  ·  ' + medalla(tt).split('.')[0]),
     () => {
       if (EST.state !== 'done') return;
@@ -132,8 +140,8 @@ export function finish() {
         return;
       }
       cuadro(
-        race ? (pos === 1 ? '¡Ganaste!' : ORD[pos] + ' de ' + (RIV.length + 1)) : fmt(tt),
-        medalla(tt),
+        race ? (pos === 1 ? '¡Ganaste!' : ORD[pos] + ' de ' + (RIV.length + 1)) : rt ? rt[0] : fmt(tt),
+        rt ? rt[1] : medalla(tt),
         [
           ...(race
             ? [['Tiempo', fmt(tt) + df(tt, old && old.t)]]
@@ -141,6 +149,7 @@ export function finish() {
                 ...EST.spl.map((x, i) => ['Parcial ' + (i + 1), fmt(x) + df(x, old && old.spl[i])]),
                 ['Final', fmt(tt) + df(tt, old && old.t)],
               ]),
+          ...nuevas,
           ['Daños', dano()],
           ...(EST.b.pen ? [['Penalización', '+' + EST.b.pen + ' s']] : []),
           ...(sv.caja === 'manual' ? [['Veces que se caló', String(EST.cals)]] : []),

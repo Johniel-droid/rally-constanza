@@ -13,6 +13,11 @@ export const EST = {
   montones: [],
   env: null,
   sinGL: false,
+  boc: 0, // segundos que faltan de bocina
+  /* ganchos: quien los pone importa a quien los llama, y así no hay vueltas entre módulos */
+  antesDeDibujar: null,
+  trasDibujar: null,
+  alCuadro: null,
   cabina: false, // se está viendo desde adentro del carro
   pacas: null,
   caA: null,
@@ -29,6 +34,8 @@ export const EST = {
   camM: 0,
   pad: null,
   cp: null,
+  foto: null, // modo foto abierto
+  reto: null, // fantasma que llegó en un enlace
   vtA: 0,
   rrec: [],
   gol: [],

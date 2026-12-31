@@ -26,9 +26,12 @@ import { volver } from './acciones.js';
 import { amigo, anotaGolpes, corrido, fija, mueveAmigo } from './duelo.js';
 import { charco, derrape, polvo } from './efectos.js';
 import { motoEscena } from './escena_moto.js';
+import { bocinas } from './bocina.js';
 import { golpear } from './golpes.js';
 import { abandonar, finish } from './llegada.js';
 import { alto, oroP, ritmoG } from './preparar.js';
+import { camFoto } from './foto_modo.js';
+import { vigente } from './reto_datos.js';
 import { cuad, verRep } from './repeticion.js';
 import { sps } from './salida.js';
 import { far } from '../mundo/bandas.js';
@@ -79,6 +82,8 @@ import { animarRotura, moverCapo } from '../vehiculos/rotura_viva.js';
 
 /* desde adentro se fija cuánto se ve a lo ancho; así un celular alargado y un monitor enseñan la misma pista */
 const abierto = (h) => clamp((atan2(Math.tan((h * PI) / 360), max(1.05, cam.aspect)) * 360) / PI, 46, 86);
+/* al tocar bocina, dos cambios de luces */
+const destello = () => (EST.boc > 0.34 || (EST.boc > 0.02 && EST.boc < 0.2) ? 2.1 : 1);
 export function tick(dt) {
   anim.value += dt;
   if (EST.state === 'run') {
@@ -161,6 +166,7 @@ export function tick(dt) {
       step(EST.b, inp);
       for (const q of EST.riv) {
         if (q.red) continue;
+        if (q.cede > 0) q.cede -= DT;
         const e = clamp((EST.b.s - q.s) / 220, -0.06, 0.08);
         q.pow = 0.9 + q.pace * 0.1 + (EST.b.s < EST.FIN ? e * 2 : 0);
         q.muK = 1;
@@ -331,7 +337,7 @@ export function tick(dt) {
   const G =
       EST.mode === 'tt' &&
       (EST.state === 'run' || EST.state === 'count') &&
-      ((sv.t[ST.id] && sv.t[ST.id].rec) || EST.oroR),
+      ((vigente() && vigente().rec) || (sv.t[ST.id] && sv.t[ST.id].rec) || EST.oroR),
     gi = EST.t * 10;
   pose(EST.me, EST.b, EST.b.fre, dt);
   EST.me.root.visible = true;
@@ -457,7 +463,8 @@ export function tick(dt) {
     cam.position.y = max(cam.position.y, ground(cam.position.x, cam.position.z, EST.b.i).y + 0.7);
     cam.lookAt(look);
     EST.fov = w ? 42 : 50;
-  } else if (EST.state === 'replay');
+  } else if (EST.foto) camFoto();
+  else if (EST.state === 'replay');
   else if (EST.state === 'count' && EST.cd > 3.2) {
     const u = ss(4.7, 3.2, EST.cd);
     placeCam(1);
@@ -513,7 +520,7 @@ export function tick(dt) {
   if (TH.night) {
     lamp.position.copy(pt(EST.b, 0, 1.05, 2.15));
     lamp.target.position.copy(pt(EST.b, 0, -0.55, 19));
-    lamp.intensity = EST.me.roto && EST.zona[0] > 0.8 ? 3 : 6.5;
+    lamp.intensity = (EST.me.roto && EST.zona[0] > 0.8 ? 3 : 6.5) * destello();
   }
   aire(EST.b, (EST.state === 'run' && !esPov()) || (EST.state === 'run' && EST.camM === 3));
   ver();
@@ -588,7 +595,9 @@ export function tick(dt) {
           q = EST.t - tg;
         EST.dvS = EST.dvS == null ? q : lerp(EST.dvS, q, 0.5);
         $('delta').textContent =
-          (EST.dvS <= 0 ? '−' : '+') + abs(EST.dvS).toFixed(1) + (sv.t[ST.id] ? ' récord' : ' oro');
+          (EST.dvS <= 0 ? '−' : '+') +
+          abs(EST.dvS).toFixed(1) +
+          (vigente() ? ' ' + vigente().n : sv.t[ST.id] ? ' récord' : ' oro');
         $('delta').style.color = EST.dvS <= 0 ? '#9df07a' : '#ffb39a';
       }
     }
@@ -657,6 +666,7 @@ export function tick(dt) {
     hemi.intensity = TH.hemi[2] * (f ? 2.6 : 1);
     if (EST.rayo <= 0) hemi.intensity = TH.hemi[2];
   }
+  bocinas(dt);
   mandos();
   gasSolo();
 }

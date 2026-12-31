@@ -1,4 +1,5 @@
 import { enSala } from '../juego/duelo.js';
+import { EST } from '../nucleo/estado.js';
 import { show } from './paneles.js';
 import { keys } from '../nucleo/entradas.js';
 import { $ } from '../nucleo/mate.js';
@@ -26,11 +27,12 @@ export const cuadro = (h, p, rows, again, re) => {
   filas(rows);
   $('again').disabled = false;
   $('again').firstElementChild.textContent = again;
-  $('restart').hidden = !re;
+  $('restart').hidden = $('fot').hidden = !re;
   $('replay').hidden = re !== false;
   $('asala').hidden = !(enSala() && re === false);
   document.querySelector('#end [data-home]').firstElementChild.textContent = enSala() ? 'Salir de la sala' : 'Menú';
   fuera();
+  if (EST.alCuadro) EST.alCuadro();
   show('end');
   $('again').focus({ preventScroll: true });
 };

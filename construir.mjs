@@ -43,9 +43,13 @@ writeFileSync(
   'docs/index.html',
   html.replace(
     '<meta property="og:image" content="portada.jpg">',
-    `<meta property="og:image" content="${CASA}portada.jpg"><meta property="og:title" content="Rally Constanza"><meta property="og:description" content="Te reto a una carrera de rally o motocross. Se juega en el navegador, sin instalar nada."><meta property="og:url" content="${CASA}">`,
+    `<meta property="og:image" content="${CASA}portada.jpg"><meta property="og:title" content="Rally Constanza"><meta property="og:description" content="Te reto a una carrera de rally o motocross. Se juega en el navegador, sin instalar nada."><meta property="og:url" content="${CASA}"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#0b211d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>`,
   ),
 );
 copyFileSync('portada.jpg', 'docs/portada.jpg');
 writeFileSync('docs/.nojekyll', '');
+// instalable en el celular y con partida sin conexión
+const version = createHash('sha1').update(html).digest('hex').slice(0, 8);
+writeFileSync('docs/sw.js', readFileSync('estatico/sw.js', 'utf8').replace('@@CAJA@@', version));
+for (const f of ['manifest.webmanifest', 'icono-192.png', 'icono-512.png']) copyFileSync('estatico/' + f, 'docs/' + f);
 console.log('dist/index.html', (html.length / 1024).toFixed(0) + ' KB');
