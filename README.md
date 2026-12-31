@@ -14,9 +14,15 @@ Juego de rally y motocross en caminos dominicanos. Se juega en el navegador, en 
 
 No hay servidor propio. Los dos navegadores se encuentran por servidores públicos de mensajes (MQTT), con todo cifrado por una clave que solo está en el enlace, y si la red lo permite pasan a una conexión directa (WebRTC).
 
+## Retar con tu fantasma
+
+Al terminar una contrarreloj, **Retar a un amigo** crea un enlace con tu vuelta adentro. Él la corre cuando quiera contra tu fantasma; no hace falta que estén conectados a la vez.
+
 ## Controles
 
-Flechas o WASD para manejar, Espacio para el freno de mano, V para la cámara, R para volver a la pista, P para la pausa. También funciona con control y con pantalla táctil.
+Flechas o WASD para manejar, Espacio para el freno de mano, V para la cámara, R para volver a la pista, P para la pausa. H toca la bocina (el rival de adelante puede darte paso) y N lava el parabrisas. También funciona con control.
+
+En el celular se gira deslizando el pulgar, con flechas o inclinando el aparato, y el gas puede ir en automático (Ajustes). La página se puede agregar a la pantalla de inicio y funciona sin conexión.
 
 ## Desarrollo
 
@@ -38,6 +44,8 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - Carros: siluetas en `datos/formas.js`, chapa en `vehiculos/carroceria.js`, pintura en `vehiculos/pintado.js` y `rostros.js`, y lo que va encima en `accesorios.js`. `node pruebas/estudio.mjs foto.jpg 0,1,2,3,4,5 tres,lado,atras` los retrata. Son diseños propios, sin marcas.
 - `estatico/` página, estilo y el arranque que avisa si algo falta.
 - `red/` la sala para dos: mensajes, cifrado y conexión directa. `juego/duelo.js` pone al amigo en la pista. `pruebas/dos.mjs` abre dos navegadores con un servidor simulado.
+- Celular: `entradas/tactil.js` y `entradas/pantalla.js`; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
+- Espejos en `vehiculos/retrovisor.js`; retos por enlace en `juego/reto*.js`; estrellas en `juego/estrellas.js`; bocina en `juego/bocina.js`.
 - La física va a 120 pasos por segundo fijos y no importa nada de la pantalla ni del sonido.
 - Todo lo que se cuelga de la escena se libera con `soltar()`; lo compartido se marca con `comun()` (`render/recursos.js`).
 - Un cambio en los datos guardados sube `VERSION` y agrega su paso en `MIG` (`nucleo/guardado.js`).

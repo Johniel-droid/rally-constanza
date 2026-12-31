@@ -272,3 +272,25 @@ test('mensajes con basura no rompen nada', async () => {
   await arranca(A, C);
   await cierra(A, C);
 });
+
+test('la bocina de uno la oye el otro, una vez por toque', async () => {
+  const { A, C } = await juntos({});
+  await arranca(A, C);
+  await espera(C, () => rally.riv[0] && rally.riv[0].viejo === false);
+  await C.evaluate(() => {
+    window.oidas = 0;
+    let v = 0;
+    Object.defineProperty(rally.riv[0], 'toca', {
+      get: () => v,
+      set: (x) => {
+        if (x && !v) window.oidas++;
+        v = x;
+      },
+    });
+  });
+  await A.evaluate(() => rally.tocar());
+  await espera(C, () => window.oidas === 1);
+  await C.waitForTimeout(1500);
+  assert.deepEqual(await C.evaluate(() => [window.oidas, rally.riv[0].toca]), [1, 0]);
+  await cierra(A, C);
+});
