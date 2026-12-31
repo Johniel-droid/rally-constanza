@@ -370,10 +370,12 @@ test('quien tenía «deslizar» pasa a flechas, y puede volver a escogerlo', asy
   const p = await abrir(844, 390, true, { v: 5, tac: 'volante' });
   assert.deepEqual(await p.evaluate(() => [rally.sv.tac, rally.sv.v]), ['botones', 6]);
   await p.evaluate(() => document.getElementById('tc-volante').click());
-  await p.reload();
-  await p.waitForFunction(LISTO, null, { timeout: 90000 });
-  assert.equal(await p.evaluate(() => rally.sv.tac), 'volante');
+  // con archivos locales Chromium a veces pierde el almacenamiento al recargar: se abre otra vez con lo que quedó escrito
+  const g = await p.evaluate(() => JSON.parse(localStorage.getItem('rally-constanza-2')));
   await cerrar(p);
+  const q = await abrir(844, 390, true, g);
+  assert.equal(await q.evaluate(() => rally.sv.tac), 'volante');
+  await cerrar(q);
 });
 
 test('inclinar gira hacia el lado correcto con el celular acostado de los dos lados y parado', async () => {
