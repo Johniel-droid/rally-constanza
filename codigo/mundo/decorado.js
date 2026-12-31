@@ -240,6 +240,11 @@ export const caserios = (r, used) => {
   inst(PICK[0], M.world, a, true, true);
   inst(PICK[1], M.world, b, true, true);
 };
+const NOR = new T.Vector3();
+const ARR = new T.Vector3(0, 1, 0);
+const QN = new T.Quaternion();
+const QG = new T.Quaternion();
+const EU = new T.Euler();
 /* cercas de alambre, muros de piedra seca, siembras y charcos */
 export const AGI = { value: new T.Matrix4() };
 export let CHA = {};
@@ -321,17 +326,30 @@ export const campo = (r, used, libre) => {
         continue;
       const d = (r() < 0.5 ? -1 : 1) * (0.85 + r() * 0.25),
         w = place(s, d);
+      const sx = 0.26 + r() * 0.16,
+        sz = 0.9 + r() * 1.3,
+        // se acuesta sobre el camino, con su cuesta y su caída a los lados
+        n = NOR.set(
+          (surf(s, d - sx) - surf(s, d + sx)) / (2 * sx),
+          1,
+          -(surf(s + sz, d) - surf(s - sz, d)) / (2 * sz),
+        ).normalize(),
+        ry = w.h + (r() - 0.5) * 0.2;
+      n.x = -n.x; // `d` crece hacia la izquierda del que maneja
+      n.applyAxisAngle(ARR, w.h);
+      EU.setFromQuaternion(QN.setFromUnitVectors(ARR, n).multiply(QG.setFromAxisAngle(ARR, ry)), 'XYZ');
       ch.push({
         s,
         d,
         x: w.x,
-        y: surf(s, d) + 0.035,
+        y: (surf(s, d) * 2 + surf(s - sz * 0.6, d) + surf(s + sz * 0.6, d)) / 4 + 0.022,
         z: w.z,
-        ry: w.h + (r() - 0.5) * 0.2,
-        rx: 0,
-        sx: 0.26 + r() * 0.16,
+        rx: EU.x,
+        ry: EU.y,
+        rz: EU.z,
+        sx,
         sy: 1,
-        sz: 0.9 + r() * 1.3,
+        sz,
       });
     }
     for (const c of ch) (CHA[floor(c.s / 3)] = CHA[floor(c.s / 3)] || []).push({ s: c.s, d: c.d * ANG(c.s), l: c.sz });
@@ -347,6 +365,8 @@ export const campo = (r, used, libre) => {
           envMapIntensity: 0.5,
           transparent: true,
           opacity: 0.8,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
         }),
         ch,
         false,

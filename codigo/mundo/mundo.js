@@ -28,6 +28,7 @@ import {
   vn,
 } from '../nucleo/mate.js';
 import {
+  llano,
   K,
   RL,
   ST,
@@ -314,7 +315,7 @@ export function mundo() {
         const n = near(x, z),
           a = abs(n.d),
           end = n.i === 0 || n.i === EST.N - 1;
-        let y = terr(x, z, n) + (a > 16 ? (hsh(i + 3, j) - 0.5) * 0.5 : 0);
+        let y = terr(x, z, n) + (a > 16 ? (hsh(i + 3, j) - 0.5) * 0.5 * (1 - llano(x, z)) : 0);
         const inn = !(end && hypot(x - X[n.i], z - Z[n.i]) > 12);
         if (a < 15 && inn && at(hole, n.s - 6) + at(hole, n.s) + at(hole, n.s + 6) > 0) y -= 4.4;
         else if (a < 11.5 && inn) y -= 4.8;

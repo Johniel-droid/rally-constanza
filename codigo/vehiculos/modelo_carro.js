@@ -669,6 +669,7 @@ export function hacerCarro({
     defs.push(banda);
   }
   return {
+    escape: AC.escape,
     banda,
     Mo,
     root,

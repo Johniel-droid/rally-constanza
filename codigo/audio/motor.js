@@ -79,7 +79,7 @@ export const sonar = (dt) => {
       if (!esc && Math.random() < dt * 11 && rev.rpm > 3000) {
         const v = 0.25 + Math.random() * 0.45;
         sfx('pop', { v, r: 0.7 + Math.random() * 0.3, eco: 0.35, bus: 'motor' });
-        if (EST.b.P && v > 0.42) flama(EST.b);
+        if (EST.b.P && v > 0.42) flama(EST.b, EST.me.escape);
       }
     }
     const on = (juego && EST.state !== 'done') || esc || (EST.state === 'done' && !$('hud').hidden),

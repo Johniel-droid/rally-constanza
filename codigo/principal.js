@@ -18,6 +18,7 @@ import { marchaPara } from './interfaz/consejo.js';
 import { ESC } from './interfaz/escuela.js';
 import './interfaz/menu.js';
 import './interfaz/historia.js';
+import { CHA } from './mundo/decorado.js';
 import { textoGo } from './interfaz/arrancar.js';
 import { entrarPorEnlace } from './interfaz/sala.js';
 import { di, ropas } from './juego/duelo.js';
@@ -67,7 +68,7 @@ import { MARGEN, cal, calidad, medir, nivel, subirSiSobra, ver } from './render/
 import { estimar, nombreGpu } from './render/equipo.js';
 import { R, S, cam, sun } from './render/escena.js';
 import { M, landM, roadM } from './render/materiales.js';
-import { apagarFX, dust, nF } from './render/particulas.js';
+import { flama, apagarFX, dust, nF } from './render/particulas.js';
 import { dibujar } from './render/postproceso.js';
 import { manchar } from './vehiculos/parabrisas.js';
 import { BM, MUGRE } from './vehiculos/pintura.js';
@@ -83,6 +84,12 @@ import './juego/foto_modo.js';
 import './vehiculos/retrovisor.js';
 cocinar(1);
 window.rally = {
+  get CHA() {
+    return CHA;
+  },
+  get llanos() {
+    return llanos;
+  },
   get fin() {
     return EST.FIN;
   },
@@ -152,6 +159,7 @@ window.rally = {
   D,
   premiar,
   tocar,
+  flama: () => flama(EST.b, EST.me.escape),
   lavar: () => lavar(EST.me),
   cifrar,
   descifrar,

@@ -418,15 +418,15 @@ export const accesorios = (S, mod, c) => {
         });
       }
   // ── cola
-  const yB = S.yb(E.zR);
+  const yB = S.yb(E.zR),
+    // la boca del escape: al centro en el Huracán B, a la derecha en los demás. De aquí salen también el fogonazo y el humo
+    boca = [mod === 5 ? 0 : -0.5, yB - 0.015, zT(0.5, yB + 0.06) - 0.01];
   tr.push({
     k: 'm',
     c: 0x9aa0a4,
-    g: new T.CylinderGeometry(0.052, 0.052, 0.2, 18, 1, true)
-      .rotateX(PI / 2)
-      .translate(mod === 5 ? 0 : -0.5, yB - 0.015, zT(0.5, yB + 0.06) - 0.01),
+    g: new T.CylinderGeometry(0.052, 0.052, 0.2, 18, 1, true).rotateX(PI / 2).translate(...boca),
   });
-  tr.push({ k: 'c', c: 0x080808, g: disco(0.049, 0.01, mod === 5 ? 0 : -0.5, yB - 0.015, zT(0.5, yB + 0.06) - 0.07) });
+  tr.push({ k: 'c', c: 0x080808, g: disco(0.049, 0.01, boca[0], boca[1], boca[2] - 0.06) });
   if (mod === 5)
     for (let i = -3; i <= 3; i++)
       tr.push({
@@ -503,5 +503,5 @@ export const accesorios = (S, mod, c) => {
     }
   }
   if (mod === 4) for (const e of [1, -1]) lampara(fr, e * 0.65, 0.4, zF(0.65, 0.4) + 0.02, 0.078, 0xe3e9ec);
-  return { fr, tr, cap, cue, esp, yp: S.h(0, S.zf) };
+  return { fr, tr, cap, cue, esp, yp: S.h(0, S.zf), escape: [boca[0], boca[1], boca[2] - 0.12] };
 };

@@ -79,11 +79,17 @@ const cerros = (x, z) => {
   return y;
 };
 export let llanos = [];
+/* 1 en el llano de una salina, 0 fuera: ahí tampoco sube la ladera del valle */
+export const llano = (x, z) => {
+  let v = 0;
+  for (const q of llanos) v = max(v, 1 - ss(q.r + 16, q.r * 1.9, hypot(x - q.x, z - q.z)));
+  return v;
+};
 const nat = (x, z) => {
   let y = nat0(x, z);
   for (const q of llanos) {
     const d = hypot(x - q.x, z - q.z);
-    if (d < q.r * 1.7) y = lerp(q.y, y, ss(q.r, q.r * 1.7, d));
+    if (d < q.r * 1.9) y = lerp(q.y, y, ss(q.r + 16, q.r * 1.9, d));
   }
   return y;
 };
@@ -448,8 +454,9 @@ export const near = (x, z, i0, r) => {
 };
 export const terr = (x, z, n) => {
   const a = n.i === 0 || n.i === EST.N - 1 ? max(abs(n.d), hypot(x - X[n.i], z - Z[n.i]) * 0.8) : abs(n.d),
-    w = ss(9, 42, a);
-  const y = w ? lerp(surf(n.s, n.d), nat(x, z) + max(0, a - 50) * 0.16 * (TH.val ?? 1), w) : surf(n.s, n.d);
+    sal = llanos.length && a > 14 ? llano(x, z) : 0,
+    w = max(ss(9, 42, a), sal * ss(14, 26, a));
+  const y = w ? lerp(surf(n.s, n.d), nat(x, z) + max(0, a - 50) * 0.16 * (TH.val ?? 1) * (1 - sal), w) : surf(n.s, n.d);
   return rios.length && a > 5.2 ? y - rio(n.s, a) : y;
 };
 export const ground = (x, z, i0) => {

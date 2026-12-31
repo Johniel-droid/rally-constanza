@@ -177,9 +177,28 @@ export const roost = (b, n) => {
     );
   }
 };
-export const flama = (b) => {
+/* bocanada de humo por la boca del escape de ese modelo */
+export const humear = (b, boca, n = 1, c = 0x8f9294) => {
+  while (n-- > 0) {
+    const p = pt(b, boca[0], boca[1], boca[2] - Math.random() * 0.12);
+    dust.add(
+      p.x + rr(0.05),
+      p.y + rr(0.04),
+      p.z + rr(0.05),
+      b.vx * 0.55 - sin(b.h) * 1.2 + rr(0.5),
+      0.35 + Math.random() * 0.5,
+      b.vz * 0.55 - cos(b.h) * 1.2 + rr(0.5),
+      0.55 + Math.random() * 0.4,
+      c,
+      0.12,
+      0.6,
+    );
+  }
+};
+/* petardeo al soltar el gas: fogonazo y un poco de humo, por donde está el escape */
+export const flama = (b, boca) => {
   for (let i = 0; i < 6; i++) {
-    const p = pt(b, -0.5, 0.27, -2.2 - Math.random() * 0.3);
+    const p = pt(b, boca[0], boca[1], boca[2] - Math.random() * 0.3);
     fire.add(
       p.x + rr(0.08),
       p.y + rr(0.08),
@@ -193,6 +212,7 @@ export const flama = (b) => {
       0.08,
     );
   }
+  humear(b, boca, 3);
 };
 export const splash = (b, n = 60) => {
   for (let i = 0; i < n; i++) {

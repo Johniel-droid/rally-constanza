@@ -76,7 +76,7 @@ import { clima, marcar } from '../render/clima.js';
 import { R, anim, cam, col, hemi, lamp, sun } from '../render/escena.js';
 import { vista } from '../render/golpe.js';
 import { CPS } from '../render/materiales.js';
-import { chispas, clod, conf, drop, dust, fire, humo, nF, pt, puff, splash } from '../render/particulas.js';
+import { chispas, clod, conf, drop, dust, fire, humear, humo, nF, pt, puff, splash } from '../render/particulas.js';
 import { aire } from '../render/postproceso.js';
 import { cabina } from '../vehiculos/cabina.js';
 import { moverTrozos } from '../vehiculos/danos.js';
@@ -394,6 +394,9 @@ export function tick(dt) {
     polvo(EST.b, dt);
     if (EST.state !== 'replay') for (const q of EST.riv) if (abs(q.s - (mirado() || EST.b).s) < 130) polvo(q, dt);
     marcar(EST.b);
+    // humo del escape al arrancar fuerte desde abajo; andando rápido se lo lleva el viento
+    if ((EST.state === 'run' || EST.state === 'count') && EST.b.m.on && EST.b.gasE > 0.35 && EST.b.vel < 9)
+      if (Math.random() < dt * 16) humear(EST.b, EST.me.escape);
     if (EST.b.chispa > 0.05) {
       if (Math.random() < EST.b.chispa * dt * 50) chispas(pt(EST.b, EST.b.d > 0 ? -0.86 : 0.86, 0.5, rr(3)), EST.b, 3);
       EST.b.chispa *= exp(-9 * dt);

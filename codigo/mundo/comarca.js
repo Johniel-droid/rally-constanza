@@ -3,7 +3,7 @@ import { band, inst } from './bandas.js';
 import { malla } from './letreros.js';
 import { bushG, rockG, treeGeo, tuftG } from './plantas.js';
 import { EST } from '../nucleo/estado.js';
-import { PI, abs, cos, floor, hsh, lerp, max, min, sin, ss, vn } from '../nucleo/mate.js';
+import { clamp, PI, abs, cos, floor, hsh, lerp, max, min, sin, ss, vn } from '../nucleo/mate.js';
 import { START, ST, Y, at, base, bosque, enPueblo, hole, llanos, near, place, rios, surf } from '../pistas/pista.js';
 import { choca, enClaros, pone } from './sitio.js';
 import { TIERRAS } from './tierras.js';
@@ -260,15 +260,15 @@ const bani = (r, used) => {
         }
         ix.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
       };
-    pl(-39, -27, 78, 54, 0.42, col(0xa58a63));
+    pl(-39, -27, 78, 54, 0.05, col(0xa58a63));
     for (let i = 0; i < 5; i++)
       for (let j = 0; j < 4; j++) {
         const x = -38 + i * 15.4,
           z = -26 + j * 13.2;
-        pl(x, z, 14.2, 12, 0.47, TO[floor(hsh(i + q.x, j) * 6)]);
+        pl(x, z, 14.2, 12, 0.09, TO[floor(hsh(i + q.x, j) * 6)]);
         if (hsh(i, j + 9) < 0.45)
           for (let k = 0; k < 3; k++)
-            sal.push({ x: q.x + x + 2 + k * 4.4, y: q.y + 0.4, z: q.z + z + 1.2, k: 0.8 + r() * 0.7, ry: r() * 6 });
+            sal.push({ x: q.x + x + 2 + k * 4.4, y: q.y + 0.03, z: q.z + z + 1.2, k: 0.8 + r() * 0.7, ry: r() * 6 });
       }
     band(malla(p, c, null, ix, mat), 0, 0);
   }
@@ -361,42 +361,111 @@ const HACE = {
 export const comarca = (r, used, libre) => HACE[ST.reg] && HACE[ST.reg](r, used, libre);
 
 /* ───────── agua que cruza: ríos con puente y vados ───────── */
+/* La lámina de agua se acuesta en el cauce: en cada corte se mira el terreno de orilla a orilla, el nivel queda siempre
+   por debajo de la orilla más baja y los bordes se meten bajo tierra. Donde no hay cauce que la aguante, el agua se acaba. */
+const LADO = 24; // metros que se miran a cada lado del centro
+const lamina = (q) => {
+  const D = [];
+  for (let d = -112; d < -40; d += 4) D.push(d);
+  for (let d = -40; d <= 40; d += 2) D.push(d);
+  for (let d = 44; d <= 112; d += 4) D.push(d);
+  // con puente, el agua pasa por debajo: nunca a menos de 90 cm del camino
+  let techo = 1e9;
+  if (!q.vado) for (let u = -13; u <= 13; u++) techo = min(techo, surf(q.s + u, 0) - 0.9);
+  const c0 = q.vado ? at(base, q.s) - 0.72 : null,
+    corte = D.map((d) => {
+      if (!q.vado && abs(d) < 8) return null; // ahí está el puente
+      const T = [];
+      for (let u = -LADO; u <= LADO; u++) {
+        const w = place(q.s + u, d);
+        T.push(Y(w.x, w.z));
+      }
+      let b = LADO;
+      for (let u = LADO - 7; u <= LADO + 7; u++) if (T[u] < T[b]) b = u;
+      const tope = min(max(...T.slice(0, b + 1)) - 0.06, max(...T.slice(b)) - 0.06, abs(d) < 40 ? techo : 1e9),
+        k = q.vado ? ss(8, 30, abs(d)) : 1;
+      return { T, b, tope, L: min(tope, lerp(c0 ?? 0, T[b] + q.h * 0.3, k)) };
+    }),
+    m = floor(D.length / 2);
+  // del camino hacia fuera: no trepa más de un 4 % y, donde el cauce se pierde, se acaba
+  for (const e of [1, -1]) {
+    let L = 1e9,
+      seco = false;
+    for (let i = m; i >= 0 && i < D.length; i += e) {
+      const c = corte[i];
+      if (!c) continue;
+      if (e < 0 && i === m) {
+        L = c.L;
+        continue;
+      }
+      c.L = min(c.L, L + 0.04 * abs(D[i] - D[i - e] || 2));
+      if (seco || c.L < c.T[c.b] + 0.08) {
+        c.seco = seco = true;
+        continue;
+      }
+      L = c.L;
+    }
+  }
+  // sin escalones de un corte al otro, y otra vez por debajo de la orilla
+  const L1 = corte.map((c, i) => {
+    if (!c || c.seco) return 0;
+    const l = [corte[i - 1], c, corte[i + 1]].filter((x) => x && !x.seco);
+    return min(c.tope, l.reduce((t, x) => t + x.L, 0) / l.length);
+  });
+  corte.forEach((c, i) => {
+    if (!c || c.seco) return;
+    c.L = max(L1[i], c.T[c.b] + 0.05);
+    const orilla = (e) => {
+      let u = c.b;
+      while (u > 0 && u < 2 * LADO && c.T[u] < c.L) u += e;
+      // un poco más, bajo tierra: el terreno que se dibuja es de triángulos grandes y no calza al centímetro
+      while (u > 0 && u < 2 * LADO && c.T[u] < c.L + 0.3 && c.T[u + e] >= c.T[u]) u += e;
+      return clamp(u + e * 0.5, 0, 2 * LADO) - LADO;
+    };
+    c.a = orilla(-1);
+    c.z = orilla(1);
+  });
+  if (!q.vado) {
+    // bajo el puente sigue derecha de un lado al otro
+    const x = corte.findIndex((c) => !c),
+      y = corte.length - 1 - [...corte].reverse().findIndex((c) => !c),
+      A = corte[x - 1],
+      B = corte[y + 1];
+    for (let i = x; i <= y; i++) {
+      const t = (i - x + 1) / (y - x + 2),
+        [f, g] = [A.seco ? B : A, B.seco ? A : B];
+      corte[i] = f.seco
+        ? { seco: true }
+        : { L: lerp(f.L, g.L, t), a: max(-12, lerp(f.a, g.a, t)), z: min(12, lerp(f.z, g.z, t)) };
+    }
+  }
+  const p = [],
+    ix = [];
+  let antes = false;
+  D.forEach((d, i) => {
+    const c = corte[i],
+      moja = !c.seco,
+      punta = !moja && c.T && ((corte[i - 1] && !corte[i - 1].seco) || (corte[i + 1] && !corte[i + 1].seco));
+    if (!moja && !punta) {
+      antes = false;
+      return;
+    }
+    const n = p.length / 3;
+    for (let j = 0; j < 4; j++) {
+      // donde se acaba, los cuatro puntos se juntan en el fondo, bajo tierra
+      const u = punta ? c.b - LADO : lerp(c.a, c.z, [0, 0.34, 0.66, 1][j]),
+        w = place(q.s + u, d);
+      p.push(w.x, punta ? c.T[c.b] - 0.1 : c.L + (j % 3 ? 0.012 * sin(d * 1.7 + j * 5) : 0), w.z);
+    }
+    if (antes) for (let j = 1; j < 4; j++) ix.push(n + j, n + j - 4, n + j - 1, n + j - 1, n + j - 4, n + j - 5);
+    antes = true;
+  });
+  return [p, ix];
+};
 export const agua = (mat) => {
   const PU = [];
   for (const q of rios) {
-    const p = [],
-      ix = [],
-      D = [];
-    for (let d = -112; d <= 112; d += 4) D.push(d);
-    let alt = D.map((d) => {
-      const w = place(q.s, d);
-      return abs(d) < 8 ? null : Y(w.x, w.z);
-    });
-    const c0 = q.vado ? at(base, q.s) - 0.72 : null,
-      k0 = alt.findIndex((v) => v == null),
-      k1 = alt.length - 1 - [...alt].reverse().findIndex((v) => v == null);
-    alt = alt.map((v, i) =>
-      v == null ? (c0 ?? lerp(alt[k0 - 1], alt[k1 + 1], (i - k0 + 1) / (k1 - k0 + 2))) : v + q.h * 0.3,
-    );
-    if (c0 != null) alt = alt.map((v, i) => lerp(c0, v, ss(8, 40, abs(D[i]))));
-    // el agua no trepa: desde el camino hacia fuera sube como mucho un 4 %; si la ladera sube más, el río nace de ella
-    {
-      const m = floor(D.length / 2);
-      for (let i = m + 1; i < alt.length; i++) alt[i] = min(alt[i], alt[i - 1] + 0.16);
-      for (let i = m - 1; i >= 0; i--) alt[i] = min(alt[i], alt[i + 1] + 0.16);
-    }
-    D.forEach((d, i) => {
-      const y = (alt[max(0, i - 1)] + alt[i] + alt[min(D.length - 1, i + 1)]) / 3;
-      for (const e of [-1, -0.33, 0.33, 1]) {
-        const w = place(q.s + e * q.w * (0.95 + 0.12 * sin(d * 0.21 + e)), d);
-        p.push(w.x, y + 0.03 * sin(d * 1.7 + e * 5), w.z);
-      }
-      if (i)
-        for (let j = 1; j < 4; j++) {
-          const m = i * 4 + j;
-          ix.push(m, m - 4, m - 1, m - 1, m - 4, m - 5);
-        }
-    });
+    const [p, ix] = lamina(q);
     const o = malla(p, null, null, ix, mat);
     o.receiveShadow = true;
     band(o, 0, 0);

@@ -530,3 +530,116 @@ test('los seis carros son distintos, enteros, con ventanas abiertas y caben en s
   assert.equal(new Set(l.map((c) => (c.l1 - c.l0).toFixed(2) + c.a.toFixed(2))).size, 6, 'siluetas distintas');
   await cerrar(pg);
 });
+
+test('ríos, charcos y salinas quedan acostados en el terreno, nunca en el aire', async () => {
+  const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":4}' });
+  const r = await pg.evaluate(() => {
+    const mal = [],
+      cuenta = { rios: 0, charcos: 0, salinas: 0 };
+    for (const modo of ['tt', 'race'])
+      for (let t = 1; t < 13; t++) {
+        rally.EST.mode = modo;
+        rally.cambiar(t);
+        const { X, Z } = rally.arreglos(),
+          n = rally.STAGES[t].name + ' ' + modo;
+        const piso = (x, z) => {
+          let b = 1e18,
+            j = 0;
+          for (let i = 0; i < X.length; i++) {
+            const q = (x - X[i]) ** 2 + (z - Z[i]) ** 2;
+            if (q < b) {
+              b = q;
+              j = i;
+            }
+          }
+          return rally.terreno(x, z, j);
+        };
+        const mira = (que, x, y, z, alto) => {
+          const g = piso(x, z);
+          if (y - g.y > alto)
+            mal.push(`${n}: ${que} a ${(y - g.y).toFixed(2)} m, km ${g.s | 0}, lado ${g.d.toFixed(0)}`);
+          return g;
+        };
+        rally.ver(true);
+        rally.EST.W.traverse((m) => {
+          const q = m.material;
+          if (!q || !m.geometry) return;
+          if (q.customProgramCacheKey && q.customProgramCacheKey() === 'agua') {
+            const a = m.geometry.attributes.position;
+            cuenta.rios++;
+            // de cada cuatro puntos, los de los extremos son las orillas
+            for (let i = 0; i < a.count; i++) {
+              const o = i % 4 === 0 || i % 4 === 3,
+                x = a.getX(i),
+                z = a.getZ(i);
+              if (Math.abs(piso(x, z).d) < 5.2 && !(piso(x, z).y < a.getY(i))) continue; // bajo el puente
+              mira(o ? 'orilla' : 'agua', x, a.getY(i), z, o ? 0.12 : 1.6);
+            }
+          } else if (m.isInstancedMesh && m.geometry.type === 'CircleGeometry') {
+            const M = m.instanceMatrix.array,
+              a = m.geometry.attributes.position;
+            for (let k = 0; k < m.count; k++) {
+              cuenta.charcos++;
+              const e = M.subarray(k * 16, k * 16 + 16);
+              for (let i = 1; i < a.count; i += 2) {
+                const x = a.getX(i),
+                  z = a.getZ(i),
+                  w = [0, 1, 2].map((c) => e[c] * x + e[8 + c] * z + e[12 + c]);
+                mira('charco', ...w, 0.14);
+              }
+            }
+          }
+        });
+        for (const l of rally.llanos)
+          for (const u of [-39, -20, 0, 20, 39])
+            for (const v of [-27, 0, 27]) {
+              cuenta.salinas++;
+              mira('salina', l.x + u, l.y + 0.05, l.z + v, 0.12);
+            }
+      }
+    return { mal: mal.slice(0, 25), n: mal.length, cuenta };
+  });
+  assert.deepEqual(r.mal, [], r.n + ' puntos en el aire');
+  assert.ok(r.cuenta.rios >= 20 && r.cuenta.charcos > 50 && r.cuenta.salinas > 0, JSON.stringify(r.cuenta));
+  console.log('  ', JSON.stringify(r.cuenta));
+  await cerrar(pg);
+});
+
+test('el fogonazo y el humo salen por la boca del escape de cada carro', async () => {
+  const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":4,"stage":1}' });
+  const r = await pg.evaluate(() =>
+    [0, 1, 2, 3, 4, 5].map((mod) => {
+      rally.sv.mod = mod;
+      rally.vestir();
+      const e = rally.me.escape,
+        // el tubo es lo que más atrás queda a esa altura y ese lado: la boca tiene que tocarlo
+        m = rally.me.root;
+      m.position.set(0, 0, 0);
+      m.quaternion.set(0, 0, 0, 1);
+      rally.me.caja.position.set(0, 0, 0); // las medidas del carro van desde el suelo
+      rally.me.caja.rotation.set(0, 0, 0);
+      m.updateMatrixWorld(true);
+      let cerca = 9;
+      m.traverse((o) => {
+        if (!o.isMesh || !o.geometry.attributes.position) return;
+        const a = o.geometry.attributes.position,
+          M = o.matrixWorld.elements;
+        for (let i = 0; i < a.count; i++) {
+          const [x, y, z] = [a.getX(i), a.getY(i), a.getZ(i)],
+            p = [0, 1, 2].map((c) => M[c] * x + M[4 + c] * y + M[8 + c] * z + M[12 + c]);
+          cerca = Math.min(cerca, Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]));
+        }
+      });
+      return [e[0], cerca < 0.12];
+    }),
+  );
+  assert.deepEqual(r, [
+    [-0.5, true],
+    [-0.5, true],
+    [-0.5, true],
+    [-0.5, true],
+    [-0.5, true],
+    [0, true],
+  ]);
+  await cerrar(pg);
+});
