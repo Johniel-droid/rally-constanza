@@ -235,6 +235,14 @@ test('los dos carros chocan entre sí y nadie sale disparado', async () => {
   await cierra(A, C);
 });
 
+test('con el mismo color, al otro se le ve uno bien distinto', async () => {
+  const { A, C } = await juntos({}, { a: { c1: 0x1d4f9c }, b: { c1: 0x1d4f9c } });
+  const [a, b] = await A.evaluate(() => [rally.ropa().c1, rally.sv.c1]);
+  const d = [16, 8, 0].reduce((s, k) => s + Math.abs(((a >> k) & 255) - ((b >> k) & 255)), 0);
+  assert.ok(d > 200, 'diferencia ' + d);
+  await cierra(A, C);
+});
+
 test('mensajes con basura no rompen nada', async () => {
   const { A, C } = await juntos({});
   await C.evaluate(() => {

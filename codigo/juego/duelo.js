@@ -4,7 +4,7 @@ import { RIV } from '../datos/reglas.js';
 import { CGY, RPS, espejo, suelo } from '../fisica/base.js';
 import { EST } from '../nucleo/estado.js';
 import { sanear, sv } from '../nucleo/guardado.js';
-import { clamp, exp, floor, max, min } from '../nucleo/mate.js';
+import { clamp, exp, max, min } from '../nucleo/mate.js';
 import { Sala } from '../red/sala.js';
 
 /* ═════════ CARRERA CONTRA UN AMIGO ═════════
@@ -455,9 +455,14 @@ export const anotaGolpes = (l) => {
 /* segundos desde la salida, por el reloj común */
 export const corrido = () => (DU.sala && DU.sal ? (DU.sala.ahora() - DU.sal.T) / 1000 : 0);
 
-/* cómo se ve el vehículo del otro. Si trae mis mismos colores se le cambian aquí, para no confundirlos */
+/* cómo se ve el vehículo del otro. Si su color se parece al mío se le cambia aquí por el más distinto, para no confundirlos */
+const lejos = (a, b) => [16, 8, 0].reduce((s, k) => s + Math.abs(((a >> k) & 255) - ((b >> k) & 255)), 0);
 export const ropa = () => {
   const a = { ...(DU.otro ? DU.otro.as : {}) };
-  if (a.c1 == null || a.c1 === sv.c1) [a.c1, a.c2, , , , a.c3] = RIV[floor(sv.c1 === RIV[0][0] ? 1 : 0)];
+  if (a.c1 == null || lejos(a.c1, sv.c1) < 130) {
+    const q = RIV.reduce((x, y) => (lejos(y[0], sv.c1) > lejos(x[0], sv.c1) ? y : x));
+    [a.c1, a.c2] = q;
+    a.c3 = q[5];
+  }
   return a;
 };
