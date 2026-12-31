@@ -4,7 +4,8 @@ import { show } from './paneles.js';
 import { AFUERA, textoGo } from './arrancar.js';
 import { abrirSala } from './sala.js';
 import { centrar } from './tramos.js';
-import { amigo, listo, finales, pasa, proxima } from '../juego/duelo.js';
+import { listo, pasa, proxima } from '../juego/duelo.js';
+import { amigo, finales } from '../juego/mesa.js';
 import { pintaFin } from '../juego/duelo_fin.js';
 import { campeonato, pendiente, ruta, seguirRally, siguiente } from '../juego/campeonato.js';
 import { claveP } from '../juego/garaje.js';
@@ -19,10 +20,10 @@ const MODOS = {
   tt: ['Contrarreloj', 'Tú solo contra el reloj y el fantasma del oro.'],
   race: ['Carrera', 'Ocho a la vez, en pista ancha. Gana el primero en llegar.'],
   amigo: [
-    'Con un amigo',
+    'Con amigos',
     AFUERA
       ? 'Aquí no se puede conectar con otra persona. Abre el juego en johniel-droid.github.io/rally-constanza'
-      : 'Crea un enlace, mándaselo y corren los dos a la vez. Gana el primero en llegar.',
+      : 'Crea un enlace, mándaselo a tus amigos y corren hasta cuatro a la vez. Gana el primero en llegar.',
   ],
   champ: ['Rally completo', ''],
 };

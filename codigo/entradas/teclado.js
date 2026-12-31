@@ -5,6 +5,7 @@ import { ESC } from '../interfaz/escuela.js';
 import { tocar } from '../juego/bocina.js';
 import { marcha, volver } from '../juego/acciones.js';
 import { cajaDe } from '../juego/normas.js';
+import { dejarDeMirar } from '../juego/mirar.js';
 import { pedirReparar } from '../juego/reparar.js';
 import { inicio, pause, resume } from '../juego/pausa.js';
 import { salirRep } from '../juego/repeticion.js';
@@ -44,6 +45,10 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape' && ESC.q.on) {
     ESC.cerrar();
     return inicio();
+  }
+  if (EST.mira) {
+    if (e.code === 'Escape') dejarDeMirar();
+    return;
   }
   if (EST.state === 'replay') {
     if (e.code === 'Escape') salirRep();

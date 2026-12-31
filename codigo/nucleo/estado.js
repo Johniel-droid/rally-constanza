@@ -34,6 +34,7 @@ export const EST = {
   camM: 0,
   pad: null,
   cp: null,
+  mira: 0, // amigo al que estoy viendo correr después de terminar
   foto: null, // modo foto abierto
   reto: null, // fantasma que llegó en un enlace
   rrec: [],

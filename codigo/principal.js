@@ -20,7 +20,8 @@ import './interfaz/menu.js';
 import './interfaz/historia.js';
 import { textoGo } from './interfaz/arrancar.js';
 import { entrarPorEnlace } from './interfaz/sala.js';
-import { DU, ropa } from './juego/duelo.js';
+import { di, ropas } from './juego/duelo.js';
+import { DU, clasif, rivales } from './juego/mesa.js';
 import { show } from './interfaz/paneles.js';
 import { serie } from './interfaz/taller.js';
 import { tarjetas } from './interfaz/tramos.js';
@@ -85,8 +86,11 @@ window.rally = {
     return EST.FIN;
   },
   DU,
-  ropa,
+  ropa: () => ropas(DU.otros.map((q) => q.yo))[0],
+  ropas: () => ropas(rivales()),
   serie: () => serie(),
+  clasif,
+  di,
   get bus() {
     return B.todo ? +B.todo.gain.value.toFixed(3) : null;
   },

@@ -2,7 +2,7 @@ import { placeCam } from '../camara/camara.js';
 import { recolocar } from '../fisica/base.js';
 import { cambiar_ } from '../fisica/carro.js';
 import { say } from '../interfaz/avisos.js';
-import { amigo } from './duelo.js';
+import { amigo } from './mesa.js';
 import { cajaDe, parado } from './normas.js';
 import { EST } from '../nucleo/estado.js';
 import { $ } from '../nucleo/mate.js';

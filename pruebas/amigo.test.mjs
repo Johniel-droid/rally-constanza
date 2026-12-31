@@ -101,9 +101,22 @@ for (const [n, red, o] of [
     const [r, q] = [await cuadroFinal(A), await cuadroFinal(C)];
     assert.equal(r.t, '¡Ganaste!');
     assert.equal(q.t, 'Perdiste');
-    assert.equal(r.f[0][1], q.f[1][1], 'los dos ven los mismos tiempos');
-    assert.equal(r.f[1][1], q.f[0][1]);
-    assert.deepEqual([r.f[3][1], q.f[3][1]], ['1 a 0', '0 a 1']);
+    assert.deepEqual(
+      [r, q].map((x) => x.f.slice(0, 2).map((l) => l[0])),
+      [
+        ['Tú', 'BETO'],
+        ['ANA', 'Tú'],
+      ],
+    );
+    assert.equal(r.f[0][1], q.f[0][1], 'los dos ven los mismos tiempos');
+    assert.equal(r.f[1][1], q.f[1][1]);
+    assert.deepEqual(
+      [r.f[2], q.f[2]],
+      [
+        ['Ganadas', 'Tú 1 · BETO 0'],
+        ['Ganadas', 'ANA 1 · Tú 0'],
+      ],
+    );
     // revancha
     await toca(C, 'again');
     await espera(A, () => /quiere la revancha/.test(document.getElementById('ep').textContent));
@@ -115,15 +128,15 @@ for (const [n, red, o] of [
 
 test('conexión directa cuando la red la permite', async () => {
   const { A, C } = await juntos({}, { directo: true });
-  const ok = await espera(A, () => rally.DU.sala.dir.vivo, 20000).then(
+  const ok = await espera(A, () => rally.DU.sala.directa, 20000).then(
     () => true,
     () => false,
   );
-  console.log('   directa:', ok, await A.evaluate(() => rally.DU.sala.espera), 'ms');
+  console.log('   directa:', ok);
   assert.ok(ok);
   await arranca(A, C);
   // si se cae a mitad, sigue por los servidores
-  await A.evaluate(() => rally.DU.sala.dir.suelta());
+  await A.evaluate(() => rally.DU.sala.lista[0].dir.suelta());
   await A.waitForTimeout(4000);
   assert.ok((await C.evaluate(() => rally.riv[0].edad)) < 0.6);
   await cierra(A, C);
@@ -146,11 +159,8 @@ test('cambiar de pista le llega al invitado y anula los listos', async () => {
   await cierra(A, C);
 });
 
-test('recargar la página, salir, volver y una tercera persona', async () => {
+test('recargar la página, salir y volver', async () => {
   const { S, A, C, enlace } = await juntos({});
-  const X = await persona(B, S, { enlace: enlace.slice(enlace.indexOf('#')), guardado: BASE });
-  await espera(X, () => /ya tiene dos personas/.test(document.getElementById('saq').textContent), 15000);
-  await cierra(X);
   await A.reload();
   await A.waitForFunction("window.rally&&!document.getElementById('go').disabled", null, { timeout: 60000 });
   await conduce(A);

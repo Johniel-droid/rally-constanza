@@ -97,6 +97,7 @@ conmuta('avp', 'avp', elegirNotas);
 conmuta('avv', 'avv');
 conmuta('coa', 'coach');
 conmuta('esb', 'esp');
+conmuta('nob', 'noms');
 const verFps = () => ($('fps').hidden = !sv.fps);
 conmuta('fpb', 'fps', verFps);
 verFps();

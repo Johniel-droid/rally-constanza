@@ -6,7 +6,8 @@ import { show } from '../interfaz/paneles.js';
 import { cuadro } from '../interfaz/cuadro.js';
 import { tarjetas } from '../interfaz/tramos.js';
 import { medalla } from '../interfaz/ficha.js';
-import { amigo, corrido, resultado, termina } from './duelo.js';
+import { termina } from './duelo.js';
+import { amigo, clasif, corrido, puesto, resultado } from './mesa.js';
 import { cajaDe } from './normas.js';
 import { cierreAmigo } from './duelo_fin.js';
 import { premiar } from './estrellas.js';
@@ -109,18 +110,18 @@ export function finish() {
   apuntar('car');
   apuntar('m', EST.FIN - START);
   apuntar('seg', tt);
+  if (duo) termina(+tt.toFixed(3));
   if ((race && pos === 1) || (duo && resultado() > 0)) apuntar('gan');
   if (EST.cp) sumar(tt);
   save();
-  if (duo) termina(+tt.toFixed(3));
   sfx('perfecto', { v: 0.9, r: 0.75 });
   EST.animo = 1;
   $('msg').style.opacity = 0;
   const df = (x, o) => (o == null ? '' : '  (' + (x <= o ? '−' : '+') + abs(x - o).toFixed(2) + ')');
   cineIni(
     duo
-      ? resultado() < 0
-        ? 'Segundo'
+      ? puesto() > 1
+        ? ORD[puesto()] + (clasif().length > 2 ? ' de ' + clasif().length : '')
         : '¡Ganaste!'
       : race
         ? pos === 1

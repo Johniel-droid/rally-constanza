@@ -9,7 +9,8 @@ import { MOD } from '../datos/vehiculos.js';
 import { DANO, fresh } from '../fisica/base.js';
 import { pintarRivales } from '../interfaz/mapa.js';
 import { show } from '../interfaz/paneles.js';
-import { DU, amigo, corrido, ropa } from './duelo.js';
+import { ropas } from './duelo.js';
+import { DU, amigo, corrido, rivales, yo } from './mesa.js';
 import { aplicaNormas, cajaDe } from './normas.js';
 import { claveP } from './garaje.js';
 import { ponerDano } from './dano_rally.js';
@@ -37,24 +38,26 @@ export function start(m) {
   audio();
   const race = EST.mode === 'race',
     duo = amigo(),
-    lado = duo && DU.sala.anfitrion ? 0 : 1,
-    par = (i) => [START - 3, i ? 1.85 : -1.85],
+    ellos = duo ? rivales() : [],
+    vestidos = duo ? ropas(ellos) : [],
+    par = (y) => pos(DU.sal.q.indexOf(y)),
+    casa = duo && DU.sal.h === yo(),
     pos = (i) => [START - 3 - 6.2 * floor(i / 2), i % 2 ? 1.85 : -1.85];
   // los modelos de los rivales sirven de una carrera a otra; se rehacen al cambiar de tipo o de amigo
-  const rk = race ? 'race' : duo ? JSON.stringify(ropa()) : EST.rmK;
+  const rk = race ? 'race' : duo ? JSON.stringify(vestidos) : EST.rmK;
   if (rk !== EST.rmK && EST.rm.length) {
     EST.rm.forEach(tirar);
     soltarRuedas();
     EST.rm = [];
   }
   EST.rmK = rk;
-  if (duo && !EST.rm.length) {
-    const a = ropa(),
-      o = hacerCarro({ ...a, cart: a.pat });
-    S.add(o.root);
-    fundir(o);
-    EST.rm = [o];
-  }
+  if (duo && !EST.rm.length)
+    EST.rm = vestidos.map((a) => {
+      const o = hacerCarro({ ...a, cart: a.pat });
+      S.add(o.root);
+      fundir(o);
+      return o;
+    });
   if (race && !EST.rm.length)
     EST.rm = RIV.map((q, i) => {
       const o = hacerCarro({
@@ -84,7 +87,7 @@ export function start(m) {
   DANO.no = dn === 'no';
   EST.abierto = false;
   EST.fueraT = 0;
-  EST.b = fresh(...(race ? pos(6) : duo ? par(lado) : [START - 3, 0]), {
+  EST.b = fresh(...(race ? pos(6) : duo ? par(yo()) : [START - 3, 0]), {
     modo: cajaDe(),
     guia: r && r.guia !== 'libre' ? (r.guia === 'si' ? 1 : 0) : GUIA[sv.guia ?? 0],
     pow: md.pot,
@@ -95,7 +98,7 @@ export function start(m) {
   });
   EST.b.lane = 0;
   // con ventaja, uno sale después
-  EST.b.para = r && r.vent !== '0' && (r.vent[0] === 'c') === !!lado ? +r.vent[1] : 0;
+  EST.b.para = r && r.vent !== '0' && (r.vent[0] === 'c') === !casa ? +r.vent[1] : 0;
   EST.paraN = 0;
   EST.pasM = [];
   EST.pasO = [];
@@ -110,13 +113,7 @@ export function start(m) {
         }),
       )
     : [];
-  if (duo)
-    EST.riv = [
-      fresh(...par(1 - lado), {
-        red: 1,
-        viejo: true,
-      }),
-    ];
+  if (duo) EST.riv = ellos.map((y) => fresh(...par(y), { red: 1, viejo: true, de: y }));
   sps = SP();
   [EST.me, ...EST.rm].forEach(reparar);
   EST.me.fat = 0;
@@ -132,7 +129,7 @@ export function start(m) {
   $('golpeV').style.opacity = 0;
   EST.rm.forEach((m) => (m.root.visible = race || duo));
   borrarHuella();
-  EST.rrec = race ? RIV.map(() => []) : duo ? [[]] : [];
+  EST.rrec = race ? RIV.map(() => []) : duo ? ellos.map(() => []) : [];
   EST.rep = null;
   EST.repN = 0;
   EST.gol = [];
@@ -149,7 +146,8 @@ export function start(m) {
   EST.camH = EST.b.h;
   EST.acc = 0;
   EST.order = race ? RIV.length + 1 : 1;
-  $('poc').textContent = duo ? 2 : RIV.length + 1;
+  EST.mira = 0;
+  $('poc').textContent = duo ? DU.sal.q.length : RIV.length + 1;
   pintarRivales();
   EST.nextN = 0;
   EST.canto = 0;

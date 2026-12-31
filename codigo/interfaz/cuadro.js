@@ -1,4 +1,4 @@
-import { enSala } from '../juego/duelo.js';
+import { enSala } from '../juego/mesa.js';
 import { EST } from '../nucleo/estado.js';
 import { show } from './paneles.js';
 import { keys } from '../nucleo/entradas.js';
@@ -31,6 +31,7 @@ export const cuadro = (h, p, rows, again, re) => {
   $('replay').hidden = re !== false;
   $('enaj').hidden = re === false; // los ajustes se abren desde la pausa
   $('asala').hidden = !(enSala() && re === false);
+  $('verc').hidden = true;
   document.querySelector('#end [data-home]').firstElementChild.textContent = enSala() ? 'Salir de la sala' : 'Menú';
   fuera();
   if (EST.alCuadro) EST.alCuadro();

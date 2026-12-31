@@ -136,6 +136,7 @@ const CAMPOS = {
   gasa: [logico, false],
   pant: [logico, true],
   esp: [logico, true],
+  noms: [logico, true],
   aca: [entero(0, 4), 0],
   es: [
     (v) =>

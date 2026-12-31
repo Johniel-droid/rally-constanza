@@ -1,4 +1,4 @@
-import { enSala } from '../juego/duelo.js';
+import { enSala } from '../juego/mesa.js';
 import { sv } from '../nucleo/guardado.js';
 import { $ } from '../nucleo/mate.js';
 

@@ -23,8 +23,12 @@ import { consejo, tE } from '../interfaz/consejo.js';
 import { ESC } from '../interfaz/escuela.js';
 import { mover } from '../interfaz/mapa.js';
 import { volver } from './acciones.js';
-import { amigo, anotaGolpes, corrido, fija, mueveAmigo } from './duelo.js';
+import { anotaGolpes } from './duelo.js';
+import { fija, mueveAmigos } from './duelo_pos.js';
+import { DU, amigo, corrido } from './mesa.js';
 import { parado } from './normas.js';
+import { camMirar, mirado } from './mirar.js';
+import { nombres } from '../interfaz/nombres.js';
 import { enTaller, pintaReparar, puedeSeguir } from './reparar.js';
 import { apuntaPaso, diferencia } from './duelo_paso.js';
 import { charco, derrape, polvo } from './efectos.js';
@@ -129,8 +133,8 @@ export function tick(dt) {
     const duo = amigo();
     // contra un amigo el reloj es el mismo para los dos: nada de cámara lenta, y el tiempo no se atrasa si se pierden cuadros
     if (duo) {
-      mueveAmigo(dt);
-      if (EST.state === 'run' && corrido() > EST.t + 0.1) EST.t = corrido();
+      mueveAmigos(dt);
+      if (EST.state === 'run' && DU.cor === DU.n && corrido() > EST.t + 0.1) EST.t = corrido();
     }
     EST.acc += dt * (duo ? 1 : EST.fueraT > 0 && EST.fueraT < 0.5 ? 0.3 : cineLento());
     const all = [EST.b, ...EST.riv];
@@ -188,7 +192,8 @@ export function tick(dt) {
             abs(all[i].s - all[j].s) < 6 &&
             !(all[i].s > EST.FIN && all[j].s > EST.FIN) &&
             !(all[i].ido > 7 || all[j].ido > 7) &&
-            !all[j].viejo
+            !all[j].viejo &&
+            !all[i].red // entre dos amigos, el choque lo resuelven ellos
           ) {
             if ((EST.reg && EST.reg.choque === 'no') || all[i].fant > 0 || all[j].fant > 0) continue;
             entre(all[i], all[j]);
@@ -387,7 +392,7 @@ export function tick(dt) {
   CPS.value[0].copy(EST.b.P);
   if (EST.state !== 'pause' && EST.state !== 'menu') {
     polvo(EST.b, dt);
-    if (EST.state !== 'replay') for (const q of EST.riv) if (abs(q.s - EST.b.s) < 130) polvo(q, dt);
+    if (EST.state !== 'replay') for (const q of EST.riv) if (abs(q.s - (mirado() || EST.b).s) < 130) polvo(q, dt);
     marcar(EST.b);
     if (EST.b.chispa > 0.05) {
       if (Math.random() < EST.b.chispa * dt * 50) chispas(pt(EST.b, EST.b.d > 0 ? -0.86 : 0.86, 0.5, rr(3)), EST.b, 3);
@@ -466,7 +471,8 @@ export function tick(dt) {
     look.set(EST.b.x, EST.b.y + 0.8, EST.b.z).lerp(lk, u);
     cam.lookAt(look);
     EST.fov = lerp(46, 54, u);
-  } else if (EST.state === 'done' && !EST.b.muerto && cine(dt));
+  } else if (EST.mira && EST.state === 'done') camMirar(dt);
+  else if (EST.state === 'done' && !EST.b.muerto && cine(dt));
   else if (
     (EST.state === 'run' || EST.state === 'done') &&
     EST.b.muerto &&
@@ -490,23 +496,26 @@ export function tick(dt) {
       (EST.state === 'run' || EST.state === 'count' || EST.hoja === 'camara' ? CV.fov : 1),
   );
   cam.updateProjectionMatrix();
+  cam.updateMatrixWorld();
+  nombres();
   far.position.set(cam.position.x, cam.position.y - 5, cam.position.z);
   // sombra: caja que sigue al carro en pasos de un téxel, para que no tiemble
   sd.set(...TH.sun).normalize();
-  const hx = EST.b.x + sin(EST.camH) * (EST.state === 'menu' ? 0 : EST.SR * 0.62),
-    hz = EST.b.z + cos(EST.camH) * (EST.state === 'menu' ? 0 : EST.SR * 0.62);
+  const ce = mirado() || EST.b, // a quién sigue la cámara
+    hx = ce.x + sin(EST.camH) * (EST.state === 'menu' || ce !== EST.b ? 0 : EST.SR * 0.62),
+    hz = ce.z + cos(EST.camH) * (EST.state === 'menu' || ce !== EST.b ? 0 : EST.SR * 0.62);
   lx.set(0, 1, 0).cross(sd).normalize();
   ly.copy(sd).cross(lx);
   const u = (2 * EST.SR) / sun.shadow.mapSize.x;
-  look.set(hx, EST.b.y, hz);
+  look.set(hx, ce.y, hz);
   const sx = Math.round(look.dot(lx) / u) * u,
     sy = Math.round(look.dot(ly) / u) * u,
     sz = look.dot(sd);
   sun.target.position.set(0, 0, 0).addScaledVector(lx, sx).addScaledVector(ly, sy).addScaledVector(sd, sz);
   sun.position.copy(sun.target.position).addScaledVector(sd, 120);
   if (TH.night) {
-    lamp.position.copy(pt(EST.b, 0, 1.05, 2.15));
-    lamp.target.position.copy(pt(EST.b, 0, -0.55, 19));
+    lamp.position.copy(pt(ce, 0, 1.05, 2.15));
+    lamp.target.position.copy(pt(ce, 0, -0.55, 19));
     lamp.intensity = (EST.me.roto && EST.zona[0] > 0.8 ? 3 : 6.5) * destello();
   }
   aire(EST.b, (EST.state === 'run' && !esPov()) || (EST.state === 'run' && EST.camM === 3));

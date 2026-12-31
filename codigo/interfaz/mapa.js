@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { NOMB, RIV } from '../datos/reglas.js';
-import { amigo, hayOtro, nombre, ropa } from '../juego/duelo.js';
+import { ropas } from '../juego/duelo.js';
+import { amigo, de, nombre, rivales, vivo } from '../juego/mesa.js';
 import { EST } from '../nucleo/estado.js';
 import { $, abs, max, min } from '../nucleo/mate.js';
 import { X, Z } from '../pistas/pista.js';
@@ -40,10 +41,9 @@ export const pintarMini = () => {
 };
 /* los puntos llevan el color de quien corre: los siete de siempre o el amigo */
 export const pintarRivales = () => {
-  const c = $('mini').querySelectorAll('circle');
-  RIV.forEach(
-    (q, i) => c[i] && c[i].setAttribute('fill', '#' + new T.Color(!i && amigo() ? ropa().c1 : q[0]).getHexString()),
-  );
+  const c = $('mini').querySelectorAll('circle'),
+    l = amigo() ? ropas(rivales()) : [];
+  RIV.forEach((q, i) => c[i] && c[i].setAttribute('fill', '#' + new T.Color(l[i] ? l[i].c1 : q[0]).getHexString()));
 };
 export const mover = (G) => {
   const c = $('mini').querySelectorAll('circle');
@@ -71,13 +71,11 @@ export const mover = (G) => {
       if (d <= 0 && (!z || d > z.d)) z = { d, i };
     });
     const f = (g, sg) =>
-      g ? (amigo() ? nombre() : NOMB[g.i]) + '  ' + sg + (abs(g.d) / max(8, EST.b.v)).toFixed(1) : '';
+      g ? (amigo() ? nombre(EST.riv[g.i].de) : NOMB[g.i]) + '  ' + sg + (abs(g.d) / max(8, EST.b.v)).toFixed(1) : '';
     const on = (EST.mode === 'race' || amigo()) && EST.state === 'run' && EST.t > 3;
     $('ga').textContent = on ? f(a, '−') : '';
     $('gz').textContent = on ? f(z, '+') : '';
-    if (on && EST.riv[0].red && EST.riv[0].edad > 2.5) {
-      $('ga').textContent = hayOtro() ? nombre() + ': sin señal' : nombre() + ' se fue';
-      $('gz').textContent = '';
-    }
+    const mudo = on && amigo() && EST.riv.find((q) => q.edad > 2.5 && !q.muerto && q.s < EST.FIN);
+    if (mudo) $('gz').textContent = nombre(mudo.de) + (vivo(de(mudo.de)) ? ': sin señal' : ' se fue');
   }
 };

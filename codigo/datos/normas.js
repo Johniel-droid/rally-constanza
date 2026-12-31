@@ -20,7 +20,7 @@ export const GRUPOS = [
         'Ayuda de dirección',
         [
           ['libre', 'Libre', 'Cada quien usa la ayuda que tenga en sus Ajustes.'],
-          ['si', 'Con ayuda', 'El volante acompaña las curvas en los dos carros.'],
+          ['si', 'Con ayuda', 'El volante acompaña las curvas en todos los carros.'],
           ['no', 'Sin ayuda', 'Nadie recibe ayuda para girar.'],
         ],
       ],
@@ -29,7 +29,7 @@ export const GRUPOS = [
         'Carros',
         [
           ['propio', 'Cada uno el suyo', 'Cada modelo corre con su potencia y su agarre.'],
-          ['igual', 'Igualados', 'Escogen modelo y colores, pero los dos corren igual.'],
+          ['igual', 'Igualados', 'Escogen modelo y colores, pero todos corren igual.'],
         ],
       ],
       [
@@ -120,12 +120,14 @@ export const GRUPOS = [
     [
       [
         'serie',
-        'La serie la gana quien llegue a',
+        'La serie la gana',
         [
           ['0', 'Sin límite', 'El marcador sigue mientras quieran.'],
-          ['2', '2 carreras', 'El primero que gane 2 carreras se lleva la serie.'],
-          ['3', '3 carreras', 'El primero que gane 3 carreras se lleva la serie.'],
-          ['5', '5 carreras', 'El primero que gane 5 carreras se lleva la serie.'],
+          ['2', 'Quien gane 2', 'El primero que gane 2 carreras se lleva la serie.'],
+          ['3', 'Quien gane 3', 'El primero que gane 3 carreras se lleva la serie.'],
+          ['5', 'Quien gane 5', 'El primero que gane 5 carreras se lleva la serie.'],
+          ['p3', 'Puntos, 3 carreras', 'Cada llegada da 10, 7, 5 o 3 puntos. Gana quien sume más en 3 carreras.'],
+          ['p5', 'Puntos, 5 carreras', 'Cada llegada da 10, 7, 5 o 3 puntos. Gana quien sume más en 5 carreras.'],
         ],
       ],
       [
@@ -141,11 +143,11 @@ export const GRUPOS = [
         'vent',
         'Sale primero',
         [
-          ['0', 'Los dos a la vez', 'Salida pareja.'],
-          ['c3', 'Yo, 3 s antes', 'Tú sales 3 segundos antes que tu amigo.'],
-          ['c6', 'Yo, 6 s antes', 'Tú sales 6 segundos antes que tu amigo.'],
-          ['v3', 'Mi amigo, 3 s antes', 'Tu amigo sale 3 segundos antes que tú.'],
-          ['v6', 'Mi amigo, 6 s antes', 'Tu amigo sale 6 segundos antes que tú.'],
+          ['0', 'Todos a la vez', 'Salida pareja.'],
+          ['c3', 'Yo, 3 s antes', 'Tú sales 3 segundos antes que los demás.'],
+          ['c6', 'Yo, 6 s antes', 'Tú sales 6 segundos antes que los demás.'],
+          ['v3', 'Los demás, 3 s antes', 'Los demás salen 3 segundos antes que tú.'],
+          ['v6', 'Los demás, 6 s antes', 'Los demás salen 6 segundos antes que tú.'],
         ],
       ],
     ],
@@ -206,7 +208,7 @@ export const ESTILOS = [
     },
   ],
 ];
-/* las reglas en pocas palabras: [clave, texto]. `n`: cómo llamar a quien creó la sala y a su invitado */
+/* las reglas en pocas palabras: [clave, texto]. `n`: cómo llamar a quien manda en la sala y a los demás */
 const CORTO = {
   caja: { auto: 'Caja automática', semi: 'Caja secuencial', manual: 'Caja manual' },
   guia: { si: 'Con ayuda de dirección', no: 'Sin ayuda de dirección' },
@@ -235,7 +237,16 @@ export const resumen = (r, n) => [
               (r.dano === 'real' && r.repf === 'no' ? ', no si quedas fuera' : ''),
         ],
       ]),
-  ...(r.serie !== '0' ? [['serie', 'Serie a ' + r.serie + ' ganadas']] : []),
+  ...(r.serie !== '0'
+    ? [
+        [
+          'serie',
+          r.serie[0] === 'p'
+            ? 'Serie de ' + r.serie.slice(1) + ' carreras por puntos'
+            : 'Serie a ' + r.serie + ' ganadas',
+        ],
+      ]
+    : []),
   ...(CORTO.sig[r.sig] ? [['sig', CORTO.sig[r.sig]]] : []),
   ...(r.vent !== '0' ? [['vent', `${n[r.vent[0] === 'c' ? 0 : 1]} ${r.vent[1]} s antes`]] : []),
 ];

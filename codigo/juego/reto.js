@@ -1,5 +1,5 @@
 import { aGrabacion, cifrar, descifrar } from './reto_datos.js';
-import { enSala } from './duelo.js';
+import { enSala } from './mesa.js';
 import { cieloDe } from './normas.js';
 import { aparcar } from './pausa.js';
 import { preparar } from './preparar.js';
