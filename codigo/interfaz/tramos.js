@@ -5,7 +5,7 @@ import { dibujaEstrellas } from '../juego/estrellas.js';
 import { cambiar } from '../juego/preparar.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
-import { $ } from '../nucleo/mate.js';
+import { $, coma } from '../nucleo/mate.js';
 
 /* «Tierra, grava y barro», en el orden en que aparecen */
 const pisosDe = (st) => {
@@ -20,6 +20,7 @@ export const tarjetas = () => {
     q.className = 'st';
     q.innerHTML =
       mapa(st) +
+      `<i>${coma(st.km)} km</i>` +
       `<div><b class="k">${st.name}</b>${st.hoy ? '' : `<em aria-label="Estrellas">${dibujaEstrellas(st.id)}</em>`}<span>${pisosDe(st)}${TEMAS[st.tema].night ? '. De noche' : ''}</span></div>`;
     q.onclick = () => {
       if (sv.stage !== i) cambiar(i);

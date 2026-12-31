@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { ALE, CASC, DIS, DISM, EMB, MOD, MOTOS, RINN, VID } from '../datos/vehiculos.js';
-import { ACABADOS, total } from '../juego/estrellas.js';
+import { ACABADOS, TOPE, total } from '../juego/estrellas.js';
 import { vestir } from '../juego/garaje.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
@@ -79,8 +79,8 @@ for (const [k, n, L] of FIL) {
         o.classList.toggle('cerrado', falta > 0);
         $('gac').textContent =
           falta > 0
-            ? `${ACABADOS[sv.aca][0]} se abre con ${ACABADOS[sv.aca][1]} estrellas. Llevas ${total()} de 30.`
-            : `Llevas ${total()} de 30 estrellas. Se ganan con los retos de cada tramo.`;
+            ? `${ACABADOS[sv.aca][0]} se abre con ${ACABADOS[sv.aca][1]} estrellas. Llevas ${total()} de ${TOPE}.`
+            : `Llevas ${total()} de ${TOPE} estrellas. Se ganan con los retos de cada tramo.`;
       }
     },
     go = (q) => {

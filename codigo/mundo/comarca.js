@@ -4,22 +4,9 @@ import { malla } from './letreros.js';
 import { bushG, rockG, treeGeo, tuftG } from './plantas.js';
 import { EST } from '../nucleo/estado.js';
 import { PI, abs, cos, floor, hsh, lerp, max, min, sin, ss, vn } from '../nucleo/mate.js';
-import {
-  START,
-  ST,
-  Y,
-  at,
-  base,
-  bosque,
-  enPueblo,
-  hole,
-  llanos,
-  near,
-  obstacles,
-  place,
-  rios,
-  surf,
-} from '../pistas/pista.js';
+import { START, ST, Y, at, base, bosque, enPueblo, hole, llanos, near, place, rios, surf } from '../pistas/pista.js';
+import { choca, enClaros, monta, pone } from './sitio.js';
+import { TIERRAS } from './tierras.js';
 import { col, mix } from '../render/escena.js';
 import { box, cyl, jig, merge, std } from '../render/geometria.js';
 import { M } from '../render/materiales.js';
@@ -37,7 +24,6 @@ const SURCO = [
   [0x2f6e28, 0xa8322a], // fresa
   [0xd99a1c, 0xe8b92c], // flores
 ];
-const enClaros = (n) => (ST.claro || [[0.05, 0.95]]).map(([a, b]) => [floor(a * n) + 14, floor(b * n) - 14]);
 /* bancales sembrados que siguen el terreno */
 const surcos = (used, libre, tipos) => {
   const tierra = col(0x5b3a25),
@@ -92,15 +78,6 @@ const surcos = (used, libre, tipos) => {
       if (ix.length) band(malla(p, c, null, ix, M.plain), 0, 0, 260);
     }
 };
-const pone = (used, libre, s, d, q) => {
-  const w = place(s, d),
-    n = near(w.x, w.z);
-  if (abs(abs(n.d) - abs(d)) > 3 || at(hole, n.s) > 0 || enPueblo(s, 10) || !libre(w.x, w.z, q)) return null;
-  used.push({ x: w.x, z: w.z, r: q });
-  return { x: w.x, z: w.z, y: Y(w.x, w.z), ry: w.h, s: n.s };
-};
-const choca = (w, s, rr, alto, k = 'casa') => obstacles.push({ x: w.x, z: w.z, s, y: w.y, rr, alto, k });
-
 /* nave de invernadero: plástico sobre arcos */
 const NAVE = () => {
   const V = [{ g: new T.CylinderGeometry(3, 3, 19, 12, 1, true, -PI / 2, PI).rotateX(-PI / 2), c: 0xeef3ee }];
@@ -373,14 +350,6 @@ const vallenuevo = (r, used, libre) => {
   }
 };
 /* ───────── alrededor de los circuitos de moto ───────── */
-const monta = (P, x, z, ry, mx = 300) => {
-  const m = new T.Mesh(merge(P), M.world);
-  m.position.set(x, Y(x, z), z);
-  m.rotation.y = ry;
-  m.castShadow = m.receiveShadow = true;
-  band(m, 0, 0, mx);
-  return m;
-};
 export const alrededor = (r, used, libre) => {
   let x0 = 1e9,
     x1 = -1e9,
@@ -573,7 +542,8 @@ export const alrededor = (r, used, libre) => {
     for (const x of [-0.2, 0.2])
       for (const z of [-0.6, 0.6]) Q.push({ g: box(0.15, 0.75, 0.15, x, 0.36, z), c: 0xdddddd });
     inst(merge(Q), M.world, V, true, true, 180);
-  } else {
+  } else if (ST.mx > 5) TIERRAS['mx' + ST.mx]({ r, used, libre, varios, x0, x1, z0, z1 });
+  else {
     // La Nevera: sabana de pajón y la pirámide al fondo
     const P = [];
     for (let i = 0; i < 1900; i++) {
@@ -589,7 +559,15 @@ export const alrededor = (r, used, libre) => {
     });
   }
 };
-const HACE = { constanza, casabito, jarabacoa, bani, vallenuevo };
+const HACE = {
+  constanza,
+  casabito,
+  jarabacoa,
+  bani,
+  vallenuevo,
+  ...TIERRAS,
+  platon: (...a) => (jarabacoa(...a), TIERRAS.barahona(...a)),
+};
 export const comarca = (r, used, libre) => HACE[ST.reg] && HACE[ST.reg](r, used, libre);
 
 /* ───────── agua que cruza: ríos con puente y vados ───────── */

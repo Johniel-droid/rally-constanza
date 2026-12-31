@@ -3,6 +3,7 @@ import { DIA } from '../datos/tramos.js';
 import { RIV } from '../datos/reglas.js';
 import { CGY, RPS, espejo, suelo } from '../fisica/base.js';
 import { oir } from './bocina.js';
+import { STC, STM } from '../datos/tramos.js';
 import { EST } from '../nucleo/estado.js';
 import { sanear, sv } from '../nucleo/guardado.js';
 import { clamp, exp, max, min } from '../nucleo/mate.js';
@@ -119,7 +120,7 @@ const leer = (m) => {
   };
   if (m.cfg && typeof m.cfg === 'object') {
     const veh = ent(m.cfg.veh, 0, 1),
-      tr = ent(m.cfg.tr, 0, 5),
+      tr = ent(m.cfg.tr, 0, (veh ? STM : STC).length - 1),
       dia = ent(m.cfg.dia, 20200101, 21000101);
     if (veh != null && tr != null && dia != null)
       o.cfg = { veh, tr, dia, dano: m.cfg.dano === 'suave' ? 'suave' : 'real' };

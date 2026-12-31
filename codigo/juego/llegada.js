@@ -1,6 +1,6 @@
 import { sfx } from '../audio/mezcla.js';
 import { cineIni } from '../camara/meta.js';
-import { NT, ORD, RIV } from '../datos/reglas.js';
+import { ORD, RIV } from '../datos/reglas.js';
 import { STC, STM } from '../datos/tramos.js';
 import { show } from '../interfaz/paneles.js';
 import { cuadro } from '../interfaz/cuadro.js';
@@ -135,7 +135,7 @@ export function finish() {
       if (EST.cp) {
         cierre(
           ORD[EST.cp.puesto] + ' en ' + ST.name,
-          'Tramo ' + (EST.cp.i + 1) + ' de ' + NT + '. Tiempo: ' + fmt(tt) + '.',
+          'Tramo ' + (EST.cp.i + 1) + ' de ' + EST.cp.L.length + '. Tiempo: ' + fmt(tt) + '.',
         );
         return;
       }

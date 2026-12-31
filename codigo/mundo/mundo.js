@@ -194,7 +194,7 @@ function mundo1() {
                   rut * HO[i] +
                   (0.02 + HO[i] * 0.7) * exp(-(((a - 3.5) / 0.4) ** 2)))
             : a < 16
-              ? (vn(w.x * 0.6, w.z * 0.6) - 0.5) * 0.3
+              ? (vn(w.x * 0.6, w.z * 0.6) - 0.5) * (th.calle ? 0.03 : 0.3)
               : 0;
         if (j === 0 || j === Q - 1) y -= 1.6;
         const m = fbm(w.x * 0.09, w.z * 0.09),
@@ -350,7 +350,7 @@ function mundo1() {
           .lerp(gc[1], ss(0.45, 0.7, q))
           .lerp(gc[2], ss(0.48, 0.3, q))
           .lerp(bk, ss(0.66, 0.8, vn(x * 0.06 + 9, z * 0.06)) * 0.5);
-        if (ST.real != null || ST.mx) parcela(x, z, a, cc);
+        if ((ST.real != null || ST.mx) && th.campos !== 0) parcela(x, z, a, cc);
         const s = 0.92 + 0.14 * hsh(i, j + 7);
         P[k + 1] = y;
         K2[k] = cc.r * s;
@@ -470,7 +470,7 @@ function mundo1() {
             n = fbm(cos(a) * 3.2 + L * 9 + 20, sin(a) * 3.2 + 20),
             n2 = hsh(i % Q, j + L * 9),
             R2 = rr + (1 - k) * -rr * 0.16 + (n2 - 0.5) * 50,
-            mar = th.mar ? ss(0.2, 0.5, cos(a - 0.6)) : 0, // hacia ese lado se abre el mar
+            mar = th.mar ? ss(0.2, 0.5, cos(a - (th.marA ?? 0.6))) : 0, // hacia ese lado se abre el mar
             alt = hh * (th.mont || 1) * (1 - mar),
             y =
               -40 +
@@ -749,7 +749,8 @@ function mundo1() {
     }
     const rk = [[], [], []],
       bu = [[], []];
-    for (let i = 0; i < 760; i++) {
+    const mato = (th.mato ?? 1) * clamp(EST.N / 3334, 0.45, 1.8); // en los tramos largos, más; en los cortos no se amontona
+    for (let i = 0; i < 760 * mato; i++) {
       const w = place(r() * EST.N, (r() < 0.5 ? -1 : 1) * (6.1 + r() * r() * 38)),
         n = near(w.x, w.z),
         a = abs(n.d);
@@ -775,7 +776,7 @@ function mundo1() {
     bu.forEach((l, i) => inst(bushG[i], M.hoja, l, false, true, 140));
     const tf = [],
       fl = [];
-    for (let i = 0; i < (coarse ? 5000 : 14000) * (open ? 0.25 : 1); i++) {
+    for (let i = 0; i < (coarse ? 5000 : 14000) * (open ? 0.25 : 1) * mato; i++) {
       const s = r() * EST.N,
         d = (r() < 0.5 ? -1 : 1) * (4.9 + r() ** 1.5 * 13);
       if (at(hole, s) > 0) continue;
@@ -792,7 +793,7 @@ function mundo1() {
     inst(flowG, M.grass, fl, false, true, 60, 40);
     // troncos apilados
     const lg = [];
-    if (!open)
+    if (!open && th.mato == null)
       for (let i = 0; i < 9; i++) {
         const w = place(120 + r() * (EST.N - 240), (i % 2 ? 1 : -1) * 12.5),
           n = near(w.x, w.z);
@@ -932,7 +933,7 @@ function mundo1() {
     m.customProgramCacheKey = () => 'agua';
     agua(m);
   }
-  if (ST.real != null) campo(r, used, libre);
+  if (ST.real != null && !th.calle) campo(r, used, libre);
   rayas();
   senales();
   orillas(r);

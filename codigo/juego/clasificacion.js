@@ -1,4 +1,4 @@
-import { NOMB, NT, ORD } from '../datos/reglas.js';
+import { NOMB, ORD } from '../datos/reglas.js';
 import { cuadro } from '../interfaz/cuadro.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
@@ -14,7 +14,7 @@ const tabla = () => {
   return L.map((q, i) => [i + 1 + '.º  ' + q[0], i ? '+' + (q[1] - L[0][1]).toFixed(1) : fmt(q[1], 2)]);
 };
 export const cierre = (tit, txt) => {
-  const ult = EST.cp.i === NT - 1,
+  const ult = EST.cp.i === EST.cp.L.length - 1,
     gano = EST.cp.gral === 1;
   if (ult && gano) sv.copas = (sv.copas || 0) + 1;
   save();

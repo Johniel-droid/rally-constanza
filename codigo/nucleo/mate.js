@@ -66,3 +66,5 @@ export const barajar = (a, r) => {
   }
   return a;
 };
+/* un decimal, con coma */
+export const coma = (x) => x.toFixed(1).replace('.', ',');

@@ -28,12 +28,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .b:disabled{opacity:.55;cursor:default}
 [data-sala=visita] #garage .seg.dos{display:none}
 #retl{width:100%;height:46px;border-radius:7px;background:#06120f;border:1px solid var(--line);padding:0 12px;font-size:15px;-webkit-user-select:text;user-select:text}#rep1{font-size:18px;margin-bottom:8px!important}
-#stages .st{position:relative}.st em{position:absolute;right:5px;top:4px;font-style:normal;font-size:14px;letter-spacing:1px;color:#ffc27a;line-height:1;text-shadow:0 0 3px #06120f,0 1px 2px #06120f}
+#stages .st{position:relative}.st i{position:absolute;left:5px;top:4px;font-style:normal;font-weight:700;font-size:12px;line-height:1;color:var(--cream);text-shadow:0 0 3px #06120f,0 1px 2px #06120f}.st em{position:absolute;right:4px;top:4px;font-style:normal;font-size:12px;letter-spacing:0;color:#ffc27a;line-height:1;text-shadow:0 0 3px #06120f,0 1px 2px #06120f}
 #rts{font-size:15px;color:#ffc79a;margin-top:-8px}
 #gac{font-size:14px;color:#bcd0c6}.fil output.cerrado{opacity:.6;text-decoration:line-through}
 #foto{position:fixed;inset:0;z-index:4;touch-action:none;cursor:grab}#foto>p{position:absolute;left:0;right:0;top:var(--st);margin:0;text-align:center;font-size:15px;text-shadow:0 1px 5px #06120f;pointer-events:none}#foto>div:not(#fov1){position:absolute;left:0;right:0;bottom:calc(var(--sb) + 4px);display:flex;gap:12px;justify-content:center;align-items:center;pointer-events:none}#foto .b{pointer-events:auto}#foto .b.main{min-height:54px;font-size:22px;padding-inline:26px}
 #fov1{position:absolute;inset:0;background:#0b211df5;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-content:center;gap:10px;padding:var(--st) var(--sr) var(--sb) var(--sl);cursor:default}#foi{max-width:100%;max-height:100%;border-radius:8px;align-self:center;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}#fov1>div{display:flex;gap:12px;align-items:center}#fot2{margin:0;font-size:15px}#fot2:empty{display:none}
-@media (max-height:520px) and (min-width:560px){#rts{margin:0;font-size:13px}.st em{font-size:12px}}
+@media (max-height:520px) and (min-width:560px){#rts{margin:0;font-size:13px}.st em,.st i{font-size:11px}}
 </style>
 </head>
 <body>
@@ -129,7 +129,7 @@ body.run #mini{top:calc(var(--st) + 88px);height:21vh;width:20vw}#msg:not(.n){to
 .b{min-height:46px;border-radius:7px;background:var(--mid);border:1px solid var(--line);transform:skewX(-9deg);padding:4px 12px;font-style:italic;font-weight:700;font-size:18px}
 .b>*{display:inline-block;transform:skewX(9deg)}.b:hover{background:#1f574b}
 .b.main{background:var(--hot);border-color:#ffae6b;color:var(--deep);font-size:30px;font-weight:900;min-height:66px;box-shadow:0 5px 0 #b34a08}.b.main:hover{background:#ff9240}
-#stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .st{display:flex;flex-direction:column;min-width:0;text-align:left;border-radius:10px;overflow:hidden;background:#0b211d;border:2px solid var(--line);padding:0;line-height:1.2}
 .st[aria-pressed=true]{border-color:var(--hot)}
 .st svg{display:block;width:100%;height:84px;overflow:hidden}.st div{padding:7px 10px 9px}.st b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st span{font-size:14px;color:#bcd0c6}
@@ -137,7 +137,7 @@ body.run #mini{top:calc(var(--st) + 88px);height:21vh;width:20vw}#msg:not(.n){to
 .cab{display:flex;align-items:center;gap:14px;margin-bottom:4px}.atr{width:48px;height:48px;border-radius:50%;background:var(--mid);font-size:32px;line-height:1;padding:0 3px 5px 0}.atr:hover{background:#1f574b}
 .seg{display:grid;grid-template-columns:repeat(3,auto);background:#06120f;border-radius:10px;padding:4px;gap:4px}.seg button{min-height:46px;border-radius:7px;background:none;font-size:17px;font-weight:700;padding:4px 8px;color:#c8d8cd}.seg button[aria-pressed=true]{background:var(--cream);color:var(--deep)}.seg.dos{grid-template-columns:1fr 1fr}body:not([data-veh=moto]) .solo-m,body[data-veh=moto] .solo-c,body[data-veh=moto] #dmg{display:none!important}#mdd{font-size:16px;color:#d5e2da;min-height:44px}
 .aj{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:14px;font-size:17px}.aj[hidden],#stages[hidden],#inf[hidden]{display:none}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ajustes h3{margin:12px 0 0;font-size:17px;color:#a9c0b5;font-weight:600}
-#ui.medio{background:linear-gradient(90deg,#0b211df5 0,#0b211de6 min(440px,38vw),#0b211d00 min(900px,80vw))}#tramo{width:min(560px,100%);gap:14px}#tramo .main{margin-top:4px;position:sticky;bottom:4px}#tramo #inf{display:grid;gap:10px}
+#ui.medio{background:linear-gradient(90deg,#0b211df5 0,#0b211de6 min(440px,38vw),#0b211d00 min(900px,80vw))}#tramo{width:min(620px,100%);gap:14px}#tramo .main{margin-top:4px;position:sticky;bottom:4px}#ruta{display:grid;gap:12px}#rul{font-size:16px;color:#d5e2da}#tramo #inf{display:grid;gap:10px}
 #via{font-size:15px;color:#d5e2da;margin-top:-8px}#rec{font-size:16px;color:#d5e2da;min-height:22px}
 h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
 .pan table{border-collapse:collapse;width:100%}.pan td{padding:5px 0;border-bottom:1px solid #fff3da26}.pan td+td{text-align:right;font-variant-numeric:tabular-nums}
@@ -161,17 +161,17 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
 @media (max-width:820px){#ui.lleno{background:#0b211d}.eg{grid-template-columns:minmax(0,1fr)}.pan.ancha{margin:0 auto}.ebj{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px}#banco:not([hidden]){display:contents}.reloj svg,#hsv{max-width:140px;margin:auto}#hsv{grid-area:1/2}#ped{grid-area:2/1/3/3;height:128px}#ped small,#eca{display:none}#epa li:not(.ya){display:none}#ein{font-size:16px;line-height:1.35}.eg,.eg section{gap:9px}.eg h3{font-size:22px}.etop{gap:8px}.etop h2{flex:1 1 200px;font-size:26px}#elk{order:3;flex:1 0 100%}#ere{display:none}#eav{min-height:42px;font-size:16px;line-height:1.25}#ekm{font-size:20px}}
 @media (pointer:coarse){#ped small{display:none}}
 @media (max-width:640px){#stages{grid-template-columns:repeat(2,minmax(0,1fr))}.st svg{height:78px!important}#ui.medio{background:#0b211df5!important}#ui.medio .pan{margin-block:0 auto}.seg button{font-size:15px;padding:4px}#ui:not(.lleno){background:linear-gradient(0deg,#0b211d 0,#0b211df0 46%,#0b211d00 68%);padding-inline:16px}.pan{margin:auto auto 0}#logo{font-size:58px}}
-@media (min-width:641px) and (max-height:800px){#mdd{min-height:0}#tramo{gap:10px}#tramo .st svg{height:66px}#logo{font-size:60px}.st svg{height:80px}.pan{gap:8px}.b{min-height:42px}.b.main{min-height:56px}}
+@media (min-width:641px) and (max-height:800px){#mdd{min-height:0}#tramo{gap:10px}#tramo .st svg{height:54px}.st div{padding:5px 8px 7px}.st b{font-size:15px}.st span{font-size:12.5px;line-height:1.15;display:block}#logo{font-size:60px}.st svg{height:80px}.pan{gap:8px}.b{min-height:42px}.b.main{min-height:56px}}
 @media (max-height:560px){#logo{font-size:46px}.st svg{height:54px}.b.main{min-height:52px;font-size:24px}}
 #tcd{font-size:15px;color:#d5e2da;margin-top:-4px;min-height:20px}#gir{display:none}@media (pointer:coarse) and (orientation:portrait){#gir{display:block;font-size:15px;color:#ffc79a}}
-@media (max-width:640px) and (orientation:portrait){#stages{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.st svg{height:62px!important}.st div{padding:5px 7px 7px}.st b{font-size:clamp(12px,3.4vw,15px)}.st span{display:none}#mdd{min-height:0}#tramo{gap:11px}#tramo #go{position:sticky;bottom:6px}}
+@media (max-width:640px) and (orientation:portrait){#stages{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.st svg{height:52px!important}.st div{padding:5px 7px 7px}.st b{font-size:clamp(12px,3.4vw,15px)}.st span{display:none}#mdd{min-height:0}#tramo{gap:11px}#tramo #go{position:sticky;bottom:6px}}
 @media (pointer:coarse){body:not(.run) #sp,body:not(.run) #mini,body:not(.run) #gaps{visibility:hidden}}
 /* celular acostado: todo cabe sin deslizar */
 @media (max-height:520px) and (min-width:560px){
 #ui{padding-left:max(var(--sl),20px);padding-right:var(--sr)}h2{font-size:28px}.b{min-height:42px;font-size:16px}
 #home{width:min(560px,74vw);margin-block:auto 6px;gap:6px}#logo{font-size:52px}.mn{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}.mn .main{grid-column:1/-1;min-height:58px;font-size:28px;margin-bottom:6px}.mn>button:not(.b){padding:8px 4px 8px 12px;background:#0b211dc4;border-radius:0 8px 8px 0}.mn>button:not(.b) b{font-size:21px}.mn>button:not(.b) span{display:none}
 #ui.medio{background:linear-gradient(0deg,#0b211df5 0,#0b211de0 70%,#0b211d99 100%)}#tramo{width:100%;margin-block:auto;gap:8px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tramo>*{grid-column:1/-1}#tramo .cab{grid-column:1;margin:0}#tramo .seg.dos{grid-column:2}.atr{width:44px;height:44px}.seg button{min-height:40px;font-size:16px}#mdd{min-height:0;font-size:15px}
-#stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.st svg{height:58px!important}.st div{padding:5px 7px 6px}.st b{font-size:clamp(12px,1.85vw,15px)}.st span{display:none}
+#stages{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.st svg{height:clamp(34px,11vh,50px)!important}.st div{padding:3px 6px 4px}.st b{font-size:clamp(11px,1.55vw,14px)}.st span{display:none}
 #ui:not(.medio):not(.lleno):not(:has(#home:not([hidden]))){background:linear-gradient(90deg,#0b211df5 0,#0b211de8 min(620px,72%),#0b211d40 100%)}
 #tramo #inf{grid-column:1;align-content:center;gap:0}#via{margin:0;font-size:13px}#rec{font-size:14px;min-height:0}#tramo #go{grid-column:2;margin:0;min-height:54px}#tramo #riv{grid-column:1;grid-template-columns:auto 110px;justify-content:start;font-size:16px}#tramo:has(#riv:not([hidden])) #inf{grid-column:1/-1;display:flex;gap:6px 18px;flex-wrap:wrap}
 #ajustes,#sonido,#camp,#help,#sala,#reto{width:min(600px,100%)}#end:not([hidden]){width:100%;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:22px;align-content:center}#et,#ep,#end table{grid-column:1}#end table{grid-row:3/span 4;align-self:start}#again,#retar,#retl,#end .row{grid-column:2}#again{grid-row:1/3;align-self:stretch}#end .row{flex-wrap:wrap;align-content:start}#end .row .b{flex:1 1 44%}#garage{width:min(400px,54vw)}#end{gap:7px}.pan td{padding:3px 0;font-size:15px}
@@ -188,6 +188,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     <div class="seg cuatro" role="group" aria-label="Modo de juego"><button id="md-tt">Contrarreloj</button><button id="md-race">Carrera</button><button id="md-champ">Rally completo</button><button id="md-amigo">Con un amigo</button></div>
     <p id="mdd"></p>
     <div id="stages" role="group" aria-label="Tramos"></div>
+    <div id="ruta" hidden><div class="seg" id="rut" role="group" aria-label="Ruta"></div><p id="rul"></p></div>
     <p id="gir">Pon el celular acostado: se ve más pista.</p>
     <div id="inf"><div id="rec"></div><div id="rts"></div><div id="via"></div></div>
     <div class="aj" id="riv"><span>Rivales</span><button class="b" id="lvl"><span>Normal</span></button></div>
@@ -25335,6 +25336,23 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
       pol: 0.6,
       pie: 0.5
     }),
+    adoquin: P({
+      n: "adoqu\xEDn",
+      lat: 1.62,
+      lon: 1.46,
+      pk: 0.86,
+      der: 0.18,
+      rod: 4e-3,
+      bac: 0.5,
+      asf: 0.7,
+      hue: 0,
+      tex: [0, 0.55, 0.6],
+      road: [7827562, 9275004, 6182994, 4867392],
+      dust: 13222062,
+      mug: 1e-4,
+      pol: 0.25,
+      pie: 0.1
+    }),
     hierba: P({
       n: "hierba",
       lat: 1.06,
@@ -25358,9 +25376,27 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     arena: ["arena", "arena"],
     lodo: ["barro", "hierba"],
     escarcha: ["hierba", "hierba"],
-    asfalto: ["grava", "hierba"]
+    asfalto: ["grava", "hierba"],
+    costa: ["grava", "hierba"],
+    coco: ["suelta", "hierba"],
+    roja: ["suelta", "suelta"],
+    cana: ["hierba", "hierba"],
+    ciudad: ["adoquin", "adoquin"],
+    estadio: ["suelta", "suelta"]
   };
-  var PROPIO = { tierra: "tierra", arena: "arena", lodo: "barro", escarcha: "escarcha", asfalto: "asfalto" };
+  var PROPIO = {
+    tierra: "tierra",
+    arena: "arena",
+    lodo: "barro",
+    escarcha: "escarcha",
+    asfalto: "asfalto",
+    costa: "asfalto",
+    coco: "tierra",
+    roja: "suelta",
+    cana: "tierra",
+    ciudad: "adoquin",
+    estadio: "tierra"
+  };
 
   // codigo/nucleo/mate.js
   var $ = (i) => document.getElementById(i);
@@ -25412,6 +25448,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     }
     return a;
   };
+  var coma = (x) => x.toFixed(1).replace(".", ",");
 
   // codigo/pistas/piso.js
   var CAMPO = ["lat", "lon", "pk", "der", "rod", "ser", "bac", "asf", "bl", "hum", "hue"];
@@ -26650,7 +26687,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
   };
   var Motor = class {
     // dos familias de bucles: con gas y sin gas
-    constructor(dst, ids, full, pre = "g", rp = RPM) {
+    constructor(dst, ids2, full, pre = "g", rp = RPM) {
       this.rp = rp;
       this.pan = ac.createStereoPanner ? ac.createStereoPanner() : G2(1);
       this.lp = ac.createBiquadFilter();
@@ -26661,9 +26698,9 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
       this.pan.connect(dst);
       this.eco = G2(0, B.eco);
       this.lp.connect(this.eco);
-      this.ids = ids;
-      this.a = ids.map((i) => lazar(pre + i, this.out));
-      this.c = full ? ids.map((i) => lazar((pre === "h" ? "k" : pre === "d" ? "f" : "c") + i, this.out)) : null;
+      this.ids = ids2;
+      this.a = ids2.map((i) => lazar(pre + i, this.out));
+      this.c = full ? ids2.map((i) => lazar((pre === "h" ? "k" : pre === "d" ? "f" : "c") + i, this.out)) : null;
     }
     set(rpm, gas, vol, pan = 0, dop = 1, corte = 14e3) {
       const R2 = this.ids.map((i) => this.rp[i]), n = R2.length;
@@ -27352,6 +27389,152 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
       dust: 12895424
     }
   };
+  Object.assign(TEMAS, {
+    coco: {
+      ...TEMAS.tierra,
+      sup: "Tierra",
+      lad: 1.7,
+      ond: 1.2,
+      road: [10244656, 12417610, 7551522, 5778458],
+      bank: 8342060,
+      g: [5212720, 8365372, 3500842],
+      tuft: 8825664,
+      amp: 9,
+      dens: 0.8,
+      sky: [2064324, 7980252, 16050896],
+      hemi: [11984114, 7170618, 0.68],
+      sunC: 16773328,
+      fog: 13032660,
+      fogD: [90, 520],
+      hill: 4162120,
+      mont: 0.62,
+      mar: 1,
+      marA: 2.4,
+      exp: 0.8
+    },
+    roja: {
+      ...TEMAS.tierra,
+      lad: 1.9,
+      ond: 1.5,
+      mix: ["rampa", "cresta", "lomas", "rampa", "ondas", "cresta"],
+      road: [10238494, 12145452, 7611922, 5511950],
+      bank: 9056792,
+      g: [10115636, 9404222, 8012838],
+      tuft: 10263116,
+      dens: 0.42,
+      amp: 9,
+      sun: [0.66, 0.6, -0.3],
+      sunC: 16770748,
+      sunI: 2.5,
+      hemi: [11852014, 9851182, 0.64],
+      sky: [2457792, 9226458, 16114368],
+      fog: 14467748,
+      fogD: [80, 520],
+      hill: 9071172,
+      mont: 0.7,
+      mar: 1,
+      marA: 1.4,
+      exp: 0.77,
+      dust: 12871740
+    },
+    cana: {
+      ...TEMAS.tierra,
+      lad: 0.35,
+      ond: 0.7,
+      mix: ["lomas", "ondas", "rampa", "cresta", "lomas", "rampa"],
+      road: [9067064, 11567951, 6766630, 5124124],
+      bank: 7426095,
+      g: [7309876, 9674822, 5207344],
+      tuft: 10334282,
+      trees: ["palm", "broad"],
+      dens: 0.3,
+      amp: 2.6,
+      val: 0.2,
+      sun: [0.8, 0.34, -0.3],
+      sunC: 16765072,
+      sunI: 2.5,
+      sky: [3835588, 10274518, 16768160],
+      fog: 14733988,
+      fogD: [90, 560],
+      hill: 8360784,
+      mont: 0.24,
+      exp: 0.8
+    },
+    costa: {
+      ...TEMAS.asfalto,
+      lad: 3.2,
+      g: [5408047, 8558908, 3631660],
+      tuft: 8693056,
+      dens: 0.9,
+      sunC: 16772300,
+      sun: [0.6, 0.62, -0.35],
+      hemi: [11984116, 7174732, 0.7],
+      sky: [1800386, 7914206, 15920344],
+      fog: 13164253,
+      fogD: [80, 540],
+      hill: 3963462,
+      mont: 0.95,
+      mar: 1,
+      marA: 3.14,
+      exp: 0.8
+    },
+    ciudad: {
+      ...TEMAS.asfalto,
+      sup: "Adoqu\xEDn",
+      lad: 0,
+      ond: 0.25,
+      mix: ["lomas", "cresta", "ondas"],
+      riel: 0,
+      calle: 1,
+      road: [7827562, 9275004, 6182994, 4867392],
+      bank: 11117204,
+      g: [11577494, 12564388, 10261636],
+      tuft: 8361040,
+      trees: ["palm"],
+      dens: 0.05,
+      mato: 0,
+      campos: 0,
+      amp: 0.8,
+      val: 0.05,
+      sun: [0.62, 0.62, -0.42],
+      sunC: 16769716,
+      sunI: 2.5,
+      hemi: [12179182, 10126440, 0.72],
+      sky: [2784448, 8830940, 16180934],
+      fog: 14209728,
+      fogD: [90, 520],
+      hill: 9411200,
+      mont: 0.16,
+      mar: 1,
+      marA: -1.57,
+      exp: 0.78,
+      dust: 13222062
+    },
+    estadio: {
+      ...TEMAS.tierra,
+      night: 1,
+      foco: 1,
+      road: [9393970, 11565642, 7028002, 5188632],
+      bank: 7029288,
+      g: [7031344, 8017462, 5716255],
+      trees: ["palm"],
+      dens: 0.04,
+      mato: 0.12,
+      campos: 0,
+      amp: 1.2,
+      sun: [0.35, 0.9, -0.25],
+      sunC: 16054015,
+      sunI: 2.1,
+      hemi: [9348304, 6048314, 0.7],
+      sky: [329487, 857124, 2568778],
+      fog: 1449002,
+      fogD: [70, 420],
+      hill: 1844278,
+      mont: 0.3,
+      exp: 0.9,
+      dust: 11569762
+    }
+  });
 
   // codigo/pistas/circuitos.js
   var CIRC = [
@@ -27465,6 +27648,90 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
       cerros: [
         [66, 130, 7, 46],
         [170, 130, 9, 60]
+      ]
+    },
+    {
+      // El Estadio: el más corto, de noche y con un salto detrás de otro
+      P: [
+        [0, 0, 16],
+        [0, 132, 17],
+        [40, 132, 17],
+        [40, 42, 13],
+        [80, 42, 13],
+        [80, 142, 18],
+        [122, 142, 18],
+        [118, -46, 30]
+      ],
+      bolsa: ["triple", "dubis", "doble", "mesa", "ritmo", "doble"],
+      cerros: []
+    },
+    {
+      // La Playa: arena honda y lomos entre cocoteros
+      P: [
+        [0, 0, 24],
+        [0, 160, 27],
+        [60, 198, 25],
+        [98, 142, 20],
+        [52, 94, 16],
+        [66, 40, 18],
+        [122, 46, 24],
+        [150, 152, 26],
+        [206, 152, 26],
+        [200, 8, 36],
+        [120, -58, 36]
+      ],
+      bolsa: ["dubis", "camello", "ritmo", "mesa", "dubis", "salto"],
+      cerros: [
+        [120, 100, 3, 40],
+        [30, 90, 2.5, 34]
+      ]
+    },
+    {
+      // Tierra Roja: rápido, con mesetas y caídas en el terreno de bauxita
+      P: [
+        [0, 0, 32],
+        [0, 230, 38],
+        [90, 272, 36],
+        [150, 200, 32],
+        [98, 142, 24],
+        [62, 70, 24],
+        [132, 30, 28],
+        [202, 92, 32],
+        [230, 250, 34],
+        [300, 250, 34],
+        [300, 40, 44],
+        [210, -72, 44]
+      ],
+      bolsa: ["meseta", "caida", "salto", "cumbre", "triple", "meseta"],
+      cerros: [
+        [110, 230, 12, 62],
+        [250, 150, 10, 60],
+        [60, 30, -4, 44]
+      ]
+    },
+    {
+      // El Ingenio: el más largo, llano y a fondo entre la caña
+      P: [
+        [0, 0, 34],
+        [0, 300, 40],
+        [70, 342, 36],
+        [132, 290, 30],
+        [132, 184, 24],
+        [70, 152, 22],
+        [70, 62, 24],
+        [150, 40, 30],
+        [204, 112, 30],
+        [204, 320, 34],
+        [292, 342, 36],
+        [334, 250, 38],
+        [272, 152, 28],
+        [334, 60, 40],
+        [250, -72, 46]
+      ],
+      bolsa: ["mesa", "ritmo", "doble", "salto", "camello", "meseta", "dubis"],
+      cerros: [
+        [110, 320, 4, 50],
+        [260, 230, 5, 60]
       ]
     }
   ];
@@ -27661,6 +27928,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     escarcha: ["rampa", "mesa", "vado", "doble", "dubis"],
     asfalto: ["mesa", "rampa", "dubis", "mesa"]
   };
+  for (const k2 of ["coco", "roja", "cana", "costa", "ciudad", "estadio"]) MIXM[k2] = MIXM.tierra;
   var LARGO = {
     cresta: 66,
     salto: 86,
@@ -27979,9 +28247,18 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
       pueb = [];
       if (E)
         for (const [a, b] of [
-          [0.24, 0.46],
-          [0.58, 0.82]
-        ]) {
+          [
+            [0.24, 0.46],
+            [0.58, 0.82]
+          ],
+          [],
+          [[0.32, 0.66]],
+          [
+            [0.14, 0.28],
+            [0.4, 0.56],
+            [0.68, 0.86]
+          ]
+        ][st.pueblos != null ? st.pueblos + 1 : EST.N > 4800 ? 3 : 0]) {
           let m = 1e9, p = 0;
           for (let s = floor(EST.N * a); s < EST.N * b; s += 6) {
             let t = 0;
@@ -28076,7 +28353,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     bkL = [];
     bkR = [];
     for (let i = 0; i < EST.N; i++) {
-      const e = (1 - min(1, abs(K[i]) * 18)) * (1 - 0.7 * min(1, bump[i])) * (enPueblo(i, 6) ? 0.15 : 1);
+      const e = (1 - min(1, abs(K[i]) * 18)) * (1 - 0.7 * min(1, bump[i])) * (TH.calle ? 0 : enPueblo(i, 6) ? 0.15 : 1);
       bkL.push((0.25 + 1.35 * ss(0.3, 0.8, vn(i * 0.05, 3 + st.seed))) * e);
       bkR.push((0.25 + 1.35 * ss(0.3, 0.8, vn(i * 0.05, 43 + st.seed))) * e);
     }
@@ -28149,9 +28426,9 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
   var surf = (s, d) => {
     if (ST.seed === -1) return 0;
     const k2 = at(K, s), a = abs(d), o = d * (k2 > 0 ? 1 : -1), l = at(lad, s) * (d > 0 ? 1 : -1);
-    return at(base, s) - at(hole, s) + at(bump, s) * (1 - ss(5, 8.5, a)) - 0.022 * min(a, HW) + clamp2(o, -4.4, 4.4) / 4.4 * min(0.24, abs(k2) * 7) * (1 - ss(4.6, 8, a)) - // lomo del camino y peralte
-    (ST.mx ? 0.08 : 0.26) * exp(-sq((a - 4.95) / 0.42)) + (ST.mx ? berma(s, d) : 0) + // cuneta
-    at(d > 0 ? bkR : bkL, s) * 0.55 * ss(5, 6.6, a) + (l > 0 ? l * ss(5.2, 8.6, a) : l * ss(5.3, 15.5, a));
+    return at(base, s) - at(hole, s) + at(bump, s) * (1 - ss(5, 8.5, a)) - 0.022 * min(a, HW) + clamp2(o, -4.4, 4.4) / 4.4 * min(0.24, abs(k2) * 7) * (1 - ss(4.6, 8, a)) + // lomo del camino y peralte
+    (TH.calle ? 0.12 * ss(4.9, 5.15, a) : -(ST.mx ? 0.08 : 0.26) * exp(-sq((a - 4.95) / 0.42))) + // acera o cuneta
+    (ST.mx ? berma(s, d) : 0) + at(d > 0 ? bkR : bkL, s) * 0.55 * ss(5, 6.6, a) + (l > 0 ? l * ss(5.2, 8.6, a) : l * ss(5.3, 15.5, a));
   };
   var chop = (s, d) => s < 0 ? 0 : at(chA, s) * (sin(s * 2.17 + d * 0.25) + 0.55 * sin(s * 1.37 + d * 0.9)) * (1 - ss(3.5, 4.7, abs(d)));
   var CEL = 48;
@@ -28567,7 +28844,7 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
   var KEY = "rally-constanza-2";
   var VIEJA = "rally-constanza-1";
   var RESPALDO = KEY + "-respaldo";
-  var VERSION = 4;
+  var VERSION = 5;
   var num = (v) => typeof v === "number" && isFinite(v);
   var obj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
   var entero = (a, z) => (v) => Number.isInteger(v) && v >= a && v <= z ? v : void 0;
@@ -28611,7 +28888,8 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
     n: [texto(/^\d{1,3}$/), "25"],
     nom: [texto(/^[^<>]{0,14}$/), ""],
     level: [entero(0, 2), 1],
-    stage: [entero(0, 5), 0],
+    stage: [entero(0, 12), 0],
+    ruta: [entero(0, 2), 0],
     snd: [logico, true],
     caja: [uno("auto", "semi", "manual"), "auto"],
     coach: [logico, true],
@@ -28704,6 +28982,10 @@ h2{margin:0;font-size:clamp(34px,6vw,46px)}.pan p{margin:0;max-width:46ch}
         d.ant[k2] = { t: d.t[k2].t, rec: null, spl: d.t[k2].spl };
         delete d.t[k2];
       }
+    },
+    /* 4 → 5: llegan los tramos nuevos y la lista va de corto a largo; el elegido sigue siendo el mismo lugar */
+    4: (d) => {
+      d.stage = (d.veh ? [0, 3, 4, 5, 6, 7] : [0, 5, 6, 7, 8, 9])[d.stage] ?? 0;
     }
   };
   var migrar = (d) => {
@@ -29335,9 +29617,128 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
         [0.66, 0.9, 0.66]
       ],
       puente: 0.8
-    }
+    },
+    colonial: {
+      arboles: ["palm"],
+      tema: "ciudad",
+      pisos: [
+        [0, "adoquin"],
+        [0.36, "asfalto"],
+        [0.62, "adoquin"]
+      ],
+      claro: [[0, 1]],
+      niebla: [],
+      pueblos: 0
+    },
+    pinar: {
+      arboles: ["pine", "pine", "broad", "pine", "helecho"],
+      tema: "tierra",
+      pisos: [
+        [0, "tierra"],
+        [0.36, "humeda"],
+        [0.68, "grava"]
+      ],
+      claro: [[0.4, 0.62]],
+      niebla: [],
+      pueblos: 1
+    },
+    pedernales: {
+      arboles: ["cambron", "guaza", "dry", "cactus", "cambron"],
+      tema: "roja",
+      pisos: [
+        [0, "suelta"],
+        [0.34, "tierra"],
+        [0.7, "suelta"]
+      ],
+      claro: [[0.3, 0.62]],
+      niebla: [],
+      pueblos: 1
+    },
+    canaveral: {
+      arboles: ["palm", "broad", "palm"],
+      tema: "cana",
+      pisos: [
+        [0, "tierra"],
+        [0.38, "suelta"],
+        [0.62, "humeda"],
+        [0.8, "tierra"]
+      ],
+      claro: [[0.02, 0.98]],
+      niebla: []
+    },
+    samana: {
+      arboles: ["palm", "palm", "broad", "palm", "platano", "palm"],
+      tema: "coco",
+      pisos: [
+        [0, "tierra"],
+        [0.18, "humeda"],
+        [0.34, "suelta"],
+        [0.52, "barro"],
+        [0.64, "tierra"],
+        [0.86, "arena"]
+      ],
+      claro: [
+        [0.3, 0.42],
+        [0.7, 0.82]
+      ],
+      niebla: [],
+      puente: 0.46
+    },
+    barahona: {
+      arboles: ["palm", "broad", "platano", "palm", "broad"],
+      tema: "costa",
+      pisos: [
+        [0, "asfalto"],
+        [0.24, "asfaltoM"],
+        [0.38, "asfalto"],
+        [0.56, "grava"],
+        [0.64, "asfalto"]
+      ],
+      claro: [
+        [0.12, 0.24],
+        [0.66, 0.84]
+      ],
+      niebla: [],
+      puente: 0.33
+    },
+    platon: {
+      arboles: ["broad", "helecho", "platano", "broad", "palm", "bambu"],
+      tema: "coco",
+      pisos: [
+        [0, "grava"],
+        [0.14, "barro"],
+        [0.28, "humeda"],
+        [0.44, "tierra"],
+        [0.62, "suelta"],
+        [0.8, "grava"],
+        [0.9, "tierra"]
+      ],
+      claro: [
+        [0.2, 0.34],
+        [0.54, 0.7]
+      ],
+      niebla: [[0.02, 0.26, 0.5]],
+      puente: 0.8
+    },
+    estadio: { arboles: ["palm"], tema: "estadio", pisos: [[0, "tierra"]] }
   };
-  var DONDE = ["constanza", "casabito", "bani", "jarabacoa", "vallenuevo", "casabito", "constanza", "bani"];
+  var DONDE = [
+    "constanza",
+    "casabito",
+    "bani",
+    "jarabacoa",
+    "vallenuevo",
+    "casabito",
+    "constanza",
+    "bani",
+    "colonial",
+    "pinar",
+    "pedernales",
+    "canaveral",
+    "samana",
+    "barahona",
+    "platon"
+  ];
   var CIRCUITOS = {
     1: {
       reg: "constanza",
@@ -29387,6 +29788,43 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
         [0.68, "escarcha"],
         [0.88, "tierra"]
       ]
+    },
+    6: {
+      reg: "estadio",
+      pisos: [
+        [0, "tierra"],
+        [0.4, "arena"],
+        [0.58, "suelta"],
+        [0.82, "tierra"]
+      ]
+    },
+    7: {
+      reg: "samana",
+      pisos: [
+        [0, "arena"],
+        [0.3, "tierra"],
+        [0.56, "arena"],
+        [0.84, "suelta"]
+      ]
+    },
+    8: {
+      reg: "pedernales",
+      pisos: [
+        [0, "suelta"],
+        [0.28, "tierra"],
+        [0.6, "suelta"],
+        [0.84, "grava"]
+      ]
+    },
+    9: {
+      reg: "canaveral",
+      pisos: [
+        [0, "tierra"],
+        [0.24, "suelta"],
+        [0.44, "barro"],
+        [0.58, "tierra"],
+        [0.8, "hierba"]
+      ]
     }
   };
 
@@ -29400,11 +29838,27 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     const r2 = REGIONES[DONDE[i]];
     return { ...r2, reg: DONDE[i] };
   };
-  var LUG = ["Padre Las Casas", "Casabito", "Ban\xED", "Jarabacoa", "Valle Nuevo", "Gajo de Monte", "La Cumbre", "Ocoa"];
+  var LUG = [
+    "Padre Las Casas",
+    "Casabito",
+    "Ban\xED",
+    "Jarabacoa",
+    "Valle Nuevo",
+    "Gajo de Monte",
+    "La Cumbre",
+    "Ocoa",
+    "Zona Colonial",
+    "Pinar Quemado",
+    "Las Mercedes",
+    "Morquecho",
+    "El Rinc\xF3n",
+    "San Rafael",
+    "El Plat\xF3n"
+  ];
   var hoyC = (dia) => {
-    const dr = rng(dia), i = floor(dr() * 8), rev2 = dr() < 0.5 || i < 5;
+    const dr = rng(dia), i = floor(dr() * LUG.length), rev2 = dr() < 0.5 || i < 5 || i > 7;
     return {
-      id: "hoy-r4-" + dia,
+      id: "hoy-r5-" + dia,
       name: "Tramo de hoy",
       ...reg(i),
       seed: dia,
@@ -29414,13 +29868,21 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     };
   };
   var STC = (() => {
+    const t = (id, name, i, seed, via) => ({ id, name, ...reg(i), seed, real: i, via });
     return [
       hoyC(DIA),
-      { id: "r4-constanza", name: "Constanza", ...reg(0), seed: 725, real: 0, via: "Camino Constanza a Padre Las Casas" },
-      { id: "r4-casabito", name: "Casabito", ...reg(1), seed: 58, real: 1, via: "RD-12, subida de Casabito" },
-      { id: "r4-bani", name: "Dunas de Ban\xED", ...reg(2), seed: 91, real: 2, via: "Caminos al oeste de Ban\xED" },
-      { id: "r4-jarabacoa", name: "Jarabacoa", ...reg(3), seed: 4, real: 3, via: "RD-28, Jarabacoa a Constanza" },
-      { id: "r4-valle", name: "Valle Nuevo", ...reg(4), seed: 33, real: 4, via: "RD-41, Constanza a Ocoa" }
+      t("r5-colonial", "Zona Colonial", 8, 14, "Calles de la Zona Colonial, Santo Domingo"),
+      t("r5-pinar", "Pinar Quemado", 9, 37, "Carretera Pinar Quemado, Jarabacoa"),
+      t("r5-mercedes", "Las Mercedes", 10, 66, "Carretera Las Mercedes, Pedernales"),
+      t("r5-morquecho", "Morquecho", 11, 83, "Caminos de ca\xF1a de Morquecho"),
+      t("r4-constanza", "Constanza", 0, 725, "Camino Constanza a Padre Las Casas"),
+      t("r4-casabito", "Casabito", 1, 58, "RD-12, subida de Casabito"),
+      t("r4-bani", "Dunas de Ban\xED", 2, 91, "Caminos al oeste de Ban\xED"),
+      t("r4-jarabacoa", "Jarabacoa", 3, 4, "RD-28, Jarabacoa a Constanza"),
+      t("r4-valle", "Valle Nuevo", 4, 33, "RD-41, Constanza a Ocoa"),
+      t("r5-rincon", "El Rinc\xF3n", 12, 21, "Camino de Cabo Cabr\xF3n a El Rinc\xF3n, Saman\xE1"),
+      t("r5-rafael", "San Rafael", 13, 47, "Carretera San Rafael a Para\xEDso, Barahona"),
+      t("r5-platon", "El Plat\xF3n", 14, 78, "Bajada de El Plat\xF3n a La Ci\xE9naga, Barahona")
     ];
   })();
   EST.STAGES = STC;
@@ -29431,20 +29893,24 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     arboles: REGIONES[CIRCUITOS[k2].reg].arboles
   });
   var hoyM = (dia) => ({
-    id: "hoy-mx2-" + dia,
+    id: "hoy-mx3-" + dia,
     name: "Circuito de hoy",
-    ...mx(1 + dia % 5),
+    ...mx(1 + dia % 9),
     seed: dia % 9973,
     hoy: 1,
     esp: dia % 2
   });
   var STM = [
     hoyM(DIA),
+    { id: "mx3-estadio", name: "El Estadio", ...mx(6), seed: 12 },
+    { id: "mx3-playa", name: "La Playa", ...mx(7), seed: 45 },
     { id: "mx2-rodeo", name: "El Rodeo", ...mx(1), seed: 725 },
     { id: "mx2-cantera", name: "La Cantera", ...mx(2), seed: 91 },
     { id: "mx2-yaque", name: "Bajo Yaque", ...mx(3), seed: 4 },
     { id: "mx2-cerro", name: "Cerro Gordo", ...mx(4), seed: 58, tema: "tierra" },
-    { id: "mx2-valle", name: "La Nevera", ...mx(5), seed: 33 }
+    { id: "mx2-valle", name: "La Nevera", ...mx(5), seed: 33 },
+    { id: "mx3-roja", name: "Tierra Roja", ...mx(8), seed: 27 },
+    { id: "mx3-ingenio", name: "El Ingenio", ...mx(9), seed: 88 }
   ];
   var deHoy = (moto, dia) => moto ? hoyM(dia) : hoyC(dia);
 
@@ -29469,6 +29935,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     const b = estrellasDe(id);
     return [0, 1, 2].map((i) => b & 1 << i ? "\u2605" : "\u2606").join("");
   };
+  var TOPE = [...STC, ...STM].filter((t) => !t.hoy).length * 3;
   var abierto = (i) => total() >= ACABADOS[i][1];
   var acabado = () => abierto(sv.aca | 0) ? sv.aca | 0 : 0;
   var premiar = (tt) => {
@@ -30081,7 +30548,19 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     [2434859, 15221532, "46", 5, 8, 16052194]
   ];
   var NOMB = ["Yaque", "Cap\xFA", "Moro", "Chago", "Nena", "Tata", "Bolo"];
-  var NT = STC.length - 1;
+  var ids = (L, ...l) => l.map((k2) => L.findIndex((t) => t.id.endsWith("-" + k2)));
+  var RUTAS = [
+    [
+      ["Cordillera", ids(STC, "pinar", "constanza", "jarabacoa", "casabito", "valle")],
+      ["Costa", ids(STC, "colonial", "morquecho", "bani", "rincon", "rafael")],
+      ["Todo el pa\xEDs", STC.map((_, i) => i).slice(1)]
+    ],
+    [
+      ["Cl\xE1sicos", ids(STM, "rodeo", "cantera", "yaque", "cerro", "valle")],
+      ["Nuevos", ids(STM, "estadio", "playa", "roja", "ingenio")],
+      ["Temporada", STM.map((_, i) => i).slice(1)]
+    ]
+  ];
   var LVF = [1.17, 1.07, 0.995];
 
   // codigo/interfaz/avisos.js
@@ -30600,7 +31079,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     alSalir: () => {
     }
   };
-  var VER = "bf87b30a";
+  var VER = "8e56f608";
   var VISTE = [
     "c1",
     "c2",
@@ -30683,7 +31162,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       gs: Array.isArray(m.gs) ? m.gs.slice(0, 6).map(golpe).filter(Boolean) : []
     };
     if (m.cfg && typeof m.cfg === "object") {
-      const veh = ent(m.cfg.veh, 0, 1), tr = ent(m.cfg.tr, 0, 5), dia = ent(m.cfg.dia, 20200101, 21000101);
+      const veh = ent(m.cfg.veh, 0, 1), tr = ent(m.cfg.tr, 0, (veh ? STM : STC).length - 1), dia = ent(m.cfg.dia, 20200101, 21000101);
       if (veh != null && tr != null && dia != null)
         o.cfg = { veh, tr, dia, dano: m.cfg.dano === "suave" ? "suave" : "real" };
     }
@@ -31038,8 +31517,16 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     $("rec").textContent = q ? `Tu r\xE9cord: ${fmt(q.t)}. ${medalla(q.t)}` : `Oro: ${fmt(EST.oro, 2)}. Sin tiempo tuyo todav\xEDa.`;
   };
   var medalla = (x) => x <= EST.oro ? "Medalla de oro." : x <= EST.oro * 1.1 ? "Plata. El oro est\xE1 en " + fmt(EST.oro, 2) + "." : x <= EST.oro * 1.28 ? "Bronce. La plata est\xE1 en " + fmt(EST.oro * 1.1, 2) + "." : "El bronce est\xE1 en " + fmt(EST.oro * 1.28, 2) + ".";
+  var HECHOS = /* @__PURE__ */ new Map();
   var mapa = (st) => {
+    if (!HECHOS.has(st.id)) HECHOS.set(st.id, [dibuja(st), st.km]);
+    const [d, km2] = HECHOS.get(st.id);
+    st.km = km2;
+    return d;
+  };
+  var dibuja = (st) => {
     const q = st.mx ? trazarMX(st) : trazar(st.seed, st.tema, st.real), th = TEMAS[st.tema], x0 = min(...q.X), x1 = max(...q.X), z0 = min(...q.Z), z1 = max(...q.Z), gira = x1 - x0 < z1 - z0, A = gira ? z1 - z0 : x1 - x0, B2 = gira ? x1 - x0 : z1 - z0, k2 = min(118 / A, 56 / B2), px2 = (i) => gira ? [73 + (q.Z[i] - (z0 + z1) / 2) * k2, 42 + (q.X[i] - (x0 + x1) / 2) * k2] : [73 - (q.X[i] - (x0 + x1) / 2) * k2, 42 - (q.Z[i] - (z0 + z1) / 2) * k2], P2 = [];
+    st.km = (q.N - 86 - START) / 1e3;
     for (let i = 0; i < q.N; i += 8)
       P2.push(
         px2(i).map((v) => v.toFixed(1)).join(" ")
@@ -35221,7 +35708,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     q.cir(ARR, S2.zf - 0.12, 0.42, 0.022, "#c9ced1", true);
     q.cir(ARR, S2.zf - 0.12, 0.42, 0.01, NEG3, true);
     q.pol(ARR, caja(0.8, 0.993, -0.8, 0.8), "#15181a");
-    const cinta = (t0, t1, v0, v1) => {
+    const cinta2 = (t0, t1, v0, v1) => {
       const l = [];
       for (let i = 0; i <= 12; i++) l.push(LN.lado(lerp2(t0, t1, i / 12), v0));
       for (let i = 0; i <= 12; i++) l.push(LN.lado(lerp2(t1, t0, i / 12), v1));
@@ -35234,8 +35721,8 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       [0.05, 0.6],
       [0.645, 0.87]
     ];
-    q.pol(LADOS2, cinta(V[0][0], V[1][1], 0.13, 0.875), NEG3, { borde: 0.022 });
-    for (const [a, b] of V) q.pol(LADOS2, cinta(a, b, 0.14, 0.865), "#000", { borra: true, r: 0.035 });
+    q.pol(LADOS2, cinta2(V[0][0], V[1][1], 0.13, 0.875), NEG3, { borde: 0.022 });
+    for (const [a, b] of V) q.pol(LADOS2, cinta2(a, b, 0.14, 0.865), "#000", { borra: true, r: 0.035 });
     const luna2 = (u, v0, v1, at2) => {
       const l = [];
       for (let i = 0; i <= 14; i++) l.push(LN.cara(lerp2(-u, u, i / 14), v0, at2).slice(0, 2));
@@ -36562,11 +37049,13 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     arena: { n: 900, v: [7, -0.25, 3.5], c: 15783328, z: 0.045, a: 0.5 },
     lodo: { n: 1500, v: [1.2, -19, 0.6], c: 14017770, a: 0.3, lin: 0.62 },
     asfalto: { n: 200, v: [0.4, -0.1, 0.3], c: 16773320, z: 0.045, a: 0.6 },
-    escarcha: { n: 1700, v: [0.9, -1.5, 0.5], c: 15923199, z: 0.065, a: 0.9 }
+    escarcha: { n: 1700, v: [0.9, -1.5, 0.5], c: 15923199, z: 0.065, a: 0.9 },
+    roja: { n: 420, v: [3, -0.2, 1.6], c: 14256732, z: 0.045, a: 0.45 },
+    estadio: { n: 160, v: [0.4, -0.1, 0.2], c: 14673652, z: 0.04, a: 0.5 }
   };
   var armarClima = () => {
     soltar(clima);
-    const k2 = CLI[ST.tema], n = coarse ? k2.n >> 1 : k2.n, p = [], e = [];
+    const k2 = CLI[ST.tema] || CLI.tierra, n = coarse ? k2.n >> 1 : k2.n, p = [], e = [];
     for (let i = 0; i < n; i++) {
       const a = [Math.random() * 30, Math.random() * 18, Math.random() * 30];
       p.push(...a);
@@ -37086,16 +37575,16 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   };
 
   // codigo/fisica/moto.js
-  var TOPE = [0, 9.5, 15.5, 22.5, 29.5, 37.5];
+  var TOPE2 = [0, 9.5, 15.5, 22.5, 29.5, 37.5];
   var RMX = 11e3;
   var marchaM = (c, dg) => {
     const g = c.m.g + dg;
     if (g < 0 || g > 5 || c.cd > 0) return false;
-    if (c.modo !== "manual" && dg < 0 && g > 0 && c.vel / TOPE[g] > 1.12) {
+    if (c.modo !== "manual" && dg < 0 && g > 0 && c.vel / TOPE2[g] > 1.12) {
       c.ev2 = "pasada";
       return false;
     }
-    if (c.modo === "manual" && c.emb < 0.4 && c.vel > 3 && dg < 0 && c.vel / TOPE[max(1, g)] > 1.2) {
+    if (c.modo === "manual" && c.emb < 0.4 && c.vel > 3 && dg < 0 && c.vel / TOPE2[max(1, g)] > 1.2) {
       c.ev2 = "rasca";
       return false;
     }
@@ -37185,14 +37674,14 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     if (inp.quieto) gas = max(gas, 0);
     c.m.on = true;
     if (c.m.g < 1 && c.modo !== "manual") c.m.g = 1;
-    const G0 = max(1, c.m.g), em = c.modo === "manual" ? c.emb = clamp2(+inp.emb || 0, 0, 1) : 0, x = abs(vv) / TOPE[G0], suelto = c.m.g === 0 || em > 0.5 || inp.quieto || c.air;
+    const G0 = max(1, c.m.g), em = c.modo === "manual" ? c.emb = clamp2(+inp.emb || 0, 0, 1) : 0, x = abs(vv) / TOPE2[G0], suelto = c.m.g === 0 || em > 0.5 || inp.quieto || c.air;
     if (c.modo === "auto" && !inp.quieto && c.cd <= 0 && !c.air) {
       c.esp = max(0, (c.esp || 0) - DT);
       if (c.esp <= 0) {
         if (x > 0.93 && G0 < 5 && gas > 0.1) {
           marchaM(c, 1);
           c.esp = 0.3;
-        } else if (G0 > 1 && vv < TOPE[G0 - 1] * (gas > 0.5 ? 0.8 : 0.62)) {
+        } else if (G0 > 1 && vv < TOPE2[G0 - 1] * (gas > 0.5 ? 0.8 : 0.62)) {
           marchaM(c, -1);
           c.esp = 0.2;
         }
@@ -37203,7 +37692,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     if (obR > RMX * 1.03) c.m.lim = 0.05;
     c.m.we += (min(obR, RMX * 1.05) / RPS - c.m.we) * (1 - exp(-DT * (suelto ? 9 : 22)));
     c.gasE = gas;
-    const xr = c.m.we * RPS / RMX, par2 = M2.dos ? clamp2(0.34 + 0.8 * ss(0.38, 0.62, xr) - 0.35 * ss(0.93, 1.05, xr), 0.25, 1.14) : clamp2(0.62 + 1.05 * xr - 0.95 * xr * xr * xr, 0.25, 1.02), emp = suelto || c.cd > 0 || c.m.lim > 0 ? 0 : gas * par2 * 17 * 9.5 / (TOPE[G0] + 1.5) * M2.pot * (c.pow || 1);
+    const xr = c.m.we * RPS / RMX, par2 = M2.dos ? clamp2(0.34 + 0.8 * ss(0.38, 0.62, xr) - 0.35 * ss(0.93, 1.05, xr), 0.25, 1.14) : clamp2(0.62 + 1.05 * xr - 0.95 * xr * xr * xr, 0.25, 1.02), emp = suelto || c.cd > 0 || c.m.lim > 0 ? 0 : gas * par2 * 17 * 9.5 / (TOPE2[G0] + 1.5) * M2.pot * (c.pow || 1);
     if (c.st == null) c.st = 0;
     c.st += ((+inp.steer || 0) - c.st) * (1 - exp(-DT * 10));
     const tira = !!inp.mano && !c.air && vv > 4;
@@ -37949,17 +38438,23 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     const u = aBytes(rec), z = window.CompressionStream ? 1 : 0, c = z ? await pasar2(u, CompressionStream, "deflate-raw", 1e6) : u;
     return b64(new TextEncoder().encode(JSON.stringify({ ...ficha2, z }))) + "." + b64(c);
   };
+  var VIEJOS = [
+    ["hoy", "r4-constanza", "r4-casabito", "r4-bani", "r4-jarabacoa", "r4-valle"],
+    ["hoy", "mx2-rodeo", "mx2-cantera", "mx2-yaque", "mx2-cerro", "mx2-valle"]
+  ];
   var descifrar = async (txt) => {
     try {
       if (txt.length > 2e4) return null;
       const [a, b] = txt.split("."), f = JSON.parse(new TextDecoder().decode(de64(a))), num3 = (x, i, j) => Number.isFinite(x) && x >= i && x <= j;
-      if (f.v !== 1 || !Number.isInteger(f.tr) || !num3(f.tr, 0, 5) || !num3(f.t, 5, 3600)) return null;
-      if (!f.tr && !(Number.isInteger(f.d) && num3(f.d, 20240101, 21000101))) return null;
+      if (f.v !== 1 && f.v !== 2 || !num3(f.t, 5, 3600)) return null;
+      const L = f.k ? STM : STC, id = f.v === 1 ? VIEJOS[f.k ? 1 : 0][f.tr] : f.id, tr = id === "hoy" ? 0 : L.findIndex((t) => t.id === id);
+      if (tr < 0 || typeof id !== "string") return null;
+      if (!tr && !(Number.isInteger(f.d) && num3(f.d, 20240101, 21000101))) return null;
       let u = de64(b);
       if (f.z) u = await pasar2(u, DecompressionStream, "deflate-raw", 6e4);
       if (u.length < 40 || u.length % 4) return null;
       const n = String(f.n || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 14);
-      return { k: f.k ? 1 : 0, tr: f.tr, d: f.d, t: +f.t, n: n || "Tu amigo", u };
+      return { k: f.k ? 1 : 0, tr, d: f.d, t: +f.t, n: n || "Tu amigo", u };
     } catch (e) {
       return null;
     }
@@ -38411,6 +38906,717 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   }
   comun([rockG, flowG, treeGeo, bushG, tuftG]);
 
+  // codigo/mundo/sitio.js
+  var enClaros = (n) => (ST.claro || [[0.05, 0.95]]).map(([a, b]) => [floor(a * n) + 14, floor(b * n) - 14]);
+  var pone = (used, libre, s, d, q) => {
+    const w = place(s, d), n = near(w.x, w.z);
+    if (abs(abs(n.d) - abs(d)) > 3 || at(hole, n.s) > 0 || enPueblo(s, 10) || !libre(w.x, w.z, q)) return null;
+    used.push({ x: w.x, z: w.z, r: q });
+    return { x: w.x, z: w.z, y: Y(w.x, w.z), ry: w.h, s: n.s };
+  };
+  var choca = (w, s, rr2, alto2, k2 = "casa") => obstacles.push({ x: w.x, z: w.z, s, y: w.y, rr: rr2, alto: alto2, k: k2 });
+  var monta = (P2, x, z, ry, mx2 = 300) => {
+    const m = new Mesh(merge(P2), M.world);
+    m.position.set(x, Y(x, z), z);
+    m.rotation.y = ry;
+    m.castShadow = m.receiveShadow = true;
+    band(m, 0, 0, mx2);
+    return m;
+  };
+
+  // codigo/mundo/tierras.js
+  var TINTA = [15324066, 14258012, 15196368, 9417904, 14266447, 13206134, 12174490, 14926244, 10335948];
+  var puerta = (o, x, y, w, h, z, c) => {
+    o.push(
+      { g: box(w + 0.34, h + 0.2, 0.1, x, y + h / 2 + 0.05, z), c: 15327952 },
+      { g: box(w, h, 0.14, x, y + h / 2, z), c }
+    );
+    o.push({ g: box(0.05, h, 0.17, x, y + h / 2, z), c: 2759700 });
+  };
+  var colonial = (alta, k2) => {
+    const H2 = alta ? 7.4 + k2 * 0.5 : 4.5 + k2 * 0.4, A = [
+      { g: box(8.6, H2 + 1.2, 6, 0, H2 / 2 - 0.6, 0), c: 16777215 },
+      { g: box(8.6, 0.7, 0.24, 0, H2 + 0.3, 2.88), c: 16777215 },
+      { g: box(8.6, 0.7, 0.24, 0, H2 + 0.3, -2.88), c: 16777215 }
+    ], B2 = [
+      { g: box(8.7, 0.26, 0.5, 0, H2 - 0.08, 3.06), c: 15789021 },
+      { g: box(8.7, 0.95, 0.14, 0, 0.1, 3.03), c: 9406328 },
+      { g: box(8.5, 0.1, 5.6, 0, H2 + 0.02, 0), c: 10129278 }
+    ], ma = [4861212, 3099196, 3493994][k2 % 3];
+    for (const x of k2 % 2 ? [-2.9, 0, 2.9] : [-2.6, 0.4, 3]) puerta(B2, x, 0, x === 0 ? 1.7 : 1.25, 2.75, 3.04, ma);
+    if (alta) {
+      for (const x of [-2.8, 0, 2.8]) puerta(B2, x, 3.9, 1.15, 2.4, 3.04, ma);
+      B2.push(
+        { g: box(7.8, 0.14, 1, 0, 3.72, 3.5), c: 13616818 },
+        { g: box(7.8, 0.07, 0.07, 0, 4.72, 3.96), c: 2302239 }
+      );
+      for (let i = 0; i <= 13; i++) B2.push({ g: box(0.045, 0.95, 0.045, -3.86 + i * 0.594, 4.25, 3.96), c: 2302239 });
+      for (const x of [-3.2, 0, 3.2]) B2.push({ g: box(0.16, 0.4, 0.8, x, 3.46, 3.4), c: 11905684 });
+    } else if (k2) {
+      B2.push(
+        { g: box(9, 0.16, 3.7, 0, H2 + 0.95, 1.5, 0.3), c: 11096367 },
+        { g: box(9, 0.16, 3.7, 0, H2 + 0.95, -1.5, -0.3), c: 9913642 }
+      );
+    }
+    return [merge(A), merge(B2)];
+  };
+  var CASAS = [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+    [1, 1]
+  ].map((q) => colonial(...q));
+  var farola = () => {
+    const P2 = [
+      { g: cyl([0, -0.3, 0], [0, 3.4, 0], 0.075, 0.05, 6), c: 2040866 },
+      { g: cyl([0, 0, 0], [0, 0.5, 0], 0.15, 0.1, 8), c: 2040866 },
+      { g: box(0.34, 0.46, 0.34, 0, 3.66, 0), c: 16180920 },
+      { g: new ConeGeometry(0.34, 0.26, 4).rotateY(PI / 4).translate(0, 4.02, 0), c: 2040866 }
+    ];
+    return merge(P2);
+  };
+  var iglesia = () => {
+    const pi = 14272418, os = 12166784, P2 = [
+      { g: box(15, 11, 22, 0, 4.5, -11), c: pi },
+      { g: box(16, 12.6, 1.6, 0, 5.2, 0.2), c: 14930864 },
+      {
+        g: new CylinderGeometry(0.01, 9.2, 3.2, 4, 1).rotateY(PI / 4).scale(0.86, 1, 0.12).translate(0, 13, 0.2),
+        c: 14930864
+      },
+      { g: box(4.4, 5.6, 0.5, 0, 2.6, 1), c: os },
+      { g: box(3, 4.4, 0.6, 0, 2, 1.1), c: 4138776 },
+      { g: new CylinderGeometry(1.5, 1.5, 0.6, 18).rotateX(PI / 2).translate(0, 4.2, 1.1), c: 4138776 },
+      { g: new TorusGeometry(1.25, 0.2, 6, 20).translate(0, 8.4, 1.05), c: os },
+      { g: new CylinderGeometry(1.15, 1.15, 0.2, 18).rotateX(PI / 2).translate(0, 8.4, 1), c: 4876928 },
+      { g: box(4.2, 15.5, 4.2, 8.4, 6.8, -1.4), c: pi },
+      { g: new CylinderGeometry(0.01, 3.1, 2.4, 4, 1).rotateY(PI / 4).translate(8.4, 15.7, -1.4), c: 11096367 },
+      { g: box(19, 0.5, 4, 0, -0.1, 3), c: 11116684 }
+    ];
+    for (const e of [-1, 1]) {
+      P2.push({ g: box(1.1, 12.2, 1.2, e * 7.2, 5, 0.9), c: os });
+      P2.push(
+        { g: box(1.4, 2.6, 0.2, 8.4, 12.2, -1.4 + e * 2.05), c: 2893344 },
+        { g: box(0.2, 2.6, 1.4, 8.4 + e * 2.05, 12.2, -1.4), c: 2893344 }
+      );
+      for (let i = 0; i < 5; i++) P2.push({ g: box(1, 8, 1, e * 7.9, 3, -4 - i * 4), c: os });
+    }
+    return P2;
+  };
+  var torre = () => {
+    const P2 = [
+      { g: box(9, 19, 9, 0, 8.4, 0), c: 13351316 },
+      { g: box(9.8, 0.7, 9.8, 0, 17.6, 0), c: 11772026 },
+      { g: box(2.2, 3.4, 0.3, 0, 1.4, 4.56), c: 3810327 },
+      { g: box(5, 16, 5, 6.4, 6.5, -1.5), c: 12758922 }
+    ];
+    for (let i = -3; i <= 3; i++)
+      for (const [x, z] of [
+        [i * 1.5, 4.5],
+        [i * 1.5, -4.5],
+        [4.5, i * 1.5],
+        [-4.5, i * 1.5]
+      ])
+        if (i % 2) P2.push({ g: box(1.5, 1.3, 1.5, x, 18.5, z, 0, 0, 0).scale(1, 1, 1), c: 13351316 });
+    for (const y of [6, 10.5, 14]) for (const x of [-2, 2]) P2.push({ g: box(0.7, 1.5, 0.2, x, y, 4.55), c: 2893344 });
+    return P2;
+  };
+  var cabe = (x, z, ry, w, f, m) => {
+    for (const u of [-w, 0, w])
+      for (const v of [-f, f]) {
+        const n = near(x + cos(ry) * u + sin(ry) * v, z - sin(ry) * u + cos(ry) * v);
+        if (abs(n.d) < m) return false;
+      }
+    return true;
+  };
+  var colonialCiudad = (r2, used, libre) => {
+    const G3 = CASAS.map(() => [[], []]), F3 = [], B2 = [];
+    const solar = (f0, f1, e, d, w, f, P2) => {
+      for (let s = floor(EST.N * f0); s < EST.N * f1; s += 5) {
+        const q = place(s, e * d), ry = q.h + e * PI / 2;
+        if (abs(at(K, s)) > 0.01 || !cabe(q.x, q.z, ry, w, f, 7) || !libre(q.x, q.z, max(w, f))) continue;
+        monta(P2, q.x, q.z, ry, 600);
+        for (let u = -w + 1.6; u <= w - 1.4; u += 3)
+          for (const v of [f - 1.6, 0])
+            choca({ x: q.x + cos(ry) * u + sin(ry) * v, z: q.z - sin(ry) * u + cos(ry) * v, y: Y(q.x, q.z) }, s, 1.9, 9);
+        used.push({ x: q.x, z: q.z, r: max(w, f) + 1 });
+        return;
+      }
+    };
+    solar(
+      0.12,
+      0.5,
+      1,
+      22,
+      9.5,
+      11,
+      iglesia().map((p) => ({ ...p, g: p.g.translate(0, 0, 9) }))
+    );
+    solar(0.55, 0.9, -1, 15, 5, 5, torre());
+    let k2 = 0;
+    const casa = (s, e, d, m) => {
+      const q = place(s, e * d), ry = q.h + e * PI / 2;
+      if (!cabe(q.x, q.z, ry, 4.2, 3, m) || !libre(q.x, q.z, 3.9)) return false;
+      const t = floor(hsh(k2, s) * 4), o = { x: q.x, y: Y(q.x, q.z), z: q.z, ry };
+      G3[t][0].push({ ...o, c: TINTA[floor(hsh(s, e + 3) * TINTA.length)] });
+      G3[t][1].push(o);
+      used.push({ x: q.x, z: q.z, r: 4.3 });
+      k2++;
+      if (m < 9)
+        for (const u of [-3.1, -1.05, 1.05, 3.1])
+          choca({ x: q.x + cos(ry) * u + sin(ry) * 1.35, z: q.z - sin(ry) * u + cos(ry) * 1.35, y: o.y }, s, 1.65, 5);
+      return true;
+    };
+    for (const e of [-1, 1]) {
+      for (let s = 6; s < EST.N - 4; ) s += casa(s, e, 10.4, 6.7) ? 8.75 : 1.5;
+      for (let s = 6; s < EST.N - 4; ) s += casa(s, e, 19.4, 14) ? 9.2 : 3;
+      for (let s = START + 14; s < EST.FIN - 8; s += 27) {
+        const q = place(s + (e > 0 ? 0 : 13), e * 6.75);
+        if (abs(near(q.x, q.z).d) > 6.2) F3.push({ x: q.x, y: Y(q.x, q.z), z: q.z });
+      }
+    }
+    G3.forEach(([a, b], i) => {
+      inst(CASAS[i][0], M.world, a, true, true, 420);
+      inst(CASAS[i][1], M.world, b, true, true, 260);
+    });
+    inst(farola(), M.world, F3, true, false, 200);
+    const g = [];
+    for (let s = START + 60; s < EST.FIN - 40; s += 46) {
+      if (abs(at(K, s)) > 0.012) continue;
+      const a = place(s, -7.2), b = place(s, 7.2), y = Y(place(s, 0).x, place(s, 0).z);
+      for (let i = 0; i < 17; i++) {
+        const u = i / 17, v = (i + 0.7) / 17, h = (t2) => y + 6.1 - 0.9 * 4 * t2 * (1 - t2), p = [u, v].map((t2) => [a.x + (b.x - a.x) * t2, h(t2), a.z + (b.z - a.z) * t2]), t = new BufferGeometry();
+        t.setAttribute(
+          "position",
+          new Float32BufferAttribute(
+            [...p[0], ...p[1], (p[0][0] + p[1][0]) / 2, p[0][1] - 0.62, (p[0][2] + p[1][2]) / 2],
+            3
+          )
+        );
+        t.computeVertexNormals();
+        B2.push({ g: t, c: [15221532, 16774106, 1925048, 15906332][i % 4] });
+      }
+      if (B2.length > 130) g.push(B2.splice(0));
+    }
+    if (B2.length) g.push(B2);
+    for (const q of g) {
+      const m = new Mesh(merge(q), M.plain);
+      m.castShadow = false;
+      EST.W.add(m);
+    }
+  };
+  var pinar = (r2, used, libre) => {
+    const T1 = [], TR = [];
+    let n = 0;
+    for (let s = floor(EST.N * 0.36); s < EST.N * 0.66 && n < 3; s += 12) {
+      const e = n % 2 ? -1 : 1, w = pone(used, libre, s, e * 19, 8);
+      if (!w) continue;
+      n++;
+      const P3 = [{ g: box(12, 0.14, 8, 0, 4.2, 0, 0.14), c: 9410458 }];
+      for (const x of [-5.4, 0, 5.4])
+        for (const z of [-3.4, 3.4]) P3.push({ g: cyl([x, -0.6, z], [x, 4.2, z], 0.13, 0.13, 6), c: 7031344 });
+      P3.push(
+        { g: box(5, 1, 1.2, 0, 0.5, 0), c: 8017462 },
+        { g: new CylinderGeometry(0.8, 0.8, 0.05, 18).rotateX(PI / 2).translate(0.4, 1.2, 0), c: 12107972 }
+      );
+      monta(P3, w.x, w.z, w.ry + PI / 2, 260);
+      choca(w, w.s, 2.6, 3);
+      for (let i = 0; i < 5; i++) {
+        const q = place(s - 14 - i % 3 * 5, e * (11 + floor(i / 3) * 4));
+        if (abs(near(q.x, q.z).d) < 9.6 || !libre(q.x, q.z, 1.5)) continue;
+        T1.push({ x: q.x, y: Y(q.x, q.z), z: q.z, ry: q.h + 0.1 * i });
+        choca({ x: q.x, z: q.z, y: Y(q.x, q.z) }, s, 1.5, 1.6, "tronco");
+      }
+    }
+    const P2 = [];
+    for (let y = 0; y < 7; y++)
+      for (let x = -2; x <= 2; x++)
+        P2.push({ g: box(0.42, 0.09, 3.6, x * 0.48, 0.12 + y * 0.2, 0), c: y % 2 ? 14267002 : 13081184 });
+    inst(merge(P2), M.world, T1, true, true, 170);
+    for (let i = 0; i < 90; i++) {
+      const q = place(60 + r2() * (EST.N - 120), (r2() < 0.5 ? -1 : 1) * (9 + r2() * 22));
+      if (abs(near(q.x, q.z).d) < 8 || !libre(q.x, q.z, 0.5)) continue;
+      TR.push({ x: q.x, y: Y(q.x, q.z), z: q.z, k: 0.8 + r2() * 0.7, ry: r2() * 6 });
+    }
+    inst(
+      merge([
+        { g: jig(new CylinderGeometry(0.26, 0.36, 0.5, 9), 0.04).translate(0, 0.18, 0), c: 7030059 },
+        { g: new CylinderGeometry(0.24, 0.24, 0.04, 9).translate(0, 0.43, 0), c: 14265714 }
+      ]),
+      M.world,
+      TR,
+      false,
+      true,
+      110
+    );
+  };
+  var MONTON = merge([{ g: jig(new ConeGeometry(1, 1.15, 11, 3), 0.12, 6).translate(0, 0.5, 0), c: 16777215 }]);
+  var volquete = (c) => {
+    const P2 = [
+      { g: box(2.7, 0.5, 6.6, 0, 1.15, 0), c: 2895924 },
+      { g: box(2.6, 1.9, 1.9, 0, 2.3, 2.5), c },
+      { g: box(2.3, 0.8, 0.1, 0, 2.7, 3.47), c: 2503740 },
+      { g: box(2.9, 1.5, 4.2, 0, 2.3, -1.1, -0.05), c: 9277322 },
+      { g: box(2.5, 0.6, 3.8, 0, 3, -1.1), c: 10238494 }
+    ];
+    for (const e of [-1, 1])
+      for (const z of [2.4, -1.2, -2.6])
+        P2.push({
+          g: new CylinderGeometry(0.72, 0.72, 0.5, 14).rotateZ(PI / 2).translate(e * 1.35, 0.7, z),
+          c: 1513755
+        });
+    return P2;
+  };
+  var cinta = () => {
+    const P2 = [
+      { g: box(4, 3.4, 4, 0, 5.4, 0), c: 13214247 },
+      { g: new CylinderGeometry(2.6, 0.7, 2.2, 4).rotateY(PI / 4).translate(0, 2.7, 0), c: 11570206 },
+      { g: box(1.1, 0.25, 16, 0, 4.4, 8.6, 0.42), c: 3817282 }
+    ];
+    for (const x of [-1.7, 1.7])
+      for (const z of [-1.7, 1.7]) P2.push({ g: cyl([x, -0.6, z], [x, 4, z], 0.14, 0.14, 6), c: 7173240 });
+    for (const z of [6, 11]) P2.push({ g: cyl([0, -0.6, z], [0, 5.4 - (z - 1) * 0.42, z], 0.12, 0.12, 6), c: 7173240 });
+    return P2;
+  };
+  var pedernales = (r2, used, libre) => {
+    const MO = [], RO = [];
+    for (let i = 0; i < 46 * (EST.N / 2300); i++) {
+      const s = 70 + r2() * (EST.N - 170), k2 = 1.2 + r2() ** 2 * 3.4, e = r2() < 0.5 ? -1 : 1, w = pone(used, libre, s, e * (9 + k2 + r2() * 20), k2 * 1.1);
+      if (!w) continue;
+      MO.push({
+        x: w.x,
+        y: w.y - 0.25,
+        z: w.z,
+        sx: k2 * 1.3,
+        sy: k2 * 0.75,
+        sz: k2 * 1.2,
+        ry: r2() * 6,
+        c: mix(10632735, 12870202, r2())
+      });
+      choca(w, w.s, k2 * 0.95, k2 * 0.6, "piedra");
+    }
+    inst(MONTON, M.world, MO, true, true, 300);
+    for (let i = 0; i < 320 * (EST.N / 2300); i++) {
+      const s = 50 + r2() * (EST.N - 120), d = (r2() < 0.5 ? -1 : 1) * (6.8 + r2() ** 1.5 * 30), w = place(s, d);
+      if (abs(near(w.x, w.z).d) < 6.5 || vn(w.x * 0.05, w.z * 0.05) < 0.42 || !libre(w.x, w.z, 0.6)) continue;
+      const k2 = 0.25 + r2() ** 2 * 1.1;
+      RO.push({
+        x: w.x,
+        y: Y(w.x, w.z) + k2 * 0.2,
+        z: w.z,
+        sx: k2,
+        sy: k2 * 1.5,
+        sz: k2 * 0.8,
+        ry: r2() * 6,
+        c: mix(14275524, 11906202, r2())
+      });
+      if (k2 > 0.5 && abs(d) < 26) choca({ x: w.x, z: w.z, y: Y(w.x, w.z) }, s, k2 * 0.8, k2, "piedra");
+    }
+    inst(rockG[1], M.world, RO, true, true, 190);
+    let n = 0;
+    for (let s = floor(EST.N * 0.3); s < EST.N * 0.72 && n < 4; s += 16) {
+      const e = n % 2 ? 1 : -1, w = pone(used, libre, s, e * (n === 1 ? 26 : 15), n === 1 ? 7 : 4.4);
+      if (!w) continue;
+      monta(
+        n === 1 ? cinta() : volquete([14262812, 0, 12861994, 15262416][n]),
+        w.x,
+        w.z,
+        w.ry + (n === 1 ? 1.2 : 0.25),
+        320
+      );
+      for (const u of n === 1 ? [0] : [-1.7, 1.7])
+        choca({ x: w.x + sin(w.ry + 0.25) * u, z: w.z + cos(w.ry + 0.25) * u, y: w.y }, w.s, n === 1 ? 2.4 : 1.6, 3.4);
+      n++;
+      s += EST.N * 0.09;
+    }
+  };
+  var CANA = (() => {
+    const P2 = [
+      {
+        g: jig(new BoxGeometry(3.5, 1.7, 1.5, 5, 2, 1), 0.34, 3).translate(0, 0.75, 0),
+        c: 16777215,
+        f: (y) => 0.52 + 0.2 * max(0, y)
+      }
+    ];
+    for (let i = 0; i < 22; i++) {
+      const x = -1.75 + i % 11 * 0.35 + (hsh(i, 2) - 0.5) * 0.22, z = (i % 2 ? 0.6 : -0.6) + (hsh(i, 5) - 0.5) * 0.5, h = 2 + hsh(i, 8) * 1.1;
+      P2.push({
+        g: new ConeGeometry(0.2, h, 3, 1, true).translate(0, h / 2, 0).rotateX((hsh(i, 11) - 0.5) * 0.5).rotateZ((hsh(i, 13) - 0.5) * 0.55).translate(x, 0, z),
+        c: 16777215,
+        f: (y) => 0.5 + 0.21 * max(0, y)
+      });
+    }
+    return merge(P2);
+  })();
+  var canas = (sitios) => inst(CANA, M.world, sitios, false, true, 210);
+  var vagon = () => {
+    const P2 = [
+      { g: box(2.3, 0.22, 5, 0, 0.85, 0), c: 5913384 },
+      { g: box(2, 1.5, 4.6, 0, 1.8, 0), c: 10135632 }
+    ];
+    for (let i = 0; i < 9; i++)
+      P2.push({
+        g: cyl([-1 + i % 3, 2.5 + hsh(i, 1) * 0.3, -2.7], [-1 + i % 3 + 0.2, 2.6, 2.7], 0.09, 0.07, 5),
+        c: i % 2 ? 12039526 : 9083461
+      });
+    for (const e of [-1, 1]) {
+      for (let k2 = -2; k2 <= 2; k2++) P2.push({ g: box(0.08, 2.1, 0.12, e * 1.15, 1.9, k2 * 1.15), c: 8010538 });
+      for (const z of [-1.7, 1.7])
+        P2.push({ g: new CylinderGeometry(0.5, 0.5, 0.16, 14).rotateZ(PI / 2).translate(e * 1, 0.5, z), c: 2763822 });
+    }
+    return P2;
+  };
+  var ingenio = () => {
+    const P2 = [
+      { g: box(26, 11, 15, 0, 5, 0), c: 11055276 },
+      { g: box(26.6, 0.4, 8.4, 0, 12, 3.9, 0.28), c: 8342072 },
+      { g: box(26.6, 0.4, 8.4, 0, 12, -3.9, -0.28), c: 8342072 },
+      { g: box(12, 7, 10, 18, 3, 1), c: 9279122 },
+      { g: cyl([-9, -1, -12], [-9, 34, -12], 1.9, 1.25, 14), c: 12150090 },
+      { g: cyl([-9, 27, -12], [-9, 29.5, -12], 1.5, 1.45, 14), c: 15789280 },
+      { g: cyl([-2, -1, -13], [-2, 25, -13], 1.4, 0.95, 12), c: 10133664 }
+    ];
+    for (let i = -2; i <= 2; i++) P2.push({ g: box(2.6, 2, 0.2, i * 4.8, 7.4, 7.55), c: 3886421 });
+    for (const x of [-10, -6.2]) P2.push({ g: cyl([x, -0.5, 11], [x, 5.4, 11], 1.7, 1.7, 14), c: 13883090 });
+    return P2;
+  };
+  var canaveral = (r2, used, libre) => {
+    const C = [];
+    let n = 0;
+    for (let s = floor(EST.N * 0.12); s < EST.N * 0.9 && n < 7; s += 10) {
+      const e = n % 2 ? 1 : -1, w = pone(used, libre, s, e * 11.5, 3.4);
+      if (!w) continue;
+      monta(vagon(), w.x, w.z, w.ry, 230);
+      for (const u of [-1.5, 1.5]) choca({ x: w.x + sin(w.ry) * u, z: w.z + cos(w.ry) * u, y: w.y }, w.s, 1.3, 2.6);
+      n++;
+      s += n % 3 ? 4 : EST.N * 0.24;
+    }
+    for (let s = floor(EST.N * 0.5); s < EST.N * 0.7; s += 12) {
+      const w = pone(used, libre, s, 62, 20);
+      if (!w) continue;
+      monta(ingenio(), w.x, w.z, w.ry + 0.6, 900);
+      break;
+    }
+    for (const e of [-1, 1])
+      for (let s = 34; s < EST.N - 30; s += 3.1) {
+        if (enPueblo(s, 6) || vn(s * 0.011 + e * 9, 2.5) < 0.3 || at(hole, s) > 0 || rios.some((q) => abs(q.s - s) < 30))
+          continue;
+        const t = vn(s * 4e-3 + e * 3, 7.5);
+        for (let j = 0; j < 5; j++) {
+          const d = 8.6 + j * 2.1 + (j > 2 ? (j - 2) * 1.6 : 0), w = place(s + j % 2 * 1.5, e * d), g = near(w.x, w.z);
+          if (abs(abs(g.d) - d) > 2.2 || !libre(w.x, w.z, 1.1)) continue;
+          C.push({
+            x: w.x,
+            y: Y(w.x, w.z) - 0.1,
+            z: w.z,
+            ry: w.h + PI / 2 + (r2() - 0.5) * 0.3,
+            sx: 1,
+            sy: 0.78 + 0.5 * t + r2() * 0.22,
+            sz: 1.1 + (j > 2 ? 0.6 : 0),
+            c: mix(mix(9679422, 13025894, t), 7313976, r2() * 0.5)
+          });
+        }
+      }
+    canas(C);
+  };
+  var RANCHO = (() => {
+    const P2 = [
+      { g: jig(new ConeGeometry(3.3, 2.3, 10, 2), 0.09, 2).translate(0, 3.5, 0), c: 11110994 },
+      { g: jig(new CylinderGeometry(3.1, 3.4, 0.5, 10, 1, true), 0.1, 4).translate(0, 2.3, 0), c: 9400639 },
+      { g: box(2.2, 0.12, 1.2, 0, 1, 0), c: 9071173 }
+    ];
+    for (let i = 0; i < 6; i++)
+      P2.push({
+        g: cyl(
+          [cos(i * 1.047) * 2.3, -0.5, sin(i * 1.047) * 2.3],
+          [cos(i * 1.047) * 2.3, 2.5, sin(i * 1.047) * 2.3],
+          0.09,
+          0.08,
+          5
+        ),
+        c: 8018490
+      });
+    for (let i = 0; i < 11; i++)
+      P2.push({
+        g: bola(0.16, -0.8 + i % 6 * 0.32, 1.2 + floor(i / 6) * 0.24, i % 2 * 0.3 - 0.15, 1, 1.15, 1, 7),
+        c: i % 3 ? 6262586 : 9071162
+      });
+    return merge(P2);
+  })();
+  var YOLA = (() => {
+    const g = new CylinderGeometry(1, 0.55, 0.85, 12, 1, true).scale(0.8, 1, 3.1).translate(0, 0.45, 0);
+    return [
+      merge([{ g, c: 16777215 }]),
+      merge([
+        { g: new CylinderGeometry(0.56, 0.56, 0.06, 12).scale(0.8, 1, 3.1).translate(0, 0.08, 0), c: 7031344 },
+        ...[-1.2, 0.1, 1.4].map((z) => ({ g: box(1.35, 0.06, 0.3, 0, 0.66, z), c: 9071173 }))
+      ])
+    ];
+  })();
+  var cocos = (r2, used, libre, n, dm = 8) => {
+    const L = [[], [], []];
+    for (const e of [-1, 1])
+      for (let s = 40; s < EST.N - 40; s += 8.5) {
+        if (vn(s * 6e-3 + e * 4, 5.5) < 0.42 || enPueblo(s, 8) || at(hole, s) > 0) continue;
+        for (let j = 0; j < n; j++) {
+          const d = dm + 1.2 + j * 7.6 + (r2() - 0.5), w = place(s + j % 2 * 4.2, e * d), g = near(w.x, w.z);
+          if (abs(abs(g.d) - d) > 3 || !libre(w.x, w.z, 1.2)) continue;
+          used.push({ x: w.x, z: w.z, r: 0.8 });
+          const t = 0.86 + r2() * 0.28;
+          L[floor(r2() * 3)].push({
+            x: w.x,
+            y: Y(w.x, w.z) - 0.1,
+            z: w.z,
+            ry: r2() * 6.3,
+            k: 1 + r2() * 0.5,
+            c: new Color(t, t, t * 0.92)
+          });
+          if (d < 30) choca({ x: w.x, z: w.z, y: Y(w.x, w.z) }, s, 0.33, 8, "arbol");
+        }
+      }
+    L.forEach((l, i) => inst(treeGeo.palm[i % treeGeo.palm.length][0], M.tree, l, true, false, 320));
+  };
+  var samana = (r2, used, libre) => {
+    const R2 = [], A = [];
+    for (let s = 120, i = 0; s < EST.N - 120; s += 165 + r2() * 120, i++) {
+      const w = pone(used, libre, s, (i % 2 ? 1 : -1) * 12.5, 3.6);
+      if (!w) continue;
+      R2.push({ x: w.x, y: w.y, z: w.z, ry: r2() * 6 });
+      choca(w, w.s, 2.3, 3);
+    }
+    inst(RANCHO, M.world, R2, true, true, 260);
+    for (let s = floor(EST.N * 0.86), i = 0; s < EST.N - 30; s += 15, i++) {
+      const w = pone(used, libre, s, (i % 2 ? 1 : -1) * (10.5 + r2() * 6), 2.4);
+      if (!w) continue;
+      A.push({
+        x: w.x,
+        y: w.y,
+        z: w.z,
+        ry: w.ry + 0.7 + r2(),
+        rz: 0.1,
+        c: [3116984, 15254074, 14243386, 4168298][i % 4]
+      });
+      choca(w, w.s, 1.3, 1);
+    }
+    inst(YOLA[0], M.plain, A, true, true, 260);
+    inst(
+      YOLA[1],
+      M.world,
+      A.map((q) => ({ ...q, c: 16777215 })),
+      true,
+      true,
+      160
+    );
+    cocos(r2, used, libre, 4);
+  };
+  var PUESTO = [14243386, 3116984, 4168298, 14722860].map((c, k2) => {
+    const P2 = [
+      { g: box(4.2, 0.1, 2.9, 0, 2.55, 0.1, 0.12), c },
+      { g: box(3.7, 0.9, 0.9, 0, 0.45, 0.8), c: 9071173 },
+      { g: box(3.7, 0.08, 1.2, 0, 0.94, 0.8), c: 11569749 }
+    ];
+    for (const x of [-1.9, 1.9])
+      for (const z of [-1.1, 1.3]) P2.push({ g: cyl([x, -0.5, z], [x, 2.6, z], 0.06, 0.06, 5), c: 8018490 });
+    const F3 = [
+      [14722860, 14243386, 8367674],
+      [7324886, 10148836, 4892356],
+      [6262586, 9071162, 8367674],
+      [15254074, 14256682, 15254074]
+    ][k2];
+    for (let i = 0; i < 24; i++)
+      P2.push({ g: bola(0.13, -1.6 + i % 8 * 0.45, 1.08, 0.5 + floor(i / 8) * 0.28, 1, 1, 1, 6), c: F3[i % 3] });
+    return merge(P2);
+  });
+  var mirador = () => {
+    const P2 = [{ g: box(9, 0.4, 6, 0, 0.1, 0), c: 12169890 }];
+    for (let i = -4; i <= 4; i++) P2.push({ g: box(0.2, 1, 0.2, i * 1.05, 0.7, -2.8), c: 15328470 });
+    P2.push({ g: box(8.8, 0.18, 0.28, 0, 1.24, -2.8), c: 15328470 });
+    for (const x of [-2.4, 2.4]) P2.push({ g: cyl([x, 0, 0], [x, 2.9, 0], 0.13, 0.13, 6), c: 8018490 });
+    P2.push(
+      { g: new ConeGeometry(4, 1.7, 4).rotateY(PI / 4).translate(0, 3.6, 0), c: 11110994 },
+      { g: box(3.4, 0.12, 0.7, 0, 0.75, 0.4), c: 9071173 }
+    );
+    return P2;
+  };
+  var barahona = (r2, used, libre) => {
+    const L = PUESTO.map(() => []);
+    for (let s = 180, i = 0; s < EST.N - 150; s += 230 + r2() * 160) {
+      const e = r2() < 0.5 ? -1 : 1;
+      for (let k2 = 0; k2 < 3; k2++) {
+        const w = pone(used, libre, s + k2 * 5.2, e * 10.4, 2.3);
+        if (!w) continue;
+        L[i++ % 4].push({ x: w.x, y: w.y, z: w.z, ry: w.ry + e * PI / 2 });
+        choca(w, w.s, 1.9, 2.4);
+      }
+    }
+    L.forEach((l, i) => inst(PUESTO[i], M.world, l, true, true, 210));
+    let n = 0;
+    for (let s = floor(EST.N * 0.2); s < EST.N * 0.92 && n < 4; s += 14) {
+      const w = pone(used, libre, s, -13.5, 5);
+      if (!w) continue;
+      monta(mirador(), w.x, w.z, w.ry - PI / 2, 260);
+      choca(w, w.s, 2.6, 3);
+      n++;
+      s += EST.N * 0.16;
+    }
+    cocos(r2, used, libre, 2, 9);
+  };
+  var mx6 = ({ x0, x1, z0, z1, libre, used }) => {
+    const c = [], a = x0 - 30, b = x1 + 30, e = z0 - 24, f = z1 + 30, C2 = [1925048, 15221532, 15906332, 16052194, 1344892];
+    let i = 0;
+    const pon = (x, z, ry) => {
+      c.push({ x, y: Y(x, z) - 0.2, z, ry, c: C2[floor(i++ / 3) % 5] });
+      choca({ x, z, y: Y(x, z) }, near(x, z).s, 1.6, 4);
+    };
+    for (let x = a; x <= b; x += 6.1) pon(x, e, 0), pon(x, f, PI);
+    for (let z = e + 3; z < f; z += 6.1) pon(a, z, PI / 2), pon(b, z, -PI / 2);
+    inst(
+      merge([
+        { g: box(6, 2.8, 0.7, 0, 1.4, 0), c: 16777215 },
+        { g: box(6.04, 0.5, 0.8, 0, 2.7, 0), c: 1777702 },
+        { g: box(6.04, 0.3, 0.9, 0, 0.12, 0), c: 3817542 }
+      ]),
+      M.world,
+      c,
+      true,
+      true,
+      500
+    );
+    const T0 = [];
+    for (const [x, z] of [
+      [a - 4, e - 4],
+      [b + 4, e - 4],
+      [a - 4, f + 4],
+      [b + 4, f + 4],
+      [a - 5, (e + f) / 2],
+      [b + 5, (e + f) / 2]
+    ])
+      T0.push({ x, y: Y(x, z), z, ry: Math.atan2((a + b) / 2 - x, (e + f) / 2 - z) });
+    const P2 = [];
+    for (const [x, z] of [
+      [-0.8, -0.8],
+      [0.8, -0.8],
+      [0.8, 0.8],
+      [-0.8, 0.8]
+    ])
+      P2.push({ g: cyl([x, -1, z], [x * 0.5, 23, z * 0.5], 0.1, 0.08, 5), c: 12107972 });
+    for (let k2 = 0; k2 < 9; k2++)
+      P2.push({ g: cyl([-0.7, k2 * 2.5, 0.6], [0.7, k2 * 2.5 + 2.4, 0.6], 0.05, 0.05, 4), c: 10134698 });
+    P2.push({ g: box(6.4, 3.6, 0.3, 0, 24, 0.2, 0.32), c: 2304302 });
+    inst(merge(P2), M.world, T0, false, false);
+    const F3 = [];
+    for (let u = -2; u <= 2; u++)
+      for (let v = -1; v <= 1; v++) F3.push(new CircleGeometry(0.5, 12).translate(u * 1.22, v * 1.12, 0));
+    const g = pegar(F3).rotateX(0.32).translate(0, 24, 0.42);
+    inst(g, new MeshBasicMaterial({ color: new Color(3.2, 3.1, 2.8), fog: false }), T0, false, false);
+    used.push({ x: (a + b) / 2, z: f, r: 9 });
+  };
+  var mx7 = ({ r: r2, used, libre, varios, x0, x1, z0, z1 }) => {
+    const L = [[], [], []], R2 = [], A = [];
+    varios(9, 17, 3.6, (w) => {
+      R2.push({ x: w.x, y: w.y, z: w.z, ry: w.ry });
+      choca(w, w.s, 2.3, 3);
+    });
+    varios(9, 16, 2.4, (w, i) => {
+      A.push({ x: w.x, y: w.y, z: w.z, ry: w.ry, rz: 0.1, c: [3116984, 15254074, 14243386, 4168298][i % 4] });
+      choca(w, w.s, 1.3, 1);
+    });
+    varios(130, 14, 1, (w, i) => {
+      const t = 0.86 + r2() * 0.28;
+      L[i % 3].push({ x: w.x, y: w.y - 0.1, z: w.z, ry: w.ry, k: 0.95 + r2() * 0.5, c: new Color(t, t, t * 0.92) });
+      choca(w, w.s, 0.33, 8, "arbol");
+    });
+    inst(RANCHO, M.world, R2, true, true, 300);
+    inst(YOLA[0], M.plain, A, true, true, 260);
+    inst(
+      YOLA[1],
+      M.world,
+      A.map((q) => ({ ...q, c: 16777215 })),
+      true,
+      true,
+      160
+    );
+    L.forEach((l, i) => inst(treeGeo.palm[i % treeGeo.palm.length][0], M.tree, l, true, false, 340));
+  };
+  var mx8 = ({ r: r2, varios }) => {
+    const MO = [], RO = [];
+    varios(26, 17, 5, (w) => {
+      const k2 = 1.6 + r2() ** 2 * 3.6;
+      MO.push({
+        x: w.x,
+        y: w.y - 0.25,
+        z: w.z,
+        sx: k2 * 1.3,
+        sy: k2 * 0.8,
+        sz: k2 * 1.2,
+        ry: w.ry,
+        c: mix(10632735, 12870202, r2())
+      });
+      choca(w, w.s, k2 * 0.95, k2 * 0.6, "piedra");
+    });
+    varios(150, 13, 0.8, (w) => {
+      const k2 = 0.3 + r2() ** 2 * 1.2;
+      RO.push({
+        x: w.x,
+        y: w.y + k2 * 0.2,
+        z: w.z,
+        sx: k2,
+        sy: k2 * 1.5,
+        sz: k2 * 0.8,
+        ry: w.ry,
+        c: mix(14275524, 11906202, r2())
+      });
+      if (k2 > 0.5) choca(w, w.s, k2 * 0.8, k2, "piedra");
+    });
+    inst(MONTON, M.world, MO, true, true, 340);
+    inst(rockG[1], M.world, RO, true, true, 220);
+    varios(4, 18, 4.4, (w, i) => {
+      monta(volquete([14262812, 12861994, 15262416, 14262812][i]), w.x, w.z, w.ry, 320);
+      for (const u of [-1.7, 1.7]) choca({ x: w.x + sin(w.ry) * u, z: w.z + cos(w.ry) * u, y: w.y }, w.s, 1.6, 3.4);
+    });
+    varios(1, 24, 8, (w) => {
+      monta(cinta(), w.x, w.z, w.ry, 400);
+      choca(w, w.s, 2.4, 6);
+    });
+  };
+  var mx9 = ({ r: r2, used, libre, varios, x0, x1, z0, z1 }) => {
+    const C = [];
+    varios(1, 34, 20, (w) => {
+      monta(ingenio(), w.x, w.z, w.ry, 900);
+      for (const u of [-10, -5, 0, 5, 10]) choca({ x: w.x + cos(w.ry) * u, z: w.z - sin(w.ry) * u, y: w.y }, w.s, 6, 11);
+    });
+    varios(7, 16, 3.4, (w) => {
+      monta(vagon(), w.x, w.z, w.ry, 260);
+      for (const u of [-1.5, 1.5]) choca({ x: w.x + sin(w.ry) * u, z: w.z + cos(w.ry) * u, y: w.y }, w.s, 1.3, 2.6);
+    });
+    for (let z = z0 - 20; z < z1 + 20; z += 2.5)
+      for (let x = x0 - 24; x < x1 + 24; x += 3.6) {
+        if (vn(x * 0.02 + 9, z * 0.03) < 0.44 || abs(near(x, z).d) < 13 || !libre(x, z, 1.2)) continue;
+        C.push({
+          x,
+          y: Y(x, z) - 0.1,
+          z,
+          ry: r2() * 6.3,
+          sx: 1,
+          sy: 0.85 + r2() * 0.4,
+          sz: 1.25,
+          c: mix(9679422, 13025894, r2())
+        });
+      }
+    canas(C);
+  };
+  var TIERRAS = {
+    colonial: colonialCiudad,
+    pinar,
+    pedernales,
+    canaveral,
+    samana,
+    barahona,
+    mx6,
+    mx7,
+    mx8,
+    mx9
+  };
+
   // codigo/mundo/comarca.js
   var SURCO = [
     [7316767, 9683502],
@@ -38426,7 +39632,6 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     [14260764, 15251756]
     // flores
   ];
-  var enClaros = (n) => (ST.claro || [[0.05, 0.95]]).map(([a, b]) => [floor(a * n) + 14, floor(b * n) - 14]);
   var surcos = (used, libre, tipos) => {
     const tierra = col(5978661), tierra2 = col(7620909);
     let k2 = 0;
@@ -38468,13 +39673,6 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         if (ix2.length) band(malla(p, c, null, ix2, M.plain), 0, 0, 260);
       }
   };
-  var pone = (used, libre, s, d, q) => {
-    const w = place(s, d), n = near(w.x, w.z);
-    if (abs(abs(n.d) - abs(d)) > 3 || at(hole, n.s) > 0 || enPueblo(s, 10) || !libre(w.x, w.z, q)) return null;
-    used.push({ x: w.x, z: w.z, r: q });
-    return { x: w.x, z: w.z, y: Y(w.x, w.z), ry: w.h, s: n.s };
-  };
-  var choca = (w, s, rr2, alto2, k2 = "casa") => obstacles.push({ x: w.x, z: w.z, s, y: w.y, rr: rr2, alto: alto2, k: k2 });
   var NAVE = () => {
     const V = [{ g: new CylinderGeometry(3, 3, 19, 12, 1, true, -PI / 2, PI).rotateX(-PI / 2), c: 15660014 }];
     for (let j = 0; j < 7; j++)
@@ -38712,14 +39910,6 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       break;
     }
   };
-  var monta = (P2, x, z, ry, mx2 = 300) => {
-    const m = new Mesh(merge(P2), M.world);
-    m.position.set(x, Y(x, z), z);
-    m.rotation.y = ry;
-    m.castShadow = m.receiveShadow = true;
-    band(m, 0, 0, mx2);
-    return m;
-  };
   var alrededor = (r2, used, libre) => {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let s = 0; s < EST.N; s += 9) {
@@ -38889,7 +40079,8 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       for (const x of [-0.2, 0.2])
         for (const z of [-0.6, 0.6]) Q.push({ g: box(0.15, 0.75, 0.15, x, 0.36, z), c: 14540253 });
       inst(merge(Q), M.world, V, true, true, 180);
-    } else {
+    } else if (ST.mx > 5) TIERRAS["mx" + ST.mx]({ r: r2, used, libre, varios, x0, x1, z0, z1 });
+    else {
       const P2 = [];
       for (let i = 0; i < 1900; i++) {
         const x = x0 - 30 + r2() * (x1 - x0 + 60), z = z0 - 30 + r2() * (z1 - z0 + 60);
@@ -38903,7 +40094,15 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       });
     }
   };
-  var HACE = { constanza, casabito, jarabacoa, bani, vallenuevo };
+  var HACE = {
+    constanza,
+    casabito,
+    jarabacoa,
+    bani,
+    vallenuevo,
+    ...TIERRAS,
+    platon: (...a) => (jarabacoa(...a), TIERRAS.barahona(...a))
+  };
   var comarca = (r2, used, libre) => HACE[ST.reg] && HACE[ST.reg](r2, used, libre);
   var agua = (mat) => {
     const PU = [];
@@ -39780,7 +40979,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
             }
           }
           const rut = exp(-(((a - 0.85 - (vn(i * 0.06, 2) - 0.5) * 0.3) / 0.3) ** 2));
-          y += a < 5.2 ? chop(i, d) * 0.75 + (1 - li) * ((vn(w.x * 0.9, w.z * 0.9) - 0.5) * 0.035 - rut * HO[i] + (0.02 + HO[i] * 0.7) * exp(-(((a - 3.5) / 0.4) ** 2))) : a < 16 ? (vn(w.x * 0.6, w.z * 0.6) - 0.5) * 0.3 : 0;
+          y += a < 5.2 ? chop(i, d) * 0.75 + (1 - li) * ((vn(w.x * 0.9, w.z * 0.9) - 0.5) * 0.035 - rut * HO[i] + (0.02 + HO[i] * 0.7) * exp(-(((a - 3.5) / 0.4) ** 2))) : a < 16 ? (vn(w.x * 0.6, w.z * 0.6) - 0.5) * (th.calle ? 0.03 : 0.3) : 0;
           if (j === 0 || j === Q - 1) y -= 1.6;
           const m = fbm(w.x * 0.09, w.z * 0.09), m2 = vn(w.x * 0.5 + 40, w.z * 0.5), borde = (vn(i * 0.19, d > 0 ? 3 : 9) - 0.5) * 0.8;
           cc.copy(rc[0]).lerp(rc[1], ss(0.48, 0.72, m) * 0.6).lerp(rc[2], ss(0.46, 0.28, m) * 0.55).multiplyScalar(0.95 + 0.1 * m2);
@@ -39885,7 +41084,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
           else if (a < 11.5 && inn) y -= 4.8;
           const q = fbm(x * 0.08, z * 0.08);
           cc.copy(gc[0]).lerp(gc[1], ss(0.45, 0.7, q)).lerp(gc[2], ss(0.48, 0.3, q)).lerp(bk, ss(0.66, 0.8, vn(x * 0.06 + 9, z * 0.06)) * 0.5);
-          if (ST.real != null || ST.mx) parcela(x, z, a, cc);
+          if ((ST.real != null || ST.mx) && th.campos !== 0) parcela(x, z, a, cc);
           const s = 0.92 + 0.14 * hsh(i, j + 7);
           P2[k2 + 1] = y;
           K2[k2] = cc.r * s;
@@ -39976,7 +41175,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         const p = [], c = [], ix2 = [], Q = 110, V = 4, A = col(th.hill), F3 = col(th.sky[2]).lerp(col(th.fog), 0.5), MAR = col([6266804, 4164262, 3112860][L]);
         for (let i = 0; i <= Q; i++)
           for (let j = 0; j <= V; j++) {
-            const a = i % Q / Q * 2 * PI, k2 = j / V, n = fbm(cos(a) * 3.2 + L * 9 + 20, sin(a) * 3.2 + 20), n2 = hsh(i % Q, j + L * 9), R2 = rr2 + (1 - k2) * -rr2 * 0.16 + (n2 - 0.5) * 50, mar = th.mar ? ss(0.2, 0.5, cos(a - 0.6)) : 0, alt = hh * (th.mont || 1) * (1 - mar), y = -40 + (alt * (0.35 + 1.25 * n) + 40 - mar * (14 - L * 4)) * k2 ** 0.8 * (j === V ? 1 : 0.95) + (n2 - 0.5) * alt * 0.1;
+            const a = i % Q / Q * 2 * PI, k2 = j / V, n = fbm(cos(a) * 3.2 + L * 9 + 20, sin(a) * 3.2 + 20), n2 = hsh(i % Q, j + L * 9), R2 = rr2 + (1 - k2) * -rr2 * 0.16 + (n2 - 0.5) * 50, mar = th.mar ? ss(0.2, 0.5, cos(a - (th.marA ?? 0.6))) : 0, alt = hh * (th.mont || 1) * (1 - mar), y = -40 + (alt * (0.35 + 1.25 * n) + 40 - mar * (14 - L * 4)) * k2 ** 0.8 * (j === V ? 1 : 0.95) + (n2 - 0.5) * alt * 0.1;
             p.push(cos(a + (n2 - 0.5) * 0.03) * R2, y, sin(a + (n2 - 0.5) * 0.03) * R2);
             cc.copy(A).multiplyScalar(0.8 + 0.45 * n2).lerp(F3, clamp2(hz + (1 - k2) * 0.22, 0, 1));
             if (mar) cc.lerp(MAR, mar);
@@ -40194,7 +41393,8 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         if (h) inst(h, list[q].k === "pine" ? M.pino : M.hoja, list[q].l, true, false, 320);
       }
       const rk = [[], [], []], bu = [[], []];
-      for (let i = 0; i < 760; i++) {
+      const mato = (th.mato ?? 1) * clamp2(EST.N / 3334, 0.45, 1.8);
+      for (let i = 0; i < 760 * mato; i++) {
         const w = place(r2() * EST.N, (r2() < 0.5 ? -1 : 1) * (6.1 + r2() * r2() * 38)), n = near(w.x, w.z), a = abs(n.d);
         if (a < (ST.mx ? 9.5 : 5.8) || !libre(w.x, w.z, 0.7) || at(hole, n.s) > 0) continue;
         const y = terr(w.x, w.z, n);
@@ -40217,7 +41417,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       rk.forEach((l, i) => inst(rockG[i], M.world, l, true, true, 150));
       bu.forEach((l, i) => inst(bushG[i], M.hoja, l, false, true, 140));
       const tf = [], fl = [];
-      for (let i = 0; i < (coarse ? 5e3 : 14e3) * (open ? 0.25 : 1); i++) {
+      for (let i = 0; i < (coarse ? 5e3 : 14e3) * (open ? 0.25 : 1) * mato; i++) {
         const s = r2() * EST.N, d = (r2() < 0.5 ? -1 : 1) * (4.9 + r2() ** 1.5 * 13);
         if (at(hole, s) > 0) continue;
         const w = place(s, d);
@@ -40231,7 +41431,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       inst(tuftG, M.yerba, tf, false, true, 85, 40);
       inst(flowG, M.grass, fl, false, true, 60, 40);
       const lg = [];
-      if (!open)
+      if (!open && th.mato == null)
         for (let i = 0; i < 9; i++) {
           const w = place(120 + r2() * (EST.N - 240), (i % 2 ? 1 : -1) * 12.5), n = near(w.x, w.z);
           if (abs(n.d) < 11 || !libre(w.x, w.z, 2.4) || at(hole, n.s - 8) + at(hole, n.s + 8) > 0) continue;
@@ -40355,7 +41555,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       m.customProgramCacheKey = () => "agua";
       agua(m);
     }
-    if (ST.real != null) campo2(r2, used, libre);
+    if (ST.real != null && !th.calle) campo2(r2, used, libre);
     rayas();
     senales();
     orillas(r2);
@@ -41458,7 +42658,17 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     const tm = ST.tema, cal2 = esc ? 0.3 : run ? 0.6 : 1;
     sua(
       LZ.brisa.g,
-      { tierra: 0.2, arena: 0.62, lodo: 0.2, escarcha: 0.5, asfalto: 0.3 }[tm] * cal2 * (0.75 + 0.35 * sin(anim.value * 0.37) + 0.2 * sin(anim.value * 0.9)),
+      ({
+        tierra: 0.2,
+        arena: 0.62,
+        lodo: 0.2,
+        escarcha: 0.5,
+        asfalto: 0.3,
+        coco: 0.45,
+        costa: 0.5,
+        ciudad: 0.16,
+        estadio: 0.1
+      }[tm] ?? 0.3) * cal2 * (0.75 + 0.35 * sin(anim.value * 0.37) + 0.2 * sin(anim.value * 0.9)),
       0.4
     );
     sua(LZ.lluvia.g, tm === "lodo" ? 0.75 * cal2 : 0, 0.4);
@@ -41471,7 +42681,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     if ((vivoT -= dt) <= 0) {
       vivoT = (run ? 1.6 : 0.7) + Math.random() * 2.4;
       const p = Math.random() * 1.8 - 0.9, o = { v: 0.1 + Math.random() * 0.16, pan: p, r: 0.85 + Math.random() * 0.35, bus: "ambiente", eco: 0.4 };
-      if (tm === "tierra" || tm === "asfalto") sfx(Math.random() < 0.5 ? "ave1" : "ave2", o);
+      if (/^(tierra|asfalto|coco|costa|cana|roja|ciudad)$/.test(tm)) sfx(Math.random() < 0.5 ? "ave1" : "ave2", o);
       else if (tm === "lodo")
         for (let i = 0, n = 1 + Math.random() * 3 | 0; i < n; i++) sfx("coqui", { ...o, t: i * 0.55, v: o.v * 1.2 });
     }
@@ -41639,7 +42849,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       if (k2 === "aca") {
         const falta = ACABADOS[sv.aca][1] - total();
         o.classList.toggle("cerrado", falta > 0);
-        $("gac").textContent = falta > 0 ? `${ACABADOS[sv.aca][0]} se abre con ${ACABADOS[sv.aca][1]} estrellas. Llevas ${total()} de 30.` : `Llevas ${total()} de 30 estrellas. Se ganan con los retos de cada tramo.`;
+        $("gac").textContent = falta > 0 ? `${ACABADOS[sv.aca][0]} se abre con ${ACABADOS[sv.aca][1]} estrellas. Llevas ${total()} de ${TOPE}.` : `Llevas ${total()} de ${TOPE} estrellas. Se ganan con los retos de cada tramo.`;
       }
     }, go2 = (q) => {
       sv[k2] = (sv[k2] + des + q + L.length) % L.length - des;
@@ -41795,7 +43005,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     EST.STAGES.forEach((st, i) => {
       const q = document.createElement("button");
       q.className = "st";
-      q.innerHTML = mapa(st) + `<div><b class="k">${st.name}</b>${st.hoy ? "" : `<em aria-label="Estrellas">${dibujaEstrellas(st.id)}</em>`}<span>${pisosDe(st)}${TEMAS[st.tema].night ? ". De noche" : ""}</span></div>`;
+      q.innerHTML = mapa(st) + `<i>${coma(st.km)} km</i><div><b class="k">${st.name}</b>${st.hoy ? "" : `<em aria-label="Estrellas">${dibujaEstrellas(st.id)}</em>`}<span>${pisosDe(st)}${TEMAS[st.tema].night ? ". De noche" : ""}</span></div>`;
       q.onclick = () => {
         if (sv.stage !== i) cambiar(i);
       };
@@ -41818,6 +43028,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     }
     sv.veh = EST.VEH = v ? 1 : 0;
     EST.STAGES = EST.VEH ? STM : STC;
+    sv.stage = Math.min(sv.stage, EST.STAGES.length - 1);
     tarjetas();
     save();
     document.body.dataset.veh = EST.VEH ? "moto" : "carro";
@@ -42010,10 +43221,13 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   addEventListener("online", () => enSala() && DU.sala.despierta());
 
   // codigo/juego/campeonato.js
+  var ruta = () => RUTAS[EST.VEH][sv.ruta | 0] || RUTAS[EST.VEH][0];
   var campeonato = () => {
     EST.mode = "tt";
     EST.cp = {
       i: 0,
+      L: ruta()[1],
+      n: ruta()[0],
       T: [0, ...NOMB.map(() => 0)],
       f: NOMB.map(() => azar() * 0.03)
     };
@@ -42022,10 +43236,9 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var irTramo = (q) => {
     q.firstElementChild.textContent = "Preparando tramo\u2026";
     setTimeout(() => {
-      preparar(EST.cp.i + 1);
+      preparar(EST.cp.L[EST.cp.i]);
       EST.cp.sim = EST.cp.f.map((f) => EST.oro * (LVF[sv.level] + f + azar() * 0.045));
       textoGo();
-      $("champ").firstElementChild.textContent = "Rally de " + NT + " tramos";
       start("tt");
     }, 40);
   };
@@ -42036,6 +43249,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     ponerVeh(v);
     pinV();
     $("cmo").firstElementChild.textContent = CN[EST.camM];
+    if (sv.modo === "champ") pintaRuta();
     if (EST.state === "menu") {
       cambiar(sv.stage);
     }
@@ -42055,7 +43269,26 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       "Con un amigo",
       AFUERA ? "Aqu\xED no se puede conectar con otra persona. Abre el juego en johniel-droid.github.io/rally-constanza" : "Crea un enlace, m\xE1ndaselo y corren los dos a la vez. Gana el primero en llegar."
     ],
-    champ: ["Rally completo", "Los cinco tramos seguidos. Gana la suma de tiempos y un abandono suma 60 s."]
+    champ: ["Rally completo", ""]
+  };
+  var pintaRuta = () => {
+    const [, L] = ruta();
+    $("rut").replaceChildren(
+      ...RUTAS[EST.VEH].map(([n], i) => {
+        const q = document.createElement("button");
+        q.textContent = n;
+        q.setAttribute("aria-pressed", i === (sv.ruta | 0));
+        q.onclick = () => {
+          sv.ruta = i;
+          save();
+          ponerModo("champ");
+        };
+        return q;
+      })
+    );
+    const km2 = L.reduce((s, i) => s + EST.STAGES[i].km, 0);
+    $("rul").textContent = L.map((i) => EST.STAGES[i].name).join(", ") + ". " + coma(km2) + " km en total.";
+    $("mdd").textContent = L.length + " tramos seguidos. Gana la suma de tiempos y un abandono suma 60 s.";
   };
   var ponerModo = (m) => {
     sv.modo = m;
@@ -42063,6 +43296,8 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     for (const k2 in MODOS) $("md-" + k2).setAttribute("aria-pressed", k2 === m);
     $("mdd").textContent = MODOS[m][1];
     $("stages").hidden = $("inf").hidden = m === "champ";
+    $("ruta").hidden = m !== "champ";
+    if (m === "champ") pintaRuta();
     $("riv").hidden = m === "tt" || m === "amigo";
     textoGo();
   };
@@ -42101,7 +43336,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       return pintaFin();
     }
     if (EST.cp) {
-      if (EST.cp.i >= NT - 1) return inicio();
+      if (EST.cp.i >= EST.cp.L.length - 1) return inicio();
       EST.cp.i++;
       return irTramo($("again"));
     }
@@ -42638,7 +43873,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     return L.map((q, i) => [i + 1 + ".\xBA  " + q[0], i ? "+" + (q[1] - L[0][1]).toFixed(1) : fmt(q[1], 2)]);
   };
   var cierre = (tit, txt) => {
-    const ult = EST.cp.i === NT - 1, gano = EST.cp.gral === 1;
+    const ult = EST.cp.i === EST.cp.L.length - 1, gano = EST.cp.gral === 1;
     if (ult && gano) sv.copas = (sv.copas || 0) + 1;
     save();
     cuadro(
@@ -42733,7 +43968,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         if (EST.cp) {
           cierre(
             ORD[EST.cp.puesto] + " en " + ST.name,
-            "Tramo " + (EST.cp.i + 1) + " de " + NT + ". Tiempo: " + fmt(tt) + "."
+            "Tramo " + (EST.cp.i + 1) + " de " + EST.cp.L.length + ". Tiempo: " + fmt(tt) + "."
           );
           return;
         }
@@ -43661,10 +44896,9 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     try {
       const k2 = await cifrar(
         {
-          v: 1,
+          v: 2,
           k: EST.VEH,
-          tr: sv.stage,
-          ...sv.stage ? {} : { d: +ST.id.match(/\d{8}/)[0] },
+          ...sv.stage ? { id: EST.STAGES[sv.stage].id } : { id: "hoy", d: +ST.id.match(/\d{8}/)[0] },
           t: +EST.t.toFixed(3),
           n: sv.nom || ""
         },

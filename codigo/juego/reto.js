@@ -38,10 +38,9 @@ export const armarReto = async () => {
   try {
     const k = await cifrar(
       {
-        v: 1,
+        v: 2,
         k: EST.VEH,
-        tr: sv.stage,
-        ...(sv.stage ? {} : { d: +ST.id.match(/\d{8}/)[0] }),
+        ...(sv.stage ? { id: EST.STAGES[sv.stage].id } : { id: 'hoy', d: +ST.id.match(/\d{8}/)[0] }),
         t: +EST.t.toFixed(3),
         n: sv.nom || '',
       },

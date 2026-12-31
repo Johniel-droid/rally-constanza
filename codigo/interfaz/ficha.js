@@ -35,7 +35,15 @@ export const medalla = (x) =>
       : x <= EST.oro * 1.28
         ? 'Bronce. La plata está en ' + fmt(EST.oro * 1.1, 2) + '.'
         : 'El bronce está en ' + fmt(EST.oro * 1.28, 2) + '.';
+/* dibujo de cada tramo y lo que se corre en él (los circuitos, dos vueltas). Se guarda: no cambia en toda la visita */
+const HECHOS = new Map();
 export const mapa = (st) => {
+  if (!HECHOS.has(st.id)) HECHOS.set(st.id, [dibuja(st), st.km]);
+  const [d, km] = HECHOS.get(st.id);
+  st.km = km;
+  return d;
+};
+const dibuja = (st) => {
   const q = st.mx ? trazarMX(st) : trazar(st.seed, st.tema, st.real),
     th = TEMAS[st.tema],
     x0 = min(...q.X),
@@ -51,6 +59,7 @@ export const mapa = (st) => {
         ? [73 + (q.Z[i] - (z0 + z1) / 2) * k, 42 + (q.X[i] - (x0 + x1) / 2) * k]
         : [73 - (q.X[i] - (x0 + x1) / 2) * k, 42 - (q.Z[i] - (z0 + z1) / 2) * k],
     P = [];
+  st.km = (q.N - 86 - START) / 1000;
   for (let i = 0; i < q.N; i += 8)
     P.push(
       px(i)

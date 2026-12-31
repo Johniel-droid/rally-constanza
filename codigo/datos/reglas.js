@@ -1,4 +1,4 @@
-import { STC } from './tramos.js';
+import { STC, STM } from './tramos.js';
 
 export const GUIA = [1, 0.55, 0];
 export const GN = ['Alta', 'Media', 'Apagada'];
@@ -15,6 +15,18 @@ export const RIV = [
   [0x25272b, 0xe8431c, '46', 5, 8, 0xf4efe2],
 ];
 export const NOMB = ['Yaque', 'Capú', 'Moro', 'Chago', 'Nena', 'Tata', 'Bolo'];
-/* rally completo: los cinco tramos fijos, uno tras otro, gana la suma de tiempos */
-export const NT = STC.length - 1;
+/* rally completo: varios tramos fijos seguidos; gana la suma de tiempos */
+const ids = (L, ...l) => l.map((k) => L.findIndex((t) => t.id.endsWith('-' + k)));
+export const RUTAS = [
+  [
+    ['Cordillera', ids(STC, 'pinar', 'constanza', 'jarabacoa', 'casabito', 'valle')],
+    ['Costa', ids(STC, 'colonial', 'morquecho', 'bani', 'rincon', 'rafael')],
+    ['Todo el país', STC.map((_, i) => i).slice(1)],
+  ],
+  [
+    ['Clásicos', ids(STM, 'rodeo', 'cantera', 'yaque', 'cerro', 'valle')],
+    ['Nuevos', ids(STM, 'estadio', 'playa', 'roja', 'ingenio')],
+    ['Temporada', STM.map((_, i) => i).slice(1)],
+  ],
+];
 export const LVF = [1.17, 1.07, 0.995];

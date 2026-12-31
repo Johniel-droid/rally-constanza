@@ -9,7 +9,7 @@ import { EST } from './estado.js';
 const KEY = 'rally-constanza-2';
 const VIEJA = 'rally-constanza-1';
 export const RESPALDO = KEY + '-respaldo';
-export const VERSION = 4;
+export const VERSION = 5;
 
 const num = (v) => typeof v === 'number' && isFinite(v);
 const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -67,7 +67,8 @@ const CAMPOS = {
   n: [texto(/^\d{1,3}$/), '25'],
   nom: [texto(/^[^<>]{0,14}$/), ''],
   level: [entero(0, 2), 1],
-  stage: [entero(0, 5), 0],
+  stage: [entero(0, 12), 0],
+  ruta: [entero(0, 2), 0],
   snd: [logico, true],
   caja: [uno('auto', 'semi', 'manual'), 'auto'],
   coach: [logico, true],
@@ -168,6 +169,10 @@ const MIG = {
       d.ant[k] = { t: d.t[k].t, rec: null, spl: d.t[k].spl };
       delete d.t[k];
     }
+  },
+  /* 4 → 5: llegan los tramos nuevos y la lista va de corto a largo; el elegido sigue siendo el mismo lugar */
+  4: (d) => {
+    d.stage = (d.veh ? [0, 3, 4, 5, 6, 7] : [0, 5, 6, 7, 8, 9])[d.stage] ?? 0;
   },
 };
 export const migrar = (d) => {

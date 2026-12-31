@@ -160,9 +160,18 @@ export function cargarTrazo(st) {
     pueb = [];
     if (E)
       for (const [a, b] of [
-        [0.24, 0.46],
-        [0.58, 0.82],
-      ]) {
+        [
+          [0.24, 0.46],
+          [0.58, 0.82],
+        ],
+        [],
+        [[0.32, 0.66]],
+        [
+          [0.14, 0.28],
+          [0.4, 0.56],
+          [0.68, 0.86],
+        ],
+      ][st.pueblos != null ? st.pueblos + 1 : EST.N > 4800 ? 3 : 0]) {
         let m = 1e9,
           p = 0;
         for (let s = floor(EST.N * a); s < EST.N * b; s += 6) {
@@ -284,7 +293,7 @@ export function cargarTrazo(st) {
   bkL = [];
   bkR = [];
   for (let i = 0; i < EST.N; i++) {
-    const e = (1 - min(1, abs(K[i]) * 18)) * (1 - 0.7 * min(1, bump[i])) * (enPueblo(i, 6) ? 0.15 : 1);
+    const e = (1 - min(1, abs(K[i]) * 18)) * (1 - 0.7 * min(1, bump[i])) * (TH.calle ? 0 : enPueblo(i, 6) ? 0.15 : 1);
     bkL.push((0.25 + 1.35 * ss(0.3, 0.8, vn(i * 0.05, 3 + st.seed))) * e);
     bkR.push((0.25 + 1.35 * ss(0.3, 0.8, vn(i * 0.05, 43 + st.seed))) * e);
   }
@@ -373,9 +382,9 @@ export const surf = (s, d) => {
     at(hole, s) +
     at(bump, s) * (1 - ss(5, 8.5, a)) -
     0.022 * min(a, HW) +
-    (clamp(o, -4.4, 4.4) / 4.4) * min(0.24, abs(k) * 7) * (1 - ss(4.6, 8, a)) - // lomo del camino y peralte
-    (ST.mx ? 0.08 : 0.26) * exp(-sq((a - 4.95) / 0.42)) +
-    (ST.mx ? berma(s, d) : 0) + // cuneta
+    (clamp(o, -4.4, 4.4) / 4.4) * min(0.24, abs(k) * 7) * (1 - ss(4.6, 8, a)) + // lomo del camino y peralte
+    (TH.calle ? 0.12 * ss(4.9, 5.15, a) : -(ST.mx ? 0.08 : 0.26) * exp(-sq((a - 4.95) / 0.42))) + // acera o cuneta
+    (ST.mx ? berma(s, d) : 0) +
     at(d > 0 ? bkR : bkL, s) * 0.55 * ss(5, 6.6, a) +
     (l > 0 ? l * ss(5.2, 8.6, a) : l * ss(5.3, 15.5, a))
   );

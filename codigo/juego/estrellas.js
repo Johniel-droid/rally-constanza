@@ -3,7 +3,7 @@ import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 
 /* ═════════ ESTRELLAS ═════════
-   Cada tramo fijo tiene tres retos, en carro y en moto: 30 estrellas en total. Con ellas se abren acabados de pintura,
+   Cada tramo fijo tiene tres retos, en carro y en moto. Con ellas se abren acabados de pintura,
    que solo cambian cómo se ve el vehículo, nunca cómo corre. El tramo de hoy cambia a diario y no cuenta. */
 export const RETOS = [
   'Medalla de oro en contrarreloj',
@@ -26,6 +26,7 @@ export const dibujaEstrellas = (id) => {
   const b = estrellasDe(id);
   return [0, 1, 2].map((i) => (b & (1 << i) ? '★' : '☆')).join('');
 };
+export const TOPE = [...STC, ...STM].filter((t) => !t.hoy).length * 3;
 export const abierto = (i) => total() >= ACABADOS[i][1];
 export const acabado = () => (abierto(sv.aca | 0) ? sv.aca | 0 : 0);
 /* al llegar a la meta: apunta lo conseguido y devuelve lo nuevo en palabras */

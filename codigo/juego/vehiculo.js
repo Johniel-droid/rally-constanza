@@ -19,6 +19,7 @@ export const ponerVeh = (v) => {
   }
   sv.veh = EST.VEH = v ? 1 : 0;
   EST.STAGES = EST.VEH ? STM : STC;
+  sv.stage = Math.min(sv.stage, EST.STAGES.length - 1);
   tarjetas();
   save();
   document.body.dataset.veh = EST.VEH ? 'moto' : 'carro';

@@ -195,7 +195,17 @@ export const sonar = (dt) => {
     cal = esc ? 0.3 : run ? 0.6 : 1;
   sua(
     LZ.brisa.g,
-    { tierra: 0.2, arena: 0.62, lodo: 0.2, escarcha: 0.5, asfalto: 0.3 }[tm] *
+    ({
+      tierra: 0.2,
+      arena: 0.62,
+      lodo: 0.2,
+      escarcha: 0.5,
+      asfalto: 0.3,
+      coco: 0.45,
+      costa: 0.5,
+      ciudad: 0.16,
+      estadio: 0.1,
+    }[tm] ?? 0.3) *
       cal *
       (0.75 + 0.35 * sin(anim.value * 0.37) + 0.2 * sin(anim.value * 0.9)),
     0.4,
@@ -211,7 +221,7 @@ export const sonar = (dt) => {
     vivoT = (run ? 1.6 : 0.7) + Math.random() * 2.4;
     const p = Math.random() * 1.8 - 0.9,
       o = { v: 0.1 + Math.random() * 0.16, pan: p, r: 0.85 + Math.random() * 0.35, bus: 'ambiente', eco: 0.4 };
-    if (tm === 'tierra' || tm === 'asfalto') sfx(Math.random() < 0.5 ? 'ave1' : 'ave2', o);
+    if (/^(tierra|asfalto|coco|costa|cana|roja|ciudad)$/.test(tm)) sfx(Math.random() < 0.5 ? 'ave1' : 'ave2', o);
     else if (tm === 'lodo')
       for (let i = 0, n = (1 + Math.random() * 3) | 0; i < n; i++) sfx('coqui', { ...o, t: i * 0.55, v: o.v * 1.2 });
   }

@@ -9,6 +9,7 @@ const MIXM = {
   escarcha: ['rampa', 'mesa', 'vado', 'doble', 'dubis'],
   asfalto: ['mesa', 'rampa', 'dubis', 'mesa'],
 };
+for (const k of ['coco', 'roja', 'cana', 'costa', 'ciudad', 'estadio']) MIXM[k] = MIXM.tierra;
 export const LARGO = {
   cresta: 66,
   salto: 86,

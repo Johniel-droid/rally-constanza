@@ -1,5 +1,5 @@
 import { CN } from '../camara/cambiar.js';
-import { NT } from '../datos/reglas.js';
+import { RUTAS } from '../datos/reglas.js';
 import { ESC } from './escuela.js';
 import { show } from './paneles.js';
 import { AFUERA, textoGo } from './arrancar.js';
@@ -7,7 +7,7 @@ import { abrirSala } from './sala.js';
 import { VT, pinV } from './selector.js';
 import { amigo, listo } from '../juego/duelo.js';
 import { pintaFin } from '../juego/duelo_fin.js';
-import { campeonato, irTramo } from '../juego/campeonato.js';
+import { campeonato, irTramo, ruta } from '../juego/campeonato.js';
 import { claveP } from '../juego/garaje.js';
 import { cerrarSala, inicio, pause, resume } from '../juego/pausa.js';
 import { cambiar } from '../juego/preparar.js';
@@ -15,7 +15,7 @@ import { start } from '../juego/salida.js';
 import { ponerVeh } from '../juego/vehiculo.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
-import { $ } from '../nucleo/mate.js';
+import { $, coma } from '../nucleo/mate.js';
 
 /* menú por pasos: primero qué quieres hacer, luego modo y tramo */
 const elegirV = (v) => {
@@ -23,6 +23,7 @@ const elegirV = (v) => {
   ponerVeh(v);
   pinV();
   $('cmo').firstElementChild.textContent = CN[EST.camM];
+  if (sv.modo === 'champ') pintaRuta();
   if (EST.state === 'menu') {
     cambiar(sv.stage);
   }
@@ -44,7 +45,27 @@ const MODOS = {
       ? 'Aquí no se puede conectar con otra persona. Abre el juego en johniel-droid.github.io/rally-constanza'
       : 'Crea un enlace, mándaselo y corren los dos a la vez. Gana el primero en llegar.',
   ],
-  champ: ['Rally completo', 'Los cinco tramos seguidos. Gana la suma de tiempos y un abandono suma 60 s.'],
+  champ: ['Rally completo', ''],
+};
+/* las tres rutas del rally: qué tramos trae la elegida y cuánto suman */
+export const pintaRuta = () => {
+  const [, L] = ruta();
+  $('rut').replaceChildren(
+    ...RUTAS[EST.VEH].map(([n], i) => {
+      const q = document.createElement('button');
+      q.textContent = n;
+      q.setAttribute('aria-pressed', i === (sv.ruta | 0));
+      q.onclick = () => {
+        sv.ruta = i;
+        save();
+        ponerModo('champ');
+      };
+      return q;
+    }),
+  );
+  const km = L.reduce((s, i) => s + EST.STAGES[i].km, 0);
+  $('rul').textContent = L.map((i) => EST.STAGES[i].name).join(', ') + '. ' + coma(km) + ' km en total.';
+  $('mdd').textContent = L.length + ' tramos seguidos. Gana la suma de tiempos y un abandono suma 60 s.';
 };
 const ponerModo = (m) => {
   sv.modo = m;
@@ -52,6 +73,8 @@ const ponerModo = (m) => {
   for (const k in MODOS) $('md-' + k).setAttribute('aria-pressed', k === m);
   $('mdd').textContent = MODOS[m][1];
   $('stages').hidden = $('inf').hidden = m === 'champ';
+  $('ruta').hidden = m !== 'champ';
+  if (m === 'champ') pintaRuta();
   $('riv').hidden = m === 'tt' || m === 'amigo';
   textoGo();
 };
@@ -90,7 +113,7 @@ $('again').onclick = () => {
     return pintaFin();
   }
   if (EST.cp) {
-    if (EST.cp.i >= NT - 1) return inicio();
+    if (EST.cp.i >= EST.cp.L.length - 1) return inicio();
     EST.cp.i++;
     return irTramo($('again'));
   }
