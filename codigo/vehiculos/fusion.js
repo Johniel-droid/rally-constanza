@@ -8,7 +8,6 @@ import { S, cam } from '../render/escena.js';
 const CAPA = 0;
 const inv = new T.Matrix4();
 const rel = new T.Matrix4();
-const v3 = new T.Vector3();
 const nm = new T.Matrix3();
 /* focos y testigos: colores fijos, así que el color va en los vértices y comparten material */
 const LUCES = comun(new T.MeshBasicMaterial({ vertexColors: true }));
@@ -55,28 +54,51 @@ const unir = (l, mat) => {
       u = g.attributes.uv;
     rel.multiplyMatrices(inv, o.matrixWorld);
     nm.getNormalMatrix(rel);
-    for (let i = 0; i < p.count; i++) {
-      v3.fromBufferAttribute(p, i)
-        .applyMatrix4(rel)
-        .toArray(P, (a + i) * 3);
-      if (n)
-        v3.fromBufferAttribute(n, i)
-          .applyMatrix3(nm)
-          .normalize()
-          .toArray(N, (a + i) * 3);
-      if (C && mat === LUCES) o.material.color.toArray(C, (a + i) * 3);
-      else if (C) {
-        C[(a + i) * 3] = c ? c.getX(i) : 1;
-        C[(a + i) * 3 + 1] = c ? c.getY(i) : 1;
-        C[(a + i) * 3 + 2] = c ? c.getZ(i) : 1;
-      }
-      if (U && u) {
-        U[(a + i) * 2] = u.getX(i);
-        U[(a + i) * 2 + 1] = u.getY(i);
-      }
+    // cuentas directas sobre los números: esto corre en plena carrera cada vez que un rival choca y se vuelve a juntar
+    const e = rel.elements,
+      f = nm.elements,
+      A = p.array,
+      B = n && n.array,
+      liso = p.itemSize === 3 && !p.isInterleavedBufferAttribute && !(n && n.isInterleavedBufferAttribute);
+    if (!liso) throw new Error('fusión: geometría con otro formato');
+    for (let i = 0, q = 0, w = a * 3; i < p.count; i++, q += 3, w += 3) {
+      const x = A[q],
+        y = A[q + 1],
+        z = A[q + 2];
+      P[w] = e[0] * x + e[4] * y + e[8] * z + e[12];
+      P[w + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+      P[w + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      if (!B) continue;
+      const u0 = B[q],
+        v0 = B[q + 1],
+        w0 = B[q + 2],
+        nx = f[0] * u0 + f[3] * v0 + f[6] * w0,
+        ny = f[1] * u0 + f[4] * v0 + f[7] * w0,
+        nz = f[2] * u0 + f[5] * v0 + f[8] * w0,
+        L = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      N[w] = nx / L;
+      N[w + 1] = ny / L;
+      N[w + 2] = nz / L;
     }
+    if (C) {
+      const k = mat === LUCES ? o.material.color : null,
+        cc = !k && c && c.itemSize === 3 && !c.normalized && !c.isInterleavedBufferAttribute ? c.array : null;
+      if (cc) C.set(cc.subarray(0, p.count * 3), a * 3);
+      else
+        for (let i = 0, w = a * 3; i < p.count; i++, w += 3) {
+          C[w] = k ? k.r : c ? c.getX(i) : 1;
+          C[w + 1] = k ? k.g : c ? c.getY(i) : 1;
+          C[w + 2] = k ? k.b : c ? c.getZ(i) : 1;
+        }
+    }
+    if (U && u)
+      for (let i = 0, w = a * 2; i < p.count; i++, w += 2) {
+        U[w] = u.getX(i);
+        U[w + 1] = u.getY(i);
+      }
     const k = g.index ? g.index.count : p.count;
-    for (let i = 0; i < k; i++) I[b + i] = a + (g.index ? g.index.getX(i) : i);
+    const ix = g.index && g.index.array;
+    for (let i = 0; i < k; i++) I[b + i] = a + (ix ? ix[i] : i);
     a += p.count;
     b += k;
   }

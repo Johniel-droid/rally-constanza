@@ -30,9 +30,15 @@ export function abollar(m, g, c) {
       A = a.array,
       Bs = G.userData.base;
     let toc = false;
+    const R2 = R0 * R0;
     for (let i = 0; i < A.length; i += 3) {
-      const d = hypot(A[i] - p.x, (A[i + 1] - p.y) * 0.75, A[i + 2] - p.z);
-      if (d >= R0) continue;
+      // casi todos quedan lejos del golpe: se descartan con cuentas baratas
+      const ez = A[i + 2] - p.z;
+      if (ez > R0 || ez < -R0) continue;
+      const ex = A[i] - p.x,
+        ey = (A[i + 1] - p.y) * 0.75;
+      if (ex * ex + ey * ey + ez * ez >= R2) continue;
+      const d = hypot(ex, ey, ez);
       // la chapa se arruga en pliegues grandes y continuos, no vértice por vértice
       const u = Bs[i],
         w = Bs[i + 1],
@@ -99,7 +105,7 @@ export function abollar(m, g, c) {
     if (!g.callado) sfx('vidrio', { v: 0.8, eco: 0.2 });
   }
 }
-const vidrioRoto = comun(
+export const vidrioRoto = comun(
   new T.MeshStandardMaterial({
     color: col(0xcfdadd),
     roughness: 0.5,

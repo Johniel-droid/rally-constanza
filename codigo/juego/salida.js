@@ -23,6 +23,7 @@ import { $, floor, fmt } from '../nucleo/mate.js';
 import { SP, START } from '../pistas/pista.js';
 import { borrarHuella } from '../render/clima.js';
 import { S } from '../render/escena.js';
+import { calentar } from '../render/calentar.js';
 import { hacerCarro } from '../vehiculos/modelo_carro.js';
 import { limpiarParabrisas } from '../vehiculos/parabrisas.js';
 import { reparar, tirar } from '../vehiculos/taller.js';
@@ -168,5 +169,6 @@ export function start(m) {
   $('clock').style.opacity = 0;
   $('note').style.opacity = 0;
   placeCam(1);
+  calentar();
   EST.gaS = EST.frS = 0;
 }

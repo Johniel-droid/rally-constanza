@@ -20050,20 +20050,20 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     return CubicBezierP0(t, p0) + CubicBezierP1(t, p1) + CubicBezierP2(t, p2) + CubicBezierP3(t, p3);
   }
   var CubicBezierCurve = class extends Curve {
-    constructor(v0 = new Vector2(), v1 = new Vector2(), v2 = new Vector2(), v32 = new Vector2()) {
+    constructor(v0 = new Vector2(), v1 = new Vector2(), v2 = new Vector2(), v3 = new Vector2()) {
       super();
       this.type = "CubicBezierCurve";
       this.v0 = v0;
       this.v1 = v1;
       this.v2 = v2;
-      this.v3 = v32;
+      this.v3 = v3;
     }
     getPoint(t, optionalTarget = new Vector2()) {
       const point = optionalTarget;
-      const v0 = this.v0, v1 = this.v1, v2 = this.v2, v32 = this.v3;
+      const v0 = this.v0, v1 = this.v1, v2 = this.v2, v3 = this.v3;
       point.set(
-        CubicBezier(t, v0.x, v1.x, v2.x, v32.x),
-        CubicBezier(t, v0.y, v1.y, v2.y, v32.y)
+        CubicBezier(t, v0.x, v1.x, v2.x, v3.x),
+        CubicBezier(t, v0.y, v1.y, v2.y, v3.y)
       );
       return point;
     }
@@ -20094,21 +20094,21 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
   };
   CubicBezierCurve.prototype.isCubicBezierCurve = true;
   var CubicBezierCurve3 = class extends Curve {
-    constructor(v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3(), v32 = new Vector3()) {
+    constructor(v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3(), v3 = new Vector3()) {
       super();
       this.type = "CubicBezierCurve3";
       this.v0 = v0;
       this.v1 = v1;
       this.v2 = v2;
-      this.v3 = v32;
+      this.v3 = v3;
     }
     getPoint(t, optionalTarget = new Vector3()) {
       const point = optionalTarget;
-      const v0 = this.v0, v1 = this.v1, v2 = this.v2, v32 = this.v3;
+      const v0 = this.v0, v1 = this.v1, v2 = this.v2, v3 = this.v3;
       point.set(
-        CubicBezier(t, v0.x, v1.x, v2.x, v32.x),
-        CubicBezier(t, v0.y, v1.y, v2.y, v32.y),
-        CubicBezier(t, v0.z, v1.z, v2.z, v32.z)
+        CubicBezier(t, v0.x, v1.x, v2.x, v3.x),
+        CubicBezier(t, v0.y, v1.y, v2.y, v3.y),
+        CubicBezier(t, v0.z, v1.z, v2.z, v3.z)
       );
       return point;
     }
@@ -25993,7 +25993,6 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
   var CAPA = 0;
   var inv = new Matrix4();
   var rel = new Matrix4();
-  var v3 = new Vector3();
   var nm = new Matrix3();
   var LUCES = comun(new MeshBasicMaterial({ vertexColors: true }));
   var esLuz = (m, o) => o.material.isMeshBasicMaterial && !o.material.map && !m.stop.includes(o);
@@ -26026,23 +26025,37 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       const g2 = o2.geometry, p = g2.attributes.position, n = g2.attributes.normal, c = g2.attributes.color, u = g2.attributes.uv;
       rel.multiplyMatrices(inv, o2.matrixWorld);
       nm.getNormalMatrix(rel);
-      for (let i = 0; i < p.count; i++) {
-        v3.fromBufferAttribute(p, i).applyMatrix4(rel).toArray(P2, (a + i) * 3);
-        if (n)
-          v3.fromBufferAttribute(n, i).applyMatrix3(nm).normalize().toArray(N2, (a + i) * 3);
-        if (C && mat === LUCES) o2.material.color.toArray(C, (a + i) * 3);
-        else if (C) {
-          C[(a + i) * 3] = c ? c.getX(i) : 1;
-          C[(a + i) * 3 + 1] = c ? c.getY(i) : 1;
-          C[(a + i) * 3 + 2] = c ? c.getZ(i) : 1;
-        }
-        if (U && u) {
-          U[(a + i) * 2] = u.getX(i);
-          U[(a + i) * 2 + 1] = u.getY(i);
-        }
+      const e = rel.elements, f = nm.elements, A = p.array, B2 = n && n.array, liso = p.itemSize === 3 && !p.isInterleavedBufferAttribute && !(n && n.isInterleavedBufferAttribute);
+      if (!liso) throw new Error("fusi\xF3n: geometr\xEDa con otro formato");
+      for (let i = 0, q = 0, w = a * 3; i < p.count; i++, q += 3, w += 3) {
+        const x = A[q], y = A[q + 1], z = A[q + 2];
+        P2[w] = e[0] * x + e[4] * y + e[8] * z + e[12];
+        P2[w + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+        P2[w + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        if (!B2) continue;
+        const u0 = B2[q], v0 = B2[q + 1], w0 = B2[q + 2], nx = f[0] * u0 + f[3] * v0 + f[6] * w0, ny = f[1] * u0 + f[4] * v0 + f[7] * w0, nz = f[2] * u0 + f[5] * v0 + f[8] * w0, L = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        N2[w] = nx / L;
+        N2[w + 1] = ny / L;
+        N2[w + 2] = nz / L;
       }
+      if (C) {
+        const k3 = mat === LUCES ? o2.material.color : null, cc2 = !k3 && c && c.itemSize === 3 && !c.normalized && !c.isInterleavedBufferAttribute ? c.array : null;
+        if (cc2) C.set(cc2.subarray(0, p.count * 3), a * 3);
+        else
+          for (let i = 0, w = a * 3; i < p.count; i++, w += 3) {
+            C[w] = k3 ? k3.r : c ? c.getX(i) : 1;
+            C[w + 1] = k3 ? k3.g : c ? c.getY(i) : 1;
+            C[w + 2] = k3 ? k3.b : c ? c.getZ(i) : 1;
+          }
+      }
+      if (U && u)
+        for (let i = 0, w = a * 2; i < p.count; i++, w += 2) {
+          U[w] = u.getX(i);
+          U[w + 1] = u.getY(i);
+        }
       const k2 = g2.index ? g2.index.count : p.count;
-      for (let i = 0; i < k2; i++) I[b + i] = a + (g2.index ? g2.index.getX(i) : i);
+      const ix2 = g2.index && g2.index.array;
+      for (let i = 0; i < k2; i++) I[b + i] = a + (ix2 ? ix2[i] : i);
       a += p.count;
       b += k2;
     }
@@ -30100,9 +30113,13 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     for (const o of m.defs) {
       const G3 = o.geometry, a = G3.attributes.position, A = a.array, Bs = G3.userData.base;
       let toc = false;
+      const R2 = R0 * R0;
       for (let i = 0; i < A.length; i += 3) {
-        const d = hypot(A[i] - p.x, (A[i + 1] - p.y) * 0.75, A[i + 2] - p.z);
-        if (d >= R0) continue;
+        const ez = A[i + 2] - p.z;
+        if (ez > R0 || ez < -R0) continue;
+        const ex = A[i] - p.x, ey = (A[i + 1] - p.y) * 0.75;
+        if (ex * ex + ey * ey + ez * ez >= R2) continue;
+        const d = hypot(ex, ey, ez);
         const u = Bs[i], w = Bs[i + 1], t = Bs[i + 2], q = pliegue(u, w, t, 0), q2 = pliegue(u, w, t, 2.1), f = am * (1 - d / R0) ** 1.3 * (0.5 + 0.95 * q);
         let x = A[i] + g.n.x * f + (q2 - 0.5) * f * 0.55, y = A[i + 1] + g.n.y * f * 0.6 + (pliegue(t, u, w, 4.7) - 0.5) * f * 0.6, z = A[i + 2] + g.n.z * f + (q2 - 0.5) * f * 0.25;
         const dx = x - Bs[i], dy = y - Bs[i + 1], dz = z - Bs[i + 2], L = hypot(dx, dy, dz), k2 = L > 0.46 ? 0.46 / L : 1;
@@ -31122,7 +31139,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     alSalir: () => {
     }
   };
-  var VER = "e93e1345";
+  var VER = "b59d97d7";
   var VISTE = ["c1", "c2", "c3", "rc", "n", "nom", "mod", "dis", "ale", "rn", "vd", "emb", "pat", "caja", "guia"];
   var num2 = (v, a = -1e9, z = 1e9) => typeof v === "number" && v >= a && v <= z ? v : null;
   var ent = (v, a, z) => Number.isInteger(v) && v >= a && v <= z ? v : null;
@@ -39833,6 +39850,46 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     return q.vel < 1.4 && d < 6 ? { quieto: true } : { steer: bot(q).steer, gas: q.vel < 6 && d > 4 ? 0.5 : 0, brake: q.vel ** 2 / 11 > max(0.3, d) ? 1 : 0 };
   };
 
+  // codigo/render/calentar.js
+  var hecho = "";
+  var calentar = () => {
+    const k2 = [EST.pistaK, ST.id, EST.rmK, cal, EST.me.root.uuid].join();
+    if (k2 === hecho) return;
+    hecho = k2;
+    const deja = [], tri = new BufferGeometry(), G3 = new Group();
+    tri.setAttribute("position", new BufferAttribute(new Float32Array(9), 3));
+    tri.setAttribute("normal", new BufferAttribute(new Float32Array(9), 3));
+    tri.setAttribute("color", new BufferAttribute(new Float32Array(9), 3));
+    const pon3 = (m, sombra) => {
+      if (!m) return;
+      const o = new Mesh(tri, m);
+      o.receiveShadow = sombra;
+      G3.add(o);
+    };
+    for (const m of [EST.me, ...EST.rm]) for (const q in m.pin) if (m.pin[q] && m.pin[q].isMaterial) pon3(m.pin[q], true);
+    pon3(vidrioRoto, true);
+    pon3(vidrioRoto, false);
+    S.add(G3);
+    const luces = [];
+    S.traverseVisible((o) => o.isLight && luces.push(o));
+    S.traverse((o) => {
+      if (o === S) return;
+      deja.push([o, o.visible, o.frustumCulled]);
+      o.visible = !o.isLight || luces.includes(o);
+      o.frustumCulled = false;
+    });
+    try {
+      precalentar();
+    } finally {
+      for (const [o, v, f] of deja) {
+        o.visible = v;
+        o.frustumCulled = f;
+      }
+      S.remove(G3);
+      tri.dispose();
+    }
+  };
+
   // codigo/juego/salida.js
   var sps = [];
   function start(m) {
@@ -39963,6 +40020,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     $("clock").style.opacity = 0;
     $("note").style.opacity = 0;
     placeCam(1);
+    calentar();
     EST.gaS = EST.frS = 0;
   }
 
