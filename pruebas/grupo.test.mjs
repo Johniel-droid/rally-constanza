@@ -11,8 +11,8 @@ afterEach(() => Promise.all(B.contexts().map((c) => c.close())));
 const BASE = { v: 7, fab: 2, modo: 'amigo', stage: 1, cal: 4 };
 const NOM = ['ANA', 'BETO', 'CARLA', 'DANI', 'ELSA'];
 const COL = [0xc4202c, 0xc4202c, 0x1d5fb8, 0x2f8f3a, 0xf2b61c];
-const entra = (S, enlace, i) =>
-  persona(B, S, { enlace, guardado: { ...BASE, nom: NOM[i], c1: COL[i], mod: i, caja: 'auto' } });
+const entra = (S, enlace, i, directo = false) =>
+  persona(B, S, { enlace, directo, guardado: { ...BASE, nom: NOM[i], c1: COL[i], mod: i, caja: 'auto' } });
 const listosPara = async (l) => {
   for (const p of l)
     await espera(
@@ -31,15 +31,15 @@ const listosPara = async (l) => {
       l.length,
     );
 };
-const sala = async (n, red = { atraso: 40 }) => {
+const sala = async (n, red = { atraso: 40 }, directo = false) => {
   const S = new Servidor(red),
-    A = await entra(S, '', 0);
+    A = await entra(S, '', 0, directo);
   await toca(A, 'md-amigo');
   await toca(A, 'go');
   const e = await A.evaluate(() => document.getElementById('salk').value),
     enlace = e.slice(e.indexOf('#')),
     l = [A];
-  for (let i = 1; i < n; i++) l.push(await entra(S, enlace, i));
+  for (let i = 1; i < n; i++) l.push(await entra(S, enlace, i, directo));
   await listosPara(l);
   return { S, l, enlace };
 };
@@ -282,5 +282,21 @@ test('arrancar sin quien no contesta, sacar a alguien, y las frases', async () =
   });
   await espera(l[2], () => /Te sacaron/.test(document.getElementById('saq').textContent));
   await espera(l[1], () => rally.DU.otros.length === 1);
+  await cierra(l);
+});
+
+test('tres con conexión directa entre cada par; si una se corta, esos dos siguen por los servidores', async () => {
+  const { S, l } = await sala(3, { atraso: 60 }, true);
+  for (const p of l) await espera(p, () => rally.DU.sala.directa, 30000);
+  await regla(l[0], { choque: 'no', dano: 'no' });
+  await listosPara(l);
+  await arranca(l);
+  for (const p of l) await p.evaluate(() => (rally.D.auto = 0.8));
+  const n0 = S.n;
+  await l[0].waitForTimeout(3000);
+  assert.ok(S.n - n0 < 150, 'casi nada pasa por los servidores: ' + (S.n - n0));
+  await l[0].evaluate(() => rally.DU.sala.lista[0].dir.suelta());
+  await l[0].waitForTimeout(4000);
+  for (const p of l) assert.ok((await p.evaluate(() => Math.max(...rally.riv.map((q) => q.edad)))) < 0.6);
   await cierra(l);
 });

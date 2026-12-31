@@ -120,14 +120,14 @@ export const GRUPOS = [
     [
       [
         'serie',
-        'La serie la gana',
+        'Serie',
         [
           ['0', 'Sin límite', 'El marcador sigue mientras quieran.'],
-          ['2', 'Quien gane 2', 'El primero que gane 2 carreras se lleva la serie.'],
-          ['3', 'Quien gane 3', 'El primero que gane 3 carreras se lleva la serie.'],
-          ['5', 'Quien gane 5', 'El primero que gane 5 carreras se lleva la serie.'],
-          ['p3', 'Puntos, 3 carreras', 'Cada llegada da 10, 7, 5 o 3 puntos. Gana quien sume más en 3 carreras.'],
-          ['p5', 'Puntos, 5 carreras', 'Cada llegada da 10, 7, 5 o 3 puntos. Gana quien sume más en 5 carreras.'],
+          ['2', '2 ganadas', 'El primero que gane 2 carreras se lleva la serie.'],
+          ['3', '3 ganadas', 'El primero que gane 3 carreras se lleva la serie.'],
+          ['5', '5 ganadas', 'El primero que gane 5 carreras se lleva la serie.'],
+          ['p3', 'Puntos en 3', 'Cada llegada da 10, 7, 5 o 3 puntos. Gana quien sume más en 3 carreras.'],
+          ['p5', 'Puntos en 5', 'Cada llegada da 10, 7, 5 o 3 puntos. Gana quien sume más en 5 carreras.'],
         ],
       ],
       [
@@ -141,13 +141,13 @@ export const GRUPOS = [
       ],
       [
         'vent',
-        'Sale primero',
+        'Quién sale antes',
         [
-          ['0', 'Todos a la vez', 'Salida pareja.'],
-          ['c3', 'Yo, 3 s antes', 'Tú sales 3 segundos antes que los demás.'],
-          ['c6', 'Yo, 6 s antes', 'Tú sales 6 segundos antes que los demás.'],
-          ['v3', 'Los demás, 3 s antes', 'Los demás salen 3 segundos antes que tú.'],
-          ['v6', 'Los demás, 6 s antes', 'Los demás salen 6 segundos antes que tú.'],
+          ['0', 'Nadie', 'Salida pareja.'],
+          ['c3', 'Yo, 3 s', 'Tú sales 3 segundos antes que los demás.'],
+          ['c6', 'Yo, 6 s', 'Tú sales 6 segundos antes que los demás.'],
+          ['v3', 'Los demás, 3 s', 'Los demás salen 3 segundos antes que tú.'],
+          ['v6', 'Los demás, 6 s', 'Los demás salen 6 segundos antes que tú.'],
         ],
       ],
     ],

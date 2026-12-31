@@ -461,7 +461,7 @@ test('serie a 2: marcador, pista siguiente pedida por el invitado, campeón y se
   await corre(C, A);
   let r = await cuadroFinal(C);
   assert.equal(r.t, '¡Ganaste!');
-  assert.deepEqual(r.f.at(-1), ['Marcador', '1 a 0, gana quien llegue a 2']);
+  assert.deepEqual(r.f.at(-1), ['Ganadas, a 2', 'Tú 1 · ANA 0']);
   assert.equal(r.b, 'Siguiente: Pinar Quemado');
   await toca(C, 'again');
   for (const p of [A, C]) await espera(p, () => rally.sv.stage === 2 && !document.getElementById('sala').hidden, 30000);
@@ -470,13 +470,13 @@ test('serie a 2: marcador, pista siguiente pedida por el invitado, campeón y se
   await corre(C, A);
   r = await cuadroFinal(C);
   assert.equal(r.t, '¡Ganaste la serie!');
-  assert.deepEqual(r.f.at(-1), ['Marcador', '2 a 0']);
+  assert.deepEqual(r.f.at(-1), ['Ganadas, a 2', 'Tú 2 · ANA 0']);
   assert.equal((await cuadroFinal(A)).t, 'BETO ganó la serie');
   await toca(A, 'again');
   await espera(C, () => rally.sv.stage === 3 && !document.getElementById('sala').hidden, 30000);
   await listosPara(A, C);
   await arranca(A, C);
-  assert.deepEqual(await A.evaluate(() => rally.DU.mar), [0, 0], 'la serie nueva empieza en cero');
+  assert.deepEqual(await A.evaluate(() => rally.DU.mar), { k: 0, l: {} }, 'la serie nueva empieza en cero');
   await cierra(A, C);
 });
 
@@ -518,7 +518,7 @@ test('la sala y las reglas caben sin deslizar en celular y computadora', async (
     await A.waitForTimeout(150);
     for (const p of [A, C]) assert.deepEqual(await mide(p), [0, 0], n + ' sala');
     await toca(A, 'sarb');
-    for (const k of [0, 1, 2]) {
+    for (const k of [0, 1, 2, 3]) {
       await A.evaluate((k) => document.querySelectorAll('#regt button')[k].click(), k);
       assert.deepEqual(await mide(A), [0, 0], `${n} reglas, pestaña ${k}`);
       await A.screenshot({ path: `/tmp/R_${w}_${k}.png` });

@@ -107,3 +107,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @media (max-height:520px) and (min-width:560px){#sala #sanl{grid-column:2;grid-row:2}}
 @media (max-height:520px) and (min-width:560px){#sala #saga{grid-row:3/5}#sala #sama{grid-row:2;grid-column:1;margin:0;font-size:14px}#sala #saq{line-height:1.2}#sala .row .b{min-height:40px;font-size:13.5px}#sala #sali{min-height:48px}}
 @media (max-width:640px) and (orientation:portrait){#sala{gap:9px}#sala #saq{min-height:0}#sala #saga{gap:6px}#sala #saga li{padding:6px 12px}#sala #saga b{font-size:17.5px}#sala #saga span{font-size:13.5px}#sala #sali{min-height:54px}#sama{margin:0;font-size:15px}}
+@media (max-height:520px) and (min-width:560px){#sala #sare{max-height:27vh;overflow-y:auto;scrollbar-width:none;touch-action:pan-y}}
+@media (max-width:640px) and (orientation:portrait){#sala .row{gap:6px}#sala .row .b{padding-inline:3px;font-size:14px;flex:1 1 0}}
+@media (max-height:520px) and (min-width:560px){#ui #sala .row{gap:5px;padding-right:3px}#ui #sala .row .b{padding-inline:2px;font-size:13px}}
