@@ -4,11 +4,11 @@ import { cineFn, cineSalta } from '../camara/meta.js';
 import { ESC } from '../interfaz/escuela.js';
 import { tocar } from '../juego/bocina.js';
 import { marcha, volver } from '../juego/acciones.js';
+import { cajaDe } from '../juego/normas.js';
 import { inicio, pause, resume } from '../juego/pausa.js';
 import { salirRep } from '../juego/repeticion.js';
 import { keys } from '../nucleo/entradas.js';
 import { EST } from '../nucleo/estado.js';
-import { sv } from '../nucleo/guardado.js';
 import { $ } from '../nucleo/mate.js';
 import { lavar } from '../vehiculos/parabrisas.js';
 
@@ -52,7 +52,7 @@ addEventListener('keydown', (e) => {
     if (e.code === 'KeyR') volver();
     if (e.code === 'KeyE') marcha(1);
     if (e.code === 'KeyQ') marcha(-1);
-    if (/^Digit[0-5]$/.test(e.code) && sv.caja === 'manual') marcha(+e.code[5] - EST.b.m.g);
+    if (/^Digit[0-5]$/.test(e.code) && cajaDe() === 'manual') marcha(+e.code[5] - EST.b.m.g);
     if (e.code === 'KeyV') camara();
     if (e.code === 'KeyH') tocar();
     if (e.code === 'KeyN') lavar(EST.me);

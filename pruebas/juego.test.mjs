@@ -37,7 +37,8 @@ const RAROS = {
   'tramo que no existe': '{"stage":50}',
   'números en texto': '{"mod":"2","c1":"rojo","level":"alto","cam":"x"}',
   'infinitos y nulos': '{"c1":1e999,"c2":null,"level":null,"stage":-1,"vol":{"motor":1e999},"cv":{"dist":-90}}',
-  'tipos cambiados': '{"t":[],"vol":5,"cv":"a","pc":[1],"lh":{},"nom":9,"n":{},"caja":"cohete","modo":"nada"}',
+  'tipos cambiados':
+    '{"t":[],"reg":[1],"vol":5,"cv":"a","pc":[1],"lh":{},"nom":9,"n":{},"caja":"cohete","modo":"nada"}',
   'récords rotos':
     '{"t":{"r4-constanza":{"t":null},"r4-casabito":{"t":150,"rec":[[1,2],null],"spl":["a"]},"r4-bani":5}}',
   'claves peligrosas': '{"__proto__":{"mod":9},"constructor":1,"t":{"__proto__":{"t":100}}}',

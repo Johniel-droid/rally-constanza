@@ -24,6 +24,8 @@ import { ESC } from '../interfaz/escuela.js';
 import { mover } from '../interfaz/mapa.js';
 import { volver } from './acciones.js';
 import { amigo, anotaGolpes, corrido, fija, mueveAmigo } from './duelo.js';
+import { parado } from './normas.js';
+import { apuntaPaso, diferencia } from './duelo_paso.js';
 import { charco, derrape, polvo } from './efectos.js';
 import { bocinas } from './bocina.js';
 import { golpear } from './golpes.js';
@@ -116,7 +118,7 @@ export function tick(dt) {
       EST.state = 'run';
       EST.shake = 0.1;
       $('clock').style.opacity = 1;
-      say('¡Dale!', 0.8);
+      if (!EST.b.para) say('¡Dale!', 0.8);
       sfx('salida', { v: 0.8, eco: 0.35 });
       sfx('bocina', { v: 0.35, pan: 0.5, eco: 0.5 });
       EST.animo = 1;
@@ -138,15 +140,16 @@ export function tick(dt) {
         (c.Q0 = c.Q0 || new T.Quaternion()).copy(c.Q);
       }
       const qu = EST.state === 'count';
-      const inp = qu
-        ? { ...(D.auto ? { gas: 0.6 } : human()), quieto: true, brake: 0 }
-        : EST.state === 'done'
-          ? alto(EST.b)
-          : D.auto
-            ? bot(EST.b, D.auto, all)
-            : EST.abierto
-              ? { steer: 0, gas: 0, brake: EST.b.v > 1.5 ? 0.4 : 0 }
-              : human();
+      const inp =
+        qu || parado()
+          ? { ...(D.auto ? { gas: 0.6 } : human()), quieto: true, brake: 0 }
+          : EST.state === 'done'
+            ? alto(EST.b)
+            : D.auto
+              ? bot(EST.b, D.auto, all)
+              : EST.abierto
+                ? { steer: 0, gas: 0, brake: EST.b.v > 1.5 ? 0.4 : 0 }
+                : human();
       if (D.auto && EST.b.pide) {
         EST.b.pide = false;
         volver();
@@ -184,6 +187,7 @@ export function tick(dt) {
             !(all[i].ido > 7 || all[j].ido > 7) &&
             !all[j].viejo
           ) {
+            if (EST.reg && EST.reg.choque === 'no') continue;
             entre(all[i], all[j]);
             if (all[j].red) fija(all[j]);
           }
@@ -299,7 +303,10 @@ export function tick(dt) {
         c.y = c.rP.y - CGY;
         c.z = c.rP.z;
       }
-    if (duo) anotaGolpes(EST.b.golpes);
+    if (duo) {
+      anotaGolpes(EST.b.golpes);
+      apuntaPaso();
+    }
     golpear(EST.b, EST.me, -1);
     EST.riv.forEach((q, i) => golpear(q, EST.rm[i], i));
     volar(dt);
@@ -355,6 +362,7 @@ export function tick(dt) {
     m.root.visible =
       !!q &&
       !(EST.riv[i] && EST.riv[i].ido > 7) &&
+      !(EST.reg && EST.reg.choque === 'no' && EST.state !== 'replay' && q.P.distanceTo(EST.b.P) < 2.7) &&
       !(EST.state !== 'replay' && !esPov() && q.P.distanceTo(cam.position) < 3.6);
     if (q) {
       pose(m, q, q.fre, dt);
@@ -554,8 +562,9 @@ export function tick(dt) {
     }
     if (vivo && (EST.dvT -= dt) <= 0) {
       EST.dvT = 0.2;
-      const R2 = ritmoG();
-      if (R2 && EST.t > 2.5 && EST.wait <= 0) {
+      const R2 = amigo() ? null : ritmoG();
+      if (amigo()) diferencia();
+      else if (R2 && EST.t > 2.5 && EST.wait <= 0) {
         let i = EST.dvI;
         while (i < R2.length - 1 && R2[i] < EST.b.s) i++;
         while (i > 0 && R2[i - 1] > EST.b.s) i--;
@@ -575,6 +584,7 @@ export function tick(dt) {
     if (EST.state === 'run' && EST.b.lejos && !EST.b.muerto) volver();
     if (EST.state === 'run' && !EST.b.muerto) {
       if (
+        parado() ||
         EST.b.xT == null ||
         abs(EST.b.s - EST.b.xS) > 3 ||
         !(keys.gas || keys.brake || (EST.pad && EST.pad.gas > 0.5))

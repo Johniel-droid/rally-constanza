@@ -1,4 +1,4 @@
-import { ORILLA, PISOS, PROPIO } from '../datos/pisos.js';
+import { MOJADO, ORILLA, PISOS, PROPIO } from '../datos/pisos.js';
 import { abs, clamp, floor, max, min, ss } from '../nucleo/mate.js';
 
 /* EL PISO EN CADA METRO. La física pregunta aquí, rueda por rueda, y el dibujo usa los mismos datos: lo que se ve
@@ -35,36 +35,34 @@ const suave = (A, r) => {
   }
   return o;
 };
-/* plan: [desde (0 a 1), nombre]; K: curvatura, para mover el cambio a una recta; vuelta: {ini, largo} en circuitos */
-export const armarPiso = (n, plan, tema, K, libre, vuelta) => {
+/* plan: [desde (0 a 1), nombre]; K: curvatura, para mover el cambio a una recta; agua: llueve, y cada piso pasa a su versión mojada */
+export const armarPiso = (n, plan, tema, K, libre, agua) => {
   N = n;
   uniforme = !!libre;
   plan = plan && plan.length ? plan : [[0, PROPIO[tema]]];
-  lista = plan.map((q) => PISOS[q[1]]);
-  [ARC, AFU] = ORILLA[tema].map((q) => PISOS[q]);
+  const piso = (q) => PISOS[(agua && MOJADO[q]) || q];
+  lista = plan.map((q) => piso(q[1]));
+  [ARC, AFU] = ORILLA[tema].map(piso);
   if (uniforme) ARC = AFU = lista[0];
-  const L = vuelta ? vuelta.largo : n,
-    o = vuelta ? vuelta.ini : 0,
-    corte = plan.map(([f], k) => {
-      if (!k) return 0;
-      const c = floor(f * L);
-      let m = 1e9,
-        p = c;
-      for (let i = max(20, c - 70); i < min(L - 20, c + 70); i += 3) {
-        let t = abs(i - c) * 0.00012;
-        for (let j = -14; j <= 14; j += 2) t += abs(K[clamp(o + i + j, 0, n - 1)]) / 15;
-        if (t < m) {
-          m = t;
-          p = i;
-        }
+  const corte = plan.map(([f], k) => {
+    if (!k) return 0;
+    const c = floor(f * n);
+    let m = 1e9,
+      p = c;
+    for (let i = max(20, c - 70); i < min(n - 20, c + 70); i += 3) {
+      let t = abs(i - c) * 0.00012;
+      for (let j = -14; j <= 14; j += 2) t += abs(K[clamp(i + j, 0, n - 1)]) / 15;
+      if (t < m) {
+        m = t;
+        p = i;
       }
-      return p;
-    });
+    }
+    return p;
+  });
   cual = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
-    const s = vuelta ? (i < o ? 0 : (i - o) % L) : i;
     let k = 0;
-    while (k < corte.length - 1 && s >= corte[k + 1]) k++;
+    while (k < corte.length - 1 && i >= corte[k + 1]) k++;
     cual[i] = k;
   }
   sectores = [];

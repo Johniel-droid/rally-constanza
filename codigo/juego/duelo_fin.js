@@ -1,5 +1,6 @@
 import { cuadro, filas } from '../interfaz/cuadro.js';
-import { DU, hayOtro, nombre, resultado } from './duelo.js';
+import { STC } from '../datos/tramos.js';
+import { DU, finales, hayOtro, nombre, proxima, resultado, serie } from './duelo.js';
 import { EST } from '../nucleo/estado.js';
 import { $, abs, fmt } from '../nucleo/mate.js';
 import { ST, START } from '../pistas/pista.js';
@@ -14,9 +15,22 @@ const datos = () => {
     n = nombre(),
     hay = hayOtro(),
     pide = hay && DU.otro.lis === DU.n + 1,
+    fs = b && a ? serie() : 0,
+    m = EST.norma ? +EST.norma.serie : 0,
+    pr = finales() ? proxima() : null,
     [x, z] = DU.sala && DU.sala.anfitrion ? DU.mar : [DU.mar[1], DU.mar[0]];
   return {
-    t: r == null ? 'Abandono' : r > 0 ? '¡Ganaste!' : r < 0 ? 'Perdiste' : 'Empate',
+    t: fs
+      ? fs > 0
+        ? '¡Ganaste la serie!'
+        : n + ' ganó la serie'
+      : r == null
+        ? 'Abandono'
+        : r > 0
+          ? '¡Ganaste!'
+          : r < 0
+            ? 'Perdiste'
+            : 'Empate',
     p: !hay
       ? n + ' ya no está en la sala.'
       : pide
@@ -28,9 +42,18 @@ const datos = () => {
       ['Tú', a && a.t != null ? fmt(a.t) : a ? 'Fuera a los ' + km(a.s) : ''],
       [n, b ? (b.t != null ? fmt(b.t) : 'Fuera a los ' + km(b.s)) : hay ? 'En pista' : 'Se fue'],
       ...(a && b && a.t != null && b.t != null ? [['Diferencia', abs(a.t - b.t).toFixed(2) + ' s']] : []),
-      ...(x + z ? [['Marcador', x + ' a ' + z]] : []),
+      ...(x + z ? [['Marcador', x + ' a ' + z + (m && !fs ? ', gana quien llegue a ' + m : '')]] : []),
     ],
-    q: DU.lis === DU.n + 1 ? 'Esperando a ' + n + '…' : pide ? 'Aceptar la revancha' : 'Revancha',
+    q:
+      pr != null
+        ? 'Siguiente: ' + STC[pr].name
+        : fs && !pide && DU.lis !== DU.n + 1
+          ? 'Otra serie'
+          : DU.lis === DU.n + 1
+            ? 'Esperando a ' + n + '…'
+            : pide
+              ? 'Aceptar la revancha'
+              : 'Revancha',
   };
 };
 export const pintaFin = () => {

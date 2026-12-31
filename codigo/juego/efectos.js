@@ -4,7 +4,7 @@ import { say } from '../interfaz/avisos.js';
 import { CHA } from '../mundo/decorado.js';
 import { EST } from '../nucleo/estado.js';
 import { abs, ang, atan2, floor, max, min } from '../nucleo/mate.js';
-import { ANG, ST, at, hole } from '../pistas/pista.js';
+import { ANG, TH, at, hole } from '../pistas/pista.js';
 import { col } from '../render/escena.js';
 import { puff, roost, splash } from '../render/particulas.js';
 import { manchar } from '../vehiculos/parabrisas.js';
@@ -42,10 +42,10 @@ export const charco = (q, dt) => {
       (abs(q.d * ANG(q.s) - 0.76 - c.d) < 0.6 || abs(q.d * ANG(q.s) + 0.76 - c.d) < 0.6)
     ) {
       chT = 0.16;
-      splash(q, ST.tema === 'lodo' ? 16 : 11);
+      splash(q, TH.llu ? 16 : 11);
       manchar(
         EST.me,
-        ST.tema === 'lodo' ? 9 : 6,
+        TH.llu ? 9 : 6,
         '#' + col(pisoEn(q.s).road[0]).multiplyScalar(0.7).convertLinearToSRGB().getHexString(),
       );
       sfx('agua', { v: 0.25 + min(0.35, q.vel / 80), r: 1.25 + Math.random() * 0.3, eco: 0.1 });

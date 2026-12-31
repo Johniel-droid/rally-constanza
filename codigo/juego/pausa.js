@@ -9,6 +9,7 @@ import { ficha } from '../interfaz/ficha.js';
 import { show } from '../interfaz/paneles.js';
 import { restaurar } from '../mundo/pacas.js';
 import { DU, amigo, enSala, hayOtro, nombre, sale } from './duelo.js';
+import { aplicaNormas, cajaDe } from './normas.js';
 import { cerrarFoto } from './foto_modo.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
@@ -38,7 +39,7 @@ export function pause() {
     ST.name + ', sobre ' + pisoEn(EST.b.s, EST.b.d).n + '.',
     [
       ['Tiempo', fmt(EST.t)],
-      ['Caja', CAJAS[sv.caja][0]],
+      ['Caja', CAJAS[cajaDe()][0]],
     ],
     'Seguir',
     true,
@@ -66,6 +67,7 @@ export function aparcar() {
   fuera();
   EST.state = 'menu';
   EST.cp = null;
+  aplicaNormas(null);
   [EST.me, ...EST.rm].forEach(reparar);
   restaurar();
   EST.rm.forEach((m) => (m.root.visible = false));

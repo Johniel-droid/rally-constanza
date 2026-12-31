@@ -870,7 +870,7 @@ export function mundo() {
   }
   if (rios.length) {
     const m = new T.MeshStandardMaterial({
-      color: col(ST.tema === 'arena' ? 0x2f9c9a : th.night ? 0x1c3450 : ST.tema === 'lodo' ? 0x3f5a42 : 0x2f625f),
+      color: col(ST.tema === 'arena' ? 0x2f9c9a : th.night ? 0x1c3450 : th.llu ? 0x3f5a42 : 0x2f625f),
       roughness: 0.12,
       metalness: 0.1,
       envMap: EST.env,

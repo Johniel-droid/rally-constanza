@@ -7,6 +7,7 @@ import { cuadro } from '../interfaz/cuadro.js';
 import { tarjetas } from '../interfaz/tramos.js';
 import { medalla } from '../interfaz/ficha.js';
 import { amigo, corrido, resultado, termina } from './duelo.js';
+import { cajaDe } from './normas.js';
 import { cierreAmigo } from './duelo_fin.js';
 import { premiar } from './estrellas.js';
 import { finReto } from './reto_datos.js';
@@ -95,7 +96,7 @@ export function finish() {
   const rt = finReto(tt);
   const nuevas = premiar(tt);
   if (nuevas.length) tarjetas();
-  if (won) sv.t[ST.id] = { t: tt, rec: EST.rec, spl: EST.spl };
+  if (won && !duo) sv.t[ST.id] = { t: tt, rec: EST.rec, spl: EST.spl };
   Object.keys(sv.t)
     .filter((k) => k.startsWith('hoy-') && !k.startsWith(STC[0].id))
     .forEach((k) => delete sv.t[k]);
@@ -149,7 +150,7 @@ export function finish() {
           ...nuevas,
           ['Daños', dano()],
           ...(EST.b.pen ? [['Penalización', '+' + EST.b.pen + ' s']] : []),
-          ...(sv.caja === 'manual' ? [['Veces que se caló', String(EST.cals)]] : []),
+          ...(cajaDe() === 'manual' ? [['Veces que se caló', String(EST.cals)]] : []),
         ],
         race ? 'Revancha' : 'Otra vez',
         false,

@@ -1,4 +1,5 @@
 import { VOL } from '../datos/ajustes.js';
+import { limpiaNormas } from '../datos/normas.js';
 import { ALE, DIS, EMB, MOD, RINN, VID } from '../datos/vehiculos.js';
 import { EST } from './estado.js';
 
@@ -101,6 +102,7 @@ const CAMPOS = {
           )
         : undefined,
   ],
+  reg: [(v) => (obj(v) ? limpiaNormas(v) : undefined)],
   copas: [entero(0, 1e6)],
   les: [entero(0, 20)],
   lh: [(v) => (Array.isArray(v) && v.length < 40 ? v.map((q) => (q ? 1 : 0)) : undefined)],

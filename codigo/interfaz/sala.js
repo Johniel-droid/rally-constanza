@@ -1,9 +1,24 @@
 import { audio } from '../audio/mezcla.js';
+import { ESTILOS, GRUPOS, resumen } from '../datos/normas.js';
 import { STC, deHoy } from '../datos/tramos.js';
 import { MOD } from '../datos/vehiculos.js';
 import { AFUERA, textoGo } from './arrancar.js';
 import { show } from './paneles.js';
-import { DU, amigo, armada, enSala, entra, hayOtro, listo, nombre, revisaPista } from '../juego/duelo.js';
+import {
+  DU,
+  amigo,
+  armada,
+  enSala,
+  entra,
+  hayOtro,
+  listo,
+  nombre,
+  ponRegla,
+  reglas,
+  revisaPista,
+  serie,
+} from '../juego/duelo.js';
+import { CAJAS } from './caja.js';
 import { pintaFin } from '../juego/duelo_fin.js';
 import { claveP } from '../juego/garaje.js';
 import { aparcar } from '../juego/pausa.js';
@@ -49,11 +64,16 @@ const armaPista = () => {
         show('sala');
       }
       if (g) {
-        STC[0] = deHoy(g.dia);
+        const h0 = deHoy(g.dia);
+        if (STC[0].id !== h0.id) {
+          STC[0] = h0;
+          if (!g.tr) EST.pistaT = -1;
+        }
         sv.stage = g.tr;
       }
       EST.mode = 'amigo';
-      if (g || EST.pistaK !== claveP() || EST.pistaT !== sv.stage) preparar(sv.stage);
+      // si solo cambió una regla que no toca el camino, no se arma de nuevo
+      if (EST.pistaK !== claveP() || EST.pistaT !== sv.stage) preparar(sv.stage);
       armando = false;
       armada(c);
     } catch (e) {
@@ -64,7 +84,28 @@ const armaPista = () => {
     armaPista(); // por si cambió mientras tanto
   }, 40);
 };
-const vehiculo = (a) => MOD[a.mod].n;
+const vehiculo = (a) => MOD[a.mod].n + ', ' + CAJAS[cajaSala(a)][0].toLowerCase();
+/* la caja con que va a correr cada uno: la de la sala o la suya */
+const cajaSala = (a) => (EST.norma && EST.norma.caja !== 'libre' ? EST.norma.caja : a.caja);
+/* las reglas en palabras cortas; las que acaban de cambiar salen marcadas */
+const pintaReglas = () => {
+  const r = EST.norma,
+    yo = sv.nom || 'Tú',
+    o = hayOtro() ? nombre() : 'Tu amigo',
+    l = r ? resumen(r, DU.sala.anfitrion ? [yo, o] : [o, yo]) : [];
+  $('sare').hidden = !l.length;
+  const v = JSON.stringify([l, DU.nuevas]);
+  if ($('sare').dataset.v === v) return;
+  $('sare').dataset.v = v;
+  $('sare').replaceChildren(
+    ...l.map(([k, t]) => {
+      const li = document.createElement('li');
+      li.textContent = t;
+      if (DU.nuevas.includes(k)) li.className = 'nueva';
+      return li;
+    }),
+  );
+};
 const fila = (n, det, est, ok) => {
   const li = document.createElement('li'),
     b = document.createElement('b'),
@@ -93,8 +134,9 @@ export const pintaSala = () => {
   document.body.dataset.sala = h ? 'casa' : 'visita';
   $('salk').value = enlace();
   $('saen').hidden = hay || !h;
-  $('sapi').textContent = st ? (q && q.cfg && !h ? 'Tu amigo eligió ' : '') + st.name + ', en carro.' : '';
-  $('sacb').hidden = !h;
+  $('sapi').textContent = st ? (q && q.cfg && !h ? 'Tu amigo eligió ' : '') + st.name + '.' : '';
+  pintaReglas();
+  $('sacb').hidden = $('sarb').hidden = !h;
   $('saga').replaceChildren(
     fila(sv.nom || 'Tú', vehiculo(sv), yo ? 'Listo' : 'Falta decir listo', yo),
     ...(hay
@@ -103,7 +145,14 @@ export const pintaSala = () => {
   );
   $('saga').hidden = !hay;
   const [a, b] = DU.mar;
-  $('sama').textContent = a + b ? 'Marcador: ' + (h ? a : b) + ' a ' + (h ? b : a) + '.' : '';
+  $('sama').textContent =
+    a + b
+      ? (serie() ? (serie() > 0 ? 'Ganaste la serie ' : nombre() + ' ganó la serie ') : 'Marcador: ') +
+        (h ? a : b) +
+        ' a ' +
+        (h ? b : a) +
+        '.'
+      : '';
   $('sama').hidden = !(a + b);
   $('saq').textContent = DU.llena
     ? 'Esta sala ya tiene dos personas. Pídele a tu amigo un enlace nuevo.'
@@ -116,7 +165,9 @@ export const pintaSala = () => {
             ? 'Preparando la pista…'
             : yo && !el
               ? 'Esperando que ' + nombre() + ' diga listo.'
-              : 'Cuando los dos digan listo, arranca la cuenta.'
+              : DU.nuevas.length
+                ? nombre() + ' cambió las reglas. Míralas y di listo.'
+                : 'Cuando los dos digan listo, arranca la cuenta.'
           : !s.enlinea
             ? tarde
               ? 'No hay conexión con la sala. Revisa tu internet; sigo intentando.'
@@ -173,6 +224,88 @@ $('sacb').onclick = () => {
   show('tramo');
 };
 $('saca').onclick = () => show('garage');
+$('saaj').onclick = () => show('ajustes');
+/* ── las reglas, para quien creó la sala ── */
+const boton = (t, f) => {
+  const b = document.createElement('button');
+  b.textContent = t;
+  b.onclick = f;
+  return b;
+};
+const marca = () => {
+  const r = reglas();
+  for (const b of $('regg').querySelectorAll('button')) b.setAttribute('aria-pressed', r[b.dataset.k] === b.dataset.v);
+  [...$('rege').querySelectorAll('button')].forEach((b, i) =>
+    b.setAttribute(
+      'aria-pressed',
+      Object.entries(ESTILOS[i][1]).every(([k, v]) => r[k] === v),
+    ),
+  );
+};
+const pon = (o, txt) => {
+  ponRegla(o);
+  $('regd').textContent = txt;
+  marca();
+};
+$('rege').append(
+  ...ESTILOS.map(([n, o]) =>
+    boton(n, () =>
+      pon(
+        o,
+        resumen({ ...reglas(), clima: 'tramo', serie: '0', sig: 'misma', vent: '0', ...o }, [])
+          .map((q) => q[1])
+          .join(' · '),
+      ),
+    ),
+  ),
+);
+$('regg').replaceChildren(
+  ...GRUPOS.map(([n, l]) => {
+    const s = document.createElement('section');
+    s.setAttribute('aria-label', n);
+    s.append(
+      ...l.map(([k, t, ops]) => {
+        const d = document.createElement('div'),
+          p = document.createElement('span');
+        d.className = 'opc';
+        d.setAttribute('role', 'group');
+        d.setAttribute('aria-label', t);
+        p.textContent = t;
+        d.append(
+          p,
+          ...ops.map(([v, tx, que]) => {
+            const b = boton(tx, () => pon({ [k]: v }, que));
+            b.dataset.k = k;
+            b.dataset.v = v;
+            return b;
+          }),
+        );
+        return d;
+      }),
+    );
+    return s;
+  }),
+);
+/* una pestaña por grupo: así caben sin deslizar */
+const ficha = (i) => {
+  [...$('regg').children].forEach((s, j) => (s.hidden = i !== j));
+  [...$('regt').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+};
+$('regt').append(
+  ...GRUPOS.map(([n], i) =>
+    boton(n, () => {
+      ficha(i);
+      $('regd').textContent = '';
+    }),
+  ),
+);
+ficha(0);
+$('sarb').onclick = () => {
+  DU.lis = 0;
+  $('regd').textContent = 'Valen para los dos. Tu amigo las ve antes de decir listo.';
+  marca();
+  show('reglas');
+};
 $('asala').onclick = () => {
   aparcar();
   show('sala');

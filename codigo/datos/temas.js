@@ -53,6 +53,7 @@ export const TEMAS = {
   },
   lodo: {
     sup: 'Lodo',
+    llu: 1,
     lad: 2.8,
     ond: 1.1,
     mix: ['rampa', 'vado', 'rampa', 'lomas', 'rampa', 'ondas', 'cresta'],
@@ -250,3 +251,34 @@ Object.assign(TEMAS, {
     dust: 0xc9c0ae,
   },
 });
+
+/* el mismo lugar con otro tiempo. `night` enciende los faros y las estrellas; `llu`, la lluvia */
+const NOCHE = {
+  night: 1,
+  sun: [0.6, 0.62, 0.35],
+  sunC: 0x9dbcff,
+  sunI: 1.15,
+  hemi: [0x6f8cc4, 0x39414f, 0.72],
+  sky: [0x070d22, 0x15233f, 0x35507a],
+  fog: 0x1b2b45,
+  hill: 0x2c4056,
+  exp: 0.95,
+};
+const LLUVIA = {
+  llu: 1,
+  sunC: 0xe9eef0,
+  sunI: 1.25,
+  hemi: [0xb9c8cf, 0x5b5f50, 0.86],
+  sky: [0x5f737e, 0x8fa1a6, 0xc3cdca],
+  fog: 0xa3b2b3,
+};
+export const conCielo = (th, c) => {
+  if (!c || c === 'tramo') return th;
+  const llu = c !== 'noche',
+    o = { ...th, ...(llu ? LLUVIA : {}), ...(c !== 'lluvia' || th.night ? NOCHE : {}) };
+  if (llu) {
+    if (o.night) Object.assign(o, { sunI: 0.75, sky: [0x080c16, 0x121a29, 0x28364a] });
+    o.fogD = [th.fogD[0] * 0.55, Math.min(th.fogD[1] * 0.68, 330)];
+  } else o.fogD = [Math.min(40, th.fogD[0]), Math.min(300, th.fogD[1])];
+  return o;
+};

@@ -2,6 +2,7 @@ import { fundir } from '../vehiculos/fusion.js';
 import { acabado } from './estrellas.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
+import { cieloDe } from './normas.js';
 import { S } from '../render/escena.js';
 import { hacerCarro } from '../vehiculos/modelo_carro.js';
 import { armarParabrisas } from '../vehiculos/parabrisas.js';
@@ -17,7 +18,7 @@ export const fantasma = () => {
 };
 /* con más de un vehículo en pista, el camino es más ancho */
 export const ancha = () => EST.mode === 'race' || EST.mode === 'amigo';
-export const claveP = () => 'c' + (ancha() ? 1 : 0);
+export const claveP = () => 'c' + (ancha() ? 1 : 0) + cieloDe();
 export const vestir = () => {
   if (EST.me) tirar(EST.me);
   EST.me = hacerCarro({

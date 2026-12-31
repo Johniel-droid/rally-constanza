@@ -165,8 +165,8 @@ export const moverParabrisas = (m, c, dt, ver) => {
   const q = m.pb;
   if (!q) return;
   const rt = m.rot.apag > 0,
-    llu = ST.tema === 'lodo',
-    nie = ST.tema === 'escarcha',
+    llu = !!TH.llu,
+    nie = !llu && ST.tema === 'escarcha',
     v = max(0, c.vel || 0),
     r = Math.random,
     run = EST.state === 'run' || EST.state === 'count';

@@ -3,7 +3,7 @@ import { ESC } from './escuela.js';
 import { show } from './paneles.js';
 import { AFUERA, textoGo } from './arrancar.js';
 import { abrirSala } from './sala.js';
-import { amigo, listo } from '../juego/duelo.js';
+import { amigo, listo, finales, pasa, proxima } from '../juego/duelo.js';
 import { pintaFin } from '../juego/duelo_fin.js';
 import { campeonato, irTramo, ruta } from '../juego/campeonato.js';
 import { claveP } from '../juego/garaje.js';
@@ -87,7 +87,7 @@ $('champ').onclick = campeonato;
 $('again').onclick = () => {
   if (EST.state === 'pause' || EST.abierto) return resume();
   if (amigo()) {
-    listo();
+    finales() && proxima() != null ? pasa() : listo();
     return pintaFin();
   }
   if (EST.cp) {

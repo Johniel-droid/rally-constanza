@@ -9,7 +9,8 @@ import { MOD } from '../datos/vehiculos.js';
 import { DANO, fresh } from '../fisica/base.js';
 import { pintarRivales } from '../interfaz/mapa.js';
 import { show } from '../interfaz/paneles.js';
-import { DU, amigo, corrido, danoSala, ropa } from './duelo.js';
+import { DU, amigo, corrido, ropa } from './duelo.js';
+import { aplicaNormas, cajaDe } from './normas.js';
 import { claveP } from './garaje.js';
 import { pintarDano } from './golpes.js';
 import { subirSiSobra } from '../render/calidad.js';
@@ -73,19 +74,29 @@ export function start(m) {
       return o;
     });
   restaurar();
-  DANO.real = (duo ? danoSala() : sv.dano) === 'real';
+  aplicaNormas(duo && EST.norma ? { ...EST.norma } : null);
+  const r = EST.reg,
+    md = r && r.carro === 'igual' ? { pot: 1, ti: 1, as: 1, der: 1, du: 1 } : MOD[sv.mod],
+    dn = r ? r.dano : sv.dano;
+  DANO.real = dn === 'real';
+  DANO.no = dn === 'no';
   EST.abierto = false;
   EST.fueraT = 0;
   EST.b = fresh(...(race ? pos(6) : duo ? par(lado) : [START - 3, 0]), {
-    modo: sv.caja,
-    guia: GUIA[sv.guia ?? 0],
-    pow: MOD[sv.mod].pot,
-    muK: MOD[sv.mod].ti,
-    muA: MOD[sv.mod].as,
-    der: MOD[sv.mod].der,
-    ...(MOD[sv.mod].du !== 1 ? { duro: MOD[sv.mod].du } : {}),
+    modo: cajaDe(),
+    guia: r && r.guia !== 'libre' ? (r.guia === 'si' ? 1 : 0) : GUIA[sv.guia ?? 0],
+    pow: md.pot,
+    muK: md.ti,
+    muA: md.as,
+    der: md.der,
+    ...(md.du !== 1 ? { duro: md.du } : {}),
   });
   EST.b.lane = 0;
+  // con ventaja, uno sale después
+  EST.b.para = r && r.vent !== '0' && (r.vent[0] === 'c') === !!lado ? +r.vent[1] : 0;
+  EST.paraN = 0;
+  EST.pasM = [];
+  EST.pasO = [];
   EST.riv = race
     ? RIV.map((q, i) =>
         fresh(...pos(i < 6 ? i : 7), {

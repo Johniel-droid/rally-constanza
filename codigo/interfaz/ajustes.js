@@ -82,7 +82,7 @@ $('gui').onclick = () => {
   sv.guia = ((sv.guia ?? 0) + 1) % 3;
   save();
   sA();
-  EST.b.guia = GUIA[sv.guia];
+  if (!EST.reg) EST.b.guia = GUIA[sv.guia];
 };
 $('lvl').onclick = () => {
   sv.level = (sv.level + 1) % 3;

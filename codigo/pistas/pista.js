@@ -1,5 +1,5 @@
 import { real } from '../datos/reales.js';
-import { TEMAS } from '../datos/temas.js';
+import { TEMAS, conCielo } from '../datos/temas.js';
 import { EST } from '../nucleo/estado.js';
 import { PI, abs, clamp, cos, exp, fbm, floor, hypot, lerp, max, min, sin, ss, vn, sq } from '../nucleo/mate.js';
 import { armarPiso, dato, sectores } from './piso.js';
@@ -99,7 +99,7 @@ const nat0 = (x, z) =>
       (TH.duna ? TH.duna * (1 - abs(2 * vn(x * 0.017 + z * 0.006, z * 0.011 - x * 0.003) - 1)) ** 2 : 0);
 export function cargarTrazo(st) {
   ST = st;
-  TH = TEMAS[st.tema];
+  TH = conCielo(TEMAS[st.tema], st.cielo);
   const qT = trazar(st.seed, st.tema, st.real);
   ({ N: EST.N, K, X, Z, H, bump, hole, curves: EST.curves, pads, lips: EST.lips, notes: EST.notes, lag } = qT);
   // listas de números puros: el motor las recorre bastante más rápido
@@ -107,7 +107,7 @@ export function cargarTrazo(st) {
   armarReja();
   llanos = [];
   rios = [];
-  armarPiso(EST.N, st.pisos, st.tema, K, st.seed === -1, null);
+  armarPiso(EST.N, st.pisos, st.tema, K, st.seed === -1, !!TH.llu && !!st.cielo);
   EST.FIN = EST.N - 86;
   obstacles.length = 0;
   EST.obIdx = null;

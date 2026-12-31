@@ -196,8 +196,8 @@ export const sonar = (dt) => {
       (0.75 + 0.35 * sin(anim.value * 0.37) + 0.2 * sin(anim.value * 0.9)),
     0.4,
   );
-  sua(LZ.lluvia.g, tm === 'lodo' ? 0.75 * cal : 0, 0.4);
-  sua(LZ.grillos.g, tm === 'escarcha' && EST.state !== 'run' && !esc ? 0.07 : 0, 0.4);
+  sua(LZ.lluvia.g, TH.llu ? 0.75 * cal : 0, 0.4);
+  sua(LZ.grillos.g, TH.night && !TH.llu && EST.state !== 'run' && !esc ? 0.07 : 0, 0.4);
   {
     let d = 99;
     for (const f of fogatas) d = min(d, hypot(f.x - cam.position.x, f.z - cam.position.z));

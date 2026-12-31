@@ -254,7 +254,7 @@ export function impulso(c, r, n, e, mu, mx = 1e9, otra = null) {
   return -vn;
 }
 /* registra el golpe: abolladura para el dibujo y daño para la mecánica */
-export const DANO = { real: true };
+export const DANO = { real: true, no: false };
 const LIM = {
   arbol: 10.5,
   piedra: 11,
@@ -292,6 +292,7 @@ export function danar(c, lx, ly, lz, n, vi, tipo) {
   }
   qi.copy(c.Q).conjugate();
   c.golpes.push({ p: new T.Vector3(lx, ly, lz), n: n.clone().applyQuaternion(qi), sev, vi, tipo, rueda, fuera });
+  if (DANO.no) return; // el golpe se siente, pero el carro queda igual
   if (tipo === 'paca') {
     c.dn.tot = min(0.9, c.dn.tot + sev * 0.08);
     return;

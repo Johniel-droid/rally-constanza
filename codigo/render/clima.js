@@ -3,7 +3,7 @@ import { soltar } from './recursos.js';
 import * as T from 'three';
 import { EST } from '../nucleo/estado.js';
 import { coarse, cos, hypot, min, sin } from '../nucleo/mate.js';
-import { ST, at, chop, hole, near, terr } from '../pistas/pista.js';
+import { ST, TH, at, chop, hole, near, terr } from '../pistas/pista.js';
 import { S, anim, col } from './escena.js';
 
 /* ───────── CLIMA: lluvia, nieve, arena que vuela o polen, en una caja que sigue a la cámara ───────── */
@@ -19,7 +19,7 @@ const CLI = {
 };
 export const armarClima = () => {
   soltar(clima);
-  const k = CLI[ST.tema] || CLI.tierra,
+  const k = (TH.llu ? CLI.lodo : CLI[ST.tema]) || CLI.tierra,
     n = coarse ? k.n >> 1 : k.n,
     p = [],
     e = [];

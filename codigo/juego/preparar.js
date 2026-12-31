@@ -5,6 +5,7 @@ import { textoGo } from '../interfaz/arrancar.js';
 import { ficha } from '../interfaz/ficha.js';
 import { pintarMini } from '../interfaz/mapa.js';
 import { ancha, claveP } from './garaje.js';
+import { cieloDe } from './normas.js';
 import { VER } from './duelo.js';
 import { aBytes, aGrabacion, b64, de64, vigente } from './reto_datos.js';
 import { mundo, reflejos } from '../mundo/mundo.js';
@@ -52,7 +53,8 @@ const vueltaOro = (ritmo) => {
   oroP = [];
   EST.oroR = [];
   EST.oroS = [];
-  DANO.real = false;
+  const no = DANO.no;
+  DANO.real = DANO.no = false;
   let s = 0,
     limpia = true;
   while (q.s < EST.FIN && s < 400) {
@@ -72,6 +74,7 @@ const vueltaOro = (ritmo) => {
     s += DT;
   }
   DANO.real = sv.dano === 'real';
+  DANO.no = no;
   return { t: s * 0.99, limpia };
 };
 /* la vuelta de oro se corre una sola vez por tramo y versión; después se lee de lo guardado, junto con su fantasma */
@@ -122,7 +125,12 @@ export function preparar(i) {
   PISTA.ancha = ancha() ? 1 : 0;
   EST.pistaK = claveP();
   EST.pistaT = i;
-  cargarTrazo({ ...EST.STAGES[i], id: EST.STAGES[i].id + '' + (PISTA.ancha ? '-ancha' : '') });
+  const cielo = cieloDe();
+  cargarTrazo({
+    ...EST.STAGES[i],
+    cielo,
+    id: EST.STAGES[i].id + (PISTA.ancha ? '-ancha' : '') + (cielo ? '-' + cielo : ''),
+  });
   reflejos();
   armarClima();
   for (const k in BM) {

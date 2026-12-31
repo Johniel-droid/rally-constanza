@@ -79,6 +79,10 @@ export const EST = {
   pistaK: '',
   pistaT: -1,
   abierto: false, // menú abierto con la carrera en marcha (contra un amigo no hay pausa)
+  norma: null, // reglas de la sala en que estoy
+  reg: null, // reglas de la carrera en marcha contra un amigo
+  pasM: [], // a qué hora pasé cada 10 m, y a qué hora pasó mi amigo
+  pasO: [],
   rmK: '',
   rm: [],
   nP: 0,

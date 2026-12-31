@@ -1,11 +1,11 @@
 import * as T from 'three';
-import { DIA } from '../datos/tramos.js';
 import { RIV } from '../datos/reglas.js';
 import { CGY, RPS, espejo, suelo } from '../fisica/base.js';
 import { oir } from './bocina.js';
-import { STC } from '../datos/tramos.js';
+import { DIA, STC } from '../datos/tramos.js';
+import { NORMAS, limpiaNormas } from '../datos/normas.js';
 import { EST } from '../nucleo/estado.js';
-import { sanear, sv } from '../nucleo/guardado.js';
+import { sanear, save, sv } from '../nucleo/guardado.js';
 import { clamp, exp, max, min } from '../nucleo/mate.js';
 import { Sala } from '../red/sala.js';
 
@@ -22,6 +22,9 @@ export const DU = {
   sal: null, // salida acordada: { n, T } en el reloj común
   mar: [0, 0], // carreras ganadas: quien creó la sala, su invitado
   marN: 0,
+  sig: null, // tramo que viene después de esta carrera, si las reglas dicen que cambie
+  pas: 0, // carrera después de la cual pedí pasar a la pista siguiente
+  nuevas: [], // reglas que cambió quien creó la sala desde la última vez que dije «listo»
   gs: [], // mis últimos golpes, para que se vean del otro lado
   gN: 0,
   otro: null, // lo último que dijo el otro
@@ -31,7 +34,7 @@ export const DU = {
   alSalir: () => {},
 };
 export const VER = '@@VERSION@@';
-const VISTE = ['c1', 'c2', 'c3', 'rc', 'n', 'nom', 'mod', 'dis', 'ale', 'rn', 'vd', 'emb', 'pat'];
+const VISTE = ['c1', 'c2', 'c3', 'rc', 'n', 'nom', 'mod', 'dis', 'ale', 'rn', 'vd', 'emb', 'pat', 'caja', 'guia'];
 const num = (v, a = -1e9, z = 1e9) => (typeof v === 'number' && v >= a && v <= z ? v : null);
 const ent = (v, a, z) => (Number.isInteger(v) && v >= a && v <= z ? v : null);
 export const enSala = () => !!DU.sala;
@@ -41,7 +44,14 @@ export const hayOtro = () => !!DU.sala && DU.sala.conectado && !!DU.otro;
 
 /* ── lo que digo de mí, una vez por segundo y cuando algo cambia ── */
 let cfgA = '';
-const config = () => ({ tr: sv.stage, dia: DIA, dano: sv.dano });
+/* mis reglas para cuando yo creo la sala; la primera vez salen con los daños de mis Ajustes */
+export const reglas = () => limpiaNormas({ dano: sv.dano, ...sv.reg });
+export const ponRegla = (o) => {
+  sv.reg = { ...reglas(), ...o };
+  save();
+  revisaPista();
+};
+const config = () => ({ tr: sv.stage, dia: DIA, reg: reglas() });
 const mio = () => {
   const h = DU.sala && DU.sala.anfitrion,
     o = {
@@ -54,18 +64,21 @@ const mio = () => {
       sin: DU.sala ? +DU.sala.sincronizado : 0,
       fin: DU.fin,
       gs: DU.gs,
+      pas: DU.pas,
     };
-  return h ? { ...o, cfg: config(), sal: DU.sal, mar: DU.mar } : o;
+  return h ? { ...o, cfg: config(), sal: DU.sal, mar: DU.mar, sig: DU.sig } : o;
 };
 export const empuja = () => DU.sala && DU.sala.empuja();
-/* quien creó la sala cambió de pista, de vehículo o de daños */
+/* quien creó la sala cambió de pista o de reglas */
 export const revisaPista = () => {
   if (!DU.sala || !DU.sala.anfitrion) return;
   const k = JSON.stringify(config());
+  EST.norma = reglas();
   if (k !== cfgA) {
     if (cfgA) DU.c++;
     cfgA = k;
     DU.lis = 0;
+    DU.sig = null;
     empuja();
   }
 };
@@ -97,20 +110,49 @@ const leer = (m) => {
     px: ent(m.px, 0, 1e6) || 0,
     sin: !!m.sin,
     igual: m.ver === VER,
+    pas: ent(m.pas, 0, 1e6) || 0,
+    sig: ent(m.sig, 1, STC.length - 1),
     fin: f && ent(f.n, 1, 1e6) != null ? { n: f.n, t: num(f.t, 0, 36000), s: num(f.s, 0, 1e5) || 0 } : null,
     gs: Array.isArray(m.gs) ? m.gs.slice(0, 6).map(golpe).filter(Boolean) : [],
   };
   if (m.cfg && typeof m.cfg === 'object') {
     const tr = ent(m.cfg.tr, 0, STC.length - 1),
       dia = ent(m.cfg.dia, 20200101, 21000101);
-    if (tr != null && dia != null) o.cfg = { tr, dia, dano: m.cfg.dano === 'suave' ? 'suave' : 'real' };
+    if (tr != null && dia != null) o.cfg = { tr, dia, reg: limpiaNormas(m.cfg.reg) };
   }
   if (m.sal && ent(m.sal.n, 1, 1e6) != null && num(m.sal.T, 0, 1e12) != null) o.sal = { n: m.sal.n, T: m.sal.T };
   if (Array.isArray(m.mar) && m.mar.length === 2 && m.mar.every((x) => ent(x, 0, 9999) != null)) o.mar = m.mar;
   return o;
 };
-/* daños de esta carrera: los de quien creó la sala, iguales para los dos */
-export const danoSala = () => (DU.sala && !DU.sala.anfitrion && DU.otro && DU.otro.cfg ? DU.otro.cfg.dano : sv.dano);
+/* 1 si gané la serie, -1 si la ganó el otro, 0 si sigue */
+export const serie = () => {
+  const m = EST.norma ? +EST.norma.serie : 0,
+    [a, b] = DU.sala && DU.sala.anfitrion ? DU.mar : [DU.mar[1], DU.mar[0]];
+  return !m ? 0 : a >= m ? 1 : b >= m ? -1 : 0;
+};
+/* el tramo que viene, si las reglas dicen que cambie; lo decide quien creó la sala */
+const siguiente = () => {
+  const r = EST.norma.sig,
+    n = STC.length - 1;
+  if (r === 'orden') return (sv.stage % n) + 1;
+  if (r !== 'azar') return null;
+  const l = STC.map((_, i) => i).filter((i) => i && i !== sv.stage);
+  return l[Math.floor(Math.random() * l.length)];
+};
+export const proxima = () => (DU.sala && !DU.sala.anfitrion ? (DU.otro ? DU.otro.sig : null) : DU.sig);
+/* pasar a la pista siguiente: lo puede pedir cualquiera de los dos cuando ambos terminaron */
+export const pasa = () => {
+  if (!DU.sala) return;
+  if (!DU.sala.anfitrion) {
+    DU.pas = DU.n;
+    return empuja();
+  }
+  if (DU.sig == null || !finales()) return;
+  sv.stage = DU.sig;
+  save();
+  revisaPista();
+  DU.avisa();
+};
 
 /* ── ¿quién ganó? ── */
 /* 1 gané, -1 perdí, 0 empate, null todavía no se sabe */
@@ -123,17 +165,20 @@ export const resultado = () => {
   if (a && b) return Math.abs(a.s - b.s) < 1 ? 0 : a.s > b.s ? 1 : -1;
   return a && !hayOtro() ? 0 : null;
 };
-const finales = () => DU.n > 0 && DU.fin && DU.fin.n === DU.n && DU.otro && DU.otro.fin && DU.otro.fin.n === DU.n;
+export const finales = () =>
+  DU.n > 0 && DU.fin && DU.fin.n === DU.n && DU.otro && DU.otro.fin && DU.otro.fin.n === DU.n;
 const arbitra = () => {
   if (!DU.sala || !DU.sala.anfitrion) return;
   if (finales() && DU.marN !== DU.n) {
     DU.marN = DU.n;
     const r = resultado();
     if (r) DU.mar = [DU.mar[0] + (r > 0), DU.mar[1] + (r < 0)];
+    DU.sig = siguiente();
     empuja();
   }
   const q = DU.otro,
     k = DU.n + 1;
+  if (q && DU.sig != null && q.pas === DU.n && DU.n) return pasa();
   if (
     !q ||
     !q.igual ||
@@ -146,6 +191,7 @@ const arbitra = () => {
     DU.px !== DU.c
   )
     return;
+  if (serie()) DU.mar = [0, 0]; // empieza otra serie
   DU.sal = { n: k, T: DU.sala.ahora() + 5800 };
   empuja();
   setTimeout(empuja, 250);
@@ -167,6 +213,7 @@ const acepta = (s) => {
 export const listo = () => {
   if (!DU.sala) return;
   DU.lis = DU.lis === DU.n + 1 ? 0 : DU.n + 1;
+  if (DU.lis) DU.nuevas = [];
   empuja();
   arbitra();
   DU.avisa();
@@ -187,7 +234,8 @@ export const termina = (t) => {
 export const entra = (clave, anfitrion) => {
   sale();
   Object.assign(DU, { n: 0, lis: 0, c: anfitrion ? 1 : 0, px: 0, fin: null, sal: null, mar: [0, 0], marN: 0 });
-  Object.assign(DU, { gs: [], gN: 0, otro: null, llena: false });
+  Object.assign(DU, { gs: [], gN: 0, otro: null, llena: false, sig: null, pas: 0, nuevas: [] });
+  EST.norma = anfitrion ? reglas() : null;
   cfgA = anfitrion ? JSON.stringify(config()) : '';
   DU.sala = new Sala(clave, anfitrion, {
     mio,
@@ -215,6 +263,14 @@ export const entra = (clave, anfitrion) => {
       if (q.n > DU.n && DU.sala.anfitrion) DU.n = DU.marN = q.n; // recargué la página: sigo la cuenta del otro
       if (!DU.sala.anfitrion) {
         if (q.mar) DU.mar = q.mar;
+        if (q.cfg) {
+          const v = a && a.cfg;
+          if (v) {
+            const l = NORMAS.map((x) => x[0]).filter((k) => v.reg[k] !== q.cfg.reg[k]);
+            DU.nuevas = [...new Set([...DU.nuevas, ...l])];
+          }
+          EST.norma = q.cfg.reg;
+        }
         if (q.c !== DU.c) {
           DU.c = q.c;
           DU.lis = 0;
@@ -226,8 +282,8 @@ export const entra = (clave, anfitrion) => {
       arbitra();
       if (
         !a ||
-        JSON.stringify([a.as, a.n, a.lis, a.c, a.px, a.fin, a.mar]) !==
-          JSON.stringify([q.as, q.n, q.lis, q.c, q.px, q.fin, q.mar])
+        JSON.stringify([a.as, a.n, a.lis, a.c, a.px, a.fin, a.mar, a.sig]) !==
+          JSON.stringify([q.as, q.n, q.lis, q.c, q.px, q.fin, q.mar, q.sig])
       )
         DU.avisa();
       else DU.avisa(true);
@@ -241,6 +297,7 @@ export const sale = () => {
   DU.sala.cierra();
   DU.sala = null;
   DU.otro = null;
+  EST.norma = null;
   fotos.u = null;
 };
 

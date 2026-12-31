@@ -6,6 +6,7 @@ import { cam } from '../render/escena.js';
 
 export const CN = ['Persecución', 'Panorámica', 'Cabina', 'Capó'];
 export const camara = () => {
+  if (EST.reg && EST.reg.cam === 'cabina') return say('En esta sala se corre desde la cabina', 1.6);
   EST.camM = sv.cam = (EST.camM + 1) % 4;
   save();
   $('cmo').firstElementChild.textContent = CN[EST.camM];

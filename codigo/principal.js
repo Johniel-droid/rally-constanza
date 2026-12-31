@@ -1,3 +1,4 @@
+import { limpiaNormas } from './datos/normas.js';
 import * as T from 'three';
 import { agarre, pisoEn, sectores } from './pistas/piso.js';
 import { separar } from './vehiculos/fusion.js';
@@ -9,7 +10,7 @@ import { GEN, MU, cocinar } from './audio/sintesis.js';
 import { VOL } from './datos/ajustes.js';
 import { STC } from './datos/tramos.js';
 import { RAPIDEZ } from './entradas/volante.js';
-import { CAJA, DT, RR, espejo, fresh, recolocar } from './fisica/base.js';
+import { danar, CAJA, DT, RR, espejo, fresh, recolocar } from './fisica/base.js';
 import { step } from './fisica/carro.js';
 import { bot } from './fisica/piloto.js';
 import { ponerCaja } from './interfaz/caja.js';
@@ -159,6 +160,15 @@ window.rally = {
   repetir,
   apagarFX,
   volver,
+  /* para las pruebas: arma un tramo con otro clima, como si lo pidiera una sala */
+  probarClima: (i, c, reg = {}) => {
+    EST.mode = 'amigo';
+    EST.norma = limpiaNormas({ clima: c, ...reg });
+    preparar(i);
+  },
+  EST,
+  limpiaNormas,
+  golpe: (v) => danar(EST.b, 0, 0, 2, new T.Vector3(0, 0, -1), v, 'arbol'),
   get b() {
     return EST.b;
   },

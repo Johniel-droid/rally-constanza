@@ -1,7 +1,7 @@
 import { agachar, sfx } from '../audio/mezcla.js';
 import { esPov } from '../camara/vista.js';
 import { vibrar } from '../entradas/vibrar.js';
-import { CGY } from '../fisica/base.js';
+import { CGY, DANO } from '../fisica/base.js';
 import { say } from '../interfaz/avisos.js';
 import { EST } from '../nucleo/estado.js';
 import { $, clamp, max, min, rr } from '../nucleo/mate.js';
@@ -28,12 +28,12 @@ export const golpear = (c, m, k) => {
     c.gV = g.vi;
     const mue = mio && k === -1 && !!c.muerto && !m.fat;
     if (mue) m.fat = 1;
-    abollar(m, g, c);
+    if (!DANO.no) abollar(m, g, c);
     if (mio) {
       if (k === -2) {
         g.n = g.n.clone();
       }
-      romperCabina(m, g, c, mue);
+      if (!DANO.no) romperCabina(m, g, c, mue);
       if (mue && !EST.panel) {
         EST.golpeT = 0;
         sfx('pitido', { v: 0.5 });
@@ -114,7 +114,7 @@ export const golpear = (c, m, k) => {
       EST.shake = max(EST.shake, h * 0.55);
       vibrar(h, 120 + h * 260);
       const i = g.p.z > 1 ? 0 : g.p.z < -1 ? 1 : g.p.x > 0 ? 2 : 3;
-      EST.zona[i] = min(1, EST.zona[i] + g.sev * 0.8);
+      if (!DANO.no) EST.zona[i] = min(1, EST.zona[i] + g.sev * 0.8);
       pintarDano();
       if (h > 0.55 && !EST.b.muerto && !esPov()) {
         EST.animo = 1;

@@ -252,6 +252,9 @@ test('mensajes con basura no rompen nada', async () => {
         lis: 'a',
         fin: 7,
         gs: [{}, null, { i: 1, p: [NaN], q: [1] }],
+        cfg: { tr: 99, dia: 'x', reg: { caja: [] } },
+        sig: -4,
+        pas: {},
       },
       { k: 'p', t: 'x' },
       { k: 'q', t: null, u: {} },
@@ -288,5 +291,164 @@ test('la bocina de uno la oye el otro, una vez por toque', async () => {
   await espera(C, () => window.oidas === 1);
   await C.waitForTimeout(1500);
   assert.deepEqual(await C.evaluate(() => [window.oidas, rally.riv[0].toca]), [1, 0]);
+  await cierra(A, C);
+});
+
+/* ── las reglas de la sala ── */
+const pone = async (A, C, o) => {
+  await toca(A, 'sarb');
+  await A.evaluate((o) => {
+    for (const k in o) document.querySelector(`#regg [data-k=${k}][data-v="${o[k]}"]`).click();
+    document.querySelector('#reglas [data-home]').click();
+  }, o);
+  await espera(C, (o) => rally.EST.norma && Object.keys(o).every((k) => rally.EST.norma[k] === o[k]), 15000, o);
+  await A.waitForTimeout(400);
+  await listosPara(A, C);
+};
+const rige = (p) =>
+  p.evaluate(() => {
+    const b = rally.b;
+    return {
+      caja: b.modo,
+      boton: document.body.dataset.caja,
+      guia: b.guia,
+      pot: b.pow,
+      der: b.der,
+      cam: rally.EST.camM,
+      pisos: rally.sectores().map((q) => q[1]),
+      dano: rally.EST.reg.dano,
+      reg: rally.EST.reg,
+    };
+  });
+
+test('las reglas de quien crea la sala llegan al otro, quitan los listos y valen para los dos', async () => {
+  const { A, C } = await juntos({}, { tr: 1, a: { mod: 2 }, b: { mod: 1, caja: 'auto', cam: 1, guia: 0 } });
+  await toca(C, 'sali');
+  await espera(A, () => rally.DU.otro.lis === 1);
+  await pone(A, C, { caja: 'semi', guia: 'no', carro: 'igual', cam: 'cabina', dano: 'no', clima: 'tormenta' });
+  assert.equal(await C.evaluate(() => rally.DU.lis), 0);
+  const l = await C.evaluate(() => [...document.querySelectorAll('#sare li')].map((q) => [q.textContent, q.className]));
+  assert.deepEqual(l, [
+    ['Sin daños', 'nueva'],
+    ['Caja secuencial', 'nueva'],
+    ['Sin ayuda de dirección', 'nueva'],
+    ['Carros igualados', 'nueva'],
+    ['Solo cámara de cabina', 'nueva'],
+    ['De noche y con lluvia', 'nueva'],
+  ]);
+  assert.match(await dice(C, 'saq'), /ANA cambió las reglas/);
+  assert.equal(await C.evaluate(() => document.getElementById('sarb').hidden), true, 'el invitado no las cambia');
+  await arranca(A, C);
+  const [x, y] = [await rige(A), await rige(C)];
+  assert.deepEqual(x, y, 'los dos corren con lo mismo');
+  assert.deepEqual([x.caja, x.boton, x.guia, x.pot, x.der, x.cam], ['semi', 'semi', 0, 1, 1, 2]);
+  assert.ok(x.pisos.every((n) => /mojad/.test(n)));
+  // la cámara no se puede cambiar y un golpe fuerte no daña
+  await C.evaluate(() => document.getElementById('cam').click());
+  assert.equal(await C.evaluate(() => rally.EST.camM), 2);
+  await C.evaluate(() => rally.golpe(20));
+  await C.waitForTimeout(300);
+  assert.deepEqual(
+    await C.evaluate(() => [rally.b.dn.tot, rally.b.dn.motor, rally.b.muerto || null, rally.EST.zona.join()]),
+    [0, 0, null, '0,0,0,0'],
+  );
+  // al salir de la sala vuelve lo de cada uno
+  await C.evaluate(() => {
+    document.querySelector('#end [data-home]').click();
+  });
+  await C.waitForTimeout(300);
+  assert.deepEqual(
+    await C.evaluate(() => [rally.EST.camM, document.body.dataset.caja, rally.sv.caja, rally.sv.cam, rally.EST.norma]),
+    [1, 'auto', 'auto', 1, null],
+  );
+  await cierra(A, C);
+});
+
+test('ventaja al salir, espera al volver a la pista y carros que se atraviesan', async () => {
+  const { A, C } = await juntos({}, { tr: 1 });
+  await pone(A, C, { vent: 'v3', vuelta: '3', choque: 'no', dano: 'suave' });
+  await arranca(A, C);
+  for (const p of [A, C]) await p.evaluate(() => (rally.D.auto = 0.9));
+  await A.waitForTimeout(1800);
+  const [a, c] = [await A.evaluate(() => rally.b.s), await C.evaluate(() => rally.b.s)];
+  await espera(A, () => rally.EST.t > 6);
+  const a2 = await A.evaluate(() => rally.b.s);
+  assert.ok(Math.abs(a - 41) < 0.5, 'quien da la ventaja sigue parado: ' + a);
+  assert.ok(c > a + 4, 'el otro ya salió: ' + c);
+  assert.ok(a2 > a + 8, 'después arranca: ' + a2);
+  // la diferencia en segundos sale con el nombre y con el signo de cada lado
+  await espera(C, () => /^−\d+\.\d s con ANA$/.test(document.getElementById('delta').textContent));
+  await espera(A, () => /^\+\d+\.\d s con BETO$/.test(document.getElementById('delta').textContent));
+  // volver a la pista cuesta 3 s parado, y pedirlo otra vez no alarga ni reinicia la espera
+  const w = await C.evaluate(async () => {
+    rally.volver();
+    const t = rally.EST.t,
+      s = rally.b.s;
+    await new Promise((f) => setTimeout(f, 1500));
+    const medio = rally.b.s - s;
+    rally.volver();
+    while (rally.b.s - s < 1 && rally.EST.t < t + 12) await new Promise((f) => setTimeout(f, 50));
+    return [medio, rally.EST.t - t];
+  });
+  assert.ok(Math.abs(w[0]) < 0.3 && w[1] > 3 && w[1] < 5.5, 'espera: ' + w);
+  // uno parado en medio y el otro le pasa por dentro
+  await cerca(C, 700, 0);
+  await C.evaluate(() => (rally.D.auto = 0));
+  await A.waitForTimeout(700);
+  await cerca(A, 716, 14);
+  await A.evaluate(() => (rally.D.auto = 0));
+  await espera(A, () => rally.b.s > rally.riv[0].s + 3, 8000);
+  assert.deepEqual(await A.evaluate(() => rally.b.dn.tot), 0);
+  await cierra(A, C);
+});
+
+test('serie a 2: marcador, pista siguiente pedida por el invitado, campeón y serie nueva', async () => {
+  const { A, C } = await juntos({}, { tr: 1 });
+  await pone(A, C, { serie: '2', sig: 'orden' });
+  const corre = async (gana, pierde) => {
+    await cerca(gana, 60);
+    await cerca(pierde, 160);
+    for (const p of [A, C])
+      await espera(
+        p,
+        () =>
+          rally.DU.fin &&
+          rally.DU.otro.fin &&
+          rally.DU.otro.fin.n === rally.DU.n &&
+          !document.getElementById('end').hidden,
+        60000,
+      );
+    await A.waitForTimeout(1500);
+  };
+  await arranca(A, C);
+  await corre(C, A);
+  let r = await cuadroFinal(C);
+  assert.equal(r.t, '¡Ganaste!');
+  assert.deepEqual(r.f.at(-1), ['Marcador', '1 a 0, gana quien llegue a 2']);
+  assert.equal(r.b, 'Siguiente: Pinar Quemado');
+  await toca(C, 'again');
+  for (const p of [A, C]) await espera(p, () => rally.sv.stage === 2 && !document.getElementById('sala').hidden, 30000);
+  await listosPara(A, C);
+  await arranca(A, C);
+  await corre(C, A);
+  r = await cuadroFinal(C);
+  assert.equal(r.t, '¡Ganaste la serie!');
+  assert.deepEqual(r.f.at(-1), ['Marcador', '2 a 0']);
+  assert.equal((await cuadroFinal(A)).t, 'BETO ganó la serie');
+  await toca(A, 'again');
+  await espera(C, () => rally.sv.stage === 3 && !document.getElementById('sala').hidden, 30000);
+  await listosPara(A, C);
+  await arranca(A, C);
+  assert.deepEqual(await A.evaluate(() => rally.DU.mar), [0, 0], 'la serie nueva empieza en cero');
+  await cierra(A, C);
+});
+
+test('reglas con basura se cambian por las de fábrica', async () => {
+  const { A, C } = await juntos({});
+  const l = await A.evaluate(() => {
+    const m = [null, 5, [], { caja: 'x', dano: 7, clima: {}, vent: 'c99', serie: 2 }, { __proto__: { caja: 1 } }];
+    return m.map((q) => JSON.stringify(rally.limpiaNormas(q)));
+  });
+  assert.equal(new Set(l).size, 1);
   await cierra(A, C);
 });
