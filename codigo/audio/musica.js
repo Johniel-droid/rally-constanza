@@ -107,7 +107,7 @@ export const paso = (n, t) => {
 const compas = () => {
   if (!listo || !Mu.on || !EST.sound || ac.state !== 'running') return;
   const n = hora();
-  if (Mu.t < n - 0.2) Mu.t = n + 0.06;
+  if (Mu.t < n - 0.2 || Mu.t > n + 1) Mu.t = n + 0.06;
   while (Mu.t < n + 0.28) {
     paso(Mu.n++, Mu.t);
     Mu.t += Qm;

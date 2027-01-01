@@ -1,4 +1,5 @@
-import { audio, mezclar, sfx } from '../audio/mezcla.js';
+import { sesion } from '../audio/encender.js';
+import { mezclar, sfx } from '../audio/mezcla.js';
 import { hablar } from '../audio/voz.js';
 import { CN, camara } from '../camara/cambiar.js';
 import { cineSalta } from '../camara/meta.js';
@@ -162,6 +163,7 @@ sT();
 $('mute').onclick = () => {
   EST.sound = sv.snd = !EST.sound;
   save();
+  sesion();
   sT();
 };
 [
@@ -196,7 +198,6 @@ $('mute').onclick = () => {
   $('vols').append(l, i);
 });
 addEventListener('pointerdown', () => {
-  audio();
   if (EST.state === 'done' && !EST.panel) cineSalta();
 });
 addEventListener(

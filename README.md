@@ -97,6 +97,7 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - Celular: `entradas/tactil.js` (dedos), `entradas/botones.js` (panel) y `entradas/pantalla.js` (pantalla fija). Lo pisado se calcula siempre desde `e.touches`, nunca se guarda por botón; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
 - Reparar en `juego/reparar.js` (las reglas, en `datos/normas.js`). Rally completo: `juego/campeonato.js`, daño entre tramos en `dano_rally.js`, asistencia en `asistencia.js` y lo guardado en `rally_guardado.js`.
 - `render/calentar.js` prepara todos los materiales antes de la salida. Uno nuevo que aparezca en plena carrera da un tirón: la prueba `rally.test.mjs` lo detecta.
+- Sonido: se arma en `audio/mezcla.js` y se enciende en `audio/encender.js`, que se encarga de las reglas del iPhone (interruptor de silencio, llamadas, solo al levantar el dedo). `pruebas/sonido.test.mjs` mide lo que sale de verdad, en modo ligero y completo.
 - Espejos en `vehiculos/retrovisor.js`; retos por enlace en `juego/reto*.js`; estrellas en `juego/estrellas.js`; bocina en `juego/bocina.js`.
 - La física va a 120 pasos por segundo fijos y no importa nada de la pantalla ni del sonido.
 - Todo lo que se cuelga de la escena se libera con `soltar()`; lo compartido se marca con `comun()` (`render/recursos.js`).

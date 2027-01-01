@@ -43,7 +43,7 @@ export class Motor {
     this.lp.connect(this.pan);
     this.pan.connect(dst);
     this.eco = B.eco ? G(0, B.eco) : { gain: { value: 0, setTargetAtTime() {} } };
-    this.lp.connect(this.eco);
+    if (B.eco) this.lp.connect(this.eco);
     this.ids = ids;
     this.a = ids.map((i) => lazar(pre + i, this.out));
     this.c = full ? ids.map((i) => lazar('c' + i, this.out)) : null;
@@ -157,17 +157,32 @@ const eco = () => {
   cv.connect(G(0.5, B.todo));
   B.eco = G(1, cv);
 };
+/* cierra el motor de sonido para armar otro: el iPhone a veces lo deja trabado y ya no vuelve */
+export const rehacer = () => {
+  try {
+    ac.close().catch(() => {});
+  } catch (e) {}
+  ac = null;
+  listo = false;
+  B = {};
+  AB = {};
+  LZ = {};
+};
 export const audio = () => {
   if (ac) {
-    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    // el iPhone, además de «suspended», usa «interrupted»
+    if (ac.state !== 'running') {
+      const p = ac.resume();
+      if (p) p.catch(() => {});
+    }
     return;
   }
   try {
     const C = window.AudioContext || window.webkitAudioContext;
     montarAudio(new C());
   } catch (e) {
-    ac = null;
-    listo = false;
+    console.error('sonido', e); // callado de verdad no se encuentra nunca
+    rehacer();
   }
 };
 export const sfx = (k, { v = 1, r = 1, pan = 0, t = 0, bus = 'efectos', eco = 0.12 } = {}) => {

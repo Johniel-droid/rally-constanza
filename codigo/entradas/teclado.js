@@ -1,4 +1,4 @@
-import { ac } from '../audio/mezcla.js';
+import { mostrar, ocultar } from '../audio/encender.js';
 import { camara } from '../camara/cambiar.js';
 import { cineFn, cineSalta } from '../camara/meta.js';
 import { ESC } from '../interfaz/escuela.js';
@@ -78,8 +78,8 @@ addEventListener('blur', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pause();
-    if (ac) ac.suspend();
-  } else if (ac) ac.resume();
+    ocultar();
+  } else mostrar();
 });
 $('volv').onclick = volver;
 addEventListener('contextmenu', (e) => e.preventDefault());
