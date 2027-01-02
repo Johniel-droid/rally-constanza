@@ -4,7 +4,9 @@ import { PI, abs, clamp, cos, floor, lerp, max, min, sin, sqrt, ss } from '../nu
 import { BAJO } from '../render/equipo.js';
 import { col } from '../render/escena.js';
 import { bola as bolaE, cyl } from '../render/geometria.js';
+import { aperos, concha3 } from './enduro.js';
 import { bulto as bultoE } from './malla.js';
+import { PLANO } from './traje.js';
 
 /* ═════════ LA TRIPULACIÓN ═════════
    Cuerpos hechos de secciones que se van uniendo (como un torno, pero ovaladas), para que no haya esquinas. Sirven para
@@ -183,6 +185,26 @@ const dibujo = (d, a, e) => {
     }
     case 7:
       return x > 0.03 ? 1 : x > -0.03 ? 2 : 0;
+    case 8: {
+      // enduro: panel negro que nace en la quijada, tajos blancos hacia atrás y la nuca del segundo color
+      const u = A * 0.62 - y * 1.1,
+        v = ((u % 0.62) + 0.62) % 0.62;
+      if (y < -0.34 - 0.12 * A && A < 1.5) return A < 0.28 ? 1 : 0x15181b;
+      if (A > 2.35) return y > 0.1 ? 1 : 0x15181b;
+      if (A > 0.95 && y > -0.5 && y < 0.62) return v < 0.13 ? 1 : v < 0.19 ? 0x15181b : u > 1.35 && v < 0.34 ? 1 : 0;
+      return abs(x) < 0.06 && y > 0.5 ? 0x15181b : abs(x) < 0.16 && y > 0.5 ? 1 : 0;
+    }
+    case 9: {
+      // pistas a escuadra
+      const P = 9,
+        i = floor((A * P) / 1.57),
+        j = floor((y + 1) * 11),
+        h = Math.abs(Math.sin(i * 12.99 + j * 4.1) * 43758.5) % 1,
+        fa = ((A * P) / 1.57) % 1,
+        fy = ((y + 1) * 11) % 1;
+      if (y > 0.72) return 1;
+      return h < 0.33 ? (fy < 0.5 ? 0x15181b : 0) : h < 0.6 ? (fa < 0.34 ? 0x15181b : 0) : h < 0.76 ? 1 : 0;
+    }
     default:
       return abs(y + 0.42) < 0.05 ? 1 : 0;
   }
@@ -314,7 +336,7 @@ const lienzoCasco = (q) => {
   const k = [q.cd, q.k1, q.k2].join();
   let t = LIE.get(k);
   if (t) return t;
-  const W = BAJO ? 256 : 512,
+  const W = BAJO ? 256 : 1024,
     H = W / 2,
     c = document.createElement('canvas');
   c.width = W;
@@ -350,6 +372,18 @@ export const cascoPuesto = (q, fino) => {
     hueco = abre ? (a, e) => abs(a) < 1.16 && e < 0.34 : null,
     concha0 = esfera(t, hueco),
     neg = 0x15181b;
+  if (t === 3 && fino && det) {
+    // el de monte va esculpido
+    const [A, lente] = aperos(q, det > 1 ? 12 : 8);
+    return {
+      concha: concha3(det > 1 ? 0.0064 : 0.0125),
+      P: A,
+      lente,
+      lienzo: lienzoCasco(q),
+      color: colorCasco(q),
+      sombra: 1,
+    };
+  }
   // borde de goma por abajo
   p(
     neg,
@@ -455,6 +489,7 @@ export const conchaPintada = (K) =>
 
 /* ── el traje ── dónde va la segunda tela del torso (positivo); `x` positivo es la izquierda del piloto */
 const corteTorso = (td, k) => (x, y, z, alto) => {
+  if (td > 4) td = 1;
   const u = y / alto; // 0 la cadera, 1 los hombros
   switch (td) {
     case 0:
@@ -471,7 +506,7 @@ const corteTorso = (td, k) => (x, y, z, alto) => {
 };
 const ANCHO = [0.9, 1, 1.13];
 /* torso desde la cadera (y = 0) hasta el cuello; `alto` a los hombros */
-export const torso = (q, alto = 0.46, seg = 18, fino = 3) => {
+export const torso = (q, alto = 0.46, seg = 18, fino = 3, impreso = false) => {
   const k = ANCHO[q.cu],
     pz = q.cu === 2 ? 1.2 : 1,
     f = corteTorso(q.td, k);
@@ -491,6 +526,7 @@ export const torso = (q, alto = 0.46, seg = 18, fino = 3) => {
     seg,
     fino,
   );
+  if (impreso) return vestida(g, 0, (x, y, z) => ({ v: clamp((0.545 - (y / alto) * 0.42) / 0.66, 0, 1), f: z, o: x }));
   return telas(g, (x, y, z) => f(x, y, z, alto), col(q.t1), col(q.t2));
 };
 /* cinturón, cierre y parches del pecho, para pegar sobre el torso */
@@ -532,7 +568,7 @@ export const manga = (q, a, b, r0, rm, r1, lado, seg = 12, hombro = 0) => {
       () => -1,
       () => lado,
       () => -1,
-    ][q.td];
+    ][q.td > 4 ? 1 : q.td];
   return telas(tramo(a, b, r0, rm, r1, seg), f, col(q.t1), col(q.t2));
 };
 
@@ -573,7 +609,88 @@ export const bota = (q) => {
     ),
   });
   P.push({ c: q.t2, g: bulto(0.042, 0.006, 0.03, 0, 0.012, 0.07, 0.6, 8) });
+  if (det > 1) {
+    // caña alta con canillera, tres hebillas y puntera
+    P.push({
+      c: 0x1a1d20,
+      g: torno(
+        [
+          [0.1, 0.061, 0.065],
+          [0.2, 0.066, 0.07],
+          [0.29, 0.07, 0.074],
+          [0.32, 0.07, 0.075],
+        ],
+        18,
+      ),
+    });
+    P.push({ c: 0xe9e6df, g: bulto(0.034, 0.105, 0.016, 0, 0.2, 0.062, 0.5, 14) });
+    P.push({ c: q.t2, g: bulto(0.022, 0.05, 0.006, 0, 0.235, 0.0765, 0.5, 10) });
+    P.push({ c: 0xe9e6df, g: bulto(0.039, 0.016, 0.03, 0, -0.012, 0.122, 0.8, 12) });
+    for (const e of [-1, 1])
+      for (const y of [0.06, 0.15, 0.25]) {
+        P.push({ c: 0x2c3237, g: bulto(0.006, 0.011, 0.045, e * (0.058 + y * 0.045), y, 0.02, 0.5, 8) });
+        P.push({ c: 0xc3c9cd, g: bulto(0.005, 0.0085, 0.012, e * (0.0645 + y * 0.045), y, 0.006, 0.4, 8) });
+      }
+  }
   return P;
+};
+
+/* viste una pieza del que va sentado con su parte del lienzo del traje. `en(x, y, z)` da la altura (0 a 1) y cuánto está
+   hacia adelante y hacia afuera */
+const vestida = (g, i, en) => {
+  const G = g.index ? g.toNonIndexed() : g,
+    P = G.attributes.position,
+    [X, Y, W, H] = PLANO[i],
+    uv = new Float32Array(P.count * 2);
+  for (let k = 0; k < P.count; k += 3) {
+    const v = [0, 1, 2].map((j) => en(P.getX(k + j), P.getY(k + j), P.getZ(k + j))),
+      at = v[0].f + v[1].f + v[2].f < 0;
+    v.forEach((m, j) => {
+      let u;
+      if (!i) u = (at ? 0.75 : 0.25) + Math.atan2(at ? -m.o : m.o, max(1e-4, at ? -m.f : m.f)) / (2 * PI);
+      else u = 0.5 - ((i % 2 ? 1 : -1) * Math.atan2(at ? min(-1e-5, m.f) : max(1e-5, m.f), m.o)) / (2 * PI);
+      uv[(k + j) * 2] = (X + 1 + clamp(u, 0, 1) * (W - 2)) / 1024;
+      uv[(k + j) * 2 + 1] = 1 - (Y + 1 + clamp(m.v, 0, 1) * (H - 2)) / 1024;
+    });
+  }
+  G.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  G.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(P.count * 3).fill(1), 3));
+  return G;
+};
+/* varias piezas vestidas en una sola malla */
+const pegar = (L) => {
+  const g = new T.BufferGeometry();
+  for (const [k, n] of [
+    ['position', 3],
+    ['normal', 3],
+    ['color', 3],
+    ['uv', 2],
+  ]) {
+    const a = new Float32Array(L.reduce((t, o) => t + o.attributes[k].array.length, 0));
+    let i = 0;
+    for (const o of L) {
+      a.set(o.attributes[k].array, i);
+      i += o.attributes[k].array.length;
+    }
+    g.setAttribute(k, new T.BufferAttribute(a, n));
+  }
+  return g;
+};
+/* un miembro de `a` a `b`; `baja` si es la segunda mitad (antebrazo o pantorrilla) */
+const miembro = (i, a, b, r0, rm, r1, seg, baja) => {
+  const A = new T.Vector3(...a),
+    d = new T.Vector3(...b).sub(A),
+    l = d.length(),
+    e = i % 2 ? 1 : -1,
+    p = new T.Vector3();
+  d.divideScalar(l);
+  const F = new T.Vector3(0, 1, 0).addScaledVector(d, -d.y).normalize(),
+    O = new T.Vector3().crossVectors(F, d);
+  if (O.x * e < 0) O.negate();
+  return vestida(tramo(a, b, r0, rm, r1, seg), i, (x, y, z) => {
+    p.set(x, y, z).sub(A);
+    return { v: (baja + clamp(p.dot(d) / l, 0, 1)) / 2, f: p.dot(F), o: p.dot(O) };
+  });
 };
 
 /* ── sentado ── en `x`, con las manos en los puntos dados (respecto a x). Devuelve piezas para `merge` y el casco aparte */
@@ -590,8 +707,10 @@ export const sentado = (q, x, manos, fino) => {
       new T.Vector3(1, 1, 1),
     ),
     pon = (o) => P.push({ ...o, g: o.g.applyMatrix4(M) });
-  pon({ v: 1, g: torso(q, al, fino ? 15 : 12) });
-  for (const o of fino ? adornos(q, al) : adornos(q, al).slice(-4)) pon(o);
+  const V = []; // lo que va con la tela impresa
+  if (fino) V.push(torso(q, al, 15, 3, true).applyMatrix4(M));
+  else pon({ v: 1, g: torso(q, al, 12) });
+  for (const o of adornos(q, al).slice(-4)) pon(o);
   // cinturón de seis puntos, pegado al pecho
   const k = ANCHO[q.cu];
   for (const e of [-1, 1]) {
@@ -605,10 +724,16 @@ export const sentado = (q, x, manos, fino) => {
       c = [x + e * 0.245, 0.765, z + 0.235],
       m = [x + mx, my, mz],
       u = [lerp(c[0], m[0], 0.9), lerp(c[1], m[1], 0.9), lerp(c[2], m[2], 0.9)];
-    P.push(
-      { v: 1, g: manga(q, h, c, 0.064 * k, 0.06 * k, 0.047, e, 12, 1) },
-      { v: 1, g: manga(q, c, u, 0.047, 0.05, 0.036, e) },
-    );
+    if (fino)
+      V.push(
+        miembro(i ? 1 : 2, h, c, 0.064 * k, 0.06 * k, 0.047, 12, 0),
+        miembro(i ? 1 : 2, c, u, 0.047, 0.05, 0.036, 12, 1),
+      );
+    else
+      P.push(
+        { v: 1, g: manga(q, h, c, 0.064 * k, 0.06 * k, 0.047, e, 12, 1) },
+        { v: 1, g: manga(q, c, u, 0.047, 0.05, 0.036, e) },
+      );
     P.push({ c: q.gu, g: tramo(u, m, 0.047, 0.041, 0.034, 10) }, { c: q.gu, g: bola(0.04, ...m, 0.85, 1.05, 1, 10) });
   });
   // piernas: casi no se ven, van con lo justo
@@ -618,16 +743,34 @@ export const sentado = (q, x, manos, fino) => {
       const c = [x + e * 0.085, 0.6, z + 0.1],
         r = [x + e * 0.125, 0.7, z + 0.5],
         t = [x + e * 0.1, 0.53, z + 0.93];
-      P.push({ v: 1, g: manga(q, c, r, 0.085, 0.084, 0.062, e) }, { v: 1, g: manga(q, r, t, 0.062, 0.062, 0.046, e) });
+      V.push(
+        miembro(e > 0 ? 3 : 4, c, r, 0.085, 0.084, 0.062, 12, 0),
+        miembro(e > 0 ? 3 : 4, r, t, 0.062, 0.062, 0.046, 12, 1),
+      );
       for (const o of bota(q)) P.push({ ...o, g: o.g.rotateX(-0.75).translate(t[0], t[1] - 0.02, t[2] + 0.02) });
     }
   det = d0;
   const K = cascoPuesto(q, fino),
     C = new T.Vector3(x, 1.112, z + 0.018);
+  if (K.lente) K.P.push({ v: 1, g: K.lente });
   for (const o of K.P) P.push({ ...o, g: o.g.translate(C.x, C.y, C.z) });
   if (!fino) P.push({ v: 1, g: conchaPintada(K).translate(C.x, C.y, C.z) });
-  return { P, concha: fino ? K.concha.translate(C.x, C.y, C.z) : null, lienzo: K.lienzo };
+  return {
+    P,
+    concha: fino ? K.concha.translate(C.x, C.y, C.z) : null,
+    lienzo: K.lienzo,
+    sombra: K.sombra,
+    tela: V.length ? pegar(V) : null,
+  };
 };
 /* el material de la concha con su dibujo; `con` le agrega lo que haga falta (la luz que rebota adentro) */
-export const pinturaCasco = (t, con = (m) => m) =>
-  con(new T.MeshStandardMaterial({ map: t, roughness: 0.28, metalness: 0.05, side: T.DoubleSide }));
+export const pinturaCasco = (t, con = (m) => m, sombra = 0) =>
+  con(
+    new T.MeshStandardMaterial({
+      map: t,
+      vertexColors: !!sombra,
+      roughness: 0.28,
+      metalness: 0.05,
+      side: T.DoubleSide,
+    }),
+  );

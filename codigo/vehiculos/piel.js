@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { PI, abs, clamp, exp, hypot, lerp, max, min, sin, sqrt, ss, vn } from '../nucleo/mate.js';
-import { col } from '../render/escena.js';
+import { PLANO } from './traje.js';
 
 /* ═════════ EL CUERPO DE UNA SOLA PIEL ═════════
    Nada de piezas pegadas: el traje entero es una superficie. Se describe el cuerpo como la distancia a unos volúmenes
@@ -37,11 +37,11 @@ export const HUESOS = [
   [7, 9],
   [8, 10],
 ];
-const smin = (a, b, k) => {
+export const smin = (a, b, k) => {
   const h = max(k - abs(a - b), 0) / k;
   return min(a, b) - h * h * k * 0.25;
 };
-const elip = (x, y, z, cx, cy, cz, a, b, c) => {
+export const elip = (x, y, z, cx, cy, cz, a, b, c) => {
   const u = (x - cx) / a,
     v = (y - cy) / b,
     w = (z - cz) / c,
@@ -126,13 +126,10 @@ const cuerpo = (cu) => {
   };
 };
 /* malla de la superficie: un vértice por celda que la superficie atraviesa, y un cuadro por cada arista cruzada */
-const tallar = (F, cel) => {
-  const x0 = -0.56,
-    y0 = 0.03,
-    z0 = -0.19,
-    nx = Math.ceil(1.12 / cel) + 1,
-    ny = Math.ceil(1.54 / cel) + 1,
-    nz = Math.ceil(0.4 / cel) + 1,
+export const tallar = (F, cel, [x0, y0, z0, ax, ay, az] = [-0.56, 0.03, -0.19, 1.12, 1.54, 0.4]) => {
+  const nx = Math.ceil(ax / cel) + 1,
+    ny = Math.ceil(ay / cel) + 1,
+    nz = Math.ceil(az / cel) + 1,
     V = new Float32Array(nx * ny * nz).fill(1),
     at = (i, j, k) => (k * ny + j) * nx + i,
     B = 5;
@@ -207,25 +204,39 @@ const tallar = (F, cel) => {
   }
   return { P, N, I };
 };
-/* por capas: cada una pinta donde `f` es positiva, y parte los triángulos que cruzan el borde para que quede recto */
-const capas = ({ P, N, I }, base, L) => {
-  let t = []; // triángulos: 3 × [x y z nx ny nz] y su color
-  const v = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2]];
-  for (let i = 0; i < I.length; i += 3) t.push([v(I[i]), v(I[i + 1]), v(I[i + 2]), base]);
+/* corta la piel en piezas: donde `f` es positiva empieza otra, y los triángulos que cruzan se parten para que la costura
+   quede recta. `f` recibe el punto y la pieza en la que va */
+const cortes = ({ P, N, I }, L) => {
+  let t = []; // triángulos: 3 × [x y z nx ny nz] y su pieza
+  const V = [];
+  for (let i = 0; i < P.length / 3; i++)
+    V.push([P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2]]);
+  for (let i = 0; i < I.length; i += 3) t.push([V[I[i]], V[I[i + 1]], V[I[i + 2]], 0]);
   for (const [f, c] of L) {
-    const o = [];
+    const o = [],
+      ya = new Map(); // un corte por arista, para que los vecinos compartan el punto
     for (const q of t) {
-      const d = [0, 1, 2].map((i) => f(...q[i])),
-        k = (d[0] > 0) + (d[1] > 0) + (d[2] > 0);
+      const d = [0, 1, 2].map((i) => f(q[i][0], q[i][1], q[i][2], q[3])),
+        k = (d[0] > 0) + (d[1] > 0) + (d[2] > 0),
+        n = c(q[3]);
       if (k === 0) o.push(q);
-      else if (k === 3) o.push([q[0], q[1], q[2], c]);
+      else if (k === 3) o.push([q[0], q[1], q[2], n]);
       else {
         const s = d.findIndex((x) => x > 0 === (k === 1)),
           [a, b, z] = [s, (s + 1) % 3, (s + 2) % 3],
-          co = (x, y) => q[x].map((w, i) => lerp(w, q[y][i], d[x] / (d[x] - d[y]))),
+          co = (x, y) => {
+            let m = ya.get(q[x]);
+            if (m && m.has(q[y])) return m.get(q[y]);
+            m = ya.get(q[y]);
+            if (m && m.has(q[x])) return m.get(q[x]);
+            const v = q[x].map((w, i) => lerp(w, q[y][i], d[x] / (d[x] - d[y])));
+            if (!ya.has(q[x])) ya.set(q[x], new Map());
+            ya.get(q[x]).set(q[y], v);
+            return v;
+          },
           ab = co(a, b),
           az = co(a, z),
-          [C, D] = k === 1 ? [c, q[3]] : [q[3], c];
+          [C, D] = k === 1 ? [n, q[3]] : [q[3], n];
         o.push([q[a], ab, az, C], [ab, q[b], q[z], D], [ab, q[z], az, D]);
       }
     }
@@ -233,37 +244,50 @@ const capas = ({ P, N, I }, base, L) => {
   }
   return t;
 };
-/* dónde va la segunda tela de cada traje */
-const segunda = (td, cu) => {
-  const k = [0.92, 1, 1.1][cu],
-    eje = (y, a, b) => lerp(TALLA[a][0], TALLA[b][0], clamp((y - TALLA[a][1]) / (TALLA[b][1] - TALLA[a][1]), 0, 1));
-  return (x, y, z) => {
-    const ax = abs(x),
-      brazo = ax > 0.2 && y > 0.9;
-    switch (td) {
-      case 0:
-        return y - 1.268 - 0.1 * max(0, 0.16 - ax);
-      case 1: {
-        if (brazo) {
-          // por encima del brazo, del hombro al puño
-          const s = ax < 0.345 ? [0.172, 1.365, 0.345, 1.165] : [0.345, 1.165, 0.475, 0.955],
-            dx = s[2] - s[0],
-            dy = s[3] - s[1],
-            l = hypot(dx, dy);
-          return ((ax - s[0]) * -dy + (y - s[1]) * dx) / l - 0.026;
-        }
-        const pi = ax - (y > 0.49 ? eje(y, 13, 7) : eje(y, 7, 9)) - 0.037,
-          to = min(ax - 0.108 * k, 1.34 - y);
-        return lerp(pi, to, ss(0.82, 0.95, y));
-      }
-      case 2:
-        return brazo || y < 0.98 ? -1 : min(0.055 - abs((y - 1.2) * 0.72 - x * 0.72), z + 0.03);
-      case 3:
-        return x;
-      default:
-        return -1;
-    }
-  };
+/* dónde cae un punto en un brazo o una pierna: la altura desde arriba (0 a 1) y la vuelta alrededor, con 0 por fuera y
+   positiva hacia adelante */
+const MIEMBRO = [null, [11, 3, 5], [12, 4, 6], [13, 7, 9], [14, 8, 10]];
+const enMiembro = (i, x, y, z) => {
+  const e = i % 2 ? 1 : -1,
+    [a, b, c] = MIEMBRO[i].map((k) => TALLA[k]),
+    r1 = cono(x, y, z, a, b, 0, 0),
+    t1 = S_.t,
+    r2 = cono(x, y, z, b, c, 0, 0),
+    t2 = S_.t,
+    u = r1 < r2 ? t1 * 0.5 : 0.5 + t2 * 0.5,
+    [p, q, t] = r1 < r2 ? [a, b, t1] : [b, c, t2],
+    // de un hueso al otro el eje gira poco a poco
+    dx = lerp(b[0] - a[0], c[0] - b[0], ss(0.35, 0.65, u)) * e,
+    dy = lerp(b[1] - a[1], c[1] - b[1], ss(0.35, 0.65, u)),
+    l = hypot(dx, dy),
+    ox = (x - lerp(p[0], q[0], t)) * e,
+    oy = y - lerp(p[1], q[1], t);
+  return { u, f: z - lerp(p[2], q[2], t), o: (ox * -dy + oy * dx) / l };
+};
+/* mitad de adelante (par) o de atrás (impar) de cada pieza */
+const CORTES = [
+  [(x, y) => x - 0.15 - 0.25 * max(0, min(0.2, 1.43 - y)) - 99 * max(0, 0.87 - y), () => 2],
+  [(x, y, z, p) => (p ? -1 : -x - 0.15 - 0.25 * max(0, min(0.2, 1.43 - y)) - 99 * max(0, 0.87 - y)), () => 4],
+  [(x, y, z, p) => (p ? -1 : min(0.82 + 0.55 * abs(x) - y, x + 1e-5)), () => 6],
+  [(x, y, z, p) => (p ? -1 : 0.82 + 0.55 * abs(x) - y), () => 8],
+  [(x, y, z, p) => (p < 2 ? -z : -enMiembro(p / 2, x, y, z).f), (p) => p + 1],
+];
+/* su sitio en el lienzo del traje (vehiculos/traje.js) */
+const sitio = (p, x, y, z) => {
+  const i = p >> 1,
+    at = p % 2,
+    [X, Y, W, H] = PLANO[i];
+  let u, v;
+  if (!i) {
+    u = at ? 0.75 + Math.atan2(-x, max(1e-4, -z)) / (2 * PI) : 0.25 + Math.atan2(x, max(1e-4, z)) / (2 * PI);
+    v = (1.5 - y) / 0.66;
+  } else {
+    const m = enMiembro(i, x, y, z),
+      g = Math.atan2(at ? min(-1e-5, m.f) : max(1e-5, m.f), m.o) / (2 * PI);
+    u = i % 2 ? 0.5 - g : 0.5 + g;
+    v = m.u;
+  }
+  return [(X + 1 + clamp(u, 0, 1) * (W - 2)) / 1024, 1 - (Y + 1 + clamp(v, 0, 1) * (H - 2)) / 1024];
 };
 /* cuánto manda cada hueso en un punto: los dos más cercanos, midiendo en gruesos de hueso */
 const GRUESO = [0.15, 0.062, 0.062, 0.046, 0.046, 0.085, 0.085, 0.055, 0.055];
@@ -286,45 +310,49 @@ const pesos = (x, y, z) => {
 };
 
 const HECHAS = new Map();
-/* la piel de un piloto: triángulos sueltos en la pose de tallar, con color y huesos. `cel`: qué tan fina */
+/* la piel de un piloto: triángulos sueltos en la pose de tallar, con su sitio en el traje, su sombra y sus huesos.
+   `cel`: qué tan fina */
 export const pielDe = (q, cel = 0.0155) => {
-  const clave = [q.cu, q.td, q.t1, q.t2, cel].join();
+  const clave = q.cu + '|' + cel;
   if (HECHAS.has(clave)) return HECHAS.get(clave);
   const F = cuerpo(q.cu),
-    m = HECHAS.get('m' + q.cu + cel) || tallar(F, cel);
-  HECHAS.set('m' + q.cu + cel, m);
-  const s2 = segunda(q.td, q.cu),
-    neg = col(0x15181b),
-    t = capas(m, col(q.t1), [
-      [s2, col(q.t2)],
-      // cierre, cuello y cinturón
-      [(x, y, z) => min(0.0055 - abs(x), y - 0.99, 1.43 - y, z), col(0xd9d4c6)],
-      [(x, y) => min(y - 1.437, 0.1 - abs(x)), neg],
-      [(x, y) => (abs(x) > 0.3 ? -1 : 0.0165 - abs(y - 0.972)), neg],
-    ]),
+    t = cortes(tallar(F, cel), CORTES),
     n = t.length * 3,
     pos = new Float32Array(n * 3),
     nor = new Float32Array(n * 3),
     c = new Float32Array(n * 3),
+    uv = new Float32Array(n * 2),
     si = new Uint16Array(n * 4),
-    sw = new Float32Array(n * 4);
-  const ya = new Map();
+    sw = new Float32Array(n * 4),
+    ya = new Map();
   t.forEach((q2, i) => {
     for (let j = 0; j < 3; j++) {
       const k = i * 3 + j,
         v = q2[j];
       pos.set([v[0], v[1], v[2]], k * 3);
       nor.set([v[3], v[4], v[5]], k * 3);
-      c.set([q2[3].r, q2[3].g, q2[3].b], k * 3);
       let w = ya.get(v);
-      if (!w) ya.set(v, (w = pesos(v[0], v[1], v[2])));
+      if (!w) {
+        w = pesos(v[0], v[1], v[2]);
+        // sombra: cuánto cuerpo hay cerca por delante de la tela, y los pliegues se oscurecen en el fondo
+        let s = 0;
+        for (const [h, m] of [
+          [0.018, 9],
+          [0.05, 5],
+          [0.11, 2.2],
+        ])
+          s += max(0, h - F(v[0] + v[3] * h, v[1] + v[4] * h, v[2] + v[5] * h)) * m;
+        w.s = clamp(1.04 - s * 1.5, 0.3, 1);
+        ya.set(v, w);
+      }
+      c.fill(w.s, k * 3, k * 3 + 3);
+      uv.set(sitio(q2[3], v[0], v[1], v[2]), k * 2);
       si.set([w[0], w[1], 0, 0], k * 4);
       sw.set([w[2], w[3], 0, 0], k * 4);
     }
   });
-  const r = { pos, nor, col: c, si, sw, F };
+  const r = { pos, nor, col: c, uv, si, sw, F };
   HECHAS.set(clave, r);
-  if (HECHAS.size > 14) HECHAS.delete([...HECHAS.keys()].find((x) => x[0] !== 'm'));
   return r;
 };
 /* punto de la piel mirando desde adelante (o desde atrás), para pegar encima parches y el número */
@@ -409,5 +437,6 @@ export const sentar = (piel, J) => {
   g.setAttribute('position', new T.BufferAttribute(P, 3));
   g.setAttribute('normal', new T.BufferAttribute(N, 3));
   g.setAttribute('color', new T.BufferAttribute(piel.col, 3));
+  g.setAttribute('uv', new T.BufferAttribute(piel.uv, 2));
   return g;
 };

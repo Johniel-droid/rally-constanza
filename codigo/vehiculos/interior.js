@@ -9,6 +9,7 @@ import { bulto } from './malla.js';
 import { copilotoDe } from '../datos/pilotos.js';
 import { luna } from './luna.js';
 import { BM, conRebote } from './pintura.js';
+import { lienzoTraje, telaTraje } from './traje.js';
 import { manga, mano, pinturaCasco, redondez, sentado, torno } from './tripulacion.js';
 
 /* ═════════ EL CARRO POR DENTRO ═════════
@@ -845,8 +846,9 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, c3: p3, n, fino, p
       ],
       fino,
     ),
-    conCasco = (q, G) => {
-      if (q.concha) G.add(new T.Mesh(q.concha, pinturaCasco(q.lienzo, conRebote)));
+    conCasco = (q, G, de) => {
+      if (q.tela) G.add(new T.Mesh(q.tela, telaTraje(lienzoTraje(de, n, '', true), {}, conRebote)));
+      if (q.concha) G.add(new T.Mesh(q.concha, pinturaCasco(q.lienzo, conRebote, q.sombra)));
     };
   P.push(
     ...otro.P,
@@ -854,9 +856,9 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, c3: p3, n, fino, p
     { c: 0x2b3035, g: box(0.25, 0.006, 0.18, -0.36, 0.86, 0.032, -0.5) },
   );
   In.add(new T.Mesh(merge(P), IM));
-  conCasco(otro, In);
+  conCasco(otro, In, copilotoDe(Q));
   casco.add(new T.Mesh(merge(el.P), IM));
-  conCasco(el, casco);
+  conCasco(el, casco, Q);
   In.add(casco);
   // pantalla del tablero y, abajo en el mismo lienzo, la del medidor del copiloto
   let tab = null;

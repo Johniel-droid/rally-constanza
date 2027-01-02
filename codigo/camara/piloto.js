@@ -6,7 +6,8 @@ import { EY } from '../fisica/base.js';
 import { sv } from '../nucleo/guardado.js';
 import { abs, cos, hypot, lerp, max, sin, ss } from '../nucleo/mate.js';
 import { S } from '../render/escena.js';
-import { merge, tex } from '../render/geometria.js';
+import { merge } from '../render/geometria.js';
+import { lienzoTraje, telaTraje } from '../vehiculos/traje.js';
 import { pilotoDe } from '../datos/pilotos.js';
 import { BM } from '../vehiculos/pintura.js';
 import { bota, cascoPuesto, mano, pinturaCasco, torno } from '../vehiculos/tripulacion.js';
@@ -55,8 +56,17 @@ const HP = [
   [14, 8],
   [8, 10],
 ].map(([a, b2]) => [a, b2, hypot(HU[a][0] - HU[b2][0], HU[a][1] - HU[b2][1], HU[a][2] - HU[b2][2])]);
-const TELA = comun(
-  new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, side: T.DoubleSide, skinning: true }),
+/* brazos cruzados: el derecho pasa por debajo */
+const CRUZADO = { 3: [0.225, 1.13, 0.115], 5: [-0.015, 1.145, 0.235], 4: [-0.225, 1.13, 0.1], 6: [0.01, 1.2, 0.168] };
+/* el cristal de las gafas */
+const ESPEJO = comun(
+  new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.2,
+    metalness: 0.1,
+    envMapIntensity: 0.6,
+    side: T.DoubleSide,
+  }),
 );
 export let pil = null;
 export const armarPiloto = () => {
@@ -80,6 +90,7 @@ export const armarPiloto = () => {
     ['position', piel.pos, 3],
     ['normal', piel.nor, 3],
     ['color', piel.col, 3],
+    ['uv', piel.uv, 2],
     ['skinIndex', piel.si, 4],
     ['skinWeight', piel.sw, 4],
   ])
@@ -89,7 +100,7 @@ export const armarPiloto = () => {
       G.add(b);
       return b;
     }),
-    cu = new T.SkinnedMesh(gp, TELA);
+    cu = new T.SkinnedMesh(gp, telaTraje(lienzoTraje(q, sv.n, sv.nom), { skinning: true }));
   cu.castShadow = true;
   cu.frustumCulled = false;
   G.add(cu);
@@ -100,13 +111,11 @@ export const armarPiloto = () => {
     ),
     new T.Matrix4(),
   );
-  // parches, hebilla y el número de la espalda van con el tronco: se apoyan sobre la tela
+  // la hebilla y el soporte del cuello van con el tronco: se apoyan sobre la tela
   const y0 = TALLA[0][1],
     sb = (x, y, at) => sobre(piel.F, x, y, at),
     par = [
       { c: 0xb5bbc0, g: bulto(0.022, 0.0145, 0.006, 0, 0.972 - y0, sb(0, 0.972) + 0.002, 0.4, 10) },
-      { c: 0xf4efe2, g: bulto(0.034, 0.013, 0.0035, 0.085, 1.3 - y0, sb(0.085, 1.3) + 0.001, 0.35, 10) },
-      { c: 0xff7d1f, g: bulto(0.026, 0.011, 0.0035, -0.085, 1.3 - y0, sb(-0.085, 1.3) + 0.001, 0.35, 10) },
       // soporte del cuello, con sus dos brazos hacia el pecho
       { c: 0x202428, g: bulto(0.088, 0.036, 0.022, 0, 1.43 - y0, sb(0, 1.43, 1) - 0.004, 0.6, 14) },
       ...[-1, 1].map((e) => ({
@@ -117,45 +126,13 @@ export const armarPiloto = () => {
       })),
     ],
     to = seg(par);
-  const t = tex(256, 128, (g) => {
-    g.clearRect(0, 0, 256, 128);
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    const cl = new T.Color(q.td === 0 ? q.t1 : q.td === 3 ? 0x777777 : q.t1),
-      os = cl.r * 0.3 + cl.g * 0.59 + cl.b * 0.11 > 0.5;
-    g.fillStyle = os ? '#15181b' : '#f6efdd';
-    g.font = 'italic 900 84px Kanit,Arial';
-    g.fillText(sv.n, 128, 42);
-    g.font = 'italic 900 30px Kanit,Arial';
-    g.fillText(sv.nom || 'GO RALLY', 128, 108, 240);
-  });
-  const gd = new T.PlaneGeometry(0.21, 0.13, 10, 6),
-    Pd = gd.attributes.position;
-  for (let i = 0; i < Pd.count; i++) {
-    const x = -Pd.getX(i),
-      y = 1.185 + Pd.getY(i);
-    Pd.setXYZ(i, x, y - y0, sb(x, y, 1) - 0.0025);
-  }
-  gd.computeVertexNormals();
-  const dor = new T.Mesh(
-    gd,
-    new T.MeshStandardMaterial({
-      map: t,
-      transparent: true,
-      roughness: 0.9,
-      side: T.DoubleSide,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-    }),
-  );
-  dor.frustumCulled = false;
-  to.add(dor);
   const K = cascoPuesto(q, 1),
     ca = seg(K.P),
-    con = new T.Mesh(K.concha, pinturaCasco(K.lienzo));
+    con = new T.Mesh(K.concha, pinturaCasco(K.lienzo, undefined, K.sombra));
   con.castShadow = true;
   con.frustumCulled = false;
   ca.add(con);
+  if (K.lente) ca.add(Object.assign(new T.Mesh(K.lente, ESPEJO), { frustumCulled: false }));
   const mn = [1, -1].map((e) =>
       seg([
         ...mano(q, e).map((o) => ({ ...o, g: o.g.rotateZ(e * 1.45).translate(0, 0.05, 0) })),
@@ -273,21 +250,26 @@ export const dePie = (o, x, y, z, h, t, modo) => {
         d = 0.05;
       }
     } else if (modo === 'garaje') {
-      // de pie junto al carro: respira, se acomoda y de vez en cuando saluda
+      // de pie junto al carro con los brazos cruzados: respira, mira a los lados y de vez en cuando saluda
       const re = sin(t * 1.6) * 0.006,
-        sa = ss(0, 0.35, sin(t * 0.42) - 0.55) * (i === 3 || i === 5 ? 1 : 0),
-        e = i % 2 ? 1 : -1;
+        sa = ss(0, 0.35, sin(t * 0.42 - 0.6) - 0.62),
+        e = i % 2 ? 1 : -1,
+        v = CRUZADO[i];
       if (i < 3 || (i > 10 && i < 13)) b2 += re;
       if (i === 2) a += sin(t * 0.5) * 0.012;
-      if (i === 3 || i === 4) {
-        a = e * lerp(0.325, 0.4, sa);
-        b2 = lerp(1.13, 1.3, sa) + re;
-        d = lerp(-0.045, 0.06, sa);
-      }
-      if (i === 5 || i === 6) {
-        a = e * lerp(0.335, 0.44 + sin(t * 8) * 0.07, sa);
-        b2 = lerp(0.89, 1.6, sa) + re;
-        d = lerp(0.05, 0.12, sa);
+      if (v) {
+        const w =
+          i === 3
+            ? [0.4, 1.3, 0.06]
+            : i === 5
+              ? [0.44 + sin(t * 8) * 0.07, 1.6, 0.12]
+              : i === 4
+                ? [-0.325, 1.13, -0.03]
+                : [-0.335, 0.89, 0.06];
+        a = lerp(v[0], w[0], sa);
+        b2 = lerp(v[1], w[1], sa) + re;
+        // al abrir los brazos pasan por delante del pecho, no a través
+        d = lerp(v[2], w[2], sa) + sin(sa * 3.1416) * 0.08;
       }
       if (i === 9 || i === 10) a = e * 0.15;
     } else if (modo === 'ok') {
