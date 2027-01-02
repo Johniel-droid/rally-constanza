@@ -1,14 +1,14 @@
-# Rally Constanza
+# Go Rally
 
-Juego de rally en caminos dominicanos reales. Se juega en el navegador, en computadora o celular, sin instalar nada.
+Juego de rally en caminos dominicanos reales, con tramos de nieve inventados sobre montañas de verdad. Se juega en el navegador, en computadora o celular, sin instalar nada.
 
 **Jugar: https://johniel-droid.github.io/rally-constanza/**
 
-![Rally Constanza](portada.jpg)
+![Go Rally](portada.jpg)
 
 ## Tramos
 
-Veintitrés tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distinto cada día.
+Veintisiete tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distinto cada día. En los cuatro de nieve el trazado es real y la nieve no.
 
 | Tramo | Largo | Dónde |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ Veintitrés tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno 
 | El Morro | 2,8 km | Montecristi a la loma de El Morro |
 | La Vega | 3,0 km | Centro de La Vega |
 | Constanza, Casabito, Dunas de Baní, Jarabacoa, Valle Nuevo | 3,2 km | Cordillera y sur |
+| Gajo Nevado, La Cumbre, Ocoa Helada, Valle Blanco | 3,2 km | Cordillera, con nieve, hielo y ventisca |
 | Manabao | 3,6 km | Jarabacoa a Manabao |
 | Isabel de Torres | 3,8 km | Subida a la loma, Puerto Plata |
 | Jamao | 4,2 km | Moca a Jamao al Norte |
@@ -32,21 +33,23 @@ Veintitrés tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno 
 | Restauración | 5,7 km | Carretera Internacional, Dajabón |
 | El Platón | 6,4 km | Barahona |
 
-**Rally completo** los corre seguidos: Cordillera, Costa, Norte y este, Ciudades, Frontera y sur, o Todo el país. El daño pasa de un tramo al siguiente y entre uno y otro hay 20 minutos de asistencia: si el golpe fue grande, toca escoger qué se arregla. El clima cambia de un tramo a otro y el rally se guarda al terminar cada uno, para seguir otro día. Las dos cosas se pueden quitar.
+**Rally completo** los corre seguidos: Cordillera, Costa, Norte y este, Ciudades, Frontera y sur, Invierno, o Todo el país. El daño pasa de un tramo al siguiente y entre uno y otro hay 20 minutos de asistencia: si el golpe fue grande, toca escoger qué se arregla. El clima cambia de un tramo a otro y el rally se guarda al terminar cada uno, para seguir otro día. Las dos cosas se pueden quitar.
 
 En Contrarreloj y Carrera se escoge el clima (normal, lluvia, noche o las dos). Los rivales van de Suave a Experto, y en **Historial** está lo corrido y el mejor tiempo de cada tramo.
 
 ## Carros
 
-Diez modelos con peso, motor, turbo, caja, frenos y agarre propios. Las cifras del garaje (0 a 100, velocidad máxima, metros para frenar, agarre) salen de medir cada carro en pista con la misma física del juego, y una prueba vigila que sigan siendo ciertas. Ninguno gana en todo: el Huracán B llega a 100 en 3,1 s pero frena largo y su turbo tarda; el Colibrí 60 es lento en recta y el que más rápido gira; el Conuco 4x4 manda en arena y barro.
+Diez carros de rally moderno, de diseño propio y sin marcas: Duarte R1, Yaque W, Jánico R2, Guaraguao 23, Cigua H, Macao R1, Camú C5, Tireo S, Bonao W y Moca R5. Cada uno tiene su peso, motor, turbo, caja, frenos y agarre. Las cifras del garaje (0 a 100, velocidad máxima, metros para frenar, agarre) salen de medir cada carro en pista con la misma física del juego, y una prueba vigila que sigan siendo ciertas. Ninguno gana en todo: el Bonao llega a 100 en 3,6 s y es nervioso en tierra; el Moca es el que frena más corto en asfalto y sufre en lo suelto; el Cigua es noble donde los demás resbalan.
+
+En **Garaje, Interior** se arma la cabina: relojes, tablero, volante, butacas, jaula, palanca, adorno, luz de ambiente y el color de cada parte.
 
 ## El arranque
 
 Mientras cuenta el semáforo, sostén la aguja en lo verde con el gas. Una salida perfecta arranca 0,35 s antes y con más empuje; si te pasas, quemas gomas. Se quita en **Ajustes, Manejo**, y en una sala lo decide quien manda.
 
-En **Garaje, Piloto** se arma a quien maneja: casco (integral, de rally, clásico o de monte), dibujo, visor, traje, cuerpo, cara, copiloto y el color de cada parte. Se ve en la cabina, a través de los vidrios, en la celebración y en la pantalla de tus amigos.
+En **Garaje, Piloto** se arma a quien maneja: casco (integral, de rally, clásico o de monte), dibujo, visor, traje impreso, cuerpo, cara, copiloto y el color de cada parte. Se ve en la cabina, a través de los vidrios, en la celebración y en la pantalla de tus amigos.
 
-Cada carro suena a su motor: bóxer, cuatro, cinco, tres y seis cilindros, V6 y V8, con su turbo, su caja y sus explosiones al soltar.
+Cada carro suena a su motor, con su turbo, su caja y sus explosiones al soltar. Todo el sonido se calcula; no hay grabaciones.
 
 En todas las carreras hay **rebufo**: detrás de otro carro y alineado vas más rápido, para preparar el adelanto.
 
@@ -90,6 +93,7 @@ Quien crea la sala manda: escoge la pista y toca **Reglas** para decidir, para t
 - Sobre cada carro va el nombre de quien maneja (se quita en Ajustes, Pantalla).
 - Quien termina primero puede ver correr a los que faltan.
 - Hay frases rápidas en la sala y al final de la carrera.
+- **Chat de voz**: en la sala, toca **Hablar**; en carrera, el botón del micrófono o la tecla M. Empieza siempre apagado. A cada amigo se le puede dejar de oír, y el volumen está en Ajustes, Sonido. La voz va directo de un equipo al otro, cifrada, sin pasar por ningún servidor: si la red de alguien no permite la conexión directa (pasa en algunas redes de celular), la carrera sigue igual pero con esa persona no hay voz, y la sala lo dice.
 
 No hay servidor propio. Los navegadores se encuentran por servidores públicos de mensajes (MQTT), con todo cifrado por una clave que solo está en el enlace, y si la red lo permite pasan a conexiones directas entre cada par (WebRTC).
 
@@ -105,7 +109,7 @@ Al terminar una contrarreloj, **Retar a un amigo** crea un enlace con tu vuelta 
 
 ## Controles
 
-Flechas o WASD para manejar, Espacio para el freno de mano, V para la cámara, R para volver a la pista, T para reparar, P para la pausa. H toca la bocina (el rival de adelante puede darte paso) y N lava el parabrisas. También funciona con control.
+Flechas o WASD para manejar, Espacio para el freno de mano, V para la cámara, R para volver a la pista, T para reparar, P para la pausa. M enciende el micrófono en una sala. H toca la bocina (el rival de adelante puede darte paso) y N lava el parabrisas. También funciona con control.
 
 En el celular se escoge cómo doblar en Ajustes o en la pausa, en **Botones para doblar**: flechas, lados de la pantalla, palanca, volante, deslizar o inclinar. Ahí también se cambian el tamaño, la mano, la rapidez y el gas automático.
 
@@ -142,7 +146,10 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - `render/calentar.js` prepara todos los materiales antes de la salida. Uno nuevo que aparezca en plena carrera da un tirón: la prueba `rally.test.mjs` lo detecta.
 - Carros: lo que usa la física está en `datos/vehiculos.js` (`ficha()`); `node pruebas/carros.mjs dist/index.html todos` mide cada uno en llano y en todos los tramos. Si cambias un valor, corre eso y copia las cifras en `m`.
 - Carnaval: la lista en `datos/habilidades.js`, la lógica en `juego/habilidades.js`, lo que se ve en `render/habil.js` y el botón en `interfaz/habil.js`. La física solo lee segundos que quedan (`tur`, `apa`, `tro`…). Por la red viaja qué se usó y desde dónde; cada quien decide si le dio a su propio carro. Arranque en `juego/largada.js`.
-- Pilotos: opciones en `datos/pilotos.js`, cuerpos en `vehiculos/tripulacion.js`, el que está de pie en `camara/piloto.js`.
+- Faros, parrillas, tomas y salidas de aire son huecos de verdad: `rostros.js` los recorta y `vehiculos/huecos.js` arma lo de adentro.
+- Pilotos: opciones en `datos/pilotos.js`; el cuerpo de una sola piel en `vehiculos/piel.js`, el traje impreso en `traje.js`, el casco de monte en `enduro.js`, los que van sentados en `tripulacion.js` y el que está de pie en `camara/piloto.js`.
+- Nieve: pisos en `datos/pisos.js`, temas en `datos/temas.js`, el manto en `render/materiales.js`.
+- Voz entre amigos: `audio/charla.js`; viaja por la misma conexión de `red/directo.js`.
 - Motores: `audio/motores.js` calcula el sonido de cada uno según sus cilindros y su orden de encendido; los efectos salen de `audio/sintesis.js`.
 - Sonido: se arma en `audio/mezcla.js` y se enciende en `audio/encender.js`, que se encarga de las reglas del iPhone (interruptor de silencio, llamadas, solo al levantar el dedo). `pruebas/sonido.test.mjs` mide lo que sale de verdad, en modo ligero y completo.
 - Espejos en `vehiculos/retrovisor.js`; retos por enlace en `juego/reto*.js`; estrellas en `juego/estrellas.js`; bocina en `juego/bocina.js`.

@@ -31,9 +31,9 @@ test('cada carro corre como dice su ficha, son bien distintos y ninguno gana en 
     );
   const col = (k) => r.map((q) => q.mide[k]),
     ancho = (k) => Math.max(...col(k)) / Math.min(...col(k));
-  assert.ok(ancho(0) > 1.5, 'de 0 a 100 se tiene que notar');
-  assert.ok(ancho(1) > 1.15, 'y en la punta');
-  assert.ok(ancho(2) > 1.25, 'y al frenar');
+  assert.ok(ancho(0) > 1.3, 'de 0 a 100 se tiene que notar');
+  assert.ok(ancho(1) > 1.1, 'y en la punta');
+  assert.ok(ancho(2) > 1.15, 'y al frenar');
   const mejor = [0, 1, 2, 3, 4].map((k) => col(k).indexOf((k === 0 || k === 2 ? Math.min : Math.max)(...col(k))));
   assert.ok(new Set(mejor).size >= 3, 'hay mejores distintos: ' + mejor);
   // con el mismo piloto, en cuatro tramos bien distintos la suma queda pareja

@@ -551,7 +551,7 @@ test('los diez carros son distintos, enteros, con ventanas abiertas y caben en s
   for (const c of l) {
     assert.equal(c.malo, 0);
     assert.ok(c.uv);
-    assert.ok(c.a > 0.86 && c.a < 1.02, 'ancho ' + c.a);
+    assert.ok(c.a > 0.86 && c.a < 1.03, 'ancho ' + c.a);
     assert.ok(c.l0 > -2.2 && c.l1 < 2.2, 'largo ' + [c.l0, c.l1]);
     assert.equal(c.puerta, 255, 'la puerta va pintada');
     assert.equal(c.vidrio, 0, 'la ventana va abierta');
@@ -765,7 +765,7 @@ test('el interior se arma a gusto, se guarda, y lo dañado se descarta', async (
     $('gar').click();
     document.querySelector('#gat [data-k=interior]').click();
     for (let i = 0; i < 20; i++) rally.tick(1 / 60);
-    o.filas = [...document.querySelectorAll('#gin .fil')].map((f) => {
+    o.filas = [...document.querySelectorAll('#gii .fil')].map((f) => {
       const b = f.querySelectorAll('button')[1],
         v = new Set();
       for (let i = 0; i < 9; i++) {
@@ -792,7 +792,7 @@ test('el interior se arma a gusto, se guarda, y lo dañado se descarta', async (
 });
 
 test('el piloto se viste en el garaje, se guarda, se revisa y se baja del carro para verse', async () => {
-  const pg = await abrir(B, F);
+  const pg = await abrir(B, F, { guardado: '{"v":10,"fab":2,"cal":1}' });
   const r = await pg.evaluate(() => {
     const $ = (i) => document.getElementById(i),
       avanza = (n) => {

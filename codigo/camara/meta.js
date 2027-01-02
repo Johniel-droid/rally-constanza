@@ -4,8 +4,8 @@ import { MOD } from '../datos/vehiculos.js';
 import { look } from '../nucleo/entradas.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
-import { $, PI, calm, clamp, cos, floor, max, rr, sin, ss } from '../nucleo/mate.js';
-import { ST, ground, place, surf } from '../pistas/pista.js';
+import { $, PI, calm, clamp, cos, floor, hypot, lerp, max, rr, sin, ss } from '../nucleo/mate.js';
+import { ST, ground, obstacles, place, surf } from '../pistas/pista.js';
 import { cam } from '../render/escena.js';
 import { conf, dust, pt } from '../render/particulas.js';
 
@@ -61,6 +61,35 @@ export const cineSalta = () => {
     f();
   }
 };
+/* desde qué ángulo se ve el carro sin un árbol en el medio. `a` y `b`: por dónde empieza y termina la toma */
+const despeja = (a, b, D) => {
+  const P = EST.b,
+    cerca = obstacles.filter((o) => hypot(o.x - P.x, o.z - P.z) < D + 5),
+    tapa = (q) => {
+      const cx = P.x + sin(q) * D,
+        cz = P.z + cos(q) * D;
+      let n = 0;
+      for (const o of cerca) {
+        // las copas son más anchas que el tronco: cerca de la cámara se pide más aire
+        if (hypot(o.x - cx, o.z - cz) < (o.rr || 0.3) + 2.3) n += 3;
+        const t = clamp(((o.x - cx) * (P.x - cx) + (o.z - cz) * (P.z - cz)) / (D * D), 0, 0.72);
+        if (hypot(o.x - lerp(cx, P.x, t), o.z - lerp(cz, P.z, t)) < (o.rr || 0.3) + 0.9) n += 2;
+      }
+      return n;
+    };
+  let mejor = 0,
+    m = 1e9;
+  for (const d of [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.9]) {
+    const n = tapa(a + d) + tapa((a + b) / 2 + d) + tapa(b + d) + Math.abs(d) * 0.4;
+    if (n < m) {
+      m = n;
+      mejor = d;
+    }
+  }
+  return mejor;
+};
+let giro1 = null,
+  giro2 = 0;
 export const cineLento = () => (cineT >= 0 && cineT < 1.9 && !calm ? 0.38 : 1);
 export const cine = (dt) => {
   if (cineT < 0) return false;
@@ -84,10 +113,12 @@ export const cine = (dt) => {
       3.2,
     );
   }
+  if (cineS < 1) giro1 = null;
   if (cineS < 1 && cineT > 1.9) cineS = 1;
   if (cineS < 2 && ((cineT > 3.4 && quieto) || cineT > 7.5)) {
     cineS = 2;
     cineT2 = 0;
+    giro2 = despeja(EST.b.h + 0.62, EST.b.h + 0.1, 7);
     armarPiloto();
     pil.on = 2;
     pil.G.visible = true;
@@ -113,8 +144,9 @@ export const cine = (dt) => {
     const d = cam.position.distanceTo(look);
     EST.fov = clamp((2 * Math.atan(3.4 / max(d, 1)) * 180) / PI, 24, 62);
   } else if (cineS === 1) {
+    if (giro1 == null) giro1 = despeja(EST.b.h + PI * 0.82, EST.b.h + PI * 0.66, 5.6);
     const u = cineT - 1.9,
-      a = EST.b.h + PI * 0.82 - u * 0.34,
+      a = EST.b.h + PI * 0.82 + giro1 - u * 0.34,
       D2 = 5.6;
     cam.position.set(
       EST.b.x + sin(a) * D2,
@@ -126,7 +158,7 @@ export const cine = (dt) => {
     cam.rotateZ(0.05);
     EST.fov = 44;
   } else {
-    const a = EST.b.h + 0.62 - (calm ? 0 : cineT2 * 0.13),
+    const a = EST.b.h + 0.62 + giro2 - (calm ? 0 : cineT2 * 0.13),
       D2 = 7.2 - 0.8 * ss(0, 4, cineT2);
     cineA = a;
     cam.position.set(

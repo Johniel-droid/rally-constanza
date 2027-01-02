@@ -470,12 +470,13 @@ export function tick(dt) {
   }
   niebla(dt);
   EST.shake *= exp(-6 * dt);
+  const espera = posando(); // se pregunta siempre: así el piloto se guarda al irse a otra parte
   if (EST.state === 'menu' && EST.hoja === 'camara') {
     placeCam(1);
     EST.fov = EST.camM > 1 ? abierto(EST.camM === 2 ? 98 : 106) : 54;
   } else if (mirandoInterior()) {
     mirarInterior(dt);
-  } else if (EST.state === 'menu' && posando()) {
+  } else if (espera) {
     posar(dt);
   } else if (EST.state === 'menu') {
     EST.orbit += dt * 0.1;

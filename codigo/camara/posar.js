@@ -11,7 +11,7 @@ import { cam } from '../render/escena.js';
 const enCasa = () => EST.panel === 'home' && !BAJO && !!EST.me;
 /* el piloto de pie al lado de su carro: en el menú, y mientras se viste en el garaje */
 export const posando = () => {
-  const si = !!EST.b && (enCasa() || (EST.panel === 'garage' && EST.hojaG === 'piloto'));
+  const si = EST.state === 'menu' && !!EST.b && (enCasa() || (EST.panel === 'garage' && EST.hojaG === 'piloto'));
   if (!si && pil && pil.pose) {
     pil.pose = 0;
     pil.on = 0;

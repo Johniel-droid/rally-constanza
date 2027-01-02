@@ -546,7 +546,7 @@ export const lienzoTraje = (q, n = 0, nom = '', chico = false) => {
     g.fill();
   }
   // el tejido
-  b.globalAlpha = 0.16;
+  b.globalAlpha = 0.07;
   for (let y = 0; y < L; y += 4) {
     b.fillStyle = y % 8 ? '#fff' : '#000';
     b.fillRect(0, y, L, 2);
