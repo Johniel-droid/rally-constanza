@@ -341,6 +341,71 @@ Object.assign(TEMAS, {
   },
 });
 
+/* nieve. `nev` la pone sobre techos, ramas y piedras, y levanta los bancos que deja la máquina a los lados; 2 es ventisca */
+const NEVADO = {
+  ...TEMAS.tierra,
+  sup: 'Nieve',
+  nev: 1,
+  lad: 2.3,
+  ond: 1.2,
+  mix: ['rampa', 'cresta', 'lomas', 'rampa', 'ondas', 'cresta'],
+  road: [0xcfdbe6, 0xeef4f9, 0xaebfce, 0x93a7b9],
+  bank: 0xdde6ee,
+  g: [0xe3ebf2, 0xf3f7fa, 0xcbd8e3],
+  tuft: 0xc9c4a4,
+  trees: ['pine'],
+  dens: 1.15,
+  mato: 0.34,
+  campos: 0,
+  amp: 8,
+  dust: 0xf1f6fb,
+};
+Object.assign(TEMAS, {
+  // mañana despejada: sol bajo y sombras azules
+  nieve: {
+    ...NEVADO,
+    sun: [0.78, 0.34, -0.28],
+    sunC: 0xffdcae,
+    sunI: 2.1,
+    hemi: [0xa9c6ee, 0x8fa2b8, 0.66],
+    sky: [0x2c6db2, 0x8fbcdc, 0xffe6c8],
+    fog: 0xd5e0ea,
+    fogD: [80, 470],
+    hill: 0xb9c9d6,
+    mont: 1.3,
+    exp: 0.7,
+  },
+  // cayendo nieve: gris, cerrado, sin sombras
+  nevada: {
+    ...NEVADO,
+    nev: 2,
+    sun: [0.5, 0.7, -0.3],
+    sunC: 0xe3ebf4,
+    sunI: 1.1,
+    hemi: [0xc6d4e2, 0x94a3b2, 0.86],
+    sky: [0x93a6b8, 0xb4c2ce, 0xd3dce3],
+    fog: 0xc6d1da,
+    fogD: [26, 240],
+    hill: 0xa9b8c5,
+    mont: 0.9,
+    exp: 0.72,
+  },
+  nevadaN: {
+    ...NEVADO,
+    night: 1,
+    sun: [0.6, 0.62, 0.35],
+    sunC: 0x9dbcff,
+    sunI: 0.95,
+    hemi: [0x5f7cb4, 0x39465a, 0.6],
+    sky: [0x070d22, 0x15233f, 0x35507a],
+    fog: 0x22344f,
+    fogD: [24, 270],
+    hill: 0x45596f,
+    mont: 1.1,
+    exp: 0.9,
+  },
+});
+
 /* el mismo lugar con otro tiempo. `night` enciende los faros y las estrellas; `llu`, la lluvia */
 const NOCHE = {
   night: 1,
@@ -363,6 +428,11 @@ const LLUVIA = {
 };
 export const conCielo = (th, c) => {
   if (!c || c === 'tramo') return th;
+  if (th.nev) {
+    // aquí no llueve: nieva
+    const o = { ...TEMAS[c === 'noche' ? 'nevadaN' : 'nevada'] };
+    return c === 'tormenta' ? { ...TEMAS.nevadaN, nev: 2, fogD: [18, 190] } : o;
+  }
   const llu = c !== 'noche',
     o = { ...th, ...(llu ? LLUVIA : {}), ...(c !== 'lluvia' || th.night ? NOCHE : {}) };
   if (llu) {

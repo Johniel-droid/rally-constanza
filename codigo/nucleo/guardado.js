@@ -102,8 +102,8 @@ const CAMPOS = {
   rada: [logico, true],
   racl: [uno('tramo', 'cambia'), 'cambia'],
   rally: [rally],
-  stage: [entero(0, 23), 0],
-  ruta: [entero(0, 5), 0],
+  stage: [entero(0, 27), 0],
+  ruta: [entero(0, 6), 0],
   snd: [logico, true],
   caja: [uno('auto', 'semi', 'manual'), 'auto'],
   coach: [logico, true],
@@ -276,9 +276,10 @@ const MIG = {
   8: (d) => {
     d.stage = [0, 1, 2, 3, 5, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 20, 21, 23][d.stage] ?? 0;
   },
-  /* 9 → 10: los diez carros son otros. Quien llevaba los colores de serie del viejo estrena los del nuevo; quien
+  /* 9 → 10: cuatro tramos de nieve, y los diez carros son otros. Quien llevaba los colores de serie del viejo estrena los del nuevo; quien
      pintó a su gusto se queda con lo suyo */
   9: (d) => {
+    if (d.stage > 12) d.stage += 4; // los cuatro de nieve van en medio de la lista
     const V = [
       [0x0b3b8c, 0xffd700, 0xf4efe2],
       [0xf5f5f5, 0xd92121, 0x1d3f86],

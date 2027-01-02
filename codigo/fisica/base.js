@@ -12,9 +12,9 @@ export const RR = 0.32;
 export const AUTO = {
   masa: 1190,
   inercia: [1450, 1250, 560], // kg; cabeceo, guiñada, balanceo
-  muelle: 27000,
-  amort: 3900,
-  barra: 15000, // suspensión
+  muelle: 23500,
+  amort: 3300,
+  barra: 10500, // suspensión: recorrido largo de rally, que se hunde al frenar y se acuesta en la curva
   freno: 4300,
   frenoMano: 1, // par de freno por eje
   giroMax: 0.6,
@@ -109,7 +109,7 @@ export const RU = [
 export const suelo = (x, z, i) => {
   let n = near(x, z, i, 12);
   if (abs(n.d) > 13) n = near(x, z);
-  n.y = terr(x, z, n) + chop(n.s, n.d) * 0.3;
+  n.y = terr(x, z, n) + chop(n.s, n.d) * 0.4;
   return n;
 };
 export const PC = [

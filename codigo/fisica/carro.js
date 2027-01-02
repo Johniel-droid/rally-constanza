@@ -37,7 +37,7 @@ import {
 } from './base.js';
 import { EST } from '../nucleo/estado.js';
 import { PI, abs, atan2, clamp, cos, exp, floor, hypot, lerp, max, min, rr, sin, ss, sq, vn } from '../nucleo/mate.js';
-import { H, K, ST, at, hole, near, obstacles, riel, terr } from '../pistas/pista.js';
+import { H, K, ST, TH, at, hole, near, obstacles, riel, terr } from '../pistas/pista.js';
 import { agarre, rinde } from '../pistas/piso.js';
 
 const PS = [{}, {}, {}, {}]; // el piso bajo cada rueda
@@ -301,16 +301,42 @@ export function step(c, inp) {
     }
     const L = guiar(c, L0, sp, 9.81 * mu, inp) + c.dn.dir * 1.2,
       B = -clamp(atan2(vt, vl), -1.4, 1.4),
-      G9 = 9.81 * mu * (c.llanta ? 0.65 : 1),
+      suelto = 1 - PM.asf; // todo esto se nota en lo suelto; el asfalto perdona menos y se cruza poco
+    /* EL PESO SE MUEVE. Al frenar o soltar cae sobre las ruedas de adelante: la trompa muerde y la cola se aligera.
+       Con gas se va para atrás: si todavía vas derecho, la trompa se abre; si ya vas cruzado, empuja la cola. */
+    c.tra = (c.tra || 0) + (clamp(-c.acc / 8, -1, 1) - (c.tra || 0)) * (1 - exp(-DT * 9));
+    const nariz = max(0, c.tra),
+      cola = max(0, -c.tra) * gas;
+    /* PÉNDULO. Un toque hacia afuera antes de la curva carga el carro; al cambiar de lado, el rebote lo cruza más */
+    {
+      const v = (L - (c.Lv ?? L)) / DT;
+      c.Lv = L;
+      if (sp > 9 && L * B < 0 && abs(B) > 0.07 && v * L > 0) c.pen2 = max(c.pen2 || 0, min(1, abs(B) * 3.4));
+      c.pen2 = (c.pen2 || 0) * exp(-DT / 0.55);
+    }
+    const // el suelo no agarra igual en todas partes: piedra suelta, barrido, sombra húmeda
+      parche = 1 + suelto * 0.075 * (vn(c.s * 0.16, 11 + c.d * 0.6) - 0.5) * 2,
+      G9 = 9.81 * mu * parche * (c.llanta ? 0.65 : 1),
       fre = fr > 0.3 && vl > 8 ? 1 : 0,
       bd = clamp(
-        L * PM.der * (c.der || 1) * ss(6, 17, sp) * (0.6 + 0.4 * gas + 0.35 * fre) +
+        L *
+          PM.der *
+          (c.der || 1) *
+          ss(6, 17, sp) *
+          (0.6 + 0.4 * gas + 0.35 * fre + suelto * (0.3 * nariz + 0.55 * (c.pen2 || 0))) +
           L * 0.74 * (c.der || 1) * mn * ss(3.5, 8, sp),
         -0.85 - 0.2 * mn,
         0.85 + 0.2 * mn,
       );
     c.bd = (c.bd || 0) + (bd - (c.bd || 0)) * (1 - exp(-DT * (9 + 8 * mn) * agi));
-    const tope = (G9 * (1 + 0.1 * fre * (1 - gas) + 0.42 * mn * min(1, abs(B) * 1.7))) / max(sp, 4),
+    const tope =
+        (G9 *
+          (1 +
+            0.1 * fre * (1 - gas) +
+            0.06 * nariz * suelto -
+            0.09 * cola * suelto * (1 - min(1, abs(B) * 5)) +
+            0.42 * mn * min(1, abs(B) * 1.7))) /
+        max(sp, 4),
       Lc = L * (1.12 - 0.12 * min(1, abs(L))),
       de = (B - c.bd) * ((B - c.bd) * L < 0 ? 0.15 : 1), // al entrar en curva la trayectoria responde ya, sin esperar a que la trompa llegue
       // en barro y arena la trompa busca sola la huella
@@ -334,6 +360,17 @@ export function step(c, inp) {
     );
     const wy = c.wv + 5.4 * (c.bd - B) * (mn > 0.05 && abs(B) > 1.05 && (c.bd - B) * B < 0 ? 1.8 : 1);
     TT.addScaledVector(up, (clamp(wy, -2.6 - 1.7 * mn, 2.6 + 1.7 * mn) - c.A.dot(up)) * AUTO.inercia[1] * 20 * w * car);
+  }
+  // banco de nieve: blando, frena y devuelve el carro al camino. Se puede usar para apoyarse, sin abusar
+  if (TH.nev && suel && abs(c.d) > 4.5 && abs(c.d) < 7.5) {
+    const hn = min(1, (abs(c.d) - 4.5) / 1.1),
+      hc = at(H, c.s),
+      e = c.d > 0 ? 1 : -1,
+      va = (-c.V.x * cos(hc) + c.V.z * sin(hc)) * e; // hacia afuera, positivo
+    vE.set(cos(hc) * e, 0, -sin(hc) * e);
+    FT.addScaledVector(vE, m * hn * (5.5 + 3.2 * max(0, va)));
+    FT.addScaledVector(c.V, -m * 0.42 * hn);
+    if (hn > 0.25 && sp > 7) c.banco = 1;
   }
   // resistencia del aire, yerba y agua
   const ag = at(hole, c.s) > 0.12 && suel ? 1 : 0;

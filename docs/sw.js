@@ -1,5 +1,5 @@
 /* Con internet manda siempre la versión nueva (para correr con un amigo hay que tener la misma); sin internet, la guardada. */
-const CAJA = 'rally-db894ac4';
+const CAJA = 'rally-789b47eb';
 const LISTA = ['./', 'portada.jpg', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CAJA).then((c) => c.addAll(LISTA)));

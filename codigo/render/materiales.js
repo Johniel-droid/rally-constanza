@@ -25,13 +25,43 @@ ${hop ? `float br=fract(ph*.371);transformed.y+=.13*max(0.,sin(tm*(5.5+br*2.)+ph
   m.customProgramCacheKey = () => 'w' + amp + hop;
   return m;
 };
+/* nieve acumulada: blanquea lo que mira hacia arriba. `base` es lo que se pega a las hojas, que no tienen arriba ni abajo */
+export const NIEVE = { value: 0 };
+export const nevar = (m, base = 0) => {
+  const antes = m.onBeforeCompile,
+    clave = m.customProgramCacheKey;
+  m.onBeforeCompile = function (s, r) {
+    antes.call(m, s, r);
+    s.uniforms.nvK = NIEVE;
+    s.vertexShader =
+      'varying float vNv;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+{vec3 nn=normal;
+#ifdef USE_INSTANCING
+nn=mat3(instanceMatrix)*nn;
+#endif
+vNv=normalize(mat3(modelMatrix)*nn).y;}`,
+      );
+    s.fragmentShader =
+      'uniform float nvK;varying float vNv;\n' +
+      s.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.87,.95),nvK*clamp(${base.toFixed(2)}+smoothstep(.3,.75,vNv),0.,.94));`,
+      );
+  };
+  m.customProgramCacheKey = () => 'n' + base + clave.call(m);
+  return m;
+};
 export const M = {
-  world: std({}),
-  tree: wind(std({ side: T.DoubleSide }), '.006', 0),
+  world: nevar(std({})),
+  tree: nevar(wind(std({ side: T.DoubleSide }), '.006', 0)),
   grass: wind(std({ side: T.DoubleSide }), '.12', 0),
   crowd: wind(std({}), '0.', 1),
-  plain: std({ side: T.DoubleSide }),
-  copa: new T.MeshLambertMaterial({ vertexColors: true }),
+  plain: nevar(std({ side: T.DoubleSide })),
+  copa: nevar(new T.MeshLambertMaterial({ vertexColors: true }), 0.25),
 };
 /* ── texturas dibujadas aquí mismo: grava, asfalto, yerba y follaje ── */
 const TZ = BAJO ? 256 : coarse ? 512 : 1024;
@@ -340,6 +370,16 @@ export const cieloC = { value: new T.Color() };
 export const landM = new T.MeshLambertMaterial({ map: sueloT.map, vertexColors: true });
 /* sombras de nube que cruzan el campo: un dibujo suave que se repite cada 420 m y se mueve con el viento */
 export const nubes = { f: { value: 0 }, m: { value: null } };
+/* bajo la nieve no se ve el dibujo de la yerba, solo un poco de relieve */
+const campoNevado = (s) => {
+  s.uniforms.nvK = NIEVE;
+  s.fragmentShader =
+    'uniform float nvK;\n' +
+    s.fragmentShader.replace(
+      '#include <map_fragment>',
+      'vec4 texelColor=mapTexelToLinear(texture2D(map,vUv));texelColor.rgb=mix(texelColor.rgb,texelColor.rgb*.35+.72,nvK);diffuseColor*=texelColor;',
+    );
+};
 const conNubes = (s) => {
   s.uniforms.nF2 = nubes.f;
   s.uniforms.nM = nubes.m;
@@ -369,14 +409,21 @@ if (!BAJO) {
   t.minFilter = t.magFilter = T.LinearFilter;
   t.needsUpdate = true;
   nubes.m.value = t;
-  landM.onBeforeCompile = conNubes;
+  landM.onBeforeCompile = (s) => {
+    conNubes(s);
+    campoNevado(s);
+  };
   landM.customProgramCacheKey = () => 'campo';
+}
+if (BAJO) {
+  landM.onBeforeCompile = campoNevado;
+  landM.customProgramCacheKey = () => 'campoL';
 }
 const MEZCLA = `vec4 tG=texture2D(map,vUv),tA=texture2D(mA,vUv),tF=texture2D(mF,vUv*2.);
 pz=max(vMz.xyz,0.)*(vec3(tF.g,tG.g,tA.g)*.9+.1);pz*=pz;pz*=pz;pz/=max(dot(pz,vec3(1.)),1e-5);
 vec4 texelColor=mapTexelToLinear(tF*pz.x+tG*pz.y+tA*pz.z);
 float ch=texture2D(mF,vUv*.23+.37).g;moj=clamp(vMz.w,0.,1.);moj*=mix(smoothstep(.85,.75,ch),1.,moj*moj*.85);
-texelColor.rgb*=1.-.3*moj;diffuseColor*=texelColor;`;
+texelColor.rgb*=1.-.3*moj;texelColor.rgb=mix(texelColor.rgb,texelColor.rgb*.5+.56,nvK);diffuseColor*=texelColor;`;
 const caminoFino = (m) => {
   m.normalScale.set(0.9, 0.9);
   m.onBeforeCompile = (s) => {
@@ -387,12 +434,13 @@ const caminoFino = (m) => {
       mF: { value: finoT.map },
       nF: { value: finoT.normalMap },
       cielo: cieloC,
+      nvK: NIEVE,
     });
     s.vertexShader =
       'attribute vec4 mz;varying vec4 vMz;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMz=mz;');
     s.fragmentShader =
-      'varying vec4 vMz;uniform sampler2D mA,nA,mF,nF;uniform vec3 cielo;vec3 pz;float moj;\n' +
+      'varying vec4 vMz;uniform float nvK;uniform sampler2D mA,nA,mF,nF;uniform vec3 cielo;vec3 pz;float moj;\n' +
       s.fragmentShader
         .replace(
           '#include <normal_fragment_begin>',
@@ -417,7 +465,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
 /* el mismo camino con la luz por vértice y sin relieve: el piso llena media pantalla y es lo que más pinta la gráfica */
 const caminoLiso = (m) => {
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { mA: { value: asfT.map }, mF: { value: finoT.map }, cielo: cieloC });
+    Object.assign(s.uniforms, { mA: { value: asfT.map }, mF: { value: finoT.map }, cielo: cieloC, nvK: NIEVE });
     s.vertexShader =
       'attribute vec4 mz;varying vec4 vMz;varying float vFz;\n' +
       s.vertexShader
@@ -427,7 +475,7 @@ const caminoLiso = (m) => {
           '#include <project_vertex>\nvFz=pow(1.-clamp(dot(normalize(transformedNormal),normalize(-mvPosition.xyz)),0.,1.),3.);',
         );
     s.fragmentShader =
-      'varying vec4 vMz;varying float vFz;uniform sampler2D mA,mF;uniform vec3 cielo;vec3 pz;float moj;\n' +
+      'varying vec4 vMz;varying float vFz;uniform float nvK;uniform sampler2D mA,mF;uniform vec3 cielo;vec3 pz;float moj;\n' +
       s.fragmentShader
         .replace('#include <map_fragment>', MEZCLA)
         .replace(

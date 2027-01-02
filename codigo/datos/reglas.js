@@ -24,5 +24,6 @@ export const RUTAS = [
   ['Norte y este', ids('vega', 'isabel', 'jamao', 'miches', 'rincon')],
   ['Ciudades', ids('colonial', 'plata', 'vega')],
   ['Frontera y sur', ids('morro', 'restauracion', 'larimar', 'bani', 'polo')],
+  ['Invierno', ids('gajo', 'cumbre', 'ocoa', 'blanco')],
 ];
 export const LVF = [1.17, 1.07, 0.995, 0.955];

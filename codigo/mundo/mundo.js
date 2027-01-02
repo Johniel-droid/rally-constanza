@@ -56,7 +56,7 @@ import {
 } from '../pistas/pista.js';
 import { R, S, cc, col, hemi, lamp, mix, sun } from '../render/escena.js';
 import { box, cyl, jig, merge, pegar, std, tex } from '../render/geometria.js';
-import { M, cieloC, landM, nubes, roadM } from '../render/materiales.js';
+import { M, NIEVE, cieloC, landM, nubes, roadM } from '../render/materiales.js';
 
 /* normales suaves de una malla de n filas por q columnas */
 const normales = (P, O2, n, q, sg) => {
@@ -94,7 +94,8 @@ export function mundo() {
     // colores del camino metro a metro: los del piso, con algo del suelo de la región
     RCo = [0, 1, 2, 3].map((k) => {
       const t = col(th.road[k]),
-        c = (p) => (p.asf || p.n === 'grava' || p.n === 'escarcha' ? col(p.road[k]) : col(p.road[k]).lerp(t, 0.25));
+        c = (p) =>
+          p.asf || p.n === 'grava' || p.n === 'escarcha' || th.nev ? col(p.road[k]) : col(p.road[k]).lerp(t, 0.25);
       return ['r', 'g', 'b'].map((q) => mezcla((p) => c(p)[q]));
     }),
     TX = [0, 1, 2].map((k) => mezcla((p) => p.tex[k], 3)),
@@ -114,7 +115,8 @@ export function mundo() {
   hemi.intensity = th.hemi[2];
   sun.color = col(th.sunC);
   sun.intensity = th.sunI;
-  nubes.f.value = th.night || th.llu ? 0 : 0.34;
+  nubes.f.value = th.night || th.llu || th.nev === 2 ? 0 : 0.34;
+  NIEVE.value = th.nev ? 1 : 0;
   lamp.intensity = th.night ? 6 : 0;
   lamp.visible = !!th.night; // una luz apagada se calcula igual en cada punto de la pantalla: de día no existe
   {
@@ -653,7 +655,8 @@ export function mundo() {
       if (abs(nn.d) < 4.75) continue;
       const y = terr(w.x, w.z, nn) - 0.04,
         q = { x: w.x, y, z: w.z, ry: r() * 6, k: 0.7 + r() * 0.95 };
-      if (i % 23 === 0 && !th.night && !open) fl.push({ ...q, c: [0xffffff, 0xffd43a, 0xf06a9a][floor(r() * 3)] });
+      if (i % 23 === 0 && !th.night && !open && !th.nev)
+        fl.push({ ...q, c: [0xffffff, 0xffd43a, 0xf06a9a][floor(r() * 3)] });
       else tf.push({ ...q, c: mix(th.g[0], th.tuft, 0.3 + r() * 0.7) });
     }
     inst(tuftG, M.yerba, Object.assign(tf, { adorno: true }), false, true, 85, 40);

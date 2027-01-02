@@ -11,6 +11,8 @@ for (const p of [
   'grava',
   'arena',
   'escarcha',
+  'nieve',
+  'hielo',
   'barro',
   'hierba',
 ]) {

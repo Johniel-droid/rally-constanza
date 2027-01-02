@@ -25696,6 +25696,62 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       pol: 0.6,
       pie: 0.5
     }),
+    // con clavos en las gomas la nieve pisada agarra más de lo que parece; el hielo pulido, no
+    nieve: P({
+      n: "nieve",
+      lat: 1.2,
+      lon: 0.9,
+      pk: 1.34,
+      der: 0.52,
+      rod: 0.028,
+      ser: 0.05,
+      bac: 0.75,
+      bl: 0.6,
+      hue: 0.05,
+      tex: [0.45, 0, 0],
+      road: [13622246, 15660281, 11452366, 9676729],
+      dust: 15857403,
+      mug: 12e-5,
+      pol: 1.7,
+      pie: 1.1
+    }),
+    hielo: P({
+      n: "hielo",
+      lat: 0.9,
+      lon: 0.6,
+      pk: 0.92,
+      der: 0.6,
+      rod: 6e-3,
+      ser: 0.06,
+      bac: 0.3,
+      bl: 0.6,
+      hum: 0.85,
+      hue: 0.012,
+      tex: [0.2, 0, 0.1],
+      road: [10335945, 13229031, 8296878, 7178398],
+      dust: 15003382,
+      mug: 1e-4,
+      pol: 0.35,
+      pie: 0.4
+    }),
+    ventisca: P({
+      n: "nieve fresca",
+      lat: 1.1,
+      lon: 0.84,
+      pk: 1.5,
+      der: 0.46,
+      rod: 0.085,
+      ser: 0.1,
+      bac: 0.9,
+      bl: 1,
+      hue: 0.07,
+      tex: [0.5, 0, 0],
+      road: [15134195, 16317437, 13293538, 11912659],
+      dust: 16777215,
+      mug: 2e-4,
+      pol: 2.2,
+      pie: 1.5
+    }),
     adoquin: P({
       n: "adoqu\xEDn",
       lat: 1.62,
@@ -25781,7 +25837,10 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     azul: ["suelta", "hierba"],
     frontera: ["suelta", "hierba"],
     rio: ["hierba", "hierba"],
-    ciudad: ["adoquin", "adoquin"]
+    ciudad: ["adoquin", "adoquin"],
+    nieve: ["ventisca", "ventisca"],
+    nevada: ["ventisca", "ventisca"],
+    nevadaN: ["ventisca", "ventisca"]
   };
   var PROPIO = {
     tierra: "tierra",
@@ -25797,7 +25856,10 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     azul: "suelta",
     frontera: "tierra",
     rio: "asfalto",
-    ciudad: "adoquin"
+    ciudad: "adoquin",
+    nieve: "nieve",
+    nevada: "nieve",
+    nevadaN: "nieve"
   };
   var MOJADO = {
     asfalto: "asfaltoM",
@@ -26489,8 +26551,8 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     rada: [logico, true],
     racl: [uno("tramo", "cambia"), "cambia"],
     rally: [rally2],
-    stage: [entero(0, 23), 0],
-    ruta: [entero(0, 5), 0],
+    stage: [entero(0, 27), 0],
+    ruta: [entero(0, 6), 0],
     snd: [logico, true],
     caja: [uno("auto", "semi", "manual"), "auto"],
     coach: [logico, true],
@@ -26657,9 +26719,10 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     8: (d) => {
       d.stage = [0, 1, 2, 3, 5, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 20, 21, 23][d.stage] ?? 0;
     },
-    /* 9 → 10: los diez carros son otros. Quien llevaba los colores de serie del viejo estrena los del nuevo; quien
+    /* 9 → 10: cuatro tramos de nieve, y los diez carros son otros. Quien llevaba los colores de serie del viejo estrena los del nuevo; quien
        pintó a su gusto se queda con lo suyo */
     9: (d) => {
+      if (d.stage > 12) d.stage += 4;
       const V = [
         [736140, 16766720, 16052194],
         [16119285, 14229793, 1916806],
@@ -27240,6 +27303,48 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       claro: [[0, 1]],
       niebla: [],
       pueblos: 0
+    },
+    /* ── temporada de nieve ── caminos reales de la cordillera, con un invierno que aquí no existe */
+    nevado: {
+      como: "nieve",
+      arboles: ["pine"],
+      tema: "nieve",
+      pisos: [
+        [0, "nieve"],
+        [0.26, "ventisca"],
+        [0.4, "nieve"],
+        [0.62, "hielo"],
+        [0.74, "nieve"]
+      ],
+      claro: [[0.3, 0.5]],
+      niebla: []
+    },
+    ventisquero: {
+      como: "nieve",
+      arboles: ["pine"],
+      tema: "nevada",
+      pisos: [
+        [0, "nieve"],
+        [0.2, "ventisca"],
+        [0.5, "nieve"],
+        [0.8, "ventisca"]
+      ],
+      claro: [[0.55, 0.72]],
+      niebla: [[0.4, 0.6, 0.7]]
+    },
+    helada: {
+      como: "nieve",
+      arboles: ["pine"],
+      tema: "nevadaN",
+      pisos: [
+        [0, "nieve"],
+        [0.22, "hielo"],
+        [0.36, "nieve"],
+        [0.68, "hielo"],
+        [0.84, "ventisca"]
+      ],
+      claro: [[0.36, 0.5]],
+      niebla: []
     }
   };
   var DONDE = [
@@ -27310,7 +27415,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     "Puerto Plata"
   ];
   var hoyC = (dia) => {
-    const dr = rng(dia), i = floor(dr() * LUG.length), rev2 = dr() < 0.5 || i < 5 || i > 7;
+    const dr = rng(dia), i = floor(dr() * LUG.length), rev2 = dr() < 0.5;
     return {
       id: "hoy-r5-" + dia,
       name: "Tramo de hoy",
@@ -27322,7 +27427,14 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     };
   };
   var STC = (() => {
-    const t = (id, name, i, seed, via) => ({ id, name, ...reg(i < 0 ? -i - 1 : i), seed, real: i, via });
+    const t = (id, name, i, seed, via, r2) => ({
+      id,
+      name,
+      ...r2 ? { ...REGIONES[r2], reg: REGIONES[r2].como } : reg(i < 0 ? -i - 1 : i),
+      seed,
+      real: i,
+      via
+    });
     return [
       hoyC(DIA),
       t("r5-colonial", "Zona Colonial", 8, 14, "Calles de la Zona Colonial, Santo Domingo"),
@@ -27337,6 +27449,10 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       t("r4-bani", "Dunas de Ban\xED", 2, 91, "Caminos al oeste de Ban\xED"),
       t("r4-jarabacoa", "Jarabacoa", 3, 4, "RD-28, Jarabacoa a Constanza"),
       t("r4-valle", "Valle Nuevo", 4, 33, "RD-41, Constanza a Ocoa"),
+      t("r8-gajo", "Gajo Nevado", 5, 41, "Gajo de Monte, bajo una nevada que aqu\xED nunca cae", "nevado"),
+      t("r8-cumbre", "La Cumbre", 6, 67, "La Cumbre, en plena ventisca imaginaria", "ventisquero"),
+      t("r8-ocoa", "Ocoa Helada", 7, 35, "Camino de Ocoa, de noche y con hielo de fantas\xEDa", "helada"),
+      t("r8-blanco", "Valle Blanco", -5, 62, "RD-41 de Ocoa a Constanza, vestida de invierno", "nevado"),
       t("r7-manabao", "Manabao", 24, 12, "Carretera Jarabacoa a Manabao"),
       t("r6-isabel", "Isabel de Torres", 16, 52, "Subida a la loma Isabel de Torres, Puerto Plata"),
       t("r6-jamao", "Jamao", 17, 19, "Carretera Moca a Jamao al Norte, Espaillat"),
@@ -28743,7 +28859,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       pops: 1.1,
       tono: 1.05,
       caja: 2.4,
-      soplo: 1
+      soplo: 1,
+      hp: 150,
+      med: 1.5,
+      agu: 1.3,
+      rui: 0.8
     },
     // Yaque: 1.6 turbo que nunca deja caer la presión: petardea sin parar al soltar
     {
@@ -28765,7 +28885,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       pops: 1.9,
       tono: 1.1,
       caja: 1.5,
-      soplo: 1.3
+      soplo: 1.3,
+      hp: 150,
+      med: 1,
+      agu: 1.1,
+      rui: 0.95
     },
     // Jánico: tres cilindros; palpita, ronca y canta la caja
     {
@@ -28787,7 +28911,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       pops: 0.9,
       tono: 0.95,
       caja: 1.8,
-      soplo: 1
+      soplo: 1,
+      hp: 140,
+      med: 1.3,
+      agu: 1.1,
+      rui: 0.8
     },
     // Guaraguao: bóxer moderno, caños parejos: grave y limpio, sin gorgoteo
     {
@@ -28809,7 +28937,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       pops: 1.2,
       tono: 0.85,
       caja: 1.6,
-      soplo: 1.2
+      soplo: 1.2,
+      hp: 95,
+      med: 0.6,
+      agu: 0,
+      rui: 0.3
     },
     // Cigua: bóxer de caños desparejos; de ahí el gorgoteo
     {
@@ -28831,7 +28963,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       pops: 0.8,
       tono: 0.85,
       caja: 0.8,
-      soplo: 0.8
+      soplo: 0.8,
+      hp: 95,
+      med: 0.8,
+      agu: 0,
+      rui: 0.25
     },
     // Macao: 1.6 turbo híbrido de escape largo; más ronco que su rival
     {
@@ -28853,7 +28989,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       pops: 1.4,
       tono: 0.85,
       caja: 2.1,
-      soplo: 1.1
+      soplo: 1.1,
+      hp: 135,
+      med: 0.9,
+      agu: 1.3,
+      rui: 0.9
     },
     // Camú: tres cilindros casi de calle; redondo, grave y tranquilo
     {
@@ -28875,7 +29015,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       pops: 0.45,
       tono: 0.7,
       caja: 0.9,
-      soplo: 0.9
+      soplo: 0.9,
+      hp: 85,
+      med: 0.2,
+      agu: 0,
+      rui: 0.3
     },
     // Tireo: bóxer bravo, turbo grande y una bancada mucho más fuerte que la otra
     {
@@ -28897,7 +29041,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       pops: 1.6,
       tono: 0.7,
       caja: 1.2,
-      soplo: 1.6
+      soplo: 1.6,
+      hp: 85,
+      med: 0.3,
+      agu: 0,
+      rui: 0.45
     },
     // Bonao: 1.6 que vive arriba; metálico y gritón
     {
@@ -28919,7 +29067,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       pops: 1.5,
       tono: 1.3,
       caja: 1.4,
-      soplo: 1.2
+      soplo: 1.2,
+      hp: 160,
+      med: 1,
+      agu: 0.8,
+      rui: 0.95
     },
     // Moca: 1.6 turbo de clientes; parejo, contenido, con la admisión al frente
     {
@@ -28941,7 +29093,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       pops: 0.4,
       tono: 1.15,
       caja: 1.1,
-      soplo: 0.7
+      soplo: 0.7,
+      hp: 150,
+      med: 1.5,
+      agu: 1.2,
+      rui: 0.7
     }
   ];
   var RPM = [950, 1700, 2700, 3800, 5e3, 6300, 7600];
@@ -28954,7 +29110,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     }
     for (let c = 0; c < n; c++)
       for (let i = 0; i < cil; i++) {
-        const am = Q2.A[i] * (gas ? 1 + rz() * 0.08 : (ar() < 0.12 ? 0.4 : 0.72) + rz() * 0.18), p0 = Math.round((c + Q2.F[i]) * ci + rz() * (ci / cil) * (gas ? 0.012 : 0.03)), ru = (gas ? 0.42 : 0.18) * am;
+        const am = Q2.A[i] * (gas ? 1 + rz() * 0.08 : (ar() < 0.12 ? 0.4 : 0.72) + rz() * 0.18), p0 = Math.round((c + Q2.F[i]) * ci + rz() * (ci / cil) * (gas ? 0.012 : 0.03)), ru = (gas ? Q2.rui : 0.18) * am;
         for (let j = 0; j < dur; j++) e2[((p0 + j) % L + L) % L] += am * P3[j] + ru * rz() * R2[j];
         if (Q2.golpe)
           for (let j = 0; j < 150; j++)
@@ -28966,7 +29122,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
               e2[((i0 + j) % L + L) % L] += Q2.tac * sue * exp(-j / 9) * sin(j * (0.95 + m * 0.5));
           }
       }
-    const D2 = Q2.D, ln = new Float32Array(D2), D22 = max(23, Math.round(D2 * 0.36)), l2 = new Float32Array(D22), res = Q2.res.map(([f, q2]) => filtro("bp", f, q2)), peso = Q2.res.map(([, , a], i) => a * (gas ? 1 : [1, 0.8, 0.5, 0.25][i])), hp = filtro("hp", 44), pz2 = filtro("bp", 1250, 0.5), pq = filtro("hp", 300), ad = filtro("bp", 320 + 90 * cil * Q2.k, 1.1), lo = filtro("lp", Q2.luz[gas ? 0 : 1], 0.6), dr = gas ? Q2.dr : 0.55 * Q2.dr;
+    const D2 = Q2.D, ln = new Float32Array(D2), D22 = max(23, Math.round(D2 * 0.36)), l2 = new Float32Array(D22), res = Q2.res.map(([f, q2]) => filtro("bp", f, q2)), peso = Q2.res.map(([, , a], i) => a * (gas ? 1 : [1, 0.8, 0.5, 0.25][i])), fe = rpm * Q2.k / 120 * cil, hp = filtro("hp", max(44, min(Q2.hp, fe * 0.72)), 0.8), hp2 = filtro("hp", max(40, min(Q2.hp, fe * 0.66)), 0.8), md = filtro("bp", 560, 0.8), ag = filtro("hp", 2600), pz2 = filtro("bp", 1250, 0.5), pq = filtro("hp", 300), ad = filtro("bp", 320 + 90 * cil * Q2.k, 1.1), lo = filtro("lp", Q2.luz[gas ? 0 : 1], 0.6), dr = gas ? Q2.dr : 0.55 * Q2.dr;
     let i1 = 0, i2 = 0, lp = 0, lp3 = 0, fa = 0;
     const paso2 = cil / ci * 2 * Math.PI;
     for (let v2 = 0; v2 < 2; v2++)
@@ -28987,7 +29143,8 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
         y = y * 0.62 + pq(y) * 0.42 + pz2(y) * (gas ? 0.7 : 0.35);
         fa = (i + 0.5) * paso2;
         if (gas && Q2.adm) y += Q2.adm * ad(rz()) * (0.35 + 0.65 * max(0, sin(fa))) * 1.6;
-        y = lo(hp(y));
+        y += Q2.med * md(y) + Q2.agu * (gas ? 1 : 0.4) * ag(y);
+        y = lo(hp2(hp(y)));
         if (v2) o[i] = y;
       }
     return norm(o, 0.2 * (Q2.v || 1), 0.98);
@@ -29372,7 +29529,8 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     ["Todo el pa\xEDs", STC.map((_, i) => i).slice(1)],
     ["Norte y este", ids("vega", "isabel", "jamao", "miches", "rincon")],
     ["Ciudades", ids("colonial", "plata", "vega")],
-    ["Frontera y sur", ids("morro", "restauracion", "larimar", "bani", "polo")]
+    ["Frontera y sur", ids("morro", "restauracion", "larimar", "bani", "polo")],
+    ["Invierno", ids("gajo", "cumbre", "ocoa", "blanco")]
   ];
   var LVF = [1.17, 1.07, 0.995, 0.955];
 
@@ -30040,6 +30198,69 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       exp: 0.83
     }
   });
+  var NEVADO = {
+    ...TEMAS.tierra,
+    sup: "Nieve",
+    nev: 1,
+    lad: 2.3,
+    ond: 1.2,
+    mix: ["rampa", "cresta", "lomas", "rampa", "ondas", "cresta"],
+    road: [13622246, 15660281, 11452366, 9676729],
+    bank: 14542574,
+    g: [14937074, 15988730, 13359331],
+    tuft: 13223076,
+    trees: ["pine"],
+    dens: 1.15,
+    mato: 0.34,
+    campos: 0,
+    amp: 8,
+    dust: 15857403
+  };
+  Object.assign(TEMAS, {
+    // mañana despejada: sol bajo y sombras azules
+    nieve: {
+      ...NEVADO,
+      sun: [0.78, 0.34, -0.28],
+      sunC: 16768174,
+      sunI: 2.1,
+      hemi: [11126510, 9413304, 0.66],
+      sky: [2911666, 9419996, 16770760],
+      fog: 14016746,
+      fogD: [80, 470],
+      hill: 12175830,
+      mont: 1.3,
+      exp: 0.7
+    },
+    // cayendo nieve: gris, cerrado, sin sombras
+    nevada: {
+      ...NEVADO,
+      nev: 2,
+      sun: [0.5, 0.7, -0.3],
+      sunC: 14937076,
+      sunI: 1.1,
+      hemi: [13030626, 9741234, 0.86],
+      sky: [9676472, 11846350, 13884643],
+      fog: 13029850,
+      fogD: [26, 240],
+      hill: 11122885,
+      mont: 0.9,
+      exp: 0.72
+    },
+    nevadaN: {
+      ...NEVADO,
+      night: 1,
+      sun: [0.6, 0.62, 0.35],
+      sunC: 10337535,
+      sunI: 0.95,
+      hemi: [6257844, 3753562, 0.6],
+      sky: [462114, 1385279, 3494010],
+      fog: 2241615,
+      fogD: [24, 270],
+      hill: 4544879,
+      mont: 1.1,
+      exp: 0.9
+    }
+  });
   var NOCHE = {
     night: 1,
     sun: [0.6, 0.62, 0.35],
@@ -30061,6 +30282,10 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
   };
   var conCielo = (th, c) => {
     if (!c || c === "tramo") return th;
+    if (th.nev) {
+      const o2 = { ...TEMAS[c === "noche" ? "nevadaN" : "nevada"] };
+      return c === "tormenta" ? { ...TEMAS.nevadaN, nev: 2, fogD: [18, 190] } : o2;
+    }
     const llu = c !== "noche", o = { ...th, ...llu ? LLUVIA : {}, ...c !== "lluvia" || th.night ? NOCHE : {} };
     if (llu) {
       if (o.night) Object.assign(o, { sunI: 0.75, sky: [527382, 1186345, 2635338] });
@@ -30564,8 +30789,8 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     if (ST.seed === -1) return 0;
     const k3 = at(K, s), a = abs(d), o = d * (k3 > 0 ? 1 : -1), l = at(lad, s) * (d > 0 ? 1 : -1);
     return at(base, s) - at(hole, s) + at(bump, s) * (1 - ss(5, 8.5, a)) - 0.022 * min(a, HW) + clamp2(o, -4.4, 4.4) / 4.4 * min(0.24, abs(k3) * 7) * (1 - ss(4.6, 8, a)) + // lomo del camino y peralte
-    (TH.calle ? 0.12 * ss(4.9, 5.15, a) : -0.26 * exp(-sq((a - 4.95) / 0.42))) + // acera o cuneta
-    0 + at(d > 0 ? bkR : bkL, s) * 0.55 * ss(5, 6.6, a) + (l > 0 ? l * ss(5.2, 8.6, a) : l * ss(5.3, 15.5, a));
+    (TH.calle ? 0.12 * ss(4.9, 5.15, a) : TH.nev ? 0.62 * ss(4.75, 5.7, a) * (1 - 0.55 * ss(6.2, 8.4, a)) : -0.26 * exp(-sq((a - 4.95) / 0.42))) + // cuneta
+    at(d > 0 ? bkR : bkL, s) * 0.55 * ss(5, 6.6, a) + (l > 0 ? l * ss(5.2, 8.6, a) : l * ss(5.3, 15.5, a));
   };
   var chop = (s, d) => s < 0 ? 0 : at(chA, s) * (sin(s * 2.17 + d * 0.25) + 0.55 * sin(s * 1.37 + d * 0.9)) * (1 - ss(3.5, 4.7, abs(d)));
   var CEL = 48;
@@ -31048,10 +31273,10 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     masa: 1190,
     inercia: [1450, 1250, 560],
     // kg; cabeceo, guiñada, balanceo
-    muelle: 27e3,
-    amort: 3900,
-    barra: 15e3,
-    // suspensión
+    muelle: 23500,
+    amort: 3300,
+    barra: 10500,
+    // suspensión: recorrido largo de rally, que se hunde al frenar y se acuesta en la curva
     freno: 4300,
     frenoMano: 1,
     // par de freno por eje
@@ -31136,7 +31361,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
   var suelo = (x, z, i) => {
     let n = near(x, z, i, 12);
     if (abs(n.d) > 13) n = near(x, z);
-    n.y = terr(x, z, n) + chop(n.s, n.d) * 0.3;
+    n.y = terr(x, z, n) + chop(n.s, n.d) * 0.4;
     return n;
   };
   var PC = [
@@ -34599,7 +34824,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   };
 
   // codigo/juego/duelo.js
-  var VER = "5ec2befa";
+  var VER = "a3c22a61";
   var VISTE = ["c1", "c2", "c3", "rc", "n", "nom", "mod", "dis", "ale", "rn", "vd", "emb", "pat", "caja", "guia", "pi"];
   var num2 = (v2, a = -1e9, z = 1e9) => typeof v2 === "number" && v2 >= a && v2 <= z ? v2 : null;
   var ent = (v2, a, z) => Number.isInteger(v2) && v2 >= a && v2 <= z ? v2 : null;
@@ -38675,7 +38900,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   var moverParabrisas = (m, c, dt, ver2) => {
     const q2 = m.pb;
     if (!q2) return;
-    const rt3 = m.rot.apag > 0, llu = !!TH.llu, nie = !llu && ST.tema === "escarcha", v2 = max(0, c.vel || 0), r2 = Math.random, run = EST.state === "run" || EST.state === "count";
+    const rt3 = m.rot.apag > 0, llu = !!TH.llu, nie = !llu && (ST.tema === "escarcha" || TH.nev === 2), v2 = max(0, c.vel || 0), r2 = Math.random, run = EST.state === "run" || EST.state === "count";
     if (run && !rt3) {
       if (llu || nie) {
         let n = dt * (llu ? 34 + v2 * 4.2 : 5 + v2 * 1.1);
@@ -39063,11 +39288,13 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     lodo: { n: 1500, v: [1.2, -19, 0.6], c: 14017770, a: 0.3, lin: 0.62 },
     asfalto: { n: 200, v: [0.4, -0.1, 0.3], c: 16773320, z: 0.045, a: 0.6 },
     escarcha: { n: 1700, v: [0.9, -1.5, 0.5], c: 15923199, z: 0.065, a: 0.9 },
+    nieve: { n: 500, v: [0.5, -0.5, 0.3], c: 16777215, z: 0.045, a: 0.8 },
+    nevada: { n: 2600, v: [3.4, -2.6, 1.6], c: 16777215, z: 0.075, a: 0.95 },
     roja: { n: 420, v: [3, -0.2, 1.6], c: 14256732, z: 0.045, a: 0.45 }
   };
   var armarClima = () => {
     soltar(clima);
-    const k3 = (TH.llu ? CLI.lodo : CLI[ST.tema]) || CLI.tierra, n = coarse ? k3.n >> 1 : k3.n, p3 = [], e2 = [];
+    const k3 = (TH.llu ? CLI.lodo : TH.nev ? TH.nev === 2 ? CLI.nevada : CLI.nieve : CLI[ST.tema]) || CLI.tierra, n = coarse ? k3.n >> 1 : k3.n, p3 = [], e2 = [];
     for (let i = 0; i < n; i++) {
       const a = [Math.random() * 30, Math.random() * 18, Math.random() * 30];
       p3.push(...a);
@@ -39178,13 +39405,37 @@ ${hop ? `float br=fract(ph*.371);transformed.y+=.13*max(0.,sin(tm*(5.5+br*2.)+ph
     m.customProgramCacheKey = () => "w" + amp + hop;
     return m;
   };
+  var NIEVE = { value: 0 };
+  var nevar = (m, base4 = 0) => {
+    const antes2 = m.onBeforeCompile, clave = m.customProgramCacheKey;
+    m.onBeforeCompile = function(s, r2) {
+      antes2.call(m, s, r2);
+      s.uniforms.nvK = NIEVE;
+      s.vertexShader = "varying float vNv;\n" + s.vertexShader.replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+{vec3 nn=normal;
+#ifdef USE_INSTANCING
+nn=mat3(instanceMatrix)*nn;
+#endif
+vNv=normalize(mat3(modelMatrix)*nn).y;}`
+      );
+      s.fragmentShader = "uniform float nvK;varying float vNv;\n" + s.fragmentShader.replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.87,.95),nvK*clamp(${base4.toFixed(2)}+smoothstep(.3,.75,vNv),0.,.94));`
+      );
+    };
+    m.customProgramCacheKey = () => "n" + base4 + clave.call(m);
+    return m;
+  };
   var M = {
-    world: std({}),
-    tree: wind(std({ side: DoubleSide }), ".006", 0),
+    world: nevar(std({})),
+    tree: nevar(wind(std({ side: DoubleSide }), ".006", 0)),
     grass: wind(std({ side: DoubleSide }), ".12", 0),
     crowd: wind(std({}), "0.", 1),
-    plain: std({ side: DoubleSide }),
-    copa: new MeshLambertMaterial({ vertexColors: true })
+    plain: nevar(std({ side: DoubleSide })),
+    copa: nevar(new MeshLambertMaterial({ vertexColors: true }), 0.25)
   };
   var TZ = BAJO ? 256 : coarse ? 512 : 1024;
   var rt = rng(9);
@@ -39410,6 +39661,13 @@ ${hop ? `float br=fract(ph*.371);transformed.y+=.13*max(0.,sin(tm*(5.5+br*2.)+ph
   var cieloC = { value: new Color() };
   var landM = new MeshLambertMaterial({ map: sueloT.map, vertexColors: true });
   var nubes = { f: { value: 0 }, m: { value: null } };
+  var campoNevado = (s) => {
+    s.uniforms.nvK = NIEVE;
+    s.fragmentShader = "uniform float nvK;\n" + s.fragmentShader.replace(
+      "#include <map_fragment>",
+      "vec4 texelColor=mapTexelToLinear(texture2D(map,vUv));texelColor.rgb=mix(texelColor.rgb,texelColor.rgb*.35+.72,nvK);diffuseColor*=texelColor;"
+    );
+  };
   var conNubes = (s) => {
     s.uniforms.nF2 = nubes.f;
     s.uniforms.nM = nubes.m;
@@ -39432,14 +39690,21 @@ ${hop ? `float br=fract(ph*.371);transformed.y+=.13*max(0.,sin(tm*(5.5+br*2.)+ph
     t.minFilter = t.magFilter = LinearFilter;
     t.needsUpdate = true;
     nubes.m.value = t;
-    landM.onBeforeCompile = conNubes;
+    landM.onBeforeCompile = (s) => {
+      conNubes(s);
+      campoNevado(s);
+    };
     landM.customProgramCacheKey = () => "campo";
+  }
+  if (BAJO) {
+    landM.onBeforeCompile = campoNevado;
+    landM.customProgramCacheKey = () => "campoL";
   }
   var MEZCLA = `vec4 tG=texture2D(map,vUv),tA=texture2D(mA,vUv),tF=texture2D(mF,vUv*2.);
 pz=max(vMz.xyz,0.)*(vec3(tF.g,tG.g,tA.g)*.9+.1);pz*=pz;pz*=pz;pz/=max(dot(pz,vec3(1.)),1e-5);
 vec4 texelColor=mapTexelToLinear(tF*pz.x+tG*pz.y+tA*pz.z);
 float ch=texture2D(mF,vUv*.23+.37).g;moj=clamp(vMz.w,0.,1.);moj*=mix(smoothstep(.85,.75,ch),1.,moj*moj*.85);
-texelColor.rgb*=1.-.3*moj;diffuseColor*=texelColor;`;
+texelColor.rgb*=1.-.3*moj;texelColor.rgb=mix(texelColor.rgb,texelColor.rgb*.5+.56,nvK);diffuseColor*=texelColor;`;
   var caminoFino = (m) => {
     m.normalScale.set(0.9, 0.9);
     m.onBeforeCompile = (s) => {
@@ -39449,10 +39714,11 @@ texelColor.rgb*=1.-.3*moj;diffuseColor*=texelColor;`;
         nA: { value: asfT.normalMap },
         mF: { value: finoT.map },
         nF: { value: finoT.normalMap },
-        cielo: cieloC
+        cielo: cieloC,
+        nvK: NIEVE
       });
       s.vertexShader = "attribute vec4 mz;varying vec4 vMz;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvMz=mz;");
-      s.fragmentShader = "varying vec4 vMz;uniform sampler2D mA,nA,mF,nF;uniform vec3 cielo;vec3 pz;float moj;\n" + s.fragmentShader.replace(
+      s.fragmentShader = "varying vec4 vMz;uniform float nvK;uniform sampler2D mA,nA,mF,nF;uniform vec3 cielo;vec3 pz;float moj;\n" + s.fragmentShader.replace(
         "#include <normal_fragment_begin>",
         "float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;"
       ).replace("#include <map_fragment>", MEZCLA).replace(
@@ -39470,12 +39736,12 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   };
   var caminoLiso = (m) => {
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { mA: { value: asfT.map }, mF: { value: finoT.map }, cielo: cieloC });
+      Object.assign(s.uniforms, { mA: { value: asfT.map }, mF: { value: finoT.map }, cielo: cieloC, nvK: NIEVE });
       s.vertexShader = "attribute vec4 mz;varying vec4 vMz;varying float vFz;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvMz=mz;").replace(
         "#include <project_vertex>",
         "#include <project_vertex>\nvFz=pow(1.-clamp(dot(normalize(transformedNormal),normalize(-mvPosition.xyz)),0.,1.),3.);"
       );
-      s.fragmentShader = "varying vec4 vMz;varying float vFz;uniform sampler2D mA,mF;uniform vec3 cielo;vec3 pz;float moj;\n" + s.fragmentShader.replace("#include <map_fragment>", MEZCLA).replace(
+      s.fragmentShader = "varying vec4 vMz;varying float vFz;uniform float nvK;uniform sampler2D mA,mF;uniform vec3 cielo;vec3 pz;float moj;\n" + s.fragmentShader.replace("#include <map_fragment>", MEZCLA).replace(
         "gl_FragColor = vec4( outgoingLight, diffuseColor.a );",
         "outgoingLight=mix(outgoingLight,cielo,clamp(moj*(.1+vFz*.85),0.,.75));\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );"
       );
@@ -39860,13 +40126,22 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         const kk = at(K, c.s + 5 + sp * 0.4);
         if (abs(kk) > 0.014) L0 = Math.sign(kk) * 0.85;
       }
-      const L = guiar(c, L0, sp, 9.81 * mu, inp) + c.dn.dir * 1.2, B2 = -clamp2(atan2(vt, vl), -1.4, 1.4), G9 = 9.81 * mu * (c.llanta ? 0.65 : 1), fre = fr > 0.3 && vl > 8 ? 1 : 0, bd = clamp2(
-        L * PM.der * (c.der || 1) * ss(6, 17, sp) * (0.6 + 0.4 * gas + 0.35 * fre) + L * 0.74 * (c.der || 1) * mn * ss(3.5, 8, sp),
+      const L = guiar(c, L0, sp, 9.81 * mu, inp) + c.dn.dir * 1.2, B2 = -clamp2(atan2(vt, vl), -1.4, 1.4), suelto = 1 - PM.asf;
+      c.tra = (c.tra || 0) + (clamp2(-c.acc / 8, -1, 1) - (c.tra || 0)) * (1 - exp(-DT * 9));
+      const nariz = max(0, c.tra), cola2 = max(0, -c.tra) * gas;
+      {
+        const v2 = (L - (c.Lv ?? L)) / DT;
+        c.Lv = L;
+        if (sp > 9 && L * B2 < 0 && abs(B2) > 0.07 && v2 * L > 0) c.pen2 = max(c.pen2 || 0, min(1, abs(B2) * 3.4));
+        c.pen2 = (c.pen2 || 0) * exp(-DT / 0.55);
+      }
+      const parche3 = 1 + suelto * 0.075 * (vn(c.s * 0.16, 11 + c.d * 0.6) - 0.5) * 2, G9 = 9.81 * mu * parche3 * (c.llanta ? 0.65 : 1), fre = fr > 0.3 && vl > 8 ? 1 : 0, bd = clamp2(
+        L * PM.der * (c.der || 1) * ss(6, 17, sp) * (0.6 + 0.4 * gas + 0.35 * fre + suelto * (0.3 * nariz + 0.55 * (c.pen2 || 0))) + L * 0.74 * (c.der || 1) * mn * ss(3.5, 8, sp),
         -0.85 - 0.2 * mn,
         0.85 + 0.2 * mn
       );
       c.bd = (c.bd || 0) + (bd - (c.bd || 0)) * (1 - exp(-DT * (9 + 8 * mn) * agi));
-      const tope = G9 * (1 + 0.1 * fre * (1 - gas) + 0.42 * mn * min(1, abs(B2) * 1.7)) / max(sp, 4), Lc = L * (1.12 - 0.12 * min(1, abs(L))), de3 = (B2 - c.bd) * ((B2 - c.bd) * L < 0 ? 0.15 : 1), men = PM.ser * (vn(c.s * 0.11, 5 + (c.lane || 0) * 3) - 0.5) * 2 * ss(5, 14, sp) * (0.55 + 0.45 * gas), wd = clamp2(Lc * min(sp / (7.2 - 3 * mn), tope * 1.03) + 2.3 * de3 + men, -tope * 1.08, tope * 1.08);
+      const tope = G9 * (1 + 0.1 * fre * (1 - gas) + 0.06 * nariz * suelto - 0.09 * cola2 * suelto * (1 - min(1, abs(B2) * 5)) + 0.42 * mn * min(1, abs(B2) * 1.7)) / max(sp, 4), Lc = L * (1.12 - 0.12 * min(1, abs(L))), de3 = (B2 - c.bd) * ((B2 - c.bd) * L < 0 ? 0.15 : 1), men = PM.ser * (vn(c.s * 0.11, 5 + (c.lane || 0) * 3) - 0.5) * 2 * ss(5, 14, sp) * (0.55 + 0.45 * gas), wd = clamp2(Lc * min(sp / (7.2 - 3 * mn), tope * 1.03) + 2.3 * de3 + men, -tope * 1.08, tope * 1.08);
       c.wv = (c.wv || 0) + (wd - (c.wv || 0)) * (1 - exp(-DT * 15 * agi * agi));
       vA.copy(c.V).addScaledVector(vN, -c.V.dot(vN)).normalize();
       vB.copy(vN).cross(vA);
@@ -39884,6 +40159,13 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       );
       const wy = c.wv + 5.4 * (c.bd - B2) * (mn > 0.05 && abs(B2) > 1.05 && (c.bd - B2) * B2 < 0 ? 1.8 : 1);
       TT.addScaledVector(up, (clamp2(wy, -2.6 - 1.7 * mn, 2.6 + 1.7 * mn) - c.A.dot(up)) * AUTO.inercia[1] * 20 * w * car);
+    }
+    if (TH.nev && suel && abs(c.d) > 4.5 && abs(c.d) < 7.5) {
+      const hn = min(1, (abs(c.d) - 4.5) / 1.1), hc = at(H, c.s), e2 = c.d > 0 ? 1 : -1, va2 = (-c.V.x * cos(hc) + c.V.z * sin(hc)) * e2;
+      vE.set(cos(hc) * e2, 0, -sin(hc) * e2);
+      FT.addScaledVector(vE, m * hn * (5.5 + 3.2 * max(0, va2)));
+      FT.addScaledVector(c.V, -m * 0.42 * hn);
+      if (hn > 0.25 && sp > 7) c.banco = 1;
     }
     const ag = at(hole, c.s) > 0.12 && suel ? 1 : 0;
     FT.addScaledVector(c.V, -(1.15 / (c.mas || 1) * sp + (gas < 0.08 && suel ? 46 : 0) + dseg * 40 + ag * 420));
@@ -40680,10 +40962,10 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var MONTE = col(2047266);
   var PA2 = [12031064, 11109194, 12887404].map(col);
   var parcela = (x, z, a, c) => {
-    const ar2 = ST.tema === "arena", nv2 = ST.tema === "escarcha", m = vn(x * 0.0105 + 31, z * 0.0105 + 7);
+    const ar2 = ST.tema === "arena", nv2 = ST.tema === "escarcha" || TH.nev, m = vn(x * 0.0105 + 31, z * 0.0105 + 7);
     if (!ar2) {
       const q2 = ss(0.53, 0.6, m + (vn(x * 0.06, z * 0.06) - 0.5) * 0.16) * ss(30, 60, a);
-      if (q2 > 0) c.lerp(MONTE, q2 * (nv2 ? 0.55 : 0.78));
+      if (q2 > 0) c.lerp(MONTE, q2 * (TH.nev ? 0.3 : nv2 ? 0.55 : 0.78));
     }
     if (m < 0.57 && a > 17 && !nv2) {
       const an = 0.5 + ST.seed % 7 * 0.2, u = x * cos(an) + z * sin(an), v2 = -x * sin(an) + z * cos(an), i = floor(u / 58 + vn(floor(v2 / 40) * 0.7, 3) * 0.8), j = floor(v2 / 40), h2 = hsh(i + 211, j + 97);
@@ -40776,7 +41058,13 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     });
     return m;
   };
-  comun(Object.assign(M, { pino: lamina(pinoT, ".007"), hoja: lamina(hojasT, ".01"), yerba: lamina(yerbaT, ".14") }));
+  comun(
+    Object.assign(M, {
+      pino: nevar(lamina(pinoT, ".007"), 0.34),
+      hoja: nevar(lamina(hojasT, ".01"), 0.3),
+      yerba: nevar(lamina(yerbaT, ".14"), 0.3)
+    })
+  );
   var laminas = (L, ce, arr2 = 0.5, ti = 16777215) => {
     const TI = col(ti), p3 = [], n = [], u = [], c = [], q2 = new Vector3();
     for (const [o, a, b2, k3] of L)
@@ -42846,7 +43134,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         const v2 = (r2() < 0.07 ? 2.6 : 1.3) * k3;
         g.fillRect(r2() * w, r2() * H2 * 0.9, v2, v2);
       }
-    } else if (!th.llu) {
+    } else if (!th.llu && th.nev !== 2) {
       const c = rgb(th.sunC).join();
       halo(520 * k3, 0.6, c);
       halo(150 * k3, 0.75, "255,250,232");
@@ -42965,14 +43253,14 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var monte = (r2, libre) => {
     const th = TH, tipos = ST.arboles || th.trees;
     if (th.mato === 0 || ST.tema === "arena" || th.dens < 0.25) return;
-    const pinos = tipos.filter((q2) => q2 === "pine").length / tipos.length, secos = tipos.some((q2) => q2 === "cactus" || q2 === "cambron"), nieve = ST.tema === "escarcha", L = { ancha: [], pino: [] }, N2 = floor(EST.N * (BAJO ? 1.1 : coarse ? 1.7 : 2.9) * clamp2(th.dens, 0.4, 1.2) * (secos ? 0.35 : 1)), fondo2 = th.night ? 0.8 : 1;
+    const pinos = tipos.filter((q2) => q2 === "pine").length / tipos.length, secos = tipos.some((q2) => q2 === "cactus" || q2 === "cambron"), nieve = ST.tema === "escarcha" || th.nev, L = { ancha: [], pino: [] }, N2 = floor(EST.N * (BAJO ? 1.1 : coarse ? 1.7 : 2.9) * clamp2(th.dens, 0.4, 1.2) * (secos ? 0.35 : 1)), fondo2 = th.night ? 0.8 : 1;
     for (let i = 0; i < N2; i++) {
       const w = place(r2() * EST.N, (r2() < 0.5 ? -1 : 1) * (40 + r2() ** 1.15 * 190)), q2 = vn(w.x * 0.0105 + 31, w.z * 0.0105 + 7);
       if (q2 < 0.53 || r2() > ss(0.52, 0.6, q2)) continue;
       const n = near(w.x, w.z);
       if (abs(n.d) < 36 || !libre(w.x, w.z, 2.5)) continue;
       const pino = r2() < pinos, k3 = (0.8 + r2() * 0.75) * (secos ? 0.6 : 1), c = mix(pino ? 3104564 : 3963438, pino ? 4947260 : 8234556, r2()).lerp(col(th.g[0]), secos ? 0.55 : 0.2).multiplyScalar(fondo2);
-      if (nieve) c.lerp(col(12175570), 0.3);
+      if (nieve) c.lerp(col(14411502), th.nev ? 0.62 : 0.3);
       L[pino ? "pino" : "ancha"].push({
         x: w.x,
         y: terr(w.x, w.z, n) - 0.5,
@@ -43005,7 +43293,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     EST.bands = [];
     EST.montones = [];
     const r2 = rng(ST.seed + 99), th = TH, RCo = [0, 1, 2, 3].map((k3) => {
-      const t = col(th.road[k3]), c = (p3) => p3.asf || p3.n === "grava" || p3.n === "escarcha" ? col(p3.road[k3]) : col(p3.road[k3]).lerp(t, 0.25);
+      const t = col(th.road[k3]), c = (p3) => p3.asf || p3.n === "grava" || p3.n === "escarcha" || th.nev ? col(p3.road[k3]) : col(p3.road[k3]).lerp(t, 0.25);
       return ["r", "g", "b"].map((q2) => mezcla((p3) => c(p3)[q2]));
     }), TX = [0, 1, 2].map((k3) => mezcla((p3) => p3.tex[k3], 3)), HU2 = mezcla((p3) => p3.hum, 7), HO = mezcla((p3) => p3.hue, 6), AS = mezcla((p3) => p3.asf, 3), rc = [0, 1, 2, 3].map(() => new Color()), gc = th.g.map(col), bk = col(th.bank);
     R.toneMappingExposure = th.exp;
@@ -43018,7 +43306,8 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     hemi.intensity = th.hemi[2];
     sun.color = col(th.sunC);
     sun.intensity = th.sunI;
-    nubes.f.value = th.night || th.llu ? 0 : 0.34;
+    nubes.f.value = th.night || th.llu || th.nev === 2 ? 0 : 0.34;
+    NIEVE.value = th.nev ? 1 : 0;
     lamp.intensity = th.night ? 6 : 0;
     lamp.visible = !!th.night;
     {
@@ -43442,7 +43731,8 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         const nn = near(w.x, w.z);
         if (abs(nn.d) < 4.75) continue;
         const y = terr(w.x, w.z, nn) - 0.04, q2 = { x: w.x, y, z: w.z, ry: r2() * 6, k: 0.7 + r2() * 0.95 };
-        if (i % 23 === 0 && !th.night && !open) fl.push({ ...q2, c: [16777215, 16766010, 15755930][floor(r2() * 3)] });
+        if (i % 23 === 0 && !th.night && !open && !th.nev)
+          fl.push({ ...q2, c: [16777215, 16766010, 15755930][floor(r2() * 3)] });
         else tf.push({ ...q2, c: mix(th.g[0], th.tuft, 0.3 + r2() * 0.7) });
       }
       inst(tuftG, M.yerba, Object.assign(tf, { adorno: true }), false, true, 85, 40);
@@ -45048,12 +45338,12 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       }
     }
     rev.s = EST.b.s;
-    const suelo2 = juego && !EST.b.air, sp = rep ? 1 / (1 + (oy.me.d || 9) / 9) : 1, pj = pisoEn(EST.b.s, EST.b.d), liso = !!pj.asf, mj = liso ? 0.22 : pj.n === "grava" ? 1.35 : pj.n === "barro" || pj.n === "arena" ? 0.65 : pj.n === "escarcha" ? 1.15 : 1, ve = EST.b.vel || 0, am2 = suelo2 ? at(chA, EST.b.s) * min(1, ve / 15) : 0, sl = EST.b.slip || 0;
+    const suelo2 = juego && !EST.b.air, sp = rep ? 1 / (1 + (oy.me.d || 9) / 9) : 1, pj = pisoEn(EST.b.s, EST.b.d), liso = !!pj.asf, mj = liso ? 0.22 : pj.n === "grava" ? 1.35 : pj.n === "barro" || pj.n === "arena" ? 0.65 : pj.n === "escarcha" ? 1.15 : TH.nev ? 0.7 : 1, ve = EST.b.vel || 0, am2 = suelo2 ? at(chA, EST.b.s) * min(1, ve / 15) : 0, sl = EST.b.slip || 0;
     sua(LZ.grava.g, suelo2 ? ((0.08 + min(0.95, ve * 0.021)) * mj + am2 * 3) * (ve > 1 ? 1 : 0) * sp : 0, 0.03);
     LZ.grava.r.setTargetAtTime(0.5 + ve * 0.034, hora(), 0.05);
     sua(LZ.derrape.g, suelo2 && !liso && sl > 1 && ve > 2 ? min(0.95, sl * 0.13 + (EST.b.mn || 0) * 0.5) * sp : 0, 0.04);
     LZ.derrape.r.setTargetAtTime(
-      (pj.n === "barro" || pj.n === "arena" ? 0.62 : 0.85) + min(0.5, ve * 0.014),
+      (pj.n === "barro" || pj.n === "arena" || TH.nev ? 0.62 : 0.85) + min(0.5, ve * 0.014),
       hora(),
       0.08
     );
@@ -45087,7 +45377,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         coco: 0.45,
         costa: 0.5,
         ciudad: 0.16
-      }[tm] ?? 0.3) * cal2 * (0.75 + 0.35 * sin(anim.value * 0.37) + 0.2 * sin(anim.value * 0.9)),
+      }[tm] ?? (TH.nev ? 0.42 + 0.3 * (TH.nev - 1) : 0.3)) * cal2 * (0.75 + 0.35 * sin(anim.value * 0.37) + 0.2 * sin(anim.value * 0.9)),
       0.4
     );
     sua(LZ.lluvia.g, TH.llu ? 0.75 * cal2 : 0, 0.4);

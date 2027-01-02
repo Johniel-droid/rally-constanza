@@ -65,7 +65,7 @@ const pintarCielo = (th, r) => (g, w, h) => {
       const v = (r() < 0.07 ? 2.6 : 1.3) * k;
       g.fillRect(r() * w, r() * H * 0.9, v, v);
     }
-  } else if (!th.llu) {
+  } else if (!th.llu && th.nev !== 2) {
     const c = rgb(th.sunC).join();
     halo(520 * k, 0.6, c);
     halo(150 * k, 0.75, '255,250,232');
@@ -234,7 +234,7 @@ export const monte = (r, libre) => {
   if (th.mato === 0 || ST.tema === 'arena' || th.dens < 0.25) return;
   const pinos = tipos.filter((q) => q === 'pine').length / tipos.length,
     secos = tipos.some((q) => q === 'cactus' || q === 'cambron'),
-    nieve = ST.tema === 'escarcha',
+    nieve = ST.tema === 'escarcha' || th.nev,
     L = { ancha: [], pino: [] },
     N = floor(EST.N * (BAJO ? 1.1 : coarse ? 1.7 : 2.9) * clamp(th.dens, 0.4, 1.2) * (secos ? 0.35 : 1)),
     fondo = th.night ? 0.8 : 1;
@@ -249,7 +249,7 @@ export const monte = (r, libre) => {
       c = mix(pino ? 0x2f5f34 : 0x3c7a2e, pino ? 0x4b7d3c : 0x7da63c, r())
         .lerp(col(th.g[0]), secos ? 0.55 : 0.2)
         .multiplyScalar(fondo);
-    if (nieve) c.lerp(col(0xb9c8d2), 0.3);
+    if (nieve) c.lerp(col(0xdbe6ee), th.nev ? 0.62 : 0.3);
     L[pino ? 'pino' : 'ancha'].push({
       x: w.x,
       y: terr(w.x, w.z, n) - 0.5,

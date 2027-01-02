@@ -379,6 +379,48 @@ export const REGIONES = {
     niebla: [],
     pueblos: 0,
   },
+  /* ── temporada de nieve ── caminos reales de la cordillera, con un invierno que aquí no existe */
+  nevado: {
+    como: 'nieve',
+    arboles: ['pine'],
+    tema: 'nieve',
+    pisos: [
+      [0, 'nieve'],
+      [0.26, 'ventisca'],
+      [0.4, 'nieve'],
+      [0.62, 'hielo'],
+      [0.74, 'nieve'],
+    ],
+    claro: [[0.3, 0.5]],
+    niebla: [],
+  },
+  ventisquero: {
+    como: 'nieve',
+    arboles: ['pine'],
+    tema: 'nevada',
+    pisos: [
+      [0, 'nieve'],
+      [0.2, 'ventisca'],
+      [0.5, 'nieve'],
+      [0.8, 'ventisca'],
+    ],
+    claro: [[0.55, 0.72]],
+    niebla: [[0.4, 0.6, 0.7]],
+  },
+  helada: {
+    como: 'nieve',
+    arboles: ['pine'],
+    tema: 'nevadaN',
+    pisos: [
+      [0, 'nieve'],
+      [0.22, 'hielo'],
+      [0.36, 'nieve'],
+      [0.68, 'hielo'],
+      [0.84, 'ventisca'],
+    ],
+    claro: [[0.36, 0.5]],
+    niebla: [],
+  },
 };
 /* a qué región pertenece cada trazado de datos/reales.js */
 export const DONDE = [

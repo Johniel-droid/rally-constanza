@@ -14,11 +14,13 @@ const CLI = {
   lodo: { n: 1500, v: [1.2, -19, 0.6], c: 0xd5e4ea, a: 0.3, lin: 0.62 },
   asfalto: { n: 200, v: [0.4, -0.1, 0.3], c: 0xfff0c8, z: 0.045, a: 0.6 },
   escarcha: { n: 1700, v: [0.9, -1.5, 0.5], c: 0xf2f7ff, z: 0.065, a: 0.9 },
+  nieve: { n: 500, v: [0.5, -0.5, 0.3], c: 0xffffff, z: 0.045, a: 0.8 },
+  nevada: { n: 2600, v: [3.4, -2.6, 1.6], c: 0xffffff, z: 0.075, a: 0.95 },
   roja: { n: 420, v: [3, -0.2, 1.6], c: 0xd98a5c, z: 0.045, a: 0.45 },
 };
 export const armarClima = () => {
   soltar(clima);
-  const k = (TH.llu ? CLI.lodo : CLI[ST.tema]) || CLI.tierra,
+  const k = (TH.llu ? CLI.lodo : TH.nev ? (TH.nev === 2 ? CLI.nevada : CLI.nieve) : CLI[ST.tema]) || CLI.tierra,
     n = coarse ? k.n >> 1 : k.n,
     p = [],
     e = [];

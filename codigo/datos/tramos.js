@@ -43,7 +43,7 @@ const LUG = [
 const hoyC = (dia) => {
   const dr = rng(dia),
     i = floor(dr() * LUG.length),
-    rev = dr() < 0.5 || i < 5 || i > 7; // los que ya son tramo fijo salen al revés
+    rev = dr() < 0.5; // del derecho o al revés
   return {
     id: 'hoy-r5-' + dia,
     name: 'Tramo de hoy',
@@ -57,7 +57,14 @@ const hoyC = (dia) => {
 /* del más corto al más largo */
 export const STC = (() => {
   // un número de camino negativo es el mismo recorrido al revés
-  const t = (id, name, i, seed, via) => ({ id, name, ...reg(i < 0 ? -i - 1 : i), seed, real: i, via });
+  const t = (id, name, i, seed, via, r) => ({
+    id,
+    name,
+    ...(r ? { ...REGIONES[r], reg: REGIONES[r].como } : reg(i < 0 ? -i - 1 : i)),
+    seed,
+    real: i,
+    via,
+  });
   return [
     hoyC(DIA),
     t('r5-colonial', 'Zona Colonial', 8, 14, 'Calles de la Zona Colonial, Santo Domingo'),
@@ -72,6 +79,10 @@ export const STC = (() => {
     t('r4-bani', 'Dunas de Baní', 2, 91, 'Caminos al oeste de Baní'),
     t('r4-jarabacoa', 'Jarabacoa', 3, 4, 'RD-28, Jarabacoa a Constanza'),
     t('r4-valle', 'Valle Nuevo', 4, 33, 'RD-41, Constanza a Ocoa'),
+    t('r8-gajo', 'Gajo Nevado', 5, 41, 'Gajo de Monte, bajo una nevada que aquí nunca cae', 'nevado'),
+    t('r8-cumbre', 'La Cumbre', 6, 67, 'La Cumbre, en plena ventisca imaginaria', 'ventisquero'),
+    t('r8-ocoa', 'Ocoa Helada', 7, 35, 'Camino de Ocoa, de noche y con hielo de fantasía', 'helada'),
+    t('r8-blanco', 'Valle Blanco', -5, 62, 'RD-41 de Ocoa a Constanza, vestida de invierno', 'nevado'),
     t('r7-manabao', 'Manabao', 24, 12, 'Carretera Jarabacoa a Manabao'),
     t('r6-isabel', 'Isabel de Torres', 16, 52, 'Subida a la loma Isabel de Torres, Puerto Plata'),
     t('r6-jamao', 'Jamao', 17, 19, 'Carretera Moca a Jamao al Norte, Espaillat'),

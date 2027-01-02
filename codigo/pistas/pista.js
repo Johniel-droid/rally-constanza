@@ -378,8 +378,11 @@ export const surf = (s, d) => {
     at(bump, s) * (1 - ss(5, 8.5, a)) -
     0.022 * min(a, HW) +
     (clamp(o, -4.4, 4.4) / 4.4) * min(0.24, abs(k) * 7) * (1 - ss(4.6, 8, a)) + // lomo del camino y peralte
-    (TH.calle ? 0.12 * ss(4.9, 5.15, a) : -0.26 * exp(-sq((a - 4.95) / 0.42))) + // acera o cuneta
-    0 +
+    (TH.calle
+      ? 0.12 * ss(4.9, 5.15, a) // acera
+      : TH.nev
+        ? 0.62 * ss(4.75, 5.7, a) * (1 - 0.55 * ss(6.2, 8.4, a)) // banco de nieve que deja la máquina
+        : -0.26 * exp(-sq((a - 4.95) / 0.42))) + // cuneta
     at(d > 0 ? bkR : bkL, s) * 0.55 * ss(5, 6.6, a) +
     (l > 0 ? l * ss(5.2, 8.6, a) : l * ss(5.3, 15.5, a))
   );

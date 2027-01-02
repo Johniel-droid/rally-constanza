@@ -1,10 +1,10 @@
 import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { PI, abs, coarse, cos, floor, hsh, max, rng, sin, sqrt, ss, vn } from '../nucleo/mate.js';
-import { ST } from '../pistas/pista.js';
+import { ST, TH } from '../pistas/pista.js';
 import { col, mix } from '../render/escena.js';
 import { blob, cyl, jig, merge, tex } from '../render/geometria.js';
-import { M, wind } from '../render/materiales.js';
+import { M, wind, nevar } from '../render/materiales.js';
 
 /* ───────── MODELOS ───────── */
 export const VAR = 2;
@@ -208,11 +208,11 @@ const MONTE = col(0x1f3d22);
 const PA2 = [0xb79458, 0xa9834a, 0xc4a56c].map(col);
 export const parcela = (x, z, a, c) => {
   const ar = ST.tema === 'arena',
-    nv = ST.tema === 'escarcha',
+    nv = ST.tema === 'escarcha' || TH.nev,
     m = vn(x * 0.0105 + 31, z * 0.0105 + 7);
   if (!ar) {
     const q = ss(0.53, 0.6, m + (vn(x * 0.06, z * 0.06) - 0.5) * 0.16) * ss(30, 60, a);
-    if (q > 0) c.lerp(MONTE, q * (nv ? 0.55 : 0.78));
+    if (q > 0) c.lerp(MONTE, q * (TH.nev ? 0.3 : nv ? 0.55 : 0.78));
   }
   if (m < 0.57 && a > 17 && !nv) {
     const an = 0.5 + (ST.seed % 7) * 0.2,
@@ -327,7 +327,13 @@ const lamina = (map, am) => {
   });
   return m;
 };
-comun(Object.assign(M, { pino: lamina(pinoT, '.007'), hoja: lamina(hojasT, '.01'), yerba: lamina(yerbaT, '.14') }));
+comun(
+  Object.assign(M, {
+    pino: nevar(lamina(pinoT, '.007'), 0.34),
+    hoja: nevar(lamina(hojasT, '.01'), 0.3),
+    yerba: nevar(lamina(yerbaT, '.14'), 0.3),
+  }),
+);
 /* láminas: [centro, eje largo, eje ancho, claro]; las normales salen del centro de la copa para que la luz la envuelva */
 const laminas = (L, ce, arr = 0.5, ti = 0xffffff) => {
   const TI = col(ti),

@@ -195,7 +195,9 @@ export const sonar = (dt) => {
           ? 0.65
           : pj.n === 'escarcha'
             ? 1.15
-            : 1,
+            : TH.nev
+              ? 0.7
+              : 1,
     ve = EST.b.vel || 0,
     am2 = suelo ? at(chA, EST.b.s) * min(1, ve / 15) : 0,
     sl = EST.b.slip || 0;
@@ -203,7 +205,7 @@ export const sonar = (dt) => {
   LZ.grava.r.setTargetAtTime(0.5 + ve * 0.034, hora(), 0.05);
   sua(LZ.derrape.g, suelo && !liso && sl > 1 && ve > 2 ? min(0.95, sl * 0.13 + (EST.b.mn || 0) * 0.5) * sp : 0, 0.04);
   LZ.derrape.r.setTargetAtTime(
-    (pj.n === 'barro' || pj.n === 'arena' ? 0.62 : 0.85) + min(0.5, ve * 0.014),
+    (pj.n === 'barro' || pj.n === 'arena' || TH.nev ? 0.62 : 0.85) + min(0.5, ve * 0.014),
     hora(),
     0.08,
   );
@@ -241,7 +243,7 @@ export const sonar = (dt) => {
       coco: 0.45,
       costa: 0.5,
       ciudad: 0.16,
-    }[tm] ?? 0.3) *
+    }[tm] ?? (TH.nev ? 0.42 + 0.3 * (TH.nev - 1) : 0.3)) *
       cal *
       (0.75 + 0.35 * sin(anim.value * 0.37) + 0.2 * sin(anim.value * 0.9)),
     0.4,
