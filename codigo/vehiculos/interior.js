@@ -5,8 +5,10 @@ import { PI, cos, hsh, sin } from '../nucleo/mate.js';
 import { BAJO } from '../render/equipo.js';
 import { col } from '../render/escena.js';
 import { bola, box, cyl, merge, tex } from '../render/geometria.js';
+import { copilotoDe } from '../datos/pilotos.js';
 import { luna } from './luna.js';
 import { BM, conRebote } from './pintura.js';
+import { manga, mano, pinturaCasco, redondez, sentado, torno } from './tripulacion.js';
 
 /* ═════════ EL CARRO POR DENTRO ═════════
    Tablero, volante, palancas, butacas, jaula, piloto y copiloto. El del jugador (`fino`) lleva además un forro pintado
@@ -342,44 +344,8 @@ const forro = (I, c1, c2, n, nombre) => {
   });
 };
 
-/* piloto y copiloto sentados: casco con visera, cuello, hombros y brazos */
 /* de cerca y a plena luz, los blancos se queman: en el interior propio van un poco más bajos */
 const bajar = (c) => (claroQue(c) ? new T.Color(c).multiplyScalar(0.74).getHex() : c);
-const tripulante = (c2, x, cas, mano) => {
-  const o = [],
-    q = (c, g) => o.push({ c, g }),
-    z = -0.4,
-    y = 1.105;
-  q(c2, new T.CylinderGeometry(0.185, 0.15, 0.42, 10).scale(1, 1, 0.64).rotateX(-0.12).translate(x, 0.75, z));
-  q(
-    0xf4efe2,
-    new T.CylinderGeometry(0.188, 0.178, 0.06, 10)
-      .scale(1, 1, 0.66)
-      .rotateX(-0.12)
-      .translate(x, 0.85, z - 0.01),
-  );
-  q(0x15171a, cyl([x, 0.92, z - 0.02], [x, 1.02, z + 0.01], 0.06, 0.06, 8));
-  q(cas, bola(0.128, x, y, z + 0.015, 1, 1.04, 1.1, 16));
-  q(0x101315, bola(0.115, x, y + 0.002, z + 0.055, 1, 0.5, 1, 12));
-  q(cas, box(0.17, 0.05, 0.07, x, y - 0.085, z + 0.115));
-  q(c2, bola(0.13, x, y + 0.004, z + 0.012, 0.2, 1.04, 1.1, 16));
-  // cinturón de seis puntos, con su hebilla
-  for (const e of [-1, 1]) q(0xb3241c, box(0.05, 0.31, 0.012, x + e * 0.085, 0.8, z + 0.12, -0.12));
-  q(0xb3241c, box(0.33, 0.045, 0.012, x, 0.655, z + 0.1, -0.12));
-  q(0xc9ced2, box(0.06, 0.06, 0.02, x, 0.665, z + 0.108, -0.12));
-  mano.forEach(([mx, my, mz], i) => {
-    const e = i ? 1 : -1,
-      a = [x + e * 0.18, 0.92, z],
-      d = [x + e * 0.25, 0.76, z + 0.26],
-      m = [x + mx, my, mz];
-    q(c2, bola(0.068, ...a, 1, 1, 1, 8));
-    q(c2, cyl(a, d, 0.058, 0.05, 8));
-    q(c2, bola(0.05, ...d, 1, 1, 1, 8));
-    q(c2, cyl(d, m, 0.05, 0.04, 8));
-    q(0x1b1d20, bola(0.045, ...m, 1, 1, 1, 8));
-  });
-  return o;
-};
 /* butaca de competencia: respaldo con aletas, orejas a la altura del casco y franja al centro */
 const butaca = (x, [tela, franja]) => {
   const o = [
@@ -462,12 +428,11 @@ const gallito = () =>
     { c: 0x9aa1a6, g: cyl([0, 0, 0], [0, 0.016, 0], 0.004, 0.004, 6) },
   ]);
 
-export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino }) => {
+export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino, pil }) => {
   const c1 = fino ? bajar(p1) : p1,
     c2 = fino ? bajar(p2) : p2;
   let lista = null;
   const I = INTERIOR[mod] || INTERIOR[0],
-    cre = 0xf4efe2,
     In = new T.Group(),
     casco = new T.Group(),
     vol = new T.Group(),
@@ -613,27 +578,41 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino }) => {
       lunas.push([o, e > 0 ? 'espI' : 'espD']);
     }
   }
-  // copiloto con libreta
+  // los dos sentados; el copiloto lleva la libreta
+  redondez(fino && !BAJO ? 1 : 0);
+  const Q = fino
+      ? Object.fromEntries(Object.entries(pil).map(([k, v]) => [k, /^(k|t)\d$/.test(k) ? bajar(v) : v]))
+      : pil,
+    otro = sentado(
+      copilotoDe(Q),
+      -0.36,
+      [
+        [-0.1, 0.84, -0.02],
+        [0.1, 0.84, -0.02],
+      ],
+      fino,
+    ),
+    el = sentado(
+      Q,
+      0.36,
+      [
+        [-0.15, 0.93, 0.3],
+        [0.15, 0.93, 0.3],
+      ],
+      fino,
+    ),
+    conCasco = (q, G) => {
+      if (q.concha) G.add(new T.Mesh(q.concha, pinturaCasco(q.lienzo, conRebote)));
+    };
   P.push(
-    ...tripulante(c2, -0.36, cre, [
-      [-0.1, 0.84, -0.02],
-      [0.1, 0.84, -0.02],
-    ]),
+    ...otro.P,
     { c: 0xb9b4a4, g: box(0.24, 0.005, 0.17, -0.36, 0.865, 0.03, -0.5) },
     { c: 0x2b3035, g: box(0.25, 0.006, 0.18, -0.36, 0.86, 0.032, -0.5) },
   );
   In.add(new T.Mesh(merge(P), IM));
-  casco.add(
-    new T.Mesh(
-      merge(
-        tripulante(c2, 0.36, c1, [
-          [-0.15, 0.93, 0.3],
-          [0.15, 0.93, 0.3],
-        ]),
-      ),
-      IM,
-    ),
-  );
+  conCasco(otro, In);
+  casco.add(new T.Mesh(merge(el.P), IM));
+  conCasco(el, casco);
   In.add(casco);
   // pantalla del tablero y, abajo en el mismo lienzo, la del medidor del copiloto
   let tab = null;
@@ -711,36 +690,35 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino }) => {
       IM,
     ),
   );
-  // brazos: mano, antebrazo y puño del traje
-  for (const e of [1, -1]) {
-    const G = new T.Group(),
-      gu = 0x1b1d20;
-    G.add(
-      new T.Mesh(
-        merge([
-          { c: gu, g: bola(0.036, 0, 0, -0.004, 1, 1.25, 0.9) },
-          ...[-0.024, -0.008, 0.008, 0.024].flatMap((y) => [
-            { c: 0x2b2f34, g: bola(0.0125, -e * 0.012, y, 0.02, 1.5, 0.95, 1.1, 8) },
-            { c: c2, g: bola(0.0075, e * 0.004, y, -0.0325, 1.2, 0.8, 0.5, 8) },
-          ]),
-          { c: gu, g: bola(0.014, -e * 0.03, 0.026, -0.008, 1.5, 0.9, 1, 8) },
-          { c: 0xff7d1f, g: box(0.03, 0.012, 0.004, e * 0.014, -0.002, -0.036) },
-        ]),
-        IM,
-      ),
-    );
+  // brazos: la mano cerrada sobre el aro y la manga, que se estira hacia el hombro
+  for (const e of fino ? [1, -1] : []) {
+    const G = new T.Group();
+    G.add(new T.Mesh(merge(mano(Q, e)), IM));
     const br = new T.Mesh(
       merge([
-        { c: gu, g: cyl([0, 0, 0], [0, 0.1, 0], 0.029, 0.036, 10) },
-        { c: c2, g: cyl([0, 0.08, 0], [0, 0.55, 0], 0.042, 0.058, 10) },
-        { c: 0xf4efe2, g: cyl([0, 0.1, 0], [0, 0.115, 0], 0.0445, 0.0455, 10) },
-        { c: c1, g: cyl([0, 0.2, 0], [0, 0.24, 0], 0.0468, 0.0482, 10) },
+        {
+          c: Q.gu,
+          g: torno(
+            [
+              [-0.006, 0.02, 0.024],
+              [0.012, 0.029, 0.031],
+              [0.045, 0.03, 0.031],
+              [0.1, 0.041, 0.041],
+              [0.118, 0.042, 0.042],
+            ],
+            14,
+          ),
+        },
+        { c: Q.t2, g: new T.TorusGeometry(0.0335, 0.0055, 6, 16).rotateX(Math.PI / 2).translate(0, 0.056, 0) },
+        { v: 1, g: manga(Q, [0, 0.1, 0], [0, 0.34, 0], 0.037, 0.049, 0.052, e) },
+        { v: 1, g: manga(Q, [0, 0.33, 0], [0, 0.56, 0], 0.052, 0.057, 0.062, e) },
       ]),
       IM,
     );
     In.add(G, br);
     manos.push({ G, br, e });
   }
+  redondez(2);
   return { In, casco, vol, pal, manos, lunas, tab, muneco, detalle };
 };
 /* de qué color se ve la lata por dentro */

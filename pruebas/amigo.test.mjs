@@ -88,7 +88,7 @@ for (const [n, red, o] of [
       c = desvio(y, x);
     console.log('  ', n, 'A→C', JSON.stringify(a), 'C→A', JSON.stringify(c));
     assert.ok(a.medio < 0.6 && c.medio < 0.6 && a.p95 < 2.5 && c.p95 < 2.5, 'se ve lejos de donde está');
-    assert.ok(!S.vistos.some((b) => /BETO|ANA|"k"/.test(b.toString('latin1'))), 'los mensajes van cifrados');
+    assert.ok(!S.vistos.some((b) => /BETO|"k":|"nom":/.test(b.toString('latin1'))), 'los mensajes van cifrados');
     await cerca(A, 90);
     await cerca(C, 230);
     for (const p of [A, C])
@@ -246,6 +246,13 @@ test('con el mismo color, al otro se le ve uno bien distinto', async () => {
   const [a, b] = await A.evaluate(() => [rally.ropa().c1, rally.sv.c1]);
   const d = [16, 8, 0].reduce((s, k) => s + Math.abs(((a >> k) & 255) - ((b >> k) & 255)), 0);
   assert.ok(d > 200, 'diferencia ' + d);
+  await cierra(A, C);
+});
+
+test('el piloto que armó cada uno lo ve el otro', async () => {
+  const pi = { ca: 3, cd: 4, td: 2, k1: 0x1f8a7d, gu: 0xc92f5e };
+  const { A, C } = await juntos({}, { b: { pi } });
+  assert.deepEqual(await A.evaluate(() => rally.ropa().pi), pi);
   await cierra(A, C);
 });
 

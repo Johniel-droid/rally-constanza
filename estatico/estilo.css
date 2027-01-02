@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .aj{grid-template-columns:minmax(0,1fr) minmax(132px,auto)}.aj small{display:block;font-size:14px;color:#a9c0b5;line-height:1.25}
 #ajustes table td{font-size:15px}
 @media (min-width:641px) and (min-height:521px){#ajustes section{min-height:380px}#garage section{min-height:400px}}
-@media (max-width:640px){#garage{margin-top:40vh!important}.seg.libre button{padding:4px 8px}#ajustes section{min-height:300px}#ui #ajustes,#ui #tramo{background:#0b211d;border-radius:16px 16px 0 0;padding:16px;margin-inline:-16px!important;width:calc(100% + 32px)!important}}
+@media (max-width:640px){#garage{margin-top:40vh!important}.seg.libre button{padding:4px 8px}#gpp button{padding:4px 5px}#ajustes section{min-height:300px}#ui #ajustes,#ui #tramo{background:#0b211d;border-radius:16px 16px 0 0;padding:16px;margin-inline:-16px!important;width:calc(100% + 32px)!important}}
 /* pistas en una tira que se corre con el dedo */
 @media (max-width:640px),(max-height:520px){#tramo #stages:not([hidden]){display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;gap:10px;scrollbar-width:none;margin-inline:calc(-1*var(--sl)) calc(-1*var(--sr));padding:3px var(--sr) 3px var(--sl)}#stages::-webkit-scrollbar{display:none}#tramo .st{flex:0 0 156px;scroll-snap-align:center}#tramo .st svg{height:78px!important}#tramo .st b{font-size:17px!important}}
 @media (max-width:640px){.modo{grid-template-columns:1fr;padding:12px 14px;gap:4px;min-height:0}.modo svg{grid-row:auto;width:34px;height:34px}.modo b{font-size:20px}#tramo #inf{grid-template-columns:1fr}#tramo #mdd{min-height:0}}

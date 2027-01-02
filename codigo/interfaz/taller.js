@@ -3,6 +3,9 @@ import { ALE, DIS, EMB, MOD, RINN, VID } from '../datos/vehiculos.js';
 import { FORMAS } from '../datos/formas.js';
 import { ACABADOS, TOPE, total } from '../juego/estrellas.js';
 import { vestir } from '../juego/garaje.js';
+import { CARAS, CASCOS, COPILOTOS, CUERPOS, DISENOS, PIELES, TRAJES, VISORES, pilotoDe } from '../datos/pilotos.js';
+import { pararPiloto } from '../camara/posar.js';
+import { EST } from '../nucleo/estado.js';
 import { pestanas } from './pestanas.js';
 import { save, sv } from '../nucleo/guardado.js';
 import { $, coma, floor } from '../nucleo/mate.js';
@@ -144,7 +147,13 @@ const MO = MOD.map((m, i) => {
 const marca = () => MO.forEach((b, i) => b.setAttribute('aria-pressed', i === sv.mod));
 marca();
 barras();
-pestanas('gat', 'garage');
+pestanas('gat', 'garage', (k) => {
+  EST.hojaG = k;
+  if (k === 'piloto') {
+    pintaPiloto();
+    pararPiloto();
+  }
+});
 [
   ['s1', 'c1', CO],
   ['s2', 'c2', CO],
@@ -196,6 +205,20 @@ pinG = () => {
 };
 $('azar').onclick = () => {
   const r = (n) => floor(Math.random() * n);
+  // en la pestaña del piloto, solo cambia el piloto
+  if (EST.hojaG === 'piloto')
+    return ponPiloto({
+      ...sv.pi,
+      ca: r(CASCOS.length),
+      cd: r(DISENOS.length),
+      vi: r(VISORES.length),
+      td: r(TRAJES.length),
+      k1: CO[r(15)],
+      k2: CO[r(15)],
+      t1: CO[r(15)],
+      t2: CO[r(15)],
+      gu: CO[r(15)],
+    });
   Object.assign(sv, {
     dis: r(DIS.length),
     ale: r(4),
@@ -212,4 +235,79 @@ $('azar').onclick = () => {
   pinG();
   vestir();
 };
-$('ser').onclick = serie;
+$('ser').onclick = () => (EST.hojaG === 'piloto' ? ponPiloto({}) : serie());
+/* viste al piloto y lo muestra */
+let ponPiloto;
+let pintaPiloto = () => {};
+
+/* ── el piloto ── filas para la forma y una sola paleta: primero se escoge qué parte se pinta */
+{
+  const FILAS = [
+      ['ca', 'Casco', CASCOS],
+      ['cd', 'Dibujo', DISENOS],
+      ['vi', 'Visor', VISORES],
+      ['td', 'Traje', TRAJES],
+      ['cu', 'Cuerpo', CUERPOS],
+      ['ba', 'Cara', CARAS],
+      ['co', 'Copiloto', COPILOTOS],
+    ],
+    PARTES = [
+      ['k1', 'Casco'],
+      ['k2', 'Dibujo'],
+      ['t1', 'Traje'],
+      ['t2', 'Franjas'],
+      ['gu', 'Guantes'],
+      ['pl', 'Piel'],
+    ],
+    pon = (k, v) => ponPiloto({ ...sv.pi, [k]: v }),
+    filas = FILAS.map(([k, n, L]) => {
+      const d = document.createElement('div');
+      d.className = 'fil';
+      d.innerHTML = `<span>${n}</span><button aria-label="${n}: anterior">‹</button><output></output><button aria-label="${n}: siguiente">›</button>`;
+      const [a, z] = d.querySelectorAll('button'),
+        go = (q) => pon(k, (pilotoDe(sv)[k] + q + L.length) % L.length);
+      a.onclick = () => go(-1);
+      z.onclick = () => go(1);
+      $('gpi').append(d);
+      return () => (d.querySelector('output').textContent = L[pilotoDe(sv)[k]]);
+    });
+  let parte = 'k1';
+  const partes = PARTES.map(([k, n]) => {
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.onclick = () => {
+      parte = k;
+      pinta();
+    };
+    $('gpp').append(b);
+    return [k, b];
+  });
+  const pinta = (pintaPiloto = () => {
+    const q = pilotoDe(sv);
+    filas.forEach((f) => f());
+    for (const [k, b] of partes) b.setAttribute('aria-pressed', k === parte);
+    $('gps').replaceChildren(
+      ...(parte === 'pl' ? PIELES : [...CO, 0x1b1d20]).map((v) => {
+        const b = document.createElement('button'),
+          h = '#' + new T.Color(v).getHexString();
+        b.style.background = h;
+        b.setAttribute('aria-label', 'Color ' + h);
+        b.setAttribute('aria-pressed', q[parte] === v);
+        b.onclick = () => pon(parte, v);
+        return b;
+      }),
+    );
+  });
+  $('gpr').onclick = () => {
+    const { k1, k2, t1, t2, ...resto } = sv.pi || {};
+    ponPiloto(resto);
+  };
+  ponPiloto = (pi) => {
+    sv.pi = pi;
+    save();
+    vestir();
+    pararPiloto();
+    pinta();
+  };
+  pinta();
+}

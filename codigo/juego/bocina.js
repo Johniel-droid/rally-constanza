@@ -8,7 +8,20 @@ import { $, abs, clamp, cos, hypot, sin } from '../nucleo/mate.js';
 /* ═════════ BOCINA Y CAMBIO DE LUCES ═════════
    Sirve para pedir paso: el rival que llevas pegado adelante se abre hacia el lado contrario, si te oye y le da la gana
    (en Duro, menos). Y al revés: si le estorbas a uno que viene más rápido, te la toca él. */
-const TONO = [1, 0.92, 1.12, 0.86, 1.05, 0.8, 1.35, 0.66, 0.72, 1.18];
+/* la de cada carro: [cuál, a qué tono] */
+const CUAL = [
+  ['bocina', 1],
+  ['bocinaP', 0.94],
+  ['bocina', 1.1],
+  ['bocina', 0.92],
+  ['bocina', 1.06],
+  ['bocina', 0.86],
+  ['bocinaP', 1.3],
+  ['bocinaM', 1],
+  ['bocinaA', 1.12],
+  ['bocina', 1.19],
+];
+export const bocinaDe = (mod) => CUAL[mod] || CUAL[0];
 export const PASO = 26; // metros hasta donde te oyen
 let espera = 0;
 let pide = 0; // segundos que lleva alguien pegado atrás sin poder pasar
@@ -18,7 +31,8 @@ export const tocar = () => {
   if (!corre() || espera > 0) return;
   espera = 0.4;
   EST.boc = 0.5; // la mano va al centro del volante, las luces destellan y el amigo la oye
-  sfx('bocina', { v: 0.55, r: TONO[sv.mod] || 1, eco: 0.3 });
+  const [k, r] = bocinaDe(sv.mod);
+  sfx(k, { v: 0.55, r, eco: 0.3 });
   if (EST.state !== 'run') return;
   for (const q of EST.riv) {
     const ds = q.s - EST.b.s;
@@ -36,9 +50,10 @@ const lado = (q) => {
     dz = q.z - EST.b.z;
   return clamp(-(dx * cos(EST.b.h) - dz * sin(EST.b.h)) / 8, -0.9, 0.9);
 };
-export const oir = (q, r = 1) => {
+export const oir = (q, mod = 0) => {
   const d = hypot(q.x - EST.b.x, q.z - EST.b.z);
-  if (d < 90) sfx('bocina', { v: 0.5 / (1 + d * 0.07), r, pan: lado(q), eco: 0.4 });
+  const [k, r] = bocinaDe(mod);
+  if (d < 90) sfx(k, { v: 0.5 / (1 + d * 0.07), r, pan: lado(q), eco: 0.4 });
 };
 export const bocinas = (dt) => {
   espera -= dt;
@@ -57,7 +72,7 @@ export const bocinas = (dt) => {
   if (pide > 2.2 && calla <= 0) {
     calla = 14;
     pide = 0;
-    oir(atras.q, 0.85 + (atras.i % 4) * 0.1);
+    oir(atras.q, EST.rm[atras.i] && EST.rm[atras.i].mod);
     say(NOMB[atras.i] + ' pide paso', 1.4);
   }
 };

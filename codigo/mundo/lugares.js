@@ -52,33 +52,7 @@ export const lugares = () => {
     });
     return P;
   };
-  // camioneta y banderas en las zonas de público
-  const cam4 = (c) => {
-    const P = [
-      { g: box(1.85, 0.55, 4.6, 0, 0.85, 0), c },
-      { g: box(1.7, 0.62, 1.7, 0, 1.42, 0.2), c },
-      { g: box(1.74, 0.42, 1.3, 0, 1.45, 0.2), c: 0x1c2a33 },
-      { g: box(1.5, 0.42, 1.74, 0, 1.45, 0.2), c: 0x1c2a33 },
-      { g: box(1.6, 0.3, 1.9, 0, 1.1, -1.3), c: 0x24272b },
-      { g: box(1.9, 0.18, 0.12, 0, 0.68, 2.32), c: 0x2b2f33 },
-      { g: box(0.35, 0.16, 0.06, 0.62, 0.95, 2.31), c: 0xfff3c8 },
-      { g: box(0.35, 0.16, 0.06, -0.62, 0.95, 2.31), c: 0xfff3c8 },
-    ];
-    for (const e of [-1, 1])
-      for (const z of [-1.45, 1.45])
-        P.push(
-          { g: new T.CylinderGeometry(0.41, 0.41, 0.28, 14).rotateZ(PI / 2).translate(e * 0.85, 0.41, z), c: 0x191817 },
-          { g: new T.CylinderGeometry(0.2, 0.2, 0.3, 8).rotateZ(PI / 2).translate(e * 0.85, 0.41, z), c: 0xb9bec2 },
-        );
-    return P;
-  };
-  [START + 30, EST.FIN - 28, EST.FIN + 22].concat(EST.lips.map((l) => l.s - 8)).forEach((s, i) =>
-    pon(cam4([0xe9e4d6, 0xb5342a, 0x2f5f8f, 0x3f6b45, 0xd9a62e][i % 5]), s, (i % 2 ? 1 : -1) * (14.5 + r() * 2), {
-      r: (r() - 0.5) * 1.4 + PI / 2,
-      m: M.world,
-      q: 1.5,
-    }),
-  );
+  // banderas en la salida y la meta
   const fm = new T.MeshStandardMaterial({
     side: T.DoubleSide,
     roughness: 0.8,

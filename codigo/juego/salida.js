@@ -27,6 +27,7 @@ import { SP, START } from '../pistas/pista.js';
 import { borrarHuella } from '../render/clima.js';
 import { S } from '../render/escena.js';
 import { calentar } from '../render/calentar.js';
+import { pilotoDe, rivalDe } from '../datos/pilotos.js';
 import { hacerCarro } from '../vehiculos/modelo_carro.js';
 import { limpiarParabrisas } from '../vehiculos/parabrisas.js';
 import { reparar, tirar } from '../vehiculos/taller.js';
@@ -58,7 +59,7 @@ export function start(m) {
   EST.rmK = rk;
   if (duo && !EST.rm.length)
     EST.rm = vestidos.map((a) => {
-      const o = hacerCarro({ ...a, cart: a.pat });
+      const o = hacerCarro({ ...a, cart: a.pat, pil: pilotoDe(a) });
       S.add(o.root);
       fundir(o);
       return o;
@@ -78,6 +79,7 @@ export function start(m) {
         rc: [0xd9a13a, 0xe8e6df, 0x2a2c2e, 0xd8d9da, 0xc92f2f][i % 5],
         emb: [0, 3, 6, 2, 7, 1, 8][i],
         vd: i % 2,
+        pil: rivalDe(i, q[0], q[1]),
       });
       S.add(o.root);
       fundir(o);

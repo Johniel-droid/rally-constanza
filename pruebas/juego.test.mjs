@@ -541,7 +541,7 @@ test('los diez carros son distintos, enteros, con ventanas abiertas y caben en s
     assert.equal(c.puerta, 255, 'la puerta va pintada');
     assert.equal(c.vidrio, 0, 'la ventana va abierta');
     assert.equal(c.piezas, 6);
-    assert.ok(c.t < 48000, 'triángulos ' + c.t);
+    assert.ok(c.t < 50000, 'triángulos ' + c.t);
   }
   assert.equal(new Set(l.map((c) => (c.l1 - c.l0).toFixed(2) + c.a.toFixed(2))).size, 10, 'siluetas distintas');
   await cerrar(pg);
@@ -750,4 +750,66 @@ test('cada carro tiene su interior, con relojes que se mueven y todo por dentro 
     assert.ok(ancho < 0.86, 'el interior asoma por la puerta: ' + ancho);
   }
   await cerrar(pg);
+});
+
+test('el piloto se viste en el garaje, se guarda, se revisa y se baja del carro para verse', async () => {
+  const pg = await abrir(B, F);
+  const r = await pg.evaluate(() => {
+    const $ = (i) => document.getElementById(i),
+      avanza = (n) => {
+        for (let i = 0; i < n; i++) rally.tick(1 / 60);
+        rally.render();
+      },
+      depie = () => rally.S.children.filter((o) => o.isGroup && o.visible && o.children.length === 14).length,
+      o = {};
+    $('gar').click();
+    avanza(3);
+    o.antes = [depie(), rally.EST.me.casco.visible];
+    document.querySelector('#gat [data-k=piloto]').click();
+    avanza(20);
+    o.durante = [depie(), rally.EST.me.casco.visible];
+    // todas las opciones de cada fila, y todos los colores de cada parte
+    o.filas = [...document.querySelectorAll('#gpi .fil')].map((f) => {
+      const b = f.querySelectorAll('button')[1],
+        v = new Set();
+      for (let i = 0; i < 9; i++) {
+        b.click();
+        avanza(1);
+        v.add(f.querySelector('output').textContent);
+      }
+      return v.size;
+    });
+    [...$('gpp').children].forEach((b, i) => {
+      b.click();
+      $('gps').children[i % 5].click();
+    });
+    o.partes = Object.keys(rally.sv.pi).length;
+    const c = [rally.sv.c1, rally.sv.mod];
+    $('azar').click();
+    o.igual = c.join() === [rally.sv.c1, rally.sv.mod].join(); // al azar, aquí, solo toca al piloto
+    avanza(5);
+    o.pi = { ...rally.sv.pi };
+    document.querySelector('#gat [data-k=colores]').click();
+    avanza(3);
+    o.despues = [depie(), rally.EST.me.casco.visible];
+    return o;
+  });
+  assert.deepEqual(r.antes, [0, true]);
+  assert.deepEqual(r.durante, [1, false]);
+  assert.deepEqual(r.despues, [0, true]);
+  assert.deepEqual(r.filas, [4, 8, 4, 5, 3, 3, 3]);
+  assert.equal(r.partes, 13);
+  assert.ok(r.igual);
+  await pg.waitForTimeout(400);
+  const gu = await pg.evaluate(() => JSON.parse(localStorage.getItem('rally-constanza-2')).pi);
+  assert.deepEqual(gu, r.pi);
+  await cerrar(pg);
+  // lo que no existe se descarta y el resto se respeta
+  const p2 = await abrir(B, F, { guardado: JSON.stringify({ v: 9, pi: { ca: 99, cd: 3, k1: 'rojo', t1: 0x123456 } }) });
+  const pi = await p2.evaluate(() => ({ ...rally.sv.pi }));
+  assert.equal(pi.cd, 3);
+  assert.equal(pi.t1, 0x123456);
+  assert.ok(pi.ca === undefined || pi.ca < 4);
+  assert.ok(pi.k1 === undefined || typeof pi.k1 === 'number');
+  await cerrar(p2);
 });

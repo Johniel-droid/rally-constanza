@@ -1,4 +1,6 @@
-import { FS, GEN, MU, RPM, ar, cola, rz } from './sintesis.js';
+import { PASOS, RPM, muestraMotor, pedirMotor, tieneMotor } from './motores.js';
+import { FS, GEN, MU, ar, cola, rz } from './sintesis.js';
+import { sv } from '../nucleo/guardado.js';
 import { VOL } from '../datos/ajustes.js';
 import { callado } from '../nucleo/callado.js';
 import { EST } from '../nucleo/estado.js';
@@ -31,10 +33,18 @@ const lazar = (k, dst, rate = 1) => {
   s.start(0, ar() * AB[k].duration * 0.9);
   return { s, g: g.gain, r: s.playbackRate };
 };
+/* la grabación de un motor, lista para sonar */
+const discoMotor = (k) => {
+  if (!AB[k]) {
+    const o = muestraMotor(k);
+    AB[k] = ac.createBuffer(1, o.length, FS);
+    AB[k].getChannelData(0).set(o);
+  }
+};
+const olvida = (k) => delete AB[k];
 export class Motor {
   // dos familias de bucles: con gas y sin gas
-  constructor(dst, ids, full, pre = 'g', rp = RPM) {
-    this.rp = rp;
+  constructor(dst, todo, t) {
     this.pan = ac.createStereoPanner ? ac.createStereoPanner() : G(1);
     this.lp = ac.createBiquadFilter();
     this.lp.type = 'lowpass';
@@ -44,12 +54,34 @@ export class Motor {
     this.pan.connect(dst);
     this.eco = B.eco ? G(0, B.eco) : { gain: { value: 0, setTargetAtTime() {} } };
     if (B.eco) this.lp.connect(this.eco);
-    this.ids = ids;
-    this.a = ids.map((i) => lazar(pre + i, this.out));
-    this.c = full ? ids.map((i) => lazar('c' + i, this.out)) : null;
+    this.todo = todo;
+    this.ids = todo ? PASOS.completo : PASOS.rival;
+    this.a = [];
+    this.c = null;
+    if (t != null) this.poner(t);
+  }
+  /* cambia de motor; si el que le piden no está listo, lo encarga y sigue con el que tiene */
+  poner(t) {
+    if (t === this.t) return;
+    if (!tieneMotor(t, this.todo)) return pedirMotor(t, this.todo, false, olvida);
+    const fuera = [...this.a, ...(this.c || [])];
+    for (const q of fuera) {
+      sua(q.g, 0, 0.03);
+      q.s.stop(hora() + 0.2);
+    }
+    const arma = (pre) =>
+      this.ids.map((i) => {
+        const k = `${pre}${i}_${t}`;
+        discoMotor(k);
+        return lazar(k, this.out);
+      });
+    this.a = arma('g');
+    this.c = this.todo ? arma('c') : null;
+    this.t = t;
   }
   set(rpm, gas, vol, pan = 0, dop = 1, corte = 14000) {
-    const R2 = this.ids.map((i) => this.rp[i]),
+    if (!this.a.length) return;
+    const R2 = this.ids.map((i) => RPM[i]),
       n = R2.length;
     let k = 0;
     while (k < n - 2 && rpm > R2[k + 1]) k++;
@@ -106,9 +138,10 @@ export function montarAudio(ctx) {
   B.bomba = G(1, B.musica);
   B.mus2 = G(1, B.bomba);
   B.mf.connect(B.mus2);
-  VC = new Motor(B.baja, [0, 1, 2, 3, 4, 5, 6], true);
+  pedirMotor(sv.mod, true, true);
+  VC = new Motor(B.baja, true, sv.mod);
   EST.VM = VC;
-  EST.VR = (BAJO ? [0] : coarse ? [0, 1] : [0, 1, 2]).map(() => new Motor(B.motor, [1, 3, 5], false));
+  EST.VR = (BAJO ? [0] : coarse ? [0, 1] : [0, 1, 2]).map(() => new Motor(B.motor, false));
   const pano = (d) => {
     const p = ac.createStereoPanner ? ac.createStereoPanner() : G(1);
     p.connect(d);
@@ -124,9 +157,10 @@ export function montarAudio(ctx) {
     ['silba', 'motor'],
     ['engrane', 'motor'],
     ['chilla', 'efectos'],
+    ['mojado', 'efectos'],
   ])
     LZ[k] = lazar(k, B[b]);
-  LZ.derrape = lazar('rugido', B.efectos, 0.62);
+  LZ.derrape = lazar('arrastre', B.efectos);
   LZ.brisa = lazar('viento', B.ambiente, 0.55);
   LZ.pub = [];
   listo = true;

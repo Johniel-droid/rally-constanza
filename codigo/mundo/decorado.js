@@ -185,28 +185,10 @@ const CASA = (() => {
   T2.push({ g: box(6.3, 0.12, 4.7, 0, 0.14), c: ma });
   return [merge(W2), merge(T2)];
 })();
-const PICK = [
-  merge([
-    { g: box(1.75, 0.62, 4.5, 0, 0.78), c: 0xffffff },
-    { g: box(1.6, 0.62, 1.7, 0, 1.38, 0.35), c: 0xffffff },
-  ]),
-  merge([
-    { g: box(1.63, 0.42, 1.5, 0, 1.42, 0.35), c: 0x1c262b },
-    { g: box(1.5, 0.3, 1.75, 0, 1.0, -1.2), c: 0x25282a },
-    { g: box(1.8, 0.16, 0.12, 0, 0.62, 2.27), c: 0x9aa0a2 },
-    ...[-1, 1].flatMap((x) =>
-      [-1.4, 1.45].map((z) => ({
-        g: new T.CylinderGeometry(0.38, 0.38, 0.24, 10).rotateZ(PI / 2).translate(x * 0.82, 0.38, z),
-        c: 0x15171a,
-      })),
-    ),
-  ]),
-];
 export const caserios = (r, used) => {
   const A = [],
     B = [],
-    pin = [0x4fb3a9, 0xe3a13a, 0xd9665a, 0x7fae5a, 0x5b8fc7, 0xe6d9a8, 0xc9789a],
-    P = [];
+    pin = [0x4fb3a9, 0xe3a13a, 0xd9665a, 0x7fae5a, 0x5b8fc7, 0xe6d9a8, 0xc9789a];
   for (const p of pueb)
     for (const e of [-1, 1])
       for (let s = p.s + (e > 0 ? 4 : 12); s < p.s + p.l; s += 11 + r() * 7) {
@@ -220,26 +202,9 @@ export const caserios = (r, used) => {
         B.push(q);
         for (const k of [-1.9, 0, 1.9])
           obstacles.push({ x: w.x + sin(w.h) * k, z: w.z + cos(w.h) * k, s: s + k, y, alto: 5, rr: 2.5, k: 'casa' });
-        if (r() < 0.45) P.push([s + 7.4, e * 8.6]);
       }
-  for (const l of EST.lips) P.push([l.s - 42, (l.s & 1 ? 1 : -1) * 9.6]);
   inst(CASA[0], M.world, A, true, true);
   inst(CASA[1], M.world, B, true, true);
-  const a = [],
-    b = [];
-  for (const [s, d] of P) {
-    const w = place(s, d);
-    if (abs(near(w.x, w.z).d) < 8 || at(hole, s) > 0) continue;
-    used.push({ x: w.x, z: w.z, r: 2.6 });
-    const y = Y(w.x, w.z) - 0.05,
-      ry = w.h + (r() < 0.5 ? 0 : PI) + (r() - 0.5) * 0.3;
-    a.push({ x: w.x, y, z: w.z, ry, c: [0xb9302a, 0xe8e6de, 0x2f4f74, 0x4a5a3a, 0xc2a23a][floor(r() * 5)] });
-    b.push({ x: w.x, y, z: w.z, ry });
-    for (const k of [-1.2, 1.2])
-      obstacles.push({ x: w.x + sin(ry) * k, z: w.z + cos(ry) * k, s: s + k, y, alto: 1.7, rr: 1, k: 'casa' });
-  }
-  inst(PICK[0], M.world, a, true, true);
-  inst(PICK[1], M.world, b, true, true);
 };
 const NOR = new T.Vector3();
 const ARR = new T.Vector3(0, 1, 0);

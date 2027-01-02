@@ -5,7 +5,7 @@ export const FS = 32000;
 export const ar = rng(4242);
 export const rz = () => ar() * 2 - 1;
 const buf = (s) => new Float32Array(Math.round(s * FS));
-const filtro = (t, f, q = 0.7) => {
+export const filtro = (t, f, q = 0.7) => {
   const w = (2 * PI * min(f, FS * 0.46)) / FS,
     c = cos(w),
     a = sin(w) / (2 * q),
@@ -45,7 +45,7 @@ const pasar = (o, ...f) => {
   }
   return o;
 };
-const norm = (o, rms, pk = 0.95) => {
+export const norm = (o, rms, pk = 0.95) => {
   let s = 0,
     m = 0;
   for (const v of o) {
@@ -97,78 +97,49 @@ const ruido = (o, t0, a, at0, d, ...f) => {
     o[i] += a * x * min(1, t / at0) * exp(-max(0, t - at0) / d);
   }
 };
-/* Motor turbo de 4 cilindros: cada explosión excita el escape (guía de onda). Los cilindros no suenan igual entre sí,
-   y de ahí sale el tono ronco. Se generan bucles a varias rpm, con gas y sin gas, y en vivo se mezclan los dos más cercanos. */
-export const RPM = [950, 1700, 2700, 3800, 5000, 6300, 7600];
-function motorLazo(rpm, gas) {
-  const cy = (30 / rpm) * FS,
-    n = max(16, Math.round(rpm / 120) * 4),
-    L = Math.round(n * cy),
-    o = new Float32Array(L),
-    e = new Float32Array(L),
-    A = [1, 0.74, 0.93, 0.66],
-    F = [0, 0.055, -0.03, 0.04];
-  for (let k = 0; k < n; k++) {
-    const c = k % 4,
-      am = A[c] * (gas ? 1 + rz() * 0.09 : (ar() < 0.12 ? 0.4 : 0.72) + rz() * 0.18),
-      p0 = k * cy + F[c] * cy + rz() * cy * (gas ? 0.012 : 0.03),
-      t1 = gas ? 0.0008 : 0.0012,
-      t2 = gas ? 0.0036 : 0.005;
-    for (let j = 0; j < 0.022 * FS; j++) {
-      const t = j / FS,
-        i = (((Math.round(p0) + j) % L) + L) % L;
-      e[i] +=
-        am * ((t / t1) * exp(1 - t / t1) - 0.42 * (t / t2) * exp(1 - t / t2)) +
-        (gas ? 0.42 : 0.18) * am * rz() * exp(-t / 0.0034);
-    }
-    for (const m of [0.2, 0.55, 0.85]) {
-      const i0 = Math.round(p0 + cy * m);
-      for (let j = 0; j < 40; j++) e[(((i0 + j) % L) + L) % L] += 0.05 * exp(-j / 8) * sin(j * (1.1 + m * 0.4));
-    }
-  }
-  const D = 148,
-    ln = new Float32Array(D),
-    D2 = 53,
-    l2 = new Float32Array(D2);
-  let i1 = 0,
-    i2 = 0,
-    lp = 0,
-    lp3 = 0;
-  const b1 = filtro('bp', 118, 1.2),
-    b2 = filtro('bp', 310, 1.4),
-    b3 = filtro('bp', 760, 1.3),
-    b4 = filtro('bp', 1900, 1),
-    hp = filtro('hp', 58),
-    pz = filtro('bp', 1250, 0.5),
-    pq = filtro('hp', 300),
-    lo = filtro('lp', gas ? 6200 : 2100, 0.6);
-  for (let v = 0; v < 2; v++)
-    for (let i = 0; i < L; i++) {
-      const r = ln[i1];
-      lp += 0.48 * (r - lp);
-      let x = e[i] - 0.62 * lp;
-      ln[i1] = x;
-      i1 = (i1 + 1) % D;
-      const r2 = l2[i2];
-      lp3 += 0.6 * (r2 - lp3);
-      x += -0.34 * lp3;
-      l2[i2] = x;
-      i2 = (i2 + 1) % D2;
-      let y = x * 0.3 + b1(x) * 0.6 + b2(x) * 1.5 + b3(x) * (gas ? 2.1 : 1) + b4(x) * (gas ? 1.7 : 0.4);
-      y = Math.tanh(y * (gas ? 2.2 : 1.2));
-      y = y * 0.55 + pq(y) * 0.5 + pz(y) * (gas ? 0.8 : 0.4);
-      y = lo(hp(y));
-      if (v) o[i] = y;
-    }
-  return norm(o, 0.2, 0.98);
-}
-const RP2 = [3800, 6800, 10600];
 export const GEN = {};
+/* petardo del escape: tres que no suenan iguales */
+const petardo = (n) => {
+  const o = buf(0.3),
+    D = [118, 151, 97][n];
+  ruido(o, 0, 1.4, 0.0005, 0.007 + n * 0.003, filtro('lp', 5200 - n * 900));
+  bum(o, 0, 300 - n * 50, 84 - n * 10, 1, 0.02 + n * 0.007);
+  if (n === 2) ruido(o, 0.026, 0.8, 0.0006, 0.009, filtro('bp', 1500, 0.7));
+  for (let i = D; i < o.length; i++) o[i] -= 0.62 * o[i - D];
+  ruido(o, 0.012, 0.16, 0.01, 0.045, filtro('bp', 800, 0.6));
+  return norm(
+    pasar(o, (x) => Math.tanh(x * 2.2)),
+    0,
+    0.92,
+  );
+};
+/* bocina: lengüetas que vibran dentro de una trompa. `L` son las notas y cuándo entra cada una */
+const corneta = (L, dur, luz, nasal) => {
+  const fin = max(...L.map((q) => q[1])) + dur + 0.14,
+    o = buf(fin),
+    f = filtro('lp', luz),
+    g = filtro('bp', 1180, nasal),
+    h = filtro('bp', 2350, nasal),
+    sola = L.some((q) => q[1] > 0),
+    ps = L.map(() => 0);
+  for (let i = 0; i < o.length; i++) {
+    const t = i / FS;
+    let x = 0;
+    L.forEach(([q, t0], k) => {
+      const u = t - t0;
+      if (u < 0) return;
+      const hasta = sola && k < L.length - 1 ? L[k + 1][1] - t0 : dur + (sola ? 0.25 : 0),
+        a = min(1, u / 0.014) * (1 - ss(hasta - 0.012, hasta + 0.02, u));
+      ps[k] += (q * (1 - 0.1 * exp(-u / 0.02)) * (1 + 0.002 * sin(u * 37))) / FS;
+      const v = ps[k] % 1;
+      x += (v < 0.28 ? 1 : -0.39) * a; // pulso angosto: muchos armónicos
+    });
+    x = Math.tanh(x * 1.1);
+    o[i] = f(x) * 0.4 + g(x) * 0.7 + h(x) * 0.4;
+  }
+  return norm(o, 0, 0.7);
+};
 // nombre → función que devuelve la muestra
-RPM.forEach((r, i) => {
-  GEN['g' + i] = () => motorLazo(r, true);
-  GEN['c' + i] = () => motorLazo(r, false);
-});
 Object.assign(GEN, {
   rasca() {
     const o = buf(0.5);
@@ -338,15 +309,22 @@ Object.assign(GEN, {
     return norm(o, 0, 0.75);
   },
   choqueG() {
-    const o = buf(1.3);
-    bum(o, 0, 105, 36, 1, 0.1);
-    ruido(o, 0, 1, 0.001, 0.05, filtro('lp', 3200));
-    ruido(o, 0.02, 0.7, 0.01, 0.13, filtro('bp', 1300, 0.5));
-    modos(o, 0.003, [187, 331, 560, 910, 1480, 2350], 0.5, 0.11);
-    modos(o, 0.09, [260, 710, 1220], 0.3, 0.08);
-    modos(o, 0.22, [390, 1040], 0.16, 0.06);
+    // primero el golpe sordo, enseguida la lata que se arruga en muchos quiebres y al final lo que cae
+    const o = buf(1.7);
+    bum(o, 0, 118, 34, 1.2, 0.11);
+    bum(o, 0.035, 76, 30, 0.7, 0.13);
+    ruido(o, 0, 1, 0.0008, 0.035, filtro('lp', 3600));
+    for (let k = 0; k < 26; k++) {
+      const t = 0.008 + ar() ** 1.7 * 0.3,
+        a = 0.75 * exp(-t * 4);
+      ruido(o, t, a, 0.0006, 0.006 + ar() * 0.014, filtro('bp', 700 + ar() * 2600, 1.1));
+      modos(o, t, [240 + ar() * 500, 800 + ar() * 1200], a * 0.24, 0.02 + ar() * 0.05);
+    }
+    modos(o, 0.004, [163, 297, 511, 872, 1390], 0.42, 0.14);
+    for (let k = 0; k < 9; k++)
+      modos(o, 0.45 + ar() * 0.9, [1400 + ar() * 3600, 2600 + ar() * 3000], 0.1, 0.012 + ar() * 0.02);
     return norm(
-      pasar(o, (x) => Math.tanh(x * 2)),
+      pasar(o, (x) => Math.tanh(x * 1.9)),
       0,
       0.97,
     );
@@ -385,25 +363,35 @@ Object.assign(GEN, {
     return norm(lazo(o, 0.3), 0.13);
   }, // rumor de la caja
   chilla() {
-    const o = buf(1.6);
+    // goma que se agarra y se suelta: dos llantas que no chillan igual, con la frecuencia temblando
+    const o = buf(2.2),
+      B1 = [filtro('bp', 880, 3), filtro('bp', 1650, 3), filtro('bp', 2700, 2.5)],
+      no = filtro('bp', 1900, 0.8),
+      hp = filtro('hp', 420);
     let p = 0,
-      q = 0;
-    const f = filtro('bp', 1250, 2);
+      q = 0,
+      j = 0;
     for (let i = 0; i < o.length; i++) {
       const t = i / FS,
-        w = vn(t * 13, 5);
-      p += (960 + 130 * w) / FS;
-      q += (1430 + 190 * w) / FS;
-      o[i] = (sin(2 * PI * p) + 0.6 * sin(2 * PI * q)) * (0.45 + 0.5 * vn(t * 31, 8)) + f(rz()) * 1.2;
+        w = rz();
+      j += 0.02 * (w - j); // temblor rápido de la goma
+      p += (610 + 120 * vn(t * 7, 5) + 420 * j) / FS;
+      q += (742 + 150 * vn(t * 5.3, 9) + 520 * j) / FS;
+      const s =
+        Math.tanh(4 * ((p % 1) * 2 - 1)) * (0.5 + 0.6 * vn(t * 19, 8)) +
+        Math.tanh(4 * ((q % 1) * 2 - 1)) * (0.3 + 0.7 * vn(t * 11, 3));
+      o[i] = hp(B1[0](s) + B1[1](s) * 0.8 + B1[2](s) * 0.35 + no(w) * 0.5);
     }
-    return norm(lazo(o, 0.3), 0.14);
+    return norm(lazo(o, 0.4), 0.13);
   },
   choque() {
-    const o = buf(0.3);
-    ruido(o, 0, 0.9, 0.001, 0.018, filtro('bp', 1500, 0.7));
-    modos(o, 0, [260, 610, 1080, 1900], 0.5, 0.03);
-    modos(o, 0.045, [480, 1420], 0.3, 0.02);
-    return norm(o, 0, 0.85);
+    const o = buf(0.42);
+    bum(o, 0, 175, 66, 0.8, 0.035);
+    ruido(o, 0, 0.9, 0.0008, 0.016, filtro('bp', 1400, 0.7));
+    for (let k = 0; k < 7; k++) ruido(o, 0.006 + ar() * 0.07, 0.4, 0.0006, 0.007, filtro('bp', 900 + ar() * 2400, 1.1));
+    modos(o, 0, [232, 541, 980, 1730], 0.42, 0.035);
+    modos(o, 0.05, [430, 1290], 0.24, 0.022);
+    return norm(o, 0, 0.87);
   },
   verja() {
     const o = buf(0.9);
@@ -424,12 +412,14 @@ Object.assign(GEN, {
     return norm(o, 0, 0.95);
   },
   golpe() {
-    const o = buf(0.6);
-    bum(o, 0, 120, 40, 1, 0.09);
-    ruido(o, 0, 0.8, 0.002, 0.035, filtro('lp', 900));
-    ruido(o, 0.012, 0.5, 0.01, 0.09, filtro('bp', 1700, 0.6));
-    modos(o, 0.004, [287, 431, 768, 1210], 0.12, 0.05);
-    modos(o, 0.05, [640, 1130], 0.05, 0.04);
+    // las suspensiones llegan al tope: goma, resorte y todo lo suelto que va adentro
+    const o = buf(0.7);
+    bum(o, 0, 104, 36, 1.1, 0.085);
+    bum(o, 0.07, 82, 40, 0.5, 0.06);
+    ruido(o, 0, 0.7, 0.002, 0.03, filtro('lp', 700));
+    ruido(o, 0.014, 0.42, 0.01, 0.08, filtro('bp', 1500, 0.6));
+    modos(o, 0.01, [94, 188, 301], 0.25, 0.09);
+    for (let k = 0; k < 6; k++) modos(o, 0.03 + ar() * 0.16, [700 + ar() * 1900], 0.07, 0.018);
     return norm(
       pasar(o, (x) => Math.tanh(x * 1.6)),
       0,
@@ -479,23 +469,81 @@ Object.assign(GEN, {
     ruido(o, 0, 1, 0.006, 0.06, filtro('bp', 2600, 0.5));
     return norm(o, 0, 0.6);
   },
-  pop() {
-    const o = buf(0.24);
-    ruido(o, 0, 1.3, 0.0008, 0.012, filtro('lp', 4200));
-    bum(o, 0, 260, 90, 0.9, 0.022);
-    const D = 118;
-    for (let i = D; i < o.length; i++) o[i] -= 0.6 * o[i - D];
-    return norm(
-      pasar(o, (x) => Math.tanh(x * 2)),
-      0,
-      0.9,
-    );
+  pop0: () => petardo(0),
+  pop1: () => petardo(1),
+  pop2: () => petardo(2),
+  aleteo() {
+    // el aire que el turbo devuelve a golpes
+    const o = buf(0.11),
+      f = filtro('bp', 1500, 1.1),
+      g = filtro('bp', 520, 1.2);
+    for (let i = 0; i < o.length; i++) {
+      const t = i / FS,
+        w = rz();
+      o[i] = (f(w) + g(w) * 0.9) * min(1, t * 260) * exp(-t / 0.021);
+    }
+    return norm(o, 0, 0.6);
+  },
+  piedra() {
+    const o = buf(0.14);
+    modos(o, 0, [640, 1480, 2630, 4100], 0.5, 0.009);
+    bum(o, 0, 240, 120, 0.5, 0.014);
+    ruido(o, 0, 0.5, 0.0006, 0.005, filtro('bp', 3000, 0.7));
+    return norm(o, 0, 0.7);
+  },
+  arrastre() {
+    // las cuatro gomas arando la tierra: grano grueso sobre un fondo que late
+    const o = buf(2.6),
+      f = filtro('bp', 620, 0.55),
+      g = filtro('bp', 1700, 0.6),
+      h = filtro('hp', 170);
+    let e = 0,
+      e2 = 0;
+    for (let i = 0; i < o.length; i++) {
+      const t = i / FS,
+        w = rz();
+      if (ar() < 0.0035) e = 0.4 + ar() * 0.9;
+      if (ar() < 0.016) e2 = ar() ** 2;
+      e *= 0.9972;
+      e2 *= 0.988;
+      o[i] = h(f(w) * (0.5 + 0.5 * vn(t * 27, 4) + e) + g(w) * (0.22 + 0.9 * e2));
+    }
+    return norm(lazo(o, 0.4), 0.17);
+  },
+  mojado() {
+    const o = buf(2),
+      f = filtro('hp', 2400),
+      g = filtro('bp', 5200, 0.6);
+    let e = 0;
+    for (let i = 0; i < o.length; i++) {
+      const w = rz();
+      if (ar() < 0.006) e = ar();
+      e *= 0.993;
+      o[i] = f(w) * 0.5 + g(w) * (0.5 + e);
+    }
+    return norm(lazo(o, 0.3), 0.1);
   },
   cambio() {
-    const o = buf(0.12);
-    modos(o, 0, [210, 520, 1340, 2600], 0.5, 0.016);
-    ruido(o, 0, 0.4, 0.001, 0.007, filtro('bp', 2400, 0.8));
-    return norm(o, 0, 0.6);
+    // palanca de siempre: entra el engranaje y golpea el tope
+    const o = buf(0.24);
+    modos(o, 0, [180, 430, 1120, 2100], 0.4, 0.014);
+    ruido(o, 0, 0.4, 0.001, 0.008, filtro('bp', 1900, 0.8));
+    bum(o, 0.052, 170, 75, 0.9, 0.022);
+    modos(o, 0.052, [260, 690, 1540], 0.35, 0.02);
+    return norm(o, 0, 0.65);
+  },
+  cambioS() {
+    // caja secuencial: un martillazo seco y el soplido del pistón
+    const o = buf(0.26);
+    bum(o, 0, 210, 82, 1, 0.02);
+    modos(o, 0, [330, 870, 1760, 3350], 0.5, 0.019);
+    ruido(o, 0, 0.7, 0.0005, 0.006, filtro('bp', 2900, 0.8));
+    ruido(o, 0.035, 0.3, 0.008, 0.032, filtro('hp', 3200));
+    return norm(
+      pasar(o, (x) => Math.tanh(x * 1.6)),
+      0,
+      0.75,
+    );
   },
   turbo() {
     const o = buf(1.25);
@@ -633,24 +681,40 @@ Object.assign(GEN, {
     }
     return norm(o, 0, 0.6);
   },
-  bocina() {
-    const o = buf(1.1);
-    const f = filtro('lp', 3300),
-      g = filtro('bp', 1250, 0.8);
-    let ps = [0, 0, 0];
-    for (let i = 0; i < o.length; i++) {
-      const t = i / FS,
-        b = 1 - 0.12 * exp(-t / 0.03);
-      let x = 0;
-      [311, 374, 467].forEach((q, k) => {
-        ps[k] += (q * b) / FS;
-        x += (ps[k] % 1) * 2 - 1;
-      });
-      x = Math.tanh(x * 1.3);
-      o[i] = (f(x) * 0.5 + g(x) * 0.8) * ss(0, 0.025, t) * (1 - ss(0.8, 1.02, t));
-    }
-    return norm(o, 0, 0.7);
-  },
+  bocina: () =>
+    corneta(
+      [
+        [392, 0],
+        [494, 0],
+      ],
+      0.9,
+      3600,
+      1.5,
+    ), // dos notas, la de cualquier carro de hoy
+  bocinaP: () => corneta([[466, 0]], 0.55, 4200, 2.6), // pito de una sola nota, corto y nasal
+  bocinaA: () =>
+    corneta(
+      [
+        [155.6, 0],
+        [196, 0],
+        [233, 0],
+      ],
+      1.3,
+      2300,
+      1.1,
+    ), // de aire, como la de un camión
+  bocinaM: () =>
+    corneta(
+      [
+        [392, 0],
+        [392, 0.13],
+        [523, 0.26],
+        [659, 0.42],
+      ],
+      0.13,
+      3400,
+      1.5,
+    ), // la de guagua, con musiquita
   silbido() {
     const o = buf(0.8);
     let p = 0;

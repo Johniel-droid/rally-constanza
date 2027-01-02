@@ -1,5 +1,6 @@
 import { comun } from '../render/recursos.js';
 import * as T from 'three';
+import { pilotoDe } from '../datos/pilotos.js';
 import { MOD, VID } from '../datos/vehiculos.js';
 import { CGY, RU } from '../fisica/base.js';
 import { EST } from '../nucleo/estado.js';
@@ -283,6 +284,7 @@ export function hacerCarro({
   emb = 0,
   nom = '',
   fino = 0,
+  pil = null,
 }) {
   const Mo = MOD[mod] || MOD[0];
   const root = new T.Group(),
@@ -413,7 +415,7 @@ export function hacerCarro({
         lunas: [],
         tab: null,
       }
-    : armarInterior(caja, { S, mod, c1, c2, n, fino });
+    : armarInterior(caja, { S, mod, c1, c2, n, fino, pil: pil || pilotoDe({ c1, c2 }) });
   if (pin) pin.d.color.copy(lata(mod, c1));
   // ── ruedas
   const rus = RU.map((r, i) => {
@@ -468,6 +470,7 @@ export function hacerCarro({
   return {
     escape: AC.escape,
     rc,
+    mod,
     banda,
     Mo,
     root,

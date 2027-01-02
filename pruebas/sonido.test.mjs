@@ -198,3 +198,59 @@ for (const [cal, bajo] of [
     await p.evaluate(() => rally.sfx('golpe'));
     await cerrar(p);
   });
+
+test('cada carro suena a su motor: otra cantidad de cilindros y otro color, y los rivales llevan el suyo', async () => {
+  const p = await iphone({ g: { cal: 1, modo: 'race' } });
+  await p.evaluate(() => rally.montarAudio(new window.AudioContext()));
+  const r = await p.evaluate(async () => {
+    const o = [];
+    rally.D.hold = true;
+    rally.semilla = 3;
+    rally.start('race');
+    rally.D.auto = 0.8;
+    for (let mod = 0; mod < 10; mod++) {
+      rally.sv.mod = mod;
+      rally.vestir();
+      // el motor nuevo se prepara aparte: hay que darle su momento
+      for (let i = 0; i < 80 && rally.EST.VM.t !== mod; i++) {
+        rally.tick(1 / 60);
+        await new Promise((z) => setTimeout(z, 40));
+      }
+      // color: cuánta energía tiene en cada banda, a 5000 vueltas y a fondo
+      const b = rally.EST.VM.a[4].s.buffer,
+        d = b.getChannelData(0),
+        N = 8192,
+        B = [0, 0, 0, 0, 0, 0];
+      for (let k = 1; k < 260; k++) {
+        const f = k * 14;
+        let re = 0,
+          im = 0;
+        for (let i = 0; i < N; i++) {
+          const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N),
+            a = (2 * Math.PI * f * i) / b.sampleRate;
+          re += d[i] * w * Math.cos(a);
+          im += d[i] * w * Math.sin(a);
+        }
+        B[f < 120 ? 0 : f < 300 ? 1 : f < 600 ? 2 : f < 1200 ? 3 : f < 2200 ? 4 : 5] += re * re + im * im;
+      }
+      const t = B.reduce((x, y) => x + y, 0);
+      o.push({ t: rally.EST.VM.t, B: B.map((v) => Math.sqrt(v / t)) });
+    }
+    for (let i = 0; i < 60; i++) {
+      rally.tick(1 / 60);
+      await new Promise((z) => setTimeout(z, 25));
+    }
+    return { o, riv: rally.EST.VR.map((m) => m.t) };
+  });
+  assert.deepEqual(
+    r.o.map((q) => q.t),
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  );
+  for (let i = 0; i < 10; i++)
+    for (let j = 0; j < i; j++) {
+      const d = Math.hypot(...r.o[i].B.map((v, k) => v - r.o[j].B[k]));
+      assert.ok(d > 0.08, `los motores ${j} y ${i} suenan casi igual: ${d.toFixed(3)}`);
+    }
+  assert.ok(new Set(r.riv).size > 1 && r.riv.every((t) => t >= 0), 'rivales: ' + r.riv);
+  await cerrar(p);
+});

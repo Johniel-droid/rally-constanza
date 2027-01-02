@@ -12,7 +12,7 @@ import { M } from '../render/materiales.js';
 
 /* ═════════ TIERRAS NUEVAS ═════════
    Zona Colonial: calles de piedra entre casas de color, una iglesia y la torre. Pinar Quemado: aserradero y pinos.
-   Pedernales: tierra roja de bauxita, roca blanca y maquinaria de mina. Morquecho: cañaverales, vagones y el ingenio.
+   Pedernales: tierra roja de bauxita, roca blanca y la tolva de la mina. Morquecho: cañaverales, caña cortada y el ingenio.
    Samaná: cocotales, ranchos de yagua y yolas. Barahona: puestos a la orilla y miradores sobre el mar. */
 
 /* ── ciudad ── */
@@ -275,22 +275,6 @@ const pinar = (r, used, libre) => {
 
 /* ── tierra roja ── */
 const MONTON = merge([{ g: jig(new T.ConeGeometry(1, 1.15, 11, 3), 0.12, 6).translate(0, 0.5, 0), c: 0xffffff }]);
-const volquete = (c) => {
-  const P = [
-    { g: box(2.7, 0.5, 6.6, 0, 1.15, 0), c: 0x2c3034 },
-    { g: box(2.6, 1.9, 1.9, 0, 2.3, 2.5), c },
-    { g: box(2.3, 0.8, 0.1, 0, 2.7, 3.47), c: 0x26343c },
-    { g: box(2.9, 1.5, 4.2, 0, 2.3, -1.1, -0.05), c: 0x8d8f8a },
-    { g: box(2.5, 0.6, 3.8, 0, 3, -1.1), c: 0x9c3a1e },
-  ];
-  for (const e of [-1, 1])
-    for (const z of [2.4, -1.2, -2.6])
-      P.push({
-        g: new T.CylinderGeometry(0.72, 0.72, 0.5, 14).rotateZ(PI / 2).translate(e * 1.35, 0.7, z),
-        c: 0x17191b,
-      });
-  return P;
-};
 const cinta = () => {
   // tolva con su banda transportadora
   const P = [
@@ -345,22 +329,12 @@ const pedernales = (r, used, libre) => {
     if (k > 0.5 && abs(d) < 26) choca({ x: w.x, z: w.z, y: Y(w.x, w.z) }, s, k * 0.8, k, 'piedra');
   }
   inst(rockG[1], M.world, RO, true, true, 190);
-  let n = 0;
-  for (let s = floor(EST.N * 0.3); s < EST.N * 0.72 && n < 4; s += 16) {
-    const e = n % 2 ? 1 : -1,
-      w = pone(used, libre, s, e * (n === 1 ? 26 : 15), n === 1 ? 7 : 4.4);
+  for (let s = floor(EST.N * 0.36); s < EST.N * 0.72; s += 16) {
+    const w = pone(used, libre, s, 26, 7);
     if (!w) continue;
-    monta(
-      n === 1 ? cinta() : volquete([0xd9a21c, 0, 0xc4422a, 0xe8e2d0][n]),
-      w.x,
-      w.z,
-      w.ry + (n === 1 ? 1.2 : 0.25),
-      320,
-    );
-    for (const u of n === 1 ? [0] : [-1.7, 1.7])
-      choca({ x: w.x + sin(w.ry + 0.25) * u, z: w.z + cos(w.ry + 0.25) * u, y: w.y }, w.s, n === 1 ? 2.4 : 1.6, 3.4);
-    n++;
-    s += EST.N * 0.09;
+    monta(cinta(), w.x, w.z, w.ry + 1.2, 320);
+    choca({ x: w.x, z: w.z, y: w.y }, w.s, 2.4, 3.4);
+    break;
   }
 };
 
@@ -386,21 +360,21 @@ const CANA = (() => {
   return merge(P);
 })();
 const canas = (sitios) => inst(CANA, M.world, Object.assign(sitios, { adorno: true }), false, true, 210);
-const vagon = () => {
-  const P = [
-    { g: box(2.3, 0.22, 5, 0, 0.85, 0), c: 0x5a3b28 },
-    { g: box(2, 1.5, 4.6, 0, 1.8, 0), c: 0x9aa850 },
-  ];
-  for (let i = 0; i < 9; i++)
-    P.push({
-      g: cyl([-1 + (i % 3), 2.5 + hsh(i, 1) * 0.3, -2.7], [-1 + (i % 3) + 0.2, 2.6, 2.7], 0.09, 0.07, 5),
-      c: i % 2 ? 0xb7b566 : 0x8a9a45,
-    });
-  for (const e of [-1, 1]) {
-    for (let k = -2; k <= 2; k++) P.push({ g: box(0.08, 2.1, 0.12, e * 1.15, 1.9, k * 1.15), c: 0x7a3b2a });
-    for (const z of [-1.7, 1.7])
-      P.push({ g: new T.CylinderGeometry(0.5, 0.5, 0.16, 14).rotateZ(PI / 2).translate(e * 1, 0.5, z), c: 0x2a2c2e });
-  }
+/* caña cortada y amontonada a la orilla, lista para recoger */
+const monton = () => {
+  const P = [{ g: box(2, 0.7, 4.6, 0, 0.3, 0), c: 0x8d9a48 }];
+  for (let k = 0; k < 3; k++)
+    for (let i = 0; i < 7 - k * 2; i++)
+      P.push({
+        g: cyl(
+          [-1 + k * 0.33 + i * 0.33, 0.68 + k * 0.24, -2.5 - hsh(i, k) * 0.4],
+          [-1 + k * 0.33 + i * 0.33 + (hsh(k, i) - 0.5) * 0.3, 0.72 + k * 0.24, 2.5 + hsh(i, k + 4) * 0.4],
+          0.14,
+          0.11,
+          5,
+        ),
+        c: i % 2 ? 0xb7b566 : 0x8a9a45,
+      });
   return P;
 };
 const ingenio = () => {
@@ -425,8 +399,8 @@ const canaveral = (r, used, libre) => {
     const e = n % 2 ? 1 : -1,
       w = pone(used, libre, s, e * 11.5, 3.4);
     if (!w) continue;
-    monta(vagon(), w.x, w.z, w.ry, 230);
-    for (const u of [-1.5, 1.5]) choca({ x: w.x + sin(w.ry) * u, z: w.z + cos(w.ry) * u, y: w.y }, w.s, 1.3, 2.6);
+    monta(monton(), w.x, w.z, w.ry, 230);
+    for (const u of [-1.5, 1.5]) choca({ x: w.x + sin(w.ry) * u, z: w.z + cos(w.ry) * u, y: w.y }, w.s, 1.3, 1.3);
     n++;
     s += n % 3 ? 4 : EST.N * 0.24;
   }

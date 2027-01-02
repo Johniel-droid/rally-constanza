@@ -197,7 +197,7 @@ $('mute').onclick = () => {
   };
   i.onchange = () => {
     if (k === 'motor') {
-      sfx('pop', { v: 0.6, bus: 'motor' });
+      sfx('pop0', { v: 0.6, bus: 'motor' });
     } else if (k === 'efectos') sfx('golpe');
     else if (k === 'ambiente') sfx('cencerro', { bus: 'ambiente', v: 0.6 });
     else if (k === 'voz') hablar('Izquierda 3');

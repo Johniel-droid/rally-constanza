@@ -1,5 +1,6 @@
 import { pisoEn } from '../pistas/piso.js';
 import { B, LZ, hora, listo, mezclar, sfx, sua } from './mezcla.js';
+import { MOTOR, pedirMotor } from './motores.js';
 import { Mu } from './musica.js';
 import { VOL } from '../datos/ajustes.js';
 import { CAJA, RPS } from '../fisica/base.js';
@@ -7,6 +8,7 @@ import { ESC } from '../interfaz/escuela.js';
 import { fogatas } from '../mundo/lugares.js';
 import { callado } from '../nucleo/callado.js';
 import { ESCUELA, EST } from '../nucleo/estado.js';
+import { sv } from '../nucleo/guardado.js';
 import { $, abs, clamp, cos, hypot, lerp, max, min, sin, ss } from '../nucleo/mate.js';
 import { ST, START, TH, at, chA, obstacles } from '../pistas/pista.js';
 import { anim, cam } from '../render/escena.js';
@@ -31,6 +33,19 @@ const espacio = (x, y, z, o, dt) => {
   };
 };
 const oy = { me: {}, r: [] };
+const voces = []; // qué rival lleva cada voz de motor
+/* un petardo del escape, con el tono de ese motor */
+const petardo = (Q, v, t = 0) =>
+  sfx('pop' + ((Math.random() * 3) | 0), { v, r: Q.tono * (0.82 + Math.random() * 0.34), t, eco: 0.35, bus: 'motor' });
+/* el turbo suelta la presión al cerrar el gas; los grandes la devuelven a golpes */
+const suelta = (Q, b) => {
+  const v = 0.55 * b * min(1.2, Q.soplo),
+    r = 1.12 / Math.sqrt(Q.soplo);
+  sfx('valvula', { v, r, eco: 0.2, bus: 'motor' });
+  if (Q.soplo > 1.3)
+    for (let i = 1; i < 6; i++)
+      sfx('aleteo', { v: v * (1 - i * 0.14), r: r * (1 - i * 0.03), t: i * 0.062, eco: 0.1, bus: 'motor' });
+};
 let pasa = 0;
 let vivoT = 0;
 let rayoT = 6;
@@ -54,6 +69,10 @@ export const sonar = (dt) => {
     juego = run || rep || EST.state === 'done',
     dentro = EST.camM === 2 && run,
     M0 = esc ? ESCUELA.q.m : EST.b.m;
+  const miM = esc ? sv.mod : ((EST.me && EST.me.mod) ?? sv.mod),
+    Q = MOTOR[miM];
+  if (EST.state !== 'menu' || esc) EST.VM.poner(miM);
+  else if (sonar.m !== miM) pedirMotor((sonar.m = miM), true); // elegiste otro carro: que su motor esté listo al arrancar
   {
     const gas = esc
         ? ESC.q.gas
@@ -64,21 +83,22 @@ export const sonar = (dt) => {
             : 0,
       q = rep ? EST.b.rpm : M0 ? M0.we * RPS : 900,
       sue = (EST.b.sue = rev.gas > 0.5 && gas < 0.15 && rev.rpm > 3600);
-    rev.rpm = lerp(rev.rpm, q * (esc ? 1 : EST.b.ton || 1), min(1, dt * 30)); // cada motor con su tono
+    rev.rpm = lerp(rev.rpm, q, min(1, dt * 30));
     rev.gas = lerp(rev.gas, gas, min(1, dt * 16));
     if (M0 && M0.lim > 0) rev.cut = 0.03;
     rev.cut = max(0, rev.cut - dt);
     if (sue && !rev.s0) {
-      if (rev.boost > 0.45) sfx('valvula', { v: 0.55 * rev.boost, eco: 0.2, bus: 'motor' });
-      rev.pop = 0.8;
+      if (Q.soplo && rev.boost > 0.45) suelta(Q, rev.boost);
+      rev.pop = 0.45 + 0.6 * Q.pops;
     }
     rev.s0 = sue;
     rev.boost = lerp(rev.boost, gas * ss(1900, 4300, rev.rpm), min(1, dt * (gas > 0.3 ? 2.6 : 7)));
     if (rev.pop > 0) {
       rev.pop -= dt;
-      if (!esc && Math.random() < dt * 11 && rev.rpm > 3000) {
+      if (!esc && Math.random() < dt * 13 * Q.pops && rev.rpm > 2800) {
         const v = 0.25 + Math.random() * 0.45;
-        sfx('pop', { v, r: 0.7 + Math.random() * 0.3, eco: 0.35, bus: 'motor' });
+        petardo(Q, v);
+        if (Q.pops > 1.2 && Math.random() < 0.4) petardo(Q, v * 0.7, 0.05 + Math.random() * 0.05);
         if (EST.b.P && v > 0.42) flama(EST.b, EST.me.escape);
       }
     }
@@ -100,11 +120,15 @@ export const sonar = (dt) => {
       );
     }
     const u = on && vivo && !rep ? 1 : 0;
-    sua(LZ.silba.g, u * rev.boost ** 2 * (esc ? 0.13 : 0.06 + 0.2 * min(0.8, EST.b.lag || 0)), 0.06); // el turbo grande silba más
-    LZ.silba.r.setTargetAtTime(0.35 + (rev.rpm / 6200) * (0.5 + 0.5 * rev.boost), hora(), 0.08);
+    sua(LZ.silba.g, u * rev.boost ** 2 * 0.15 * Q.soplo, 0.06); // el turbo grande sopla más; sin turbo, nada
+    LZ.silba.r.setTargetAtTime(
+      (0.35 + (rev.rpm / 6200) * (0.5 + 0.5 * rev.boost)) / Math.sqrt(Q.soplo || 1),
+      hora(),
+      0.08,
+    );
     const om = esc ? ESC.q.m.om : M0 ? M0.om : 0,
       gg = M0 ? M0.g : 0;
-    sua(LZ.engrane.g, u * (gg ? 0.03 + 0.1 * rev.gas : 0.0) * min(1, abs(om) / 30) * (dentro ? 1.4 : 1), 0.05);
+    sua(LZ.engrane.g, u * Q.caja * (gg ? 0.03 + 0.1 * rev.gas : 0.0) * min(1, abs(om) / 30) * (dentro ? 1.4 : 1), 0.05);
     LZ.engrane.r.setTargetAtTime(clamp(abs(om * CAJA[gg + 1]) / 330, 0.05, 3.2), hora(), 0.03);
   }
   // rivales: los más cercanos, con distancia, lado y efecto Doppler
@@ -112,14 +136,25 @@ export const sonar = (dt) => {
     const L = juego ? EST.riv.map((q, i) => ({ q, o: (oy.r[i] = oy.r[i] || {}), i })) : [];
     L.forEach((l) => (l.s = espacio(l.q.x, l.q.y + 0.8, l.q.z, l.o, dt)));
     L.sort((x, y) => x.s.d - y.s.d);
+    // cada voz se queda con su rival mientras siga entre los de cerca: cambiar de motor a cada rato se nota
+    const n = EST.VR.length,
+      cerca = L.slice(0, n + 1).map((l) => l.i);
+    for (let k = 0; k < n; k++) if (!cerca.includes(voces[k])) voces[k] = -1;
+    for (const l of L.slice(0, n))
+      if (!voces.slice(0, n).includes(l.i)) {
+        const k = voces.slice(0, n).indexOf(-1);
+        if (k >= 0) voces[k] = l.i;
+      }
     EST.VR.forEach((m, k) => {
-      const l = L[k];
+      const l = L.find((x) => x.i === voces[k]);
       if (!l) {
         m.set(2500, 0, 0);
         return;
       }
+      const o = EST.rm[l.i];
+      if (o && l.s.d < 140) m.poner(o.mod || 0);
       m.set(
-        clamp((l.q.rpm || 3000) * (l.q.ton || 1) * (1 + (l.i - 2) * 0.012), 900, 7700),
+        clamp((l.q.rpm || 3000) * (1 + (l.i - 2) * 0.008), 900, 7700),
         l.q.gasE || 0.6,
         l.s.d < 120 ? 1.2 * l.s.vol : 0,
         l.s.pan,
@@ -167,6 +202,22 @@ export const sonar = (dt) => {
   sua(LZ.grava.g, suelo ? ((0.08 + min(0.95, ve * 0.021)) * mj + am2 * 3) * (ve > 1 ? 1 : 0) * sp : 0, 0.03);
   LZ.grava.r.setTargetAtTime(0.5 + ve * 0.034, hora(), 0.05);
   sua(LZ.derrape.g, suelo && !liso && sl > 1 && ve > 2 ? min(0.95, sl * 0.13 + (EST.b.mn || 0) * 0.5) * sp : 0, 0.04);
+  LZ.derrape.r.setTargetAtTime(
+    (pj.n === 'barro' || pj.n === 'arena' ? 0.62 : 0.85) + min(0.5, ve * 0.014),
+    hora(),
+    0.08,
+  );
+  // piedras sueltas que pegan por debajo
+  if (suelo && !liso && ve > 7 && run && Math.random() < dt * ve * (pj.n === 'grava' || pj.n === 'suelta' ? 0.34 : 0.1))
+    sfx('piedra', {
+      v: (0.05 + Math.random() ** 3 * 0.4) * (dentro ? 1.3 : 0.8),
+      r: 0.65 + Math.random() * 1.1,
+      pan: Math.random() * 1.6 - 0.8,
+      eco: 0.03,
+    });
+  // agua que levantan las gomas
+  sua(LZ.mojado.g, suelo && (pj.hum || TH.llu) ? min(0.6, ve * 0.017) * (liso ? 1 : 0.6) * sp : 0, 0.08);
+  LZ.mojado.r.setTargetAtTime(0.7 + ve * 0.014, hora(), 0.1);
   sua(LZ.chilla.g, suelo && liso && !pj.hum && sl > 0.8 && ve > 3 ? min(0.7, (sl - 0.5) * 0.2) * sp : 0, 0.04);
   LZ.chilla.r.setTargetAtTime(0.8 + min(0.4, ve * 0.01), hora(), 0.08);
   sua(

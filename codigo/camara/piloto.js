@@ -2,10 +2,12 @@ import { soltar } from '../render/recursos.js';
 import * as T from 'three';
 import { EY } from '../fisica/base.js';
 import { sv } from '../nucleo/guardado.js';
-import { abs, cos, hypot, max, sin } from '../nucleo/mate.js';
+import { abs, cos, hypot, lerp, max, sin, ss } from '../nucleo/mate.js';
 import { S } from '../render/escena.js';
-import { bola, box, cyl, merge } from '../render/geometria.js';
+import { merge, tex } from '../render/geometria.js';
+import { pilotoDe } from '../datos/pilotos.js';
 import { BM } from '../vehiculos/pintura.js';
+import { adornos, bota, cascoPuesto, manga, mano, pinturaCasco, torno, torso } from '../vehiculos/tripulacion.js';
 
 export const _ql = new T.Quaternion();
 /* ═════════ EL PILOTO: un muñeco articulado ═════════
@@ -22,8 +24,8 @@ const HU = [
   [-0.11, 0.49, 0.03],
   [0.12, 0.07, 0],
   [-0.12, 0.07, 0],
-  [0.2, 1.4, 0],
-  [-0.2, 1.4, 0],
+  [0.172, 1.365, 0],
+  [-0.172, 1.365, 0],
   [0.1, 0.9, 0],
   [-0.1, 0.9, 0],
 ];
@@ -53,12 +55,9 @@ const HP = [
 ].map(([a, b2]) => [a, b2, hypot(HU[a][0] - HU[b2][0], HU[a][1] - HU[b2][1], HU[a][2] - HU[b2][2])]);
 export let pil = null;
 export const armarPiloto = () => {
-  if (pil) {
-    soltar(pil.G);
-  }
+  if (pil) soltar(pil.G);
   const G = new T.Group(),
-    c1 = sv.c1,
-    c2 = sv.c2,
+    q = pilotoDe(sv),
     seg = (P) => {
       const o = new T.Mesh(merge(P), BM.c);
       o.castShadow = true;
@@ -66,26 +65,67 @@ export const armarPiloto = () => {
       G.add(o);
       return o;
     },
-    tu = (r0, r1, k, x = []) => seg([{ c: k, g: cyl([0, 0, 0], [0, 1, 0], r0, r1, 8) }, ...x]);
-  const to = seg([
-    { c: c2, g: new T.CylinderGeometry(0.19, 0.145, 0.5, 10).scale(1, 1, 0.68).translate(0, 0.24, 0) },
-    { c: 0xf4efe2, g: new T.CylinderGeometry(0.196, 0.18, 0.09, 10).scale(1, 1, 0.69).translate(0, 0.36, 0) },
-    { c: 0x15171a, g: new T.CylinderGeometry(0.15, 0.15, 0.05, 10).scale(1, 1, 0.7).translate(0, 0.02, 0) },
-    { c: c2, g: bola(0.15, 0, -0.03, 0, 1, 0.8, 0.75, 8) },
-    { c: 0x15171a, g: cyl([0, 0.46, 0], [0, 0.56, 0], 0.06, 0.06, 8) },
-  ]);
-  const ca = seg([
-    { c: c1, g: bola(0.145, 0, 0, 0, 1, 1.06, 1.1, 14) },
-    { c: 0x101315, g: bola(0.128, 0, -0.005, 0.045, 1, 0.62, 1, 12) },
-    { c: c2, g: box(0.05, 0.03, 0.3, 0, 0.14, 0) },
-    { c: c1, g: box(0.2, 0.07, 0.1, 0, -0.09, 0.1) },
-  ]);
-  const br = [0, 1].map(() => tu(0.062, 0.052, c2)),
-    an = [0, 1].map(() => tu(0.052, 0.042, c2)),
-    mu = [0, 1].map(() => tu(0.088, 0.066, c2)),
-    pi = [0, 1].map(() => tu(0.066, 0.052, c2)),
-    mn = [0, 1].map(() => seg([{ c: 0x1b1d20, g: bola(0.055, 0, 0, 0, 1, 1.15, 0.9, 8) }])),
-    pe = [0, 1].map(() => seg([{ c: 0x1b1d20, g: box(0.09, 0.09, 0.25, 0, 0.0, 0.05) }]));
+    al = 0.47,
+    // las mangas y las piernas miden 1 de largo: se estiran hasta donde llegue el hueso
+    largo = (r0, rm, r1, l, e, hombro) =>
+      seg([{ v: 1, g: manga(q, [0, 0, 0], [0, l, 0], r0, rm, r1, e, 20, hombro).scale(1, 1 / l, 1) }]);
+  const to = seg([{ v: 1, g: torso(q, al, 40, 8) }, ...adornos(q, al)]);
+  // número en la espalda y nombre en el pecho
+  const t = tex(256, 128, (g) => {
+    g.clearRect(0, 0, 256, 128);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const cl = new T.Color(q.t1),
+      os = cl.r * 0.3 + cl.g * 0.59 + cl.b * 0.11 > 0.5;
+    g.fillStyle = os ? '#15181b' : '#f6efdd';
+    g.font = 'italic 900 84px Kanit,Arial';
+    g.fillText(sv.n, 128, 42);
+    g.font = 'italic 900 30px Kanit,Arial';
+    g.fillText(sv.nom || 'CONSTANZA', 128, 108, 240);
+  });
+  const dor = new T.Mesh(
+    new T.CylinderGeometry(0.128, 0.128, 0.17, 12, 1, true, Math.PI - 0.85, 1.7)
+      .scale(1.24, 1, 0.97)
+      .translate(0, al * 0.72, 0.005),
+    new T.MeshStandardMaterial({
+      map: t,
+      transparent: true,
+      roughness: 0.9,
+      side: T.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    }),
+  );
+  dor.frustumCulled = false;
+  to.add(dor);
+  const K = cascoPuesto(q, 1),
+    ca = seg(K.P),
+    con = new T.Mesh(K.concha, pinturaCasco(K.lienzo));
+  con.castShadow = true;
+  con.frustumCulled = false;
+  ca.add(con);
+  const k = [0.92, 1, 1.1][q.cu],
+    br = [1, -1].map((e) => largo(0.07 * k, 0.064 * k, 0.05, 0.26, e, 1)),
+    an = [1, -1].map((e) => largo(0.05, 0.053, 0.037, 0.26, e)),
+    mu = [1, -1].map((e) => largo(0.094 * k, 0.088 * k, 0.064, 0.42, e)),
+    pi = [1, -1].map((e) => largo(0.064, 0.064, 0.043, 0.42, e)),
+    mn = [1, -1].map((e) =>
+      seg([
+        ...mano(q, e).map((o) => ({ ...o, g: o.g.rotateZ(e * 1.45).translate(0, 0.05, 0) })),
+        {
+          c: q.gu,
+          g: torno(
+            [
+              [-0.07, 0.05, 0.05],
+              [-0.02, 0.043, 0.043],
+              [0.03, 0.03, 0.031],
+            ],
+            12,
+          ),
+        },
+      ]),
+    ),
+    pe = [0, 1].map(() => seg(bota(q)));
   G.visible = false;
   S.add(G);
   pil = {
@@ -174,6 +214,24 @@ export const dePie = (o, x, y, z, h, t, modo) => {
         b2 = 1.88 - ag;
         d = 0.05;
       }
+    } else if (modo === 'garaje') {
+      // de pie junto al carro: respira, se acomoda y de vez en cuando saluda
+      const re = sin(t * 1.6) * 0.006,
+        sa = ss(0, 0.35, sin(t * 0.42) - 0.55) * (i === 3 || i === 5 ? 1 : 0),
+        e = i % 2 ? 1 : -1;
+      if (i < 3 || (i > 10 && i < 13)) b2 += re;
+      if (i === 2) a += sin(t * 0.5) * 0.012;
+      if (i === 3 || i === 4) {
+        a = e * lerp(0.325, 0.4, sa);
+        b2 = lerp(1.13, 1.3, sa) + re;
+        d = lerp(-0.045, 0.06, sa);
+      }
+      if (i === 5 || i === 6) {
+        a = e * lerp(0.335, 0.44 + sin(t * 8) * 0.07, sa);
+        b2 = lerp(0.89, 1.6, sa) + re;
+        d = lerp(0.05, 0.12, sa);
+      }
+      if (i === 9 || i === 10) a = e * 0.15;
     } else if (modo === 'ok') {
       if (i === 3) {
         a = 0.36;

@@ -1,6 +1,7 @@
 import { VOL } from '../datos/ajustes.js';
 import { CLIMAS } from '../datos/climas.js';
 import { limpiaNormas } from '../datos/normas.js';
+import { CARAS, CASCOS, COPILOTOS, CUERPOS, DISENOS, TRAJES, VISORES } from '../datos/pilotos.js';
 import { ALE, DIS, EMB, MOD, RINN, VID } from '../datos/vehiculos.js';
 import { EST } from './estado.js';
 
@@ -114,6 +115,24 @@ const CAMPOS = {
   vd: [entero(0, VID.length - 1), 0],
   emb: [entero(0, EMB.length - 1), 0],
   pat: [entero(0, 3), 1],
+  // el piloto (datos/pilotos.js); lo que falta sale de los colores del carro
+  pi: [
+    campos({
+      ca: entero(0, CASCOS.length - 1),
+      cd: entero(0, DISENOS.length - 1),
+      vi: entero(0, VISORES.length - 1),
+      td: entero(0, TRAJES.length - 1),
+      cu: entero(0, CUERPOS.length - 1),
+      ba: entero(0, CARAS.length - 1),
+      co: entero(0, COPILOTOS.length - 1),
+      k1: color,
+      k2: color,
+      t1: color,
+      t2: color,
+      gu: color,
+      pl: color,
+    }),
+  ],
   far: [entero(0, 1), 0],
   t: [records, {}],
   ant: [records],

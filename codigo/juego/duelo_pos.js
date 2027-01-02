@@ -155,7 +155,7 @@ const mueve = (q, modelo, dt) => {
   q.acc = clamp(l[19], -20, 20);
   q.bd = clamp(l[20], -2, 2);
   q.fre = u.f & 8 ? 1 : 0;
-  if (u.f & 16 && !q.toca) oir(q);
+  if (u.f & 16 && !q.toca) oir(q, (EST.rm[EST.riv.indexOf(q)] || {}).mod);
   q.toca = u.f & 16;
   if (!(u.f & 4) && q.esc < 6) q.esc = 0;
   if (u.f & 128 && !q.dabaV) {

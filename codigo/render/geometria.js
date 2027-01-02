@@ -30,10 +30,15 @@ export const merge = (ps) => {
     const g = q.g.index ? q.g.toNonIndexed() : q.g,
       P = g.attributes.position,
       M = g.attributes.normal,
-      C = q.c.isColor ? q.c : col(q.c);
+      V = q.v && g.attributes.color, // `v`: ya trae su color en cada vértice
+      C = V ? null : q.c.isColor ? q.c : col(q.c);
     for (let i = 0; i < P.count; i++) {
       p.push(P.getX(i), P.getY(i), P.getZ(i));
       n.push(M.getX(i), M.getY(i), M.getZ(i));
+      if (V) {
+        k.push(V.getX(i), V.getY(i), V.getZ(i));
+        continue;
+      }
       const f = q.f ? q.f(P.getY(i)) : 1;
       k.push(C.r * f, C.g * f, C.b * f);
     }

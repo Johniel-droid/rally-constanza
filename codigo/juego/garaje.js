@@ -1,3 +1,4 @@
+import { pilotoDe } from '../datos/pilotos.js';
 import { fundir } from '../vehiculos/fusion.js';
 import { acabado } from './estrellas.js';
 import { EST } from '../nucleo/estado.js';
@@ -36,6 +37,7 @@ export const vestir = () => {
     vd: sv.vd,
     emb: sv.emb,
     nom: sv.nom,
+    pil: pilotoDe(sv),
   });
   if (acabado()) for (const m of [EST.me.pin.g, EST.me.pin.gf]) acabar(m, acabado());
   EST.me.far = sv.far;

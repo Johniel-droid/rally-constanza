@@ -44,6 +44,10 @@ Diez modelos con peso, motor, turbo, caja, frenos y agarre propios. Las cifras d
 
 Mientras cuenta el semáforo, sostén la aguja en lo verde con el gas. Una salida perfecta arranca 0,35 s antes y con más empuje; si te pasas, quemas gomas. Se quita en **Ajustes, Manejo**, y en una sala lo decide quien manda.
 
+En **Garaje, Piloto** se arma a quien maneja: casco (integral, abierto, con gafas o de visera larga), dibujo, visor, traje, cuerpo, cara, copiloto y el color de cada parte. Se ve en la cabina, a través de los vidrios, en la celebración y en la pantalla de tus amigos.
+
+Cada carro suena a su motor: bóxer, cuatro, cinco, tres y seis cilindros, V6 y V8, con su turbo, su caja y sus explosiones al soltar.
+
 En todas las carreras hay **rebufo**: detrás de otro carro y alineado vas más rápido, para preparar el adelanto.
 
 ## Carnaval
@@ -138,6 +142,8 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - `render/calentar.js` prepara todos los materiales antes de la salida. Uno nuevo que aparezca en plena carrera da un tirón: la prueba `rally.test.mjs` lo detecta.
 - Carros: lo que usa la física está en `datos/vehiculos.js` (`ficha()`); `node pruebas/carros.mjs dist/index.html todos` mide cada uno en llano y en todos los tramos. Si cambias un valor, corre eso y copia las cifras en `m`.
 - Carnaval: la lista en `datos/habilidades.js`, la lógica en `juego/habilidades.js`, lo que se ve en `render/habil.js` y el botón en `interfaz/habil.js`. La física solo lee segundos que quedan (`tur`, `apa`, `tro`…). Por la red viaja qué se usó y desde dónde; cada quien decide si le dio a su propio carro. Arranque en `juego/largada.js`.
+- Pilotos: opciones en `datos/pilotos.js`, cuerpos en `vehiculos/tripulacion.js`, el que está de pie en `camara/piloto.js`.
+- Motores: `audio/motores.js` calcula el sonido de cada uno según sus cilindros y su orden de encendido; los efectos salen de `audio/sintesis.js`.
 - Sonido: se arma en `audio/mezcla.js` y se enciende en `audio/encender.js`, que se encarga de las reglas del iPhone (interruptor de silencio, llamadas, solo al levantar el dedo). `pruebas/sonido.test.mjs` mide lo que sale de verdad, en modo ligero y completo.
 - Espejos en `vehiculos/retrovisor.js`; retos por enlace en `juego/reto*.js`; estrellas en `juego/estrellas.js`; bocina en `juego/bocina.js`.
 - La física va a 120 pasos por segundo fijos y no importa nada de la pantalla ni del sonido.

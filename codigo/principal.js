@@ -8,8 +8,10 @@ import { censo } from './render/recursos.js';
 import { B, Motor, mezclar, montarAudio, sfx } from './audio/mezcla.js';
 import { rev, sonar } from './audio/motor.js';
 import { Mu, Qm, paso } from './audio/musica.js';
+import { pedirMotor } from './audio/motores.js';
 import { GEN, MU, cocinar } from './audio/sintesis.js';
 import { VOL } from './datos/ajustes.js';
+import { RIV } from './datos/reglas.js';
 import { STC } from './datos/tramos.js';
 import { RAPIDEZ } from './entradas/volante.js';
 import { danar, CAJA, DT, RR, espejo, fresh, recolocar } from './fisica/base.js';
@@ -85,6 +87,8 @@ import './entradas/botones.js';
 import './juego/foto_modo.js';
 import './vehiculos/retrovisor.js';
 cocinar(1);
+for (const q of RIV) pedirMotor(q[3], false);
+pedirMotor(sv.mod, true); // el motor de tu carro queda listo mientras miras el menú
 window.rally = {
   get CHA() {
     return CHA;
