@@ -2,6 +2,8 @@ import { limpiaNormas } from './datos/normas.js';
 import * as T from 'three';
 import { agarre, pisoEn, sectores } from './pistas/piso.js';
 import { separar } from './vehiculos/fusion.js';
+import { MOD, ficha } from './datos/vehiculos.js';
+import { HB, recibe, usarMia } from './juego/habilidades.js';
 import { censo } from './render/recursos.js';
 import { B, Motor, mezclar, montarAudio, sfx } from './audio/mezcla.js';
 import { rev, sonar } from './audio/motor.js';
@@ -102,6 +104,10 @@ window.rally = {
   get bus() {
     return B.todo ? +B.todo.gain.value.toFixed(3) : null;
   },
+  HB,
+  recibe,
+  usar: usarMia,
+  cifras: MOD,
   paso1: (q, i) => step(q, i),
   nuevo: (s, d, o) => fresh(s, d, o),
   calidad,
@@ -268,7 +274,7 @@ window.rally = {
     EST.b.V.set(sin(EST.b.h) * v, 0, cos(EST.b.h) * v);
     EST.b.m.g = marchaPara(v);
     EST.b.m.om = v / RR;
-    EST.b.m.we = EST.b.m.om * CAJA[EST.b.m.g + 1];
+    EST.b.m.we = EST.b.m.om * CAJA[EST.b.m.g + 1] * (EST.b.rel || 1);
     EST.b.i = q.i;
     EST.b.s = q.s;
     EST.b.d = q.d;
@@ -317,12 +323,12 @@ window.rally = {
   pisoEn: (s, d) => pisoEn(s, d).n,
   terreno: (x, z, i) => ground(x, z, i),
   /* banco de pruebas en llano: tm es el nombre de un piso */
-  banco: (tm) => {
+  banco: (tm, mod) => {
     cargarTrazo({ seed: -1, tema: 'tierra', pisos: [[0, tm]], name: '', id: '' });
     chA.fill(0);
     const o = {},
       nu = () => {
-        const q = fresh(100, 0);
+        const q = fresh(100, 0, mod == null ? {} : ficha(MOD[mod]));
         for (let i = 0; i < 60; i++) step(q, { quieto: true, gas: 0.8 });
         return q;
       };
@@ -333,6 +339,19 @@ window.rally = {
       s += DT;
     }
     o.c100 = +s.toFixed(2);
+    if (mod != null) {
+      const z = nu();
+      let t = 0;
+      o.c60 = o.c140 = 0;
+      while (t < 24 && z.s < EST.N - 40) {
+        step(z, { gas: 1 });
+        t += DT;
+        if (!o.c60 && z.v > 16.67) o.c60 = +t.toFixed(2);
+        if (!o.c140 && z.v > 38.9) o.c140 = +t.toFixed(2);
+        o.punta = +max(o.punta || 0, z.v * 3.6).toFixed(0);
+      }
+      o.fin = [+t.toFixed(1), z.s | 0, EST.N];
+    }
     const s0 = q.s;
     while (q.v > 1 && s < 40) {
       step(q, { brake: 1 });
@@ -370,6 +389,25 @@ window.rally = {
     }
     return JSON.stringify(o);
   },
+  /* tiempo de cada modelo en un tramo con el mismo piloto automático */
+  cronos: (k) => {
+    cargarTrazo(EST.STAGES[k]);
+    return MOD.map((m) => {
+      const q = fresh(START - 3, 0, ficha(m));
+      let s = 0;
+      while (q.s < EST.FIN && s < 500) {
+        step(q, bot(q, 1));
+        s += DT;
+        q.golpes.length = 0;
+        if (q.pide) {
+          q.pide = false;
+          recolocar(q);
+          s += 5;
+        }
+      }
+      return s;
+    });
+  },
   get notes() {
     return EST.notes;
   },
@@ -393,7 +431,7 @@ const go = () => {
   vestir();
   fantasma();
   // con el modo de la última vez la pista ya sale con su ancho y «Arrancar» no la arma otra vez
-  if (sv.modo === 'race') EST.mode = 'race';
+  if (sv.modo === 'race' || sv.modo === 'hab') EST.mode = 'race';
   const i = clamp(sv.stage | 0, 0, EST.STAGES.length - 1);
   document.querySelectorAll('.st')[i].setAttribute('aria-pressed', true);
   try {

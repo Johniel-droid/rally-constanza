@@ -139,6 +139,7 @@ const CAMPOS = {
   pant: [logico, true],
   esp: [logico, true],
   noms: [logico, true],
+  lar: [logico, true], // minijuego de arranque
   aca: [entero(0, 4), 0],
   es: [
     (v) =>
@@ -164,6 +165,9 @@ const CAMPOS = {
       abn: entero(0, 1e9),
       rep: entero(0, 1e9),
       seg: entero(0, 1e12),
+      sal: entero(0, 1e9),
+      carn: entero(0, 1e9),
+      dad: entero(0, 1e9),
     }),
   ],
   copas: [entero(0, 1e6)],

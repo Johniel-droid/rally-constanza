@@ -4,6 +4,7 @@ import { EST } from '../nucleo/estado.js';
 import { clamp, exp, max, min } from '../nucleo/mate.js';
 import { reparar } from '../vehiculos/taller.js';
 import { oir } from './bocina.js';
+import { leDi, usarOtro } from './habilidades.js';
 import { DU, de } from './mesa.js';
 
 /* ═════════ DÓNDE ESTÁ CADA QUIEN ═════════
@@ -29,6 +30,8 @@ const manda = () => {
       (c.muerto ? 2 : 0) |
       (c.fre ? 8 : 0) |
       (EST.boc > 0 ? 16 : 0) |
+      (c.esc > 0 ? 4 : 0) |
+      (c.tro > 0 ? 128 : 0) |
       (EST.repN & 1 ? 32 : 0) |
       (c.fant > 0 ? 64 : 0),
   );
@@ -44,7 +47,7 @@ const manda = () => {
 const movs = new Map();
 const mov = (y) => {
   if (!movs.has(y))
-    movs.set(y, { u: null, nueva: false, previa: null, eP: new T.Vector3(), eQ: new T.Quaternion(), gol: 0 });
+    movs.set(y, { u: null, nueva: false, previa: null, eP: new T.Vector3(), eQ: new T.Quaternion(), gol: 0, hab: 0 });
   return movs.get(y);
 };
 export const olvidaMovs = (y) => (y ? movs.delete(y) : movs.clear());
@@ -154,7 +157,13 @@ const mueve = (q, modelo, dt) => {
   q.fre = u.f & 8 ? 1 : 0;
   if (u.f & 16 && !q.toca) oir(q);
   q.toca = u.f & 16;
-  q.cae = u.f & 4 ? 1 : 0;
+  if (!(u.f & 4) && q.esc < 6) q.esc = 0;
+  if (u.f & 128 && !q.dabaV) {
+    q.tro = q.troT = 1.1;
+    q.troL = 1.5;
+    leDi(q);
+  }
+  q.dabaV = u.f & 128;
   q.fant = u.f & 64 ? 1 : 0;
   const w = q.V.length() / 0.32;
   for (let i = 0; i < 4; i++) q.ry[i] += w * dt;
@@ -177,9 +186,14 @@ const mueve = (q, modelo, dt) => {
   }
   if (q.muerto) q.ido = (q.ido || 0) + dt;
   espejo(q);
-  if (q.cae) q.crash = 1;
   q.vuelve = q.P.clone();
   const o = de(q.de);
+  if (o)
+    for (const h of o.hs)
+      if (h.i > f.hab) {
+        f.hab = h.i;
+        if (h.n === DU.cor) usarOtro(q, h, (DU.sala.ahora() - h.T) / 1000);
+      }
   if (o)
     for (const h of o.gs)
       if (h.i > f.gol) {

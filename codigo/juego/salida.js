@@ -5,7 +5,7 @@ import { placeCam } from '../camara/camara.js';
 import { cineOff } from '../camara/meta.js';
 import { pil } from '../camara/piloto.js';
 import { GUIA, PACE, RIV } from '../datos/reglas.js';
-import { MOD } from '../datos/vehiculos.js';
+import { IGUAL, MOD, ficha } from '../datos/vehiculos.js';
 import { DANO, fresh } from '../fisica/base.js';
 import { pintarRivales } from '../interfaz/mapa.js';
 import { show } from '../interfaz/paneles.js';
@@ -16,6 +16,8 @@ import { claveP } from './garaje.js';
 import { ponerDano } from './dano_rally.js';
 import { pintarDano } from './golpes.js';
 import { subirSiSobra } from '../render/calidad.js';
+import { armarHab } from './habilidades.js';
+import { prepararLargada } from './largada.js';
 import { preparar } from './preparar.js';
 import { restaurar } from '../mundo/pacas.js';
 import { EST } from '../nucleo/estado.js';
@@ -31,7 +33,10 @@ import { reparar, tirar } from '../vehiculos/taller.js';
 
 export let sps = [];
 export function start(m) {
-  if (typeof m === 'string') EST.mode = m;
+  if (typeof m === 'string') {
+    EST.conHab = m === 'hab';
+    EST.mode = EST.conHab ? 'race' : m;
+  }
   subirSiSobra();
   if (claveP() !== EST.pistaK) preparar(sv.stage, true);
   sembrar(EST.semilla ?? (Math.random() * 2 ** 31) | 0);
@@ -81,20 +86,19 @@ export function start(m) {
   restaurar();
   aplicaNormas(duo && EST.norma ? { ...EST.norma } : null);
   const r = EST.reg,
-    md = r && r.carro === 'igual' ? { pot: 1, ti: 1, as: 1, der: 1, du: 1 } : MOD[sv.mod],
+    md = r && r.carro === 'igual' ? IGUAL : MOD[sv.mod],
     dn = r ? r.dano : sv.dano;
   DANO.real = dn === 'real';
-  DANO.no = dn === 'no';
+  // en Carnaval los golpes vienen de las habilidades: el carro no se daña
+  EST.hab = duo ? !!r && r.hab === 'si' : race && EST.conHab;
+  if (EST.hab) DANO.real = false;
+  DANO.no = dn === 'no' || EST.hab;
   EST.abierto = false;
   EST.fueraT = 0;
   EST.b = fresh(...(race ? pos(6) : duo ? par(yo()) : [START - 3, 0]), {
     modo: cajaDe(),
     guia: r && r.guia !== 'libre' ? (r.guia === 'si' ? 1 : 0) : GUIA[sv.guia ?? 0],
-    pow: md.pot,
-    muK: md.ti,
-    muA: md.as,
-    der: md.der,
-    ...(md.du !== 1 ? { duro: md.du } : {}),
+    ...ficha(md),
   });
   EST.b.lane = 0;
   // con ventaja, uno sale después
@@ -106,9 +110,10 @@ export function start(m) {
     ? RIV.map((q, i) =>
         fresh(...pos(i < 6 ? i : 7), {
           lane: [-1.2, 1.2, -0.4, 1.5, 0.4, -1.6, 0.9][i],
+          ...ficha(MOD[q[3]]),
+          fza: MOD[q[3]].pot,
           duro: 0.55,
-
-          rt: 0.05 + azar() * 0.3,
+          rt: 0.36 - (PACE[sv.level] - 0.84) * 1.25 + (azar() - 0.5) * 0.42,
           pace: PACE[sv.level] + [0.02, -0.01, 0.0, -0.03, -0.045, -0.02, -0.06][i],
         }),
       )
@@ -137,6 +142,8 @@ export function start(m) {
   pintarDano();
   if (EST.cp) ponerDano(EST.cp.d);
   $('rep').hidden = true;
+  prepararLargada();
+  armarHab();
   EST.t = 0;
   EST.cd = duo ? 0.2 - corrido() : 4.7;
   EST.said = 4;

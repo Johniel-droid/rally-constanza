@@ -55,6 +55,22 @@ export const GRUPOS = [
         ],
       ],
       [
+        'hab',
+        'Habilidades',
+        [
+          ['no', 'Sin habilidades', 'Una carrera de rally, solo manejar.'],
+          ['si', 'Modo Carnaval', 'Piñatas con turbo, cocos explosivos, escudos y más. Los carros no se dañan.'],
+        ],
+      ],
+      [
+        'sal',
+        'Arranque',
+        [
+          ['juego', 'Con minijuego', 'Quien mejor sostenga la aguja arranca un poco antes.'],
+          ['pareja', 'Parejo', 'Todos arrancan en el mismo instante.'],
+        ],
+      ],
+      [
         'choque',
         'Choques entre ustedes',
         [
@@ -216,12 +232,16 @@ const CORTO = {
   cam: { cabina: 'Solo cámara de cabina' },
   choque: { no: 'Los carros se atraviesan' },
   clima: { lluvia: 'Con lluvia', noche: 'De noche', tormenta: 'De noche y con lluvia' },
+  hab: { si: 'Modo Carnaval: con habilidades' },
+  sal: { pareja: 'Arranque parejo' },
   sig: { orden: 'Cada carrera, el tramo siguiente', azar: 'Cada carrera, un tramo al azar' },
 };
 export const resumen = (r, n) => [
   ['dano', { suave: 'Daños suaves', real: 'Daños reales', no: 'Sin daños' }[r.dano]],
   ['caja', CORTO.caja[r.caja] || 'Caja libre'],
-  ...['guia', 'carro', 'cam', 'choque', 'clima'].filter((k) => CORTO[k][r[k]]).map((k) => [k, CORTO[k][r[k]]]),
+  ...['hab', 'guia', 'carro', 'cam', 'choque', 'sal', 'clima']
+    .filter((k) => CORTO[k][r[k]])
+    .map((k) => [k, CORTO[k][r[k]]]),
   ...(r.vuelta !== '0' ? [['vuelta', 'Salirse cuesta ' + r.vuelta + ' s']] : []),
   // sin daños no hay nada que reparar
   ...(r.dano === 'no'

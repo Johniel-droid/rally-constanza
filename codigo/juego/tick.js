@@ -19,11 +19,15 @@ import { CGY, DANO, DT, recolocar, romper } from '../fisica/base.js';
 import { entre, step } from '../fisica/carro.js';
 import { bot } from '../fisica/piloto.js';
 import { say } from '../interfaz/avisos.js';
+import { HB, habTick, rebufo } from './habilidades.js';
+import { enLargada, largada } from './largada.js';
+import { dibujaHab } from '../render/habil.js';
+import { pintaHab } from '../interfaz/habil.js';
 import { consejo, tE } from '../interfaz/consejo.js';
 import { ESC } from '../interfaz/escuela.js';
 import { mover } from '../interfaz/mapa.js';
 import { volver } from './acciones.js';
-import { anotaGolpes } from './duelo.js';
+import { anotaGolpes, anotaHab } from './duelo.js';
 import { fija, mueveAmigos } from './duelo_pos.js';
 import { DU, amigo, corrido } from './mesa.js';
 import { parado } from './normas.js';
@@ -113,6 +117,7 @@ export function tick(dt) {
   ESC.tick(dt);
   if (EST.state === 'replay') verRep(dt);
   if (EST.state === 'count') {
+    largada(dt);
     const n = min(4, Math.ceil(EST.cd - 0.2));
     if (amigo()) EST.cd = 0.2 - corrido();
     else EST.cd -= dt;
@@ -140,16 +145,20 @@ export function tick(dt) {
     }
     EST.acc += dt * (duo ? 1 : EST.fueraT > 0 && EST.fueraT < 0.5 ? 0.3 : cineLento());
     const all = [EST.b, ...EST.riv];
+    habTick(EST.state === 'run' ? dt : 0, all);
     while (EST.acc >= DT) {
       EST.acc -= DT;
       for (const c of all) {
         (c.P0 = c.P0 || new T.Vector3()).copy(c.P);
         (c.Q0 = c.Q0 || new T.Quaternion()).copy(c.Q);
       }
-      const qu = EST.state === 'count';
+      // segundos desde la salida: negativos mientras cuenta. Quien sale bien arranca un poco antes
+      const ya = EST.state === 'done' ? 99 : EST.state === 'count' ? 0.2 - EST.cd : EST.t,
+        qu = ya < (EST.b.sal || 0);
+      rebufo(all);
       const inp0 =
         qu || parado()
-          ? { ...(D.auto ? { gas: 0.6 } : human()), quieto: true, brake: 0 }
+          ? { ...(D.auto ? { gas: 0.6 } : human()), ...enLargada(), quieto: true, brake: 0 }
           : EST.state === 'done'
             ? alto(EST.b)
             : D.auto
@@ -168,12 +177,11 @@ export function tick(dt) {
         if (q.red) continue;
         if (q.cede > 0) q.cede -= DT;
         const e = clamp((EST.b.s - q.s) / 220, -0.06, 0.08);
-        q.pow = 0.9 + q.pace * 0.1 + (EST.b.s < EST.FIN ? e * 2 : 0);
-        q.muK = 1;
+        q.pow = (0.9 + q.pace * 0.1 + (EST.b.s < EST.FIN ? e * 2 : 0)) * q.fza;
         const fin = q.s > EST.FIN,
           i2 =
-            qu || (EST.t < q.rt && EST.state === 'run')
-              ? { quieto: true, gas: 0.5 + 0.4 * sin((qu ? -EST.cd : EST.t) * (4 + q.pace * 3) + q.lane * 3) }
+            ya < q.rt
+              ? { quieto: true, gas: 0.5 + 0.4 * sin(ya * (4 + q.pace * 3) + q.lane * 3) }
               : fin
                 ? alto(q)
                 : bot(q, (q.pace + (EST.b.s < EST.FIN ? e : 0)) * 1.02, all);
@@ -316,6 +324,7 @@ export function tick(dt) {
       }
     if (duo) {
       anotaGolpes(EST.b.golpes);
+      if (EST.hab) anotaHab(HB.mio);
       apuntaPaso();
     }
     golpear(EST.b, EST.me, -1);
@@ -391,6 +400,7 @@ export function tick(dt) {
     CPS.value[i + 1].copy(q ? q.P : CPS.value[i + 1].set(0, 0, -9999));
   });
   agrupar([EST.me, ...EST.rm]);
+  dibujaHab(dt);
   ponerSombras([EST.b, ...EST.riv], [EST.me, ...EST.rm]);
   CPS.value[0].copy(EST.b.P);
   if (EST.state !== 'pause' && EST.state !== 'menu') {
@@ -491,7 +501,8 @@ export function tick(dt) {
     EST.fov +=
       ((p2
         ? abierto((EST.camM === 2 ? 96 : 104) + min(36, max(0, EST.b.v)) * 0.36)
-        : 52 + 26 * ss(6, 37, EST.b.v) + max(0, EST.b.v - 37) * 0.4) -
+        : 52 + 26 * ss(6, 37, EST.b.v) + max(0, EST.b.v - 37) * 0.4) +
+        (calm ? 0 : (EST.b.tur > 0 ? 9 : 0) + 3 * (EST.b.reb || 0)) -
         clamp(-cAc, 0, 14) * 0.45 -
         EST.fov) *
       min(1, 4 * dt);
@@ -652,6 +663,7 @@ export function tick(dt) {
     EST.sT2 = 0;
   }
   pintaReparar();
+  pintaHab();
   if (!EST.panel) {
     const u = clamp(EST.b.rpm / 8000, 0, 1),
       c = consejo();

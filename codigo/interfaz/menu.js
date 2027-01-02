@@ -13,12 +13,18 @@ import { cerrarSala, inicio, pause, resume } from '../juego/pausa.js';
 import { start } from '../juego/salida.js';
 import { EST } from '../nucleo/estado.js';
 import { save, sv } from '../nucleo/guardado.js';
-import { $, coma } from '../nucleo/mate.js';
+import { $, coarse, coma } from '../nucleo/mate.js';
 
 /* menú por pasos: primero qué quieres hacer, luego modo y tramo */
 const MODOS = {
   tt: ['Contrarreloj', 'Tú solo contra el reloj y el fantasma del oro.'],
   race: ['Carrera', 'Ocho a la vez, en pista ancha. Gana el primero en llegar.'],
+  hab: [
+    'Carnaval',
+    'Pasa por las piñatas y usa lo que salga' +
+      (coarse ? ' con el botón redondo' : ' con la tecla F') +
+      '. Las franjas naranjas y los derrapes largos dan turbo. Los carros no se dañan.',
+  ],
   amigo: [
     'Con amigos',
     AFUERA
@@ -84,7 +90,7 @@ $('go').onclick = () => {
     campeonato();
     return;
   }
-  EST.mode = sv.modo;
+  EST.mode = sv.modo === 'hab' ? 'race' : sv.modo;
   if (claveP() !== EST.pistaK) {
     $('go').firstElementChild.textContent = 'Preparando pista…';
     setTimeout(() => {

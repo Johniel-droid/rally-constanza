@@ -1,6 +1,7 @@
 import { camara } from '../camara/cambiar.js';
 import { tocar } from '../juego/bocina.js';
 import { marcha, volver } from '../juego/acciones.js';
+import { usarMia } from '../juego/habilidades.js';
 import { pedirReparar } from '../juego/reparar.js';
 import { pause, resume } from '../juego/pausa.js';
 import { salirRep } from '../juego/repeticion.js';
@@ -8,7 +9,7 @@ import { EST } from '../nucleo/estado.js';
 import { $, abs } from '../nucleo/mate.js';
 import { lavar } from '../vehiculos/parabrisas.js';
 
-/* control de consola: palanca izquierda, gatillos, A freno de mano, RB y LB cambian, X embrague, Y vuelve, B repara, Start pausa,
+/* control de consola: palanca izquierda, gatillos, A freno de mano, RB y LB cambian, X embrague o habilidad, Y vuelve, B repara o habilidad, Start pausa,
    cruceta arriba bocina y abajo lava el parabrisas */
 let pa = [];
 export const mandos = () => {
@@ -31,7 +32,7 @@ export const mandos = () => {
     mano: B2(0) > 0.5,
     emb: B2(2),
   };
-  const n = [0, 1, 3, 4, 5, 8, 9, 11, 12, 13].map((i) => [i, B2(i) > 0.5]),
+  const n = [0, 1, 2, 3, 4, 5, 8, 9, 11, 12, 13].map((i) => [i, B2(i) > 0.5]),
     e = (i) => n.find((q) => q[0] === i)[1] && !pa[i];
   if (e(9)) {
     if (EST.state === 'pause') resume();
@@ -46,7 +47,8 @@ export const mandos = () => {
     if (e(5)) marcha(1);
     if (e(4)) marcha(-1);
     if (e(3)) volver();
-    if (e(1)) pedirReparar();
+    if (e(1)) EST.hab ? usarMia() : pedirReparar();
+    if (e(2) && EST.b.modo !== 'manual') usarMia();
     if (e(8)) camara();
     if (e(11) || e(12)) tocar();
     if (e(13)) lavar(EST.me);

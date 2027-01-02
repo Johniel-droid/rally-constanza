@@ -3,6 +3,7 @@ import { keys } from '../nucleo/entradas.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { $, PI, abs, clamp, coarse, cos, max, min, sin } from '../nucleo/mate.js';
+import { usarMia } from '../juego/habilidades.js';
 import { lavar } from '../vehiculos/parabrisas.js';
 
 /* ═════════ PANTALLA TÁCTIL ═════════
@@ -82,6 +83,8 @@ const calcula = () => {
   $('lad').className = k.left ? 'l' : k.right ? 'r' : k.brake && tac === 'lados' ? 'l r' : '';
   pisa(k);
 };
+/* ¿hay algún dedo puesto? Con el gas solo, en la salida cualquier toque hace de acelerador */
+export const hayDedo = () => [...dedos.values()].some((d) => d.r !== 'clic');
 export const soltarTodo = () => {
   dedos.clear();
   calcula();
@@ -116,6 +119,7 @@ const nace = (id, el, x, y) => {
       d.g = 0;
     }
   } else if (b && b.id === 'lav') lavar(EST.me);
+  else if (b && b.id === 'hab') usarMia();
   else if (b && b.id !== 'boc') d.r = 'clic';
   dedos.delete(id);
   dedos.set(id, d);

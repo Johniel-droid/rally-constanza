@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { DIA, STC } from '../datos/tramos.js';
+import { HAB } from '../datos/habilidades.js';
 import { NORMAS, limpiaNormas } from '../datos/normas.js';
 import { RIV } from '../datos/reglas.js';
 import { EST } from '../nucleo/estado.js';
@@ -42,6 +43,7 @@ const mio = () => ({
   sin: DU.sala ? +DU.sala.sincronizado : 0,
   fin: DU.fin,
   gs: DU.gs,
+  hs: DU.hs,
   pas: DU.pas,
   fr: DU.fr,
   sal: DU.sal,
@@ -81,6 +83,32 @@ const golpe = (g) => {
     fuera: !!g.fuera,
   };
 };
+const habil = (h) =>
+  h &&
+  ent(h.i, 1, 1e9) != null &&
+  ent(h.k, 0, HAB.length - 1) != null &&
+  num(h.s, 0, 1e5) != null &&
+  num(h.d, -40, 40) != null &&
+  num(h.v, 0, 90) != null &&
+  num(h.T, 0, 1e14) != null
+    ? { i: h.i, n: ent(h.n, 0, 1e6), k: h.k, s: h.s, d: h.d, v: h.v, T: h.T }
+    : null;
+/* lo que usé: sale enseguida, que de eso depende que al otro le dé */
+export const anotaHab = (l) => {
+  if (!l.length) return;
+  for (const h of l.splice(0))
+    DU.hs.push({
+      i: ++DU.hN,
+      n: DU.n,
+      k: h.k,
+      s: +h.s.toFixed(2),
+      d: +h.d.toFixed(2),
+      v: +h.v.toFixed(1),
+      T: DU.sala.ahora(),
+    });
+  DU.hs = DU.hs.slice(-5);
+  empuja();
+};
 const leerSalida = (s) => {
   if (!s || ent(s.n, 1, 1e6) == null || num(s.T, 0, 1e14) == null || !Array.isArray(s.q)) return null;
   const q = [...new Set(s.q)];
@@ -109,6 +137,7 @@ const leer = (m) => {
       sig: ent(m.sig, 1, STC.length - 1),
       fin: f && ent(f.n, 1, 1e6) != null ? { n: f.n, t: num(f.t, 0, 36000), s: num(f.s, 0, 1e5) || 0 } : null,
       gs: Array.isArray(m.gs) ? m.gs.slice(0, 6).map(golpe).filter(Boolean) : [],
+      hs: Array.isArray(m.hs) ? m.hs.slice(0, 6).map(habil).filter(Boolean) : [],
       fr:
         Array.isArray(m.fr) && ent(m.fr[0], 0, 99) != null && ent(m.fr[1], 0, 1e6) != null
           ? [m.fr[0], m.fr[1]]
@@ -201,6 +230,7 @@ const acepta = (s) => {
   DU.fin = null;
   DU.fines = {};
   DU.gs = [];
+  DU.hs = [];
   if (voy) {
     DU.cor = s.n;
     clearTimeout(alSalir);
@@ -245,6 +275,8 @@ const olvida = () => {
   Object.assign(DU, {
     gs: [],
     gN: 0,
+    hs: [],
+    hN: 0,
     fr: [0, 0],
     otros: [],
     cfg: null,

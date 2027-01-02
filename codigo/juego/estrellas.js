@@ -35,7 +35,10 @@ export const premiar = (tt) => {
   const antes = estrellasDe(st.id),
     n0 = total(),
     limpio = EST.b.dn.tot < 0.05 && !EST.repN,
-    si = [EST.mode === 'tt' && tt <= EST.oro, EST.mode === 'race' && EST.order === 1 && sv.level > 0, limpio],
+    // con habilidades no cuenta: ahí decide la suerte
+    si = EST.hab
+      ? [false, false, false]
+      : [EST.mode === 'tt' && tt <= EST.oro, EST.mode === 'race' && EST.order === 1 && sv.level > 0, limpio],
     ya = si.reduce((b, v, i) => b | (v ? 1 << i : 0), antes);
   if (ya === antes) return [];
   sv.es = { ...sv.es, [st.id]: ya };

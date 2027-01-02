@@ -203,6 +203,92 @@ Object.assign(GEN, {
     }
     return norm(pasar(o, filtro('lp', 2600)), 0, 0.55);
   },
+  /* modo Carnaval */
+  premio() {
+    const o = buf(0.5);
+    [
+      [0, 1047],
+      [0.05, 1319],
+      [0.1, 1568],
+    ].forEach(([t, f]) => modos(o, t, [f, f * 2], 0.5, 0.07));
+    ruido(o, 0, 0.35, 0.001, 0.05, filtro('hp', 3500));
+    return norm(o, 0, 0.6);
+  },
+  pon() {
+    const o = buf(0.3);
+    modos(o, 0, [784, 1568, 2352], 0.6, 0.07);
+    return norm(o, 0, 0.6);
+  },
+  soplo() {
+    const o = buf(1.1),
+      f = filtro('bp', 900, 0.5),
+      g = filtro('hp', 2600);
+    let p = 0;
+    for (let i = 0; i < o.length; i++) {
+      const t = i / FS,
+        w = rz();
+      p += (170 + 320 * ss(0, 0.35, t)) / FS;
+      o[i] =
+        (f(w) * 1.3 + g(w) * 0.5 * ss(0, 0.2, t) + sin(2 * PI * p) * 0.35) *
+        min(1, t * 40) *
+        exp(-max(0, t - 0.25) / 0.28);
+    }
+    return norm(o, 0, 0.85);
+  },
+  boom() {
+    const o = buf(1.5),
+      f = filtro('lp', 900, 0.7),
+      g = filtro('lp', 150, 0.9);
+    bum(o, 0, 130, 34, 1.4, 0.22);
+    for (let i = 0; i < o.length; i++) {
+      const t = i / FS,
+        w = rz();
+      o[i] += f(w) * exp(-t / 0.16) * 1.6 + g(w) * exp(-t / 0.5) * 2.4;
+    }
+    return norm(
+      pasar(o, (x) => Math.tanh(x * 1.8)),
+      0,
+      0.95,
+    );
+  },
+  escudo() {
+    const o = buf(0.9);
+    for (let i = 0; i < o.length; i++) {
+      const t = i / FS;
+      let x = 0;
+      for (const k of [1, 1.5, 2.02]) x += sin(2 * PI * 330 * k * t + 2.5 * sin(t * 21)) / k;
+      o[i] = x * ss(0, 0.12, t) * exp(-max(0, t - 0.15) / 0.22);
+    }
+    return norm(o, 0, 0.55);
+  },
+  resbala() {
+    const o = buf(0.8),
+      f = filtro('bp', 1500, 2.2);
+    let p = 0;
+    for (let i = 0; i < o.length; i++) {
+      const t = i / FS;
+      p += (980 - 420 * ss(0.1, 0.75, t) + 60 * sin(t * 90)) / FS;
+      o[i] = ((p % 1) * 2 - 1) * 0.35 + f(rz()) * 1.1;
+      o[i] *= ss(0, 0.03, t) * (1 - ss(0.45, 0.78, t));
+    }
+    return norm(o, 0, 0.6);
+  },
+  apaga() {
+    const o = buf(1.2);
+    let p = 0;
+    for (let i = 0; i < o.length; i++) {
+      const t = i / FS;
+      p += (340 * exp(-t / 0.34) + 24) / FS;
+      o[i] = (((p % 1) * 2 - 1) * 0.6 + sin(2 * PI * p) * 0.7) * min(1, t * 90) * (1 - ss(0.8, 1.18, t));
+    }
+    return norm(o, 0, 0.7);
+  },
+  tiro() {
+    const o = buf(0.4);
+    bum(o, 0, 420, 120, 1, 0.07);
+    ruido(o, 0, 0.5, 0.001, 0.05, filtro('bp', 1200, 0.7));
+    return norm(o, 0, 0.8);
+  },
   pitido() {
     const o = buf(3.4);
     for (let i = 0; i < o.length; i++) {

@@ -64,7 +64,7 @@ export const sonar = (dt) => {
             : 0,
       q = rep ? EST.b.rpm : M0 ? M0.we * RPS : 900,
       sue = (EST.b.sue = rev.gas > 0.5 && gas < 0.15 && rev.rpm > 3600);
-    rev.rpm = lerp(rev.rpm, q, min(1, dt * 30));
+    rev.rpm = lerp(rev.rpm, q * (esc ? 1 : EST.b.ton || 1), min(1, dt * 30)); // cada motor con su tono
     rev.gas = lerp(rev.gas, gas, min(1, dt * 16));
     if (M0 && M0.lim > 0) rev.cut = 0.03;
     rev.cut = max(0, rev.cut - dt);
@@ -100,7 +100,7 @@ export const sonar = (dt) => {
       );
     }
     const u = on && vivo && !rep ? 1 : 0;
-    sua(LZ.silba.g, u * rev.boost ** 2 * 0.13, 0.06);
+    sua(LZ.silba.g, u * rev.boost ** 2 * (esc ? 0.13 : 0.06 + 0.2 * min(0.8, EST.b.lag || 0)), 0.06); // el turbo grande silba más
     LZ.silba.r.setTargetAtTime(0.35 + (rev.rpm / 6200) * (0.5 + 0.5 * rev.boost), hora(), 0.08);
     const om = esc ? ESC.q.m.om : M0 ? M0.om : 0,
       gg = M0 ? M0.g : 0;
@@ -119,7 +119,7 @@ export const sonar = (dt) => {
         return;
       }
       m.set(
-        clamp((l.q.rpm || 3000) * (1 + (l.i - 2) * 0.02), 900, 7700),
+        clamp((l.q.rpm || 3000) * (l.q.ton || 1) * (1 + (l.i - 2) * 0.012), 900, 7700),
         l.q.gasE || 0.6,
         l.s.d < 120 ? 1.2 * l.s.vol : 0,
         l.s.pan,

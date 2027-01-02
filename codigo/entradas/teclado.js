@@ -6,6 +6,7 @@ import { tocar } from '../juego/bocina.js';
 import { marcha, volver } from '../juego/acciones.js';
 import { cajaDe } from '../juego/normas.js';
 import { dejarDeMirar } from '../juego/mirar.js';
+import { usarMia } from '../juego/habilidades.js';
 import { pedirReparar } from '../juego/reparar.js';
 import { inicio, pause, resume } from '../juego/pausa.js';
 import { salirRep } from '../juego/repeticion.js';
@@ -62,6 +63,7 @@ addEventListener('keydown', (e) => {
     if (/^Digit[0-5]$/.test(e.code) && cajaDe() === 'manual') marcha(+e.code[5] - EST.b.m.g);
     if (e.code === 'KeyV') camara();
     if (e.code === 'KeyH') tocar();
+    if (e.code === 'KeyF' || e.code === 'Enter') usarMia();
     if (e.code === 'KeyN') lavar(EST.me);
   }
   if (e.code === 'KeyP' || e.code === 'Escape')

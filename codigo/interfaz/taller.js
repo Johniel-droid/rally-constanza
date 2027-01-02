@@ -4,23 +4,45 @@ import { ACABADOS, TOPE, total } from '../juego/estrellas.js';
 import { vestir } from '../juego/garaje.js';
 import { pestanas } from './pestanas.js';
 import { save, sv } from '../nucleo/guardado.js';
-import { $, clamp, floor } from '../nucleo/mate.js';
+import { $, coma, floor } from '../nucleo/mate.js';
 
 const CO = [
   0xe8431c, 0xc4202c, 0xf2a516, 0xe9d23a, 0x2f8f3a, 0x14857c, 0x3fa3c9, 0x1d5fb8, 0x1d3f86, 0x7a3aa0, 0xc92f5e,
   0x6b4a30, 0xf1ece0, 0x8d9296, 0x25272b,
 ];
 const CR3 = [0xd9a13a, 0xe8e6df, 0x2a2c2e, 0xc92f2f, 0x1d5fb8, 0x2f8f3a, 0xe8431c, 0x9aa1a6];
-/* garaje: cada fila cambia una pieza y el carro se rearma al momento */
+/* garaje: cada fila cambia una pieza y el carro se rearma al momento. Las cifras son las medidas en pista con ese carro;
+   la barra lo compara con los otros cinco, y la marca es el promedio */
+const CIFRAS = [
+  ['0 a 100 km/h', (m) => m.m[0], (v) => coma(v) + ' s', -1],
+  ['Velocidad máxima', (m) => m.m[1], (v) => v + ' km/h', 1],
+  ['Frenado desde 100', (m) => m.m[2], (v) => Math.round(v) + ' m', -1],
+  ['Agarre en asfalto', (m) => m.m[3], (v) => v.toFixed(2).replace('.', ',') + ' g', 1],
+  ['Agarre en tierra', (m) => m.m[4], (v) => v.toFixed(2).replace('.', ',') + ' g', 1],
+  [
+    'Rapidez al girar',
+    (m) => m.agi,
+    (v) => ['Lenta', 'Normal', 'Rápida', 'Muy rápida'][v < 1 ? 0 : v < 1.1 ? 1 : v < 1.25 ? 2 : 3],
+    1,
+  ],
+  [
+    'Derrape',
+    (m) => m.der,
+    (v) => ['Poco', 'Normal', 'Bastante', 'Mucho'][v < 0.9 ? 0 : v < 1.1 ? 1 : v < 1.35 ? 2 : 3],
+    1,
+  ],
+  ['Aguante', (m) => 1 / m.du, (v) => ['Frágil', 'Normal', 'Fuerte'][v < 0.8 ? 0 : v < 1.04 ? 1 : 2], 1],
+];
 export const barras = () => {
-  const m = MOD[sv.mod],
-    v = ['Potencia', 'Agarre en tierra', 'Agarre en asfalto', 'Derrape', 'Resistencia'].map((n, i) => [
-      n,
-      (m.b[i] - 0.62) / 0.36,
-    ]);
-  $('gst').innerHTML = v
-    .map(([n, x]) => `<span>${n}</span><i><b style="width:${Math.round(clamp(x, 0.08, 1) * 100)}%"></b></i>`)
-    .join('');
+  const m = MOD[sv.mod];
+  $('gst').innerHTML = CIFRAS.map(([n, f, t, s]) => {
+    const l = MOD.map(f),
+      a = Math.min(...l),
+      z = Math.max(...l),
+      u = (v) => 12 + 88 * (s > 0 ? (v - a) / (z - a) : (z - v) / (z - a)),
+      me = l.reduce((x, v) => x + u(v), 0) / l.length;
+    return `<span>${n}</span><i style="--m:${me.toFixed(0)}%"><b style="width:${u(f(m)).toFixed(0)}%"></b></i><em>${t(f(m))}</em>`;
+  }).join('');
   $('gde').textContent = m.d;
 };
 /* colores de serie: se ponen solos al cambiar de modelo, salvo que ya hayas pintado el carro a tu gusto */

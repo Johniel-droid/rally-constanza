@@ -26,6 +26,8 @@ $('his').onclick = () => {
       ['Carreras ganadas', n('gan')],
       ['Rallies ganados', sv.copas || 0],
       ['Reparaciones', n('rep')],
+      ['Salidas perfectas', n('sal')],
+      ['Golpes en Carnaval', n('dad')],
     ].map(([t, v]) => {
       const d = document.createElement('div'),
         a = document.createElement('dt'),

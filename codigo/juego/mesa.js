@@ -20,6 +20,8 @@ export const DU = {
   nuevas: [], // reglas que cambió quien manda desde la última vez que dije «listo»
   gs: [], // mis últimos golpes, para que se vean del otro lado
   gN: 0,
+  hs: [], // las últimas habilidades que usé
+  hN: 0,
   fr: [0, 0], // mi última frase: cuál y su número
   otros: [], // lo último que dijo cada uno, en el orden de la sala
   cfg: null, // pista y reglas que mandó quien manda

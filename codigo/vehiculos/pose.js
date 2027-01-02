@@ -1,12 +1,21 @@
+import * as T from 'three';
+import { EST } from '../nucleo/estado.js';
 import { pisoEn } from '../pistas/piso.js';
 import { CGY, RR, RU, SUSP } from '../fisica/base.js';
 import { PI, clamp, lerp, min, vn } from '../nucleo/mate.js';
 import { TH } from '../pistas/pista.js';
 
 /* coloca el modelo según la física */
+const EY = new T.Vector3(0, 1, 0);
+const gq = new T.Quaternion();
 export const pose = (m, c, fr, dt = 0.016) => {
   m.root.position.copy(c.rP || c.P);
   m.root.quaternion.copy(c.rQ || c.Q);
+  // el trompo de una habilidad es solo a la vista: el carro sigue mirando al camino y al terminar no queda al revés
+  if (c.tro > 0 && !(m.mio && EST.cabina)) {
+    const u = 1 - c.tro / c.troT;
+    m.root.quaternion.multiply(gq.setFromAxisAngle(EY, (c.troL || 1) * 2 * PI * (1 - (1 - u) ** 2)));
+  }
   {
     const v = c.vel || 0,
       t = (m.tv = (m.tv || 0) + dt * (9 + v * 0.7)),

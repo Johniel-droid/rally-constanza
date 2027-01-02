@@ -34,6 +34,9 @@ export const EST = {
   camM: 0,
   pad: null,
   cp: null,
+  hab: false, // carrera con habilidades
+  conHab: false, // la próxima carrera sola será con habilidades
+  lar: null, // minijuego de arranque en marcha
   den: 1, // cuánto adorno se dibuja (yerba, matas, caña)
   lod: 60, // metros desde los que un carro se dibuja simplificado
   mitad: false, // dibujar uno de cada dos cuadros: último recurso de la calidad automática

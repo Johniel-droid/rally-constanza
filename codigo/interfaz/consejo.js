@@ -6,7 +6,8 @@ import { dato } from '../pistas/piso.js';
 
 /* consejos de cambio durante la carrera */
 export const marchaPara = (v) => {
-  for (let g = 5; g > 1; g--) if ((v / RR) * CAJA[g + 1] * RPS > 3300) return g;
+  const f = (EST.b && EST.b.rel) || 1;
+  for (let g = 5; g > 1; g--) if ((v / RR) * CAJA[g + 1] * RPS * f > 3300) return g;
   return 1;
 };
 const O1 = (g) => g + '.ª';

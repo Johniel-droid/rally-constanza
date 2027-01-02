@@ -51,10 +51,10 @@ export const VMAX = (g) => (7200 / RPS / CAJA[g + 1]) * RR;
 export const motorNuevo = () => ({ we: 95, g: 0, on: true, lim: 0, om: 0, tc: 0 });
 /* TREN MOTRIZ: motor → embrague → caja → ruedas. Lo usan igual la pista y la escuela de cambios.
    emb: 1 = pedal pisado (motor suelto), 0 = pedal arriba (motor unido a las ruedas) */
-export function tren(m, gas, emb, dt, I, carga, pot = 1) {
+export function tren(m, gas, emb, dt, I, carga, pot = 1, fin = 1) {
   const n = 8,
     h = dt / n,
-    rel = CAJA[m.g + 1],
+    rel = CAJA[m.g + 1] * fin,
     cap = 820 * (1 - emb) ** 1.7;
   let tc = 0;
   m.calo = false;
@@ -225,6 +225,23 @@ export function recolocar(c, pen = 0) {
   c.ev = 'vuelve';
   espejo(c);
 }
+/* fuerza del motor según las vueltas: abajo, a media y arriba; y el turbo, que tarda en soplar y se vacía al soltar */
+export const empuje = (c, gas, dt) => {
+  const r = c.rpm || 900,
+    M = c.mapa;
+  let k = 1;
+  if (M) {
+    const u = clamp((r - 1800) / 2500, 0, 1),
+      w = clamp((r - 4300) / 2300, 0, 1);
+    k = M[0] + (M[1] - M[0]) * u + (M[2] - M[1]) * w;
+  }
+  if (c.lag) {
+    const ob = gas * ss(1700, 4200, r);
+    c.sop = (c.sop || 0) + (ob - (c.sop || 0)) * (1 - Math.exp(-dt / (ob > (c.sop || 0) ? c.lag : 0.25)));
+    k *= 1 - 0.34 * min(1, c.lag * 1.25) * (1 - c.sop);
+  }
+  return (k * (c.pow || 1)) / (c.mas || 1);
+};
 /* impulso en un punto; r = del centro al punto, n = normal que empuja al carro. Devuelve la velocidad del golpe */
 export const invI = (c, v) => {
   qi.copy(c.Q).conjugate();

@@ -12,6 +12,7 @@ import { cajaDe } from './normas.js';
 import { cierreAmigo } from './duelo_fin.js';
 import { premiar } from './estrellas.js';
 import { apuntar } from './historial.js';
+import { HB } from './habilidades.js';
 import { finReto } from './reto_datos.js';
 import { cierre, sumar } from './clasificacion.js';
 import { EST } from '../nucleo/estado.js';
@@ -99,10 +100,14 @@ export function finish() {
     old = sv.t[ST.id],
     race = EST.mode === 'race',
     pos = EST.order,
-    won = isFinite(tt) && (!old || tt < old.t);
+    won = isFinite(tt) && (!old || tt < old.t) && !EST.hab;
   const rt = finReto(tt);
   const nuevas = premiar(tt);
   if (nuevas.length) tarjetas();
+  if (EST.hab && !duo) {
+    apuntar('carn');
+    apuntar('dad', HB.dados);
+  }
   if (won && !duo) sv.t[ST.id] = { t: tt, rec: EST.rec, spl: EST.spl };
   Object.keys(sv.t)
     .filter((k) => k.startsWith('hoy-') && !k.startsWith(STC[0].id))
@@ -153,13 +158,19 @@ export function finish() {
         rt ? rt[1] : medalla(tt),
         [
           ...(race
-            ? [['Tiempo', fmt(tt) + df(tt, old && old.t)]]
+            ? [
+                ['Tiempo', fmt(tt) + (EST.hab ? '' : df(tt, old && old.t))],
+                ...(EST.hab ? [['Golpes que diste', String(HB.dados)]] : []),
+              ]
             : [
                 ...EST.spl.map((x, i) => ['Parcial ' + (i + 1), fmt(x) + df(x, old && old.spl[i])]),
                 ['Final', fmt(tt) + df(tt, old && old.t)],
               ]),
           ...nuevas,
-          ['Daños', EST.repN ? 'Reparado ' + EST.repN + (EST.repN > 1 ? ' veces' : ' vez') : dano()],
+          ...(EST.largo === 'perfecta' ? [['Arranque', 'Perfecto']] : []),
+          ...(EST.hab
+            ? []
+            : [['Daños', EST.repN ? 'Reparado ' + EST.repN + (EST.repN > 1 ? ' veces' : ' vez') : dano()]]),
           ...(EST.b.pen ? [['Penalización', '+' + EST.b.pen + ' s']] : []),
           ...(cajaDe() === 'manual' ? [['Veces que se caló', String(EST.cals)]] : []),
         ],

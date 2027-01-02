@@ -29,7 +29,7 @@ export const bot = (c, skill = 1, all) => {
     agarre(c.s + j, 0, PJ);
     const k9 = 9.81 * rinde(c, PJ) * skill,
       ag = k9 * PJ.lat;
-    fre = min(fre, k9 * PJ.lon * 1.12);
+    fre = min(fre, k9 * PJ.lon * 1.12 * (c.fren || 1));
     if (q > 0.006) lim = min(lim, sqrt((ag * 0.57) / q + 2 * fre * 0.4 * j));
     const kc = at(cre, c.s + j);
     if (kc > 0.004) lim = min(lim, sqrt((9.81 * 0.8) / kc + 2 * fre * 0.35 * j));

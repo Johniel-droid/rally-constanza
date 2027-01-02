@@ -57,6 +57,13 @@ $('dan').onclick = () => {
   save();
   sD();
 };
+const sJ = () => ($('laj').firstElementChild.textContent = sv.lar ? 'Sí' : 'No');
+sJ();
+$('laj').onclick = () => {
+  sv.lar = !sv.lar;
+  save();
+  sJ();
+};
 const NIV = ['Alta', 'Media', 'Fluida', 'Ligera', 'Mínima', 'Máxima'];
 const sG = () => {
   const g = nombreGpu();

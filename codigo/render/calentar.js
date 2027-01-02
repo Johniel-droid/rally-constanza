@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { muestraHab } from './habil.js';
 import { ruedaLM } from '../vehiculos/fusion.js';
 import { LISO } from '../vehiculos/lejano.js';
 import { EST } from '../nucleo/estado.js';
@@ -31,6 +32,7 @@ export const calentar = () => {
   };
   for (const m of [EST.me, ...EST.rm]) for (const q in m.pin) if (m.pin[q] && m.pin[q].isMaterial) pon(m.pin[q], true);
   pon(LISO, false);
+  muestraHab(true);
   const rl = new T.InstancedMesh(tri, ruedaLM, 1);
   rl.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3), 3);
   G.add(rl);
@@ -55,6 +57,7 @@ export const calentar = () => {
     }
     S.remove(G);
     rl.dispose();
+    muestraHab(false);
     tri.dispose();
   }
 };

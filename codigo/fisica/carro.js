@@ -16,6 +16,7 @@ import {
   VMAX,
   _v,
   danar,
+  empuje,
   espejo,
   fw,
   guiar,
@@ -46,14 +47,14 @@ export function cambiar_(c, dg) {
   const g = c.m.g + dg;
   if (g < -1 || g > 5 || c.cd > 0) return false;
   if (c.modo === 'manual' && c.emb < 0.55) {
-    const obj = c.m.om * CAJA[g + 1] * RPS,
+    const obj = c.m.om * CAJA[g + 1] * (c.rel || 1) * RPS,
       ok = g === 0 || (c.m.g !== -1 && g > 0 && abs(obj - c.rpm) < 350 && c.v > 3);
     if (!ok) {
       c.ev2 = 'rasca';
       return false;
     }
   } // sin embrague solo entra si las rpm coinciden
-  if (c.modo !== 'manual' && g > 0 && dg < 0 && c.v / VMAX(g) > 1.06) {
+  if (c.modo !== 'manual' && g > 0 && dg < 0 && (c.v * (c.rel || 1)) / VMAX(g) > 1.06) {
     c.ev2 = 'pasada';
     return false;
   }
@@ -65,6 +66,7 @@ export function cambiar_(c, dg) {
 export function step(c, inp) {
   c.ev = null;
   if (c.muerto) inp = { steer: c.dn.dir * 4, gas: 0, brake: 0.3 };
+  else if (c.tro > 0) inp = { steer: 0, gas: 0, brake: 0.25 }; // dando vueltas: nadie lo gobierna
   const m = AUTO.masa;
   fw.set(0, 0, 1).applyQuaternion(c.Q);
   up.set(0, 1, 0).applyQuaternion(c.Q);
@@ -81,7 +83,12 @@ export function step(c, inp) {
     fr = +inp.brake || 0;
   // ── caja y embrague
   c.cd = max(0, c.cd - DT);
-  const rin = abs((vl / RR) * CAJA[c.m.g + 1]) * RPS;
+  const tur = c.tur > 0 ? c.turK || 1 : 0, // turbo de habilidad
+    rl = (c.rlx =
+      (c.rlx || c.rel || 1) +
+      ((c.rel || 1) * (1 - 0.2 * tur - 0.05 * (c.reb || 0)) - (c.rlx || c.rel || 1)) *
+        (1 - exp(-DT * (tur ? 9 : 1.4)))), // con turbo o rebufo estira la marcha
+    rin = abs((vl / RR) * CAJA[c.m.g + 1]) * RPS * rl;
   if (c.modo !== 'manual') {
     if (!inp.quieto) {
       if (c.rev) {
@@ -105,9 +112,9 @@ export function step(c, inp) {
     if (c.modo === 'auto' && !c.rev && c.m.g > 0 && c.cd <= 0) {
       const v = max(0, vl),
         g = c.m.g,
-        r = (v / RR) * CAJA[g + 1] * RPS,
+        r = (v / RR) * CAJA[g + 1] * RPS * rl,
         sube = 5200 + 1500 * gas,
-        baja = g > 1 ? (v / RR) * CAJA[g] * RPS : 9999;
+        baja = g > 1 ? (v / RR) * CAJA[g] * RPS * rl : 9999;
       c.esp = max(0, (c.esp || 0) - DT);
       if (g < 5 && (r > sube || (c.rpm > 7300 && r > 4900 && !c.air)) && c.esp <= 0) {
         cambiar_(c, 1);
@@ -143,7 +150,8 @@ export function step(c, inp) {
     c.emb = 1;
   }
   c.gasE = gas;
-  const pot = (c.pow || 1) * (c.lim || 1) * (1 - 0.6 * c.dn.motor);
+  const agi = c.agi || 1,
+    pot = empuje(c, gas, DT) * (c.lim || 1) * (1 - 0.6 * c.dn.motor) * (c.apa > 0 ? 0.12 : 1);
   // ── altura del suelo bajo cada rueda y normal del plano
   let ny = 0;
   const gy = c._g || (c._g = [0, 0, 0, 0]),
@@ -194,24 +202,25 @@ export function step(c, inp) {
   const be = sp > 4 && vl > 2 ? atan2(vt, vl) : 0,
     dmx = AUTO.giroMax / (1 + max(0, vl) * 0.036),
     obj = clamp(-c.st * dmx + clamp(be, -0.55, 0.55) * 0.62 * ss(4, 11, vl) + c.dn.dir * 0.5, -0.6, 0.6);
-  c.giro += clamp(obj - c.giro, -7 * DT, 7 * DT);
+  c.giro += clamp(obj - c.giro, -7 * agi * DT, 7 * agi * DT);
   // ── ruedas motrices (4x4): el par del motor contra el agarre
   const rin4 = rinde(c, PM),
     pk = (1.3 + 0.085 * sp) * PM.pk,
     mu = PM.lat * rin4, // agarre para doblar
     mul = PM.lon * rin4, // y para acelerar y frenar
     curva = (q) => (q < 1 ? sin((q * PI) / 2) : 0.85 + 0.15 * exp(-(q - 1) * 0.9)),
-    abp = fr * AUTO.freno * 1.55;
+    frn = c.fren || 1,
+    abp = fr * AUTO.freno * 1.55 * frn;
   const cargaR = (om) => {
     const s0 = om * RR - vl,
       q = hypot(s0, vt * 0.6) / pk,
-      F = q > 1e-4 ? (tot * mul * curva(q) * s0) / (q * pk) : 0;
+      F = q > 1e-4 ? (tot * mul * curva(q) * s0 * (s0 < 0 && fr > 0.05 ? frn : 1)) / (q * pk) : 0;
     return F * RR + clamp(om * 40, -1, 1) * (abp + (inp.mano ? 500 : 0) + tot * 0.004);
   };
   if (inp.quieto) {
     c.m.om = 0;
     tren(c.m, gas, 1, DT, 1e9, () => 0);
-  } else tren(c.m, gas, c.emb, DT, 9, cargaR, pot);
+  } else tren(c.m, gas, c.emb, DT, 9, cargaR, pot, rl);
   if (c.m.calo) c.ev2 = 'calado';
   if (fr > 0.3 && sp > 3 && c.m.om * RR < vl * 0.72 && vl > 0) c.m.om = (vl * 0.72) / RR;
   // ── fuerzas de cada rueda
@@ -256,7 +265,7 @@ export function step(c, inp) {
       g = PS[i].lat * rinde(c, PS[i]) * (del ? 1.04 : 1) * (c.llanta && c.llanta[i] ? 0.45 : 1),
       F = q > 1e-4 ? (n * g * curva(q)) / (q * pk) : 0;
     vE.copy(vA)
-      .multiplyScalar((F * sx * PS[i].lon) / PS[i].lat)
+      .multiplyScalar((F * sx * PS[i].lon * (sx < 0 && fr > 0.05 ? frn : 1)) / PS[i].lat)
       .addScaledVector(vB, F * sy * (1 - w))
       .addScaledVector(vN, n);
     if (inp.quieto) vE.set(0, n, 0);
@@ -300,14 +309,14 @@ export function step(c, inp) {
         -0.85 - 0.2 * mn,
         0.85 + 0.2 * mn,
       );
-    c.bd = (c.bd || 0) + (bd - (c.bd || 0)) * (1 - exp(-DT * (9 + 8 * mn)));
+    c.bd = (c.bd || 0) + (bd - (c.bd || 0)) * (1 - exp(-DT * (9 + 8 * mn) * agi));
     const tope = (G9 * (1 + 0.1 * fre * (1 - gas) + 0.42 * mn * min(1, abs(B) * 1.7))) / max(sp, 4),
       Lc = L * (1.12 - 0.12 * min(1, abs(L))),
       de = (B - c.bd) * ((B - c.bd) * L < 0 ? 0.15 : 1), // al entrar en curva la trayectoria responde ya, sin esperar a que la trompa llegue
       // en barro y arena la trompa busca sola la huella
       men = PM.ser * (vn(c.s * 0.11, 5 + (c.lane || 0) * 3) - 0.5) * 2 * ss(5, 14, sp) * (0.55 + 0.45 * gas),
       wd = clamp(Lc * min(sp / (7.2 - 3 * mn), tope * 1.03) + 2.3 * de + men, -tope * 1.08, tope * 1.08);
-    c.wv = (c.wv || 0) + (wd - (c.wv || 0)) * (1 - exp(-DT * 15));
+    c.wv = (c.wv || 0) + (wd - (c.wv || 0)) * (1 - exp(-DT * 15 * agi * agi));
     vA.copy(c.V).addScaledVector(vN, -c.V.dot(vN)).normalize();
     vB.copy(vN).cross(vA);
     const car = min(1, tot / (m * 7));
@@ -328,8 +337,19 @@ export function step(c, inp) {
   }
   // resistencia del aire, yerba y agua
   const ag = at(hole, c.s) > 0.12 && suel ? 1 : 0;
-  FT.addScaledVector(c.V, -(1.15 * sp + (gas < 0.08 && suel ? 46 : 0) + dseg * 40 + ag * 420));
+  FT.addScaledVector(c.V, -((1.15 / (c.mas || 1)) * sp + (gas < 0.08 && suel ? 46 : 0) + dseg * 40 + ag * 420));
   if (suel && sp > 0.3) FT.addScaledVector(c.V, (-PM.rod * m * 9.81 * (suel / 4) * min(1, sp / 3)) / sp); // el suelo blando frena solo
+  // rebufo: detrás de otro el aire ya va abierto. Turbo: empuja parejo y se apaga cerca de 190 km/h
+  if (c.reb > 0.01 && suel) FT.addScaledVector(fw, m * 1.7 * c.reb * ss(12, 24, sp));
+  if (tur && suel && vl > -2) FT.addScaledVector(fw, m * 10.5 * tur * (1 - ss(44, 53, sp)));
+  if (c.ima > 0 && suel) FT.addScaledVector(fw, m * 6 * (1 - ss(46, 54, sp)));
+  if (c.apa > 0) FT.addScaledVector(c.V, -m * 0.22);
+  if (c.lan > 0) {
+    // los primeros instantes dependen de cómo se salió
+    c.lan -= DT;
+    const Fx = FT.dot(fw);
+    if (Fx > 0 && vl < 24) FT.addScaledVector(fw, Fx * (c.lanK - 1));
+  }
   c.piso = PM.lat;
   if (ag && !c.ag && sp > 5) c.ev = 'agua';
   c.ag = ag;
@@ -529,10 +549,11 @@ export function entre(a, o) {
         rB = new T.Vector3(wx, 0, wz),
         vp = Bc.A.clone().cross(rB).add(Bc.V),
         k = 1 / AUTO.masa + invI(Bc, rB.clone().cross(n)).cross(rB).dot(n),
+        mz = (A.mas || 1) / (Bc.mas || 1), // el pesado empuja al liviano
         v0 = A.V.clone();
-      const vi = impulso(A, rA, n, 0.2, 0.25, 1e9, { vp, k });
+      const vi = impulso(A, rA, n, 0.2, 0.25, 1e9, { vp, k: k * mz });
       if (vi > 0) {
-        const J = v0.sub(A.V).multiplyScalar(AUTO.masa);
+        const J = v0.sub(A.V).multiplyScalar(AUTO.masa * mz);
         Bc.V.addScaledVector(J, 1 / AUTO.masa);
         Bc.A.add(invI(Bc, rB.clone().cross(J)));
         if (vi > 2.2) {
