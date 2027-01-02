@@ -30,7 +30,7 @@ export const pose = (m, c, fr, dt = 0.016) => {
     const s = clamp(c.sus[i], -0.1, 0.27);
     m.susv = m.susv || [0.1, 0.1, 0.1, 0.1];
     m.susv[i] = lerp(m.susv[i], s, min(1, dt * 30));
-    r.G.position.set(RU[i][0] * 1.0, RU[i][1] + CGY - (SUSP - m.susv[i]) + RR, RU[i][2]);
+    r.G.position.set(RU[i][0] * m.via[i >> 1], RU[i][1] + CGY - (SUSP - m.susv[i]) + RR, RU[i][2]);
     r.G.rotation.y = i < 2 ? c.giro : 0;
     r.G.rotation.z = m.chueca && m.chueca[i] ? 0.2 * (i % 2 ? 1 : -1) : 0;
     r.Gi.rotation.x = c.ry[i] % (2 * PI);

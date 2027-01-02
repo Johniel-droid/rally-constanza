@@ -4,11 +4,11 @@ import { pilotoDe } from '../datos/pilotos.js';
 import { MOD, VID } from '../datos/vehiculos.js';
 import { CGY, RU } from '../fisica/base.js';
 import { EST } from '../nucleo/estado.js';
-import { PI, cos, lerp, sin } from '../nucleo/mate.js';
+import { PI, clamp, cos, lerp, sin } from '../nucleo/mate.js';
 import { col } from '../render/escena.js';
 import { box, merge, tex } from '../render/geometria.js';
 import { accesorios, aleron, luzFoco, luzFreno } from './accesorios.js';
-import { carroceria, lunas } from './carroceria.js';
+import { ZR, carroceria, lunas } from './carroceria.js';
 import { armarInterior, lata } from './interior.js';
 import { bulto, lisa, unida } from './malla.js';
 import { pintar } from './pintado.js';
@@ -296,9 +296,7 @@ export function hacerCarro({
     osc = 0x1d2022,
     { S, M, PF, PT, O, K, V } = carroceria(mod, fino),
     eT = emb && !ghost ? embT(emb) : null,
-    pin = ghost
-      ? null
-      : pinta(pintar({ mod, S, c1, c2, c3, dis, n, cart, emblema: eT && eT.image, fino, retro: S.E.cua }), EST.env);
+    pin = ghost ? null : pinta(pintar({ mod, S, c1, c2, c3, dis, n, cart, emblema: eT && eT.image, fino }), EST.env);
   const mat = (k) => (ghost ? GM : k === 'g' ? pin.g : BM[k]),
     poner = (g, k, G = caja, def = true) => {
       const o = new T.Mesh(g, mat(k));
@@ -344,7 +342,7 @@ export function hacerCarro({
   pieza('capo', AC.cap, [0, 0.88, 1.4], 0.5, K);
   if (ale) {
     const L = aleron(S, mod, ale, { c1, c2, c3 });
-    pieza('aleron', L, [0, 1.25, mod === 1 && ale === 1 ? -1.45 : -1.8], 0.34);
+    pieza('aleron', L, [0, 1.25, -1.8], 0.34);
   }
   for (const e of [1, -1]) pieza(e > 0 ? 'espI' : 'espD', AC.esp[e], [e * 0.88, 1.02, 0.6], 0.12);
   varias(AC.cue.filter((p) => !deG.includes(p)));
@@ -469,6 +467,8 @@ export function hacerCarro({
   }
   return {
     escape: AC.escape,
+    // a la vista, las ruedas salen hasta el borde del guardabarros; la física usa la misma trocha en todos
+    via: ZR.map((z) => clamp((S.w(z) + S.E.ala.fl - 0.135) / 0.76, 1, 1.18)),
     rc,
     mod,
     banda,

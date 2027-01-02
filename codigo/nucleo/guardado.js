@@ -12,7 +12,7 @@ import { EST } from './estado.js';
 const KEY = 'rally-constanza-2';
 const VIEJA = 'rally-constanza-1';
 export const RESPALDO = KEY + '-respaldo';
-export const VERSION = 9;
+export const VERSION = 10;
 
 const num = (v) => typeof v === 'number' && isFinite(v);
 const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -275,6 +275,27 @@ const MIG = {
   /* 8 → 9: seis tramos más, también por largo */
   8: (d) => {
     d.stage = [0, 1, 2, 3, 5, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18, 20, 21, 23][d.stage] ?? 0;
+  },
+  /* 9 → 10: los diez carros son otros. Quien llevaba los colores de serie del viejo estrena los del nuevo; quien
+     pintó a su gusto se queda con lo suyo */
+  9: (d) => {
+    const V = [
+      [0x0b3b8c, 0xffd700, 0xf4efe2],
+      [0xf5f5f5, 0xd92121, 0x1d3f86],
+      [0xf4f1e8, 0xc9361f, 0x3a3f45],
+      [0xd61f26, 0xffffff, 0x25272b],
+      [0x1548b0, 0x9fd12b, 0xffffff],
+      [0x14233f, 0xe8391c, 0xf4efe2],
+      [0xc4202c, 0xfff3da, 0x25272b],
+      [0x2f8f3a, 0xf4efe2, 0xf2a516],
+      [0x14233f, 0xf4efe2, 0xe8431c],
+      [0xf2b61c, 0x25272b, 0xfff3da],
+    ][d.mod];
+    if (!V || V[0] !== d.c1 || V[1] !== d.c2 || V[2] !== d.c3) return;
+    const m = MOD[d.mod];
+    [d.c1, d.c2, d.c3, d.rc] = m.col;
+    d.dis = m.ds;
+    d.rn = m.rs;
   },
 };
 export const migrar = (d) => {

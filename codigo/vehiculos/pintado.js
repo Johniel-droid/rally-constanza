@@ -565,7 +565,7 @@ const disenos = (q, dis, C1, C2, C3, zf, zr) => {
 };
 
 /* fino: metros a píxeles; el carro del jugador lleva el doble de detalle que los rivales */
-export const pintar = ({ mod, S, c1, c2, c3, dis, n, cart, emblema, fino, retro }) => {
+export const pintar = ({ mod, S, c1, c2, c3, dis, n, cart, emblema, fino }) => {
   const s = (fino ? 340 : 176) * (BAJO ? 0.6 : 1),
     q = Lienzo(s),
     { E, C } = S,
@@ -728,16 +728,11 @@ export const pintar = ({ mod, S, c1, c2, c3, dis, n, cart, emblema, fino, retro 
   const claro = (c) => (lum(c) > 0.55 ? '#14181b' : '#ffffff'),
     zn = E.puertas === 4 ? 0.28 : 0.2;
   for (const r of LADOS) {
-    if (retro) {
-      q.pol(r, caja(zn - 0.25, zn + 0.25, 0.4, 0.82), '#f6f4ec', { r: 0.02, borde: 0.006 });
-      q.txt(r, zn, 0.6, 0.33, n, '#15110d', { max: 0.44, fuente: '900' });
-    } else {
-      q.pol(r, caja(zn - 0.24, zn + 0.24, 0.4, 0.84), '#f6f4ec', { r: 0.018, borde: 0.006 });
-      q.pol(r, caja(zn - 0.24, zn + 0.24, 0.765, 0.84), '#0b211d', { r: 0.012 });
-      q.pol(r, caja(zn - 0.24, zn + 0.24, 0.4, 0.45), '#ff7d1f', { r: 0.01 });
-      q.txt(r, zn, 0.803, 0.045, 'RALLY CONSTANZA', '#fff3da', { max: 0.42 });
-      q.txt(r, zn, 0.607, 0.25, n, '#15110d', { max: 0.42 });
-    }
+    q.pol(r, caja(zn - 0.24, zn + 0.24, 0.4, 0.84), '#f6f4ec', { r: 0.018, borde: 0.006 });
+    q.pol(r, caja(zn - 0.24, zn + 0.24, 0.765, 0.84), '#0b211d', { r: 0.012 });
+    q.pol(r, caja(zn - 0.24, zn + 0.24, 0.4, 0.45), '#ff7d1f', { r: 0.01 });
+    q.txt(r, zn, 0.803, 0.045, 'RALLY CONSTANZA', '#fff3da', { max: 0.42 });
+    q.txt(r, zn, 0.607, 0.25, n, '#15110d', { max: 0.42 });
     const d = PATRO[cart % 4],
       zt = E.puertas === 4 ? -0.4 : -0.56;
     q.txt(r, zt, 0.515, 0.075, d.split(' ').slice(0, 1).join(' '), '#ffffff', {

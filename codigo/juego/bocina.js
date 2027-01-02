@@ -10,16 +10,16 @@ import { $, abs, clamp, cos, hypot, sin } from '../nucleo/mate.js';
    (en Duro, menos). Y al revés: si le estorbas a uno que viene más rápido, te la toca él. */
 /* la de cada carro: [cuál, a qué tono] */
 const CUAL = [
-  ['bocina', 1],
+  ['bocina', 1.04],
+  ['bocinaP', 1.1],
   ['bocinaP', 0.94],
-  ['bocina', 1.1],
-  ['bocina', 0.92],
-  ['bocina', 1.06],
   ['bocina', 0.86],
-  ['bocinaP', 1.3],
-  ['bocinaM', 1],
-  ['bocinaA', 1.12],
-  ['bocina', 1.19],
+  ['bocina', 0.95],
+  ['bocinaA', 1],
+  ['bocinaM', 1.06],
+  ['bocina', 0.78],
+  ['bocinaP', 1.24],
+  ['bocina', 1.16],
 ];
 export const bocinaDe = (mod) => CUAL[mod] || CUAL[0];
 export const PASO = 26; // metros hasta donde te oyen

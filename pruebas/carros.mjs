@@ -1,8 +1,8 @@
 // cifras de cada carro en llano y tiempos en cada tramo con el mismo piloto:  node pruebas/carros.mjs [archivo] [tramos]
 import { abrir, navegador } from './comun.mjs';
 const B = await navegador();
-const pg = await abrir(B, process.argv[2] || 'dist/index.html', { guardado: '{"v":7,"fab":2,"cal":4}' });
-const n = ['Cordillera', 'Jíbaro', 'Huracán', 'Yaque', 'Cibao', 'Ciclón', 'Colibrí', 'Conuco', 'Malecón', 'Cometa'];
+const pg = await abrir(B, process.argv[2] || 'dist/index.html', { guardado: '{"v":10,"fab":2,"cal":4}' });
+const n = ['Duarte', 'Yaque', 'Jánico', 'Guaraguao', 'Cigua', 'Macao', 'Camú', 'Tireo', 'Bonao', 'Moca'];
 for (let i = 0; i < n.length; i++) {
   const a = JSON.parse(await pg.evaluate((i) => rally.banco('asfalto', i), i)),
     t = JSON.parse(await pg.evaluate((i) => rally.banco('tierra', i), i));

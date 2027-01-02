@@ -569,10 +569,9 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino, pil }) =>
     detalle.add(muneco);
     In.add(detalle);
     // lunas de los retrovisores de las puertas: enseñan el lado que les toca
-    const xe = S.wb(0.6) + 0.13,
-      chico = S.E.cua;
+    const xe = S.wb(0.6) + 0.13;
     for (const e of [1, -1]) {
-      const o = luna(0.166, chico ? 0.088 : 0.096, e > 0 ? 0.6 : 0, e > 0 ? 1 : 0.4, 0, 0.95, chico ? 0.5 : 0.7);
+      const o = luna(0.166, 0.096, e > 0 ? 0.6 : 0, e > 0 ? 1 : 0.4, 0, 0.95, 0.7);
       o.position.set(e * xe, 1.03, 0.5315);
       In.add(o);
       lunas.push([o, e > 0 ? 'espI' : 'espD']);
