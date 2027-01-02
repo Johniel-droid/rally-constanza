@@ -38,6 +38,7 @@ export const vestir = () => {
     emb: sv.emb,
     nom: sv.nom,
     pil: pilotoDe(sv),
+    inr: sv.inr,
   });
   if (acabado()) for (const m of [EST.me.pin.g, EST.me.pin.gf]) acabar(m, acabado());
   EST.me.far = sv.far;

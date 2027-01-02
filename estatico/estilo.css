@@ -134,3 +134,5 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 /* 24 pistas: tres filas si hay ancho, cuatro más bajitas si no */
 @media (min-width:980px) and (min-height:521px){#ui #tramo{width:min(1200px,100%)}#tramo #stages{grid-template-columns:repeat(8,minmax(0,1fr))}}@media (min-width:980px) and (max-width:1179px) and (min-height:521px){#tramo .st b{font-size:13.5px;letter-spacing:-.5px;white-space:nowrap}#tramo .st em{letter-spacing:0;white-space:nowrap}#tramo .st div{padding:5px 6px}}@media (min-width:641px) and (max-width:979px) and (min-height:521px){#tramo .st svg{height:clamp(44px,7.4vh,96px)}}
 #ui #tramo:has(#ruta:not([hidden])){width:min(820px,100%)}#rut{grid-template-columns:repeat(3,1fr)!important}@media (max-width:640px){#rut{grid-template-columns:repeat(2,1fr)!important}}
+
+#gat{display:grid!important;grid-template-columns:repeat(3,1fr)}

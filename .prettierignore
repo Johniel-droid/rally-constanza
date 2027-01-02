@@ -4,3 +4,4 @@ node_modules
 dist
 docs
 codigo/datos/aero.js
+codigo/datos/interiores.js

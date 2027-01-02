@@ -4,7 +4,19 @@ import { FORMAS } from '../datos/formas.js';
 import { ACABADOS, TOPE, total } from '../juego/estrellas.js';
 import { vestir } from '../juego/garaje.js';
 import { CARAS, CASCOS, COPILOTOS, CUERPOS, DISENOS, PIELES, TRAJES, VISORES, pilotoDe } from '../datos/pilotos.js';
-import { pararPiloto } from '../camara/posar.js';
+import { mirarInterior, pararPiloto } from '../camara/posar.js';
+import {
+  ADORNOS,
+  AROS,
+  BUTACAS,
+  FRENTES,
+  JAULAS,
+  LUCES,
+  PALANCAS,
+  PARTES_IN,
+  RELOJES,
+  interiorDe,
+} from '../datos/interiores.js';
 import { EST } from '../nucleo/estado.js';
 import { pestanas } from './pestanas.js';
 import { save, sv } from '../nucleo/guardado.js';
@@ -153,6 +165,7 @@ pestanas('gat', 'garage', (k) => {
     pintaPiloto();
     pararPiloto();
   }
+  if (k === 'interior') pintaInterior();
 });
 [
   ['s1', 'c1', CO],
@@ -206,6 +219,22 @@ pinG = () => {
 $('azar').onclick = () => {
   const r = (n) => floor(Math.random() * n);
   // en la pestaña del piloto, solo cambia el piloto
+  if (EST.hojaG === 'interior')
+    return ponInterior({
+      re: r(RELOJES.length),
+      ca: r(FRENTES.length),
+      ar: r(AROS.length),
+      as: r(BUTACAS.length),
+      ja: r(JAULAS.length),
+      pa: r(PALANCAS.length),
+      ad: r(ADORNOS.length),
+      lu: r(LUCES.length),
+      ct: [...CO, ...NEGROS][r(17)],
+      cf: CO[r(15)],
+      cj: [...CO, ...NEGROS][r(17)],
+      cc: CO[r(15)],
+      cv: CO[r(15)],
+    });
   if (EST.hojaG === 'piloto')
     return ponPiloto({
       ...sv.pi,
@@ -235,79 +264,114 @@ $('azar').onclick = () => {
   pinG();
   vestir();
 };
-$('ser').onclick = () => (EST.hojaG === 'piloto' ? ponPiloto({}) : serie());
-/* viste al piloto y lo muestra */
-let ponPiloto;
-let pintaPiloto = () => {};
-
-/* ── el piloto ── filas para la forma y una sola paleta: primero se escoge qué parte se pinta */
-{
-  const FILAS = [
-      ['ca', 'Casco', CASCOS],
-      ['cd', 'Dibujo', DISENOS],
-      ['vi', 'Visor', VISORES],
-      ['td', 'Traje', TRAJES],
-      ['cu', 'Cuerpo', CUERPOS],
-      ['ba', 'Cara', CARAS],
-      ['co', 'Copiloto', COPILOTOS],
-    ],
-    PARTES = [
-      ['k1', 'Casco'],
-      ['k2', 'Dibujo'],
-      ['t1', 'Traje'],
-      ['t2', 'Franjas'],
-      ['gu', 'Guantes'],
-      ['pl', 'Piel'],
-    ],
-    pon = (k, v) => ponPiloto({ ...sv.pi, [k]: v }),
-    filas = FILAS.map(([k, n, L]) => {
-      const d = document.createElement('div');
-      d.className = 'fil';
-      d.innerHTML = `<span>${n}</span><button aria-label="${n}: anterior">‹</button><output></output><button aria-label="${n}: siguiente">›</button>`;
-      const [a, z] = d.querySelectorAll('button'),
-        go = (q) => pon(k, (pilotoDe(sv)[k] + q + L.length) % L.length);
-      a.onclick = () => go(-1);
-      z.onclick = () => go(1);
-      $('gpi').append(d);
-      return () => (d.querySelector('output').textContent = L[pilotoDe(sv)[k]]);
-    });
-  let parte = 'k1';
-  const partes = PARTES.map(([k, n]) => {
+/* ── piloto e interior ── filas para la forma y una sola paleta: primero se escoge qué parte se pinta */
+const panel = ({ filas: F, partes: P, leer, poner, colores, ids: [iF, iP, iS] }) => {
+  const filas = F.map(([k, n, L]) => {
+    const d = document.createElement('div');
+    d.className = 'fil';
+    d.innerHTML = `<span>${n}</span><button aria-label="${n}: anterior">‹</button><output></output><button aria-label="${n}: siguiente">›</button>`;
+    const [a, z] = d.querySelectorAll('button'),
+      go = (q) => poner(k, (leer()[k] + q + L.length) % L.length);
+    a.onclick = () => go(-1);
+    z.onclick = () => go(1);
+    $(iF).append(d);
+    return () => (d.querySelector('output').textContent = L[leer()[k]]);
+  });
+  let parte = P[0][0];
+  const partes = P.map(([k, n]) => {
     const b = document.createElement('button');
     b.textContent = n;
     b.onclick = () => {
       parte = k;
+      EST.parteG = k;
       pinta();
     };
-    $('gpp').append(b);
+    $(iP).append(b);
     return [k, b];
   });
-  const pinta = (pintaPiloto = () => {
-    const q = pilotoDe(sv);
+  const pinta = () => {
+    const q = leer();
     filas.forEach((f) => f());
     for (const [k, b] of partes) b.setAttribute('aria-pressed', k === parte);
-    $('gps').replaceChildren(
-      ...(parte === 'pl' ? PIELES : [...CO, 0x1b1d20]).map((v) => {
+    $(iS).replaceChildren(
+      ...colores(parte).map((v) => {
         const b = document.createElement('button'),
           h = '#' + new T.Color(v).getHexString();
         b.style.background = h;
         b.setAttribute('aria-label', 'Color ' + h);
         b.setAttribute('aria-pressed', q[parte] === v);
-        b.onclick = () => pon(parte, v);
+        b.onclick = () => poner(parte, v);
         return b;
       }),
     );
-  });
-  $('gpr').onclick = () => {
-    const { k1, k2, t1, t2, ...resto } = sv.pi || {};
-    ponPiloto(resto);
   };
-  ponPiloto = (pi) => {
-    sv.pi = pi;
-    save();
-    vestir();
-    pararPiloto();
-    pinta();
-  };
-  pinta();
-}
+  return pinta;
+};
+const NEGROS = [0x1b1d20, 0x3a3f45];
+const pintaPiloto = panel({
+  ids: ['gpi', 'gpp', 'gps'],
+  filas: [
+    ['ca', 'Casco', CASCOS],
+    ['cd', 'Dibujo', DISENOS],
+    ['vi', 'Visor', VISORES],
+    ['td', 'Traje', TRAJES],
+    ['cu', 'Cuerpo', CUERPOS],
+    ['ba', 'Cara', CARAS],
+    ['co', 'Copiloto', COPILOTOS],
+  ],
+  partes: [
+    ['k1', 'Casco'],
+    ['k2', 'Dibujo'],
+    ['t1', 'Traje'],
+    ['t2', 'Franjas'],
+    ['gu', 'Guantes'],
+    ['pl', 'Piel'],
+  ],
+  leer: () => pilotoDe(sv),
+  poner: (k, v) => ponPiloto({ ...sv.pi, [k]: v }),
+  colores: (k) => (k === 'pl' ? PIELES : [...CO, NEGROS[0]]),
+});
+const ponPiloto = (pi) => {
+  sv.pi = pi;
+  save();
+  vestir();
+  pararPiloto();
+  pintaPiloto();
+};
+$('gpr').onclick = () => {
+  const { k1, k2, t1, t2, ...resto } = sv.pi || {};
+  ponPiloto(resto);
+};
+/* de qué lado se mira: lo de las butacas, hacia atrás; lo demás, hacia el tablero */
+const ATRAS = new Set(['as', 'ja', 'ct', 'cf', 'cj']);
+const pintaInterior = panel({
+  ids: ['gii', 'gip', 'gis'],
+  filas: [
+    ['re', 'Relojes', RELOJES],
+    ['ca', 'Tablero', FRENTES],
+    ['ar', 'Volante', AROS],
+    ['pa', 'Palanca', PALANCAS],
+    ['as', 'Butacas', BUTACAS],
+    ['ja', 'Jaula', JAULAS],
+    ['ad', 'Adorno', ADORNOS],
+    ['lu', 'Luz', LUCES],
+  ],
+  partes: PARTES_IN,
+  leer: () => interiorDe(sv.mod, sv.inr, [sv.c1, sv.c2, sv.c3]),
+  poner: (k, v) => {
+    EST.parteG = k;
+    ponInterior({ ...sv.inr, [k]: v });
+  },
+  colores: () => [...CO, ...NEGROS],
+});
+const ponInterior = (q) => {
+  sv.inr = q;
+  save();
+  vestir();
+  pintaInterior();
+};
+mirarInterior.atras = () => ATRAS.has(EST.parteG);
+$('ser').onclick = () =>
+  EST.hojaG === 'piloto' ? ponPiloto({}) : EST.hojaG === 'interior' ? ponInterior({}) : serie();
+pintaPiloto();
+pintaInterior();

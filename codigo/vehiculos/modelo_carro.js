@@ -285,6 +285,7 @@ export function hacerCarro({
   nom = '',
   fino = 0,
   pil = null,
+  inr = null,
 }) {
   const Mo = MOD[mod] || MOD[0];
   const root = new T.Group(),
@@ -413,8 +414,8 @@ export function hacerCarro({
         lunas: [],
         tab: null,
       }
-    : armarInterior(caja, { S, mod, c1, c2, n, fino, pil: pil || pilotoDe({ c1, c2 }) });
-  if (pin) pin.d.color.copy(lata(mod, c1));
+    : armarInterior(caja, { S, mod, c1, c2, c3, n, fino, pil: pil || pilotoDe({ c1, c2 }), inr });
+  if (pin) pin.d.color.copy(lata(mod, c1, inr));
   // ── ruedas
   const rus = RU.map((r, i) => {
     const G = new T.Group(),

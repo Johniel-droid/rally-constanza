@@ -1,3 +1,4 @@
+import * as T from 'three';
 import { armarPiloto, dePie, pil } from './piloto.js';
 import { look } from '../nucleo/entradas.js';
 import { EST } from '../nucleo/estado.js';
@@ -24,6 +25,33 @@ export const pararPiloto = () => {
   pil.pose = 1;
   pil.t = t;
 };
+/* el interior, visto desde adentro mientras se arma. Según lo que se cambie se mira al tablero o a las butacas */
+const _v = new T.Vector3();
+let giraI = 0;
+let seat = 0;
+export const mirandoInterior = () =>
+  EST.state === 'menu' && EST.panel === 'garage' && EST.hojaG === 'interior' && !!EST.me;
+export const mirarInterior = (dt) => {
+  const ancho = innerWidth > 640,
+    at = mirarInterior.atras() ? 1 : 0;
+  giraI += dt;
+  seat += (at - seat) * (1 - Math.exp(-dt * 5));
+  const k = seat < 0.5 ? 0 : 1,
+    m = 0.03 * sin(giraI * 0.5),
+    q = (x, y, z) => EST.me.In.localToWorld(_v.set(x, y, z));
+  // el panel tapa la izquierda en pantallas anchas y la parte de abajo en el celular parado: se corre la mirada
+  if (k) {
+    cam.position.copy(q(-0.02 + m, 1.19, 0.5));
+    look.copy(q(ancho ? -0.34 : 0, ancho ? 0.82 : 0.56, -0.6));
+  } else {
+    cam.position.copy(q(ancho ? -0.16 + m : 0.02 + m, 1.17, -0.38));
+    look.copy(q(ancho ? 0.86 : 0.16, ancho ? 0.84 : 0.66, 0.6));
+  }
+  cam.lookAt(look);
+  EST.fov = ancho ? 62 : 82;
+  for (const o of EST.me.manos) o.G.visible = o.br.visible = false;
+};
+mirarInterior.atras = () => false;
 let gira = 0;
 export const posar = (dt) => {
   if (!pil || !pil.pose) pararPiloto();

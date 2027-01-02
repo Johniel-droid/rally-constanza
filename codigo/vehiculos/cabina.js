@@ -106,7 +106,63 @@ const numeros = (x, r, kmh, g) => {
   x.textAlign = 'right';
   x.fillText(marcha(g), 244, 69);
 };
-const RELOJ = { pantalla, agujas, numeros };
+/* una barra de luces de lado a lado y la marcha enorme, como en las pantallas de competencia */
+const barra = (x, r, kmh, g) => {
+  fondo(x, '#05070a');
+  for (let i = 0; i < 16; i++) {
+    const u = i / 16,
+      on = u < (r - 0.35) / 0.55;
+    x.fillStyle = on ? (i > 12 ? '#3f8fff' : i > 8 ? '#ff3a22' : i > 4 ? '#ffc42a' : '#3ddc6a') : '#171c22';
+    x.beginPath();
+    x.arc(16 + i * 14.9, 12, 5.6, 0, 7);
+    x.fill();
+  }
+  x.fillStyle = '#10161d';
+  x.fillRect(90, 24, 76, 52);
+  x.textAlign = 'center';
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = '#ffffff';
+  x.font = '900 58px Kanit,Arial';
+  x.fillText(marcha(g), 128, 71);
+  x.font = '900 34px Kanit,Arial';
+  x.fillText(Math.round(kmh), 46, 58);
+  x.fillText(Math.round(r * 80) / 10, 210, 58);
+  x.fillStyle = '#7f8b96';
+  x.font = '700 12px Kanit,Arial';
+  x.fillText('km/h', 46, 73);
+  x.fillText('rpm x1000', 210, 73);
+};
+/* medio círculo que se va llenando, con la velocidad en medio */
+const radar = (x, r, kmh, g) => {
+  fondo(x, '#08090d');
+  const a0 = PI * 1.02,
+    a1 = PI * 1.98;
+  x.lineWidth = 13;
+  x.strokeStyle = '#1b2029';
+  x.beginPath();
+  x.arc(128, 88, 72, a0, a1);
+  x.stroke();
+  const q = x.createLinearGradient(50, 0, 206, 0);
+  q.addColorStop(0, '#2fd6c4');
+  q.addColorStop(0.6, '#f2c21c');
+  q.addColorStop(0.85, '#ff3a22');
+  x.strokeStyle = q;
+  x.beginPath();
+  x.arc(128, 88, 72, a0, a0 + (a1 - a0) * max(0.01, min(1, r)));
+  x.stroke();
+  x.textAlign = 'center';
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = '#ffffff';
+  x.font = '900 44px Kanit,Arial';
+  x.fillText(Math.round(kmh), 128, 72);
+  x.fillStyle = '#9fb0ba';
+  x.font = '700 12px Kanit,Arial';
+  x.fillText('km/h', 24, 70);
+  x.fillStyle = '#f2c21c';
+  x.font = '900 40px Kanit,Arial';
+  x.fillText(marcha(g), 232, 70);
+};
+const RELOJ = { pantalla, agujas, numeros, barra, radar };
 /* medidor del copiloto: lo andado desde la salida y lo que falta */
 const medidor = (x, c) => {
   x.fillStyle = '#0a1408';

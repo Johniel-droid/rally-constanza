@@ -7,12 +7,12 @@ import { sfx } from '../audio/mezcla.js';
 import { sonar } from '../audio/motor.js';
 import { hablar } from '../audio/voz.js';
 import { CV } from '../datos/ajustes.js';
-import { INTERIOR } from '../datos/interiores.js';
+import { secuencial } from '../datos/interiores.js';
 import { cAc, lk, lx, ly, placeCam, sd } from '../camara/camara.js';
 import { camChoque } from '../camara/choque.js';
 import { cine, cineLento } from '../camara/meta.js';
 import { animarPiloto, pil } from '../camara/piloto.js';
-import { posando, posar } from '../camara/posar.js';
+import { mirandoInterior, mirarInterior, posando, posar } from '../camara/posar.js';
 import { esPov } from '../camara/vista.js';
 import { mandos } from '../entradas/mandos.js';
 import { gasSolo } from '../entradas/tactil.js';
@@ -222,7 +222,7 @@ export function tick(dt) {
         const e = EST.b.ev2;
         EST.b.ev2 = 0;
         if (e === 'sube' || e === 'baja')
-          sfx(INTERIOR[sv.mod].aro === 'recto' ? 'cambioS' : 'cambio', {
+          sfx(secuencial(sv) ? 'cambioS' : 'cambio', {
             v: EST.b.modo === 'auto' ? 0.35 : 0.7,
             r: (e === 'sube' ? 1 : 0.88) * (0.96 + Math.random() * 0.08),
             eco: 0,
@@ -351,7 +351,10 @@ export function tick(dt) {
     gi = EST.t * 10;
   pose(EST.me, EST.b, EST.b.fre, dt);
   EST.me.root.visible = true;
-  const cab = (esPov() && EST.camM === 2) || (EST.state === 'menu' && EST.hoja === 'camara' && EST.camM === 2);
+  const cab =
+    mirandoInterior() ||
+    (esPov() && EST.camM === 2) ||
+    (EST.state === 'menu' && EST.hoja === 'camara' && EST.camM === 2);
   if (cab) AGI.value.copy(EST.me.root.matrixWorld).invert();
   else AGI.value.makeTranslation(9e5, 0, 0);
   if (EST.cabina !== cab) {
@@ -470,6 +473,8 @@ export function tick(dt) {
   if (EST.state === 'menu' && EST.hoja === 'camara') {
     placeCam(1);
     EST.fov = EST.camM > 1 ? abierto(EST.camM === 2 ? 98 : 106) : 54;
+  } else if (mirandoInterior()) {
+    mirarInterior(dt);
   } else if (EST.state === 'menu' && posando()) {
     posar(dt);
   } else if (EST.state === 'menu') {

@@ -1,19 +1,43 @@
 /* ═════════ INTERIORES ═════════
-   Cómo es por dentro cada carro, en el mismo orden de datos/vehiculos.js.
-   reloj    pantalla · agujas (dos relojes redondos) · numeros (los de colores de los ochenta)
-   cara     de qué es el frente del tablero: carbono · vinil · chapa (pintada del color del carro) · madera
-   aro      recto (de competencia) · cuero · madera
-   asiento  [tela, franja] · jaula: color de la barra antivuelco, o 'c1'/'c2' para usar el del carro
-   chapa    1: la lata de adentro va pintada del color del carro, como en los antiguos */
-export const INTERIOR = [
-  { reloj: 'pantalla', cara: 'carbono', aro: 'recto', asiento: [0x1d2126, 0xc4261c], jaula: 'c2' },
-  { reloj: 'agujas', cara: 'vinil', aro: 'cuero', asiento: [0x27405f, 0xd9d2bf], jaula: 0x1b1e21, chapa: 1 },
-  { reloj: 'numeros', cara: 'vinil', aro: 'cuero', asiento: [0x8f2a22, 0x1d2126], jaula: 0xd9dcdd, chapa: 1 },
-  { reloj: 'pantalla', cara: 'carbono', aro: 'recto', asiento: [0x1d2126, 0xf2b61c], jaula: 0xe4e6e6 },
-  { reloj: 'pantalla', cara: 'vinil', aro: 'recto', asiento: [0x1f3f8a, 0xe8e6df], jaula: 'c1' },
-  { reloj: 'pantalla', cara: 'carbono', aro: 'recto', asiento: [0x14171a, 0x2f9c6a], jaula: 0x1b1e21 },
-  { reloj: 'agujas', cara: 'chapa', aro: 'madera', asiento: [0x8a5a34, 0xe3d6b8], jaula: 0x1b1e21, chapa: 1 },
-  { reloj: 'agujas', cara: 'vinil', aro: 'cuero', asiento: [0x6b6a3f, 0x2a2b22], jaula: 0x1b1e21, chapa: 1 },
-  { reloj: 'agujas', cara: 'madera', aro: 'madera', asiento: [0x17191c, 0xe8e6df], jaula: 0x1b1e21, chapa: 1 },
-  { reloj: 'numeros', cara: 'vinil', aro: 'recto', asiento: [0xd8641c, 0x1d2126], jaula: 0xd9dcdd },
+   Cómo es por dentro cada carro de serie, en el orden de datos/vehiculos.js, y todo lo que se le puede cambiar en el garaje.
+   re reloj · ca frente del tablero · ar volante · as butaca · ja jaula · pa palanca · ad adorno · lu luz de ambiente
+   colores: ct tela · cf franja de la butaca · cj jaula · cc costuras y marcos · cv detalles del volante
+   Un color puede ser 1 o 2: el del carro. */
+export const RELOJES = ['Pantalla', 'Agujas', 'Números', 'Barra de luces', 'Radar'];
+export const FRENTES = ['Carbono', 'Vinil', 'Pintado', 'Madera', 'Aluminio', 'Gamuza'];
+export const AROS = ['Competencia', 'Cuero', 'Madera', 'Mariposa', 'Hondo'];
+export const BUTACAS = ['Con orejas', 'De competencia', 'Clásica', 'Acolchada'];
+export const JAULAS = ['Completa', 'Con cruces', 'Sencilla'];
+export const PALANCAS = ['Secuencial', 'Pomo redondo', 'De madera', 'Larga'];
+export const ADORNOS = ['Nada', 'Gallito', 'Dados', 'Pelota', 'Palmita'];
+export const LUCES = ['Apagada', 'Roja', 'Azul', 'Verde', 'Ámbar', 'Violeta'];
+export const TONOS = [0, 0xff2a12, 0x2a7bff, 0x22ff7a, 0xffa326, 0xa44bff];
+export const PARTES_IN = [
+  ['ct', 'Tela'],
+  ['cf', 'Franjas'],
+  ['cj', 'Jaula'],
+  ['cc', 'Costuras'],
+  ['cv', 'Volante'],
 ];
+const I = (re, ca, ar, as, ja, pa, ad, lu, ct, cf, cj, cc, cv) => ({ re, ca, ar, as, ja, pa, ad, lu, ct, cf, cj, cc, cv });
+export const SERIE = [
+  I(0, 0, 0, 0, 1, 0, 1, 4, 0x1d2126, 0xff7d1f, 2, 2, 2), // Duarte R1
+  I(4, 0, 3, 0, 1, 3, 4, 2, 0x15181b, 0x12a39a, 1, 0xf2c21c, 2), // Yaque W
+  I(3, 5, 0, 1, 0, 0, 1, 0, 0x23272c, 0x7a3aa0, 0xd9dcdd, 2, 2), // Jánico R2
+  I(0, 5, 4, 0, 1, 3, 2, 3, 0x1d2b26, 0xe9dcb8, 0x1b1e21, 0xff7d1f, 3), // Guaraguao 23
+  I(1, 1, 1, 3, 0, 1, 3, 0, 0x23405f, 0xd9d2bf, 0xd9dcdd, 0xc4202c, 2), // Cigua H
+  I(4, 0, 3, 0, 1, 0, 0, 1, 0x25272b, 0xe8431c, 2, 2, 2), // Macao R1
+  I(3, 4, 0, 1, 0, 0, 3, 0, 0x2b2e31, 0xf2a516, 0x1b1e21, 1, 1), // Camú C5
+  I(1, 0, 4, 1, 1, 3, 1, 2, 0x15181b, 0x2f9fd8, 2, 2, 2), // Tireo S
+  I(3, 2, 3, 0, 1, 0, 4, 3, 0x1a1d20, 0x9fc131, 0x1b1e21, 1, 1), // Bonao W
+  I(2, 4, 1, 1, 0, 1, 2, 0, 0x8c1f2f, 0xe9e4d6, 0xd9dcdd, 0xe9e4d6, 2), // Moca R5
+];
+/* el interior que le toca: el de serie de ese carro con lo que la persona cambió encima */
+export const interiorDe = (mod, inr, col) => {
+  const q = { ...(SERIE[mod] || SERIE[0]), ...inr },
+    r = { ...q };
+  for (const [k] of PARTES_IN) if (q[k] > 0 && q[k] < 4) r[k] = col[q[k] - 1];
+  return r;
+};
+/* con palanca de competencia el cambio suena a golpe seco */
+export const secuencial = ({ mod, inr }) => [0, 3].includes(interiorDe(mod, inr, []).pa);

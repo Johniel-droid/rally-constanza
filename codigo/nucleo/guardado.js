@@ -1,6 +1,7 @@
 import { VOL } from '../datos/ajustes.js';
 import { CLIMAS } from '../datos/climas.js';
 import { limpiaNormas } from '../datos/normas.js';
+import { ADORNOS, AROS, BUTACAS, FRENTES, JAULAS, LUCES, PALANCAS, RELOJES } from '../datos/interiores.js';
 import { CARAS, CASCOS, COPILOTOS, CUERPOS, DISENOS, TRAJES, VISORES } from '../datos/pilotos.js';
 import { ALE, DIS, EMB, MOD, RINN, VID } from '../datos/vehiculos.js';
 import { EST } from './estado.js';
@@ -115,6 +116,24 @@ const CAMPOS = {
   vd: [entero(0, VID.length - 1), 0],
   emb: [entero(0, EMB.length - 1), 0],
   pat: [entero(0, 3), 1],
+  // el interior (datos/interiores.js); lo que falta es lo de serie
+  inr: [
+    campos({
+      re: entero(0, RELOJES.length - 1),
+      ca: entero(0, FRENTES.length - 1),
+      ar: entero(0, AROS.length - 1),
+      as: entero(0, BUTACAS.length - 1),
+      ja: entero(0, JAULAS.length - 1),
+      pa: entero(0, PALANCAS.length - 1),
+      ad: entero(0, ADORNOS.length - 1),
+      lu: entero(0, LUCES.length - 1),
+      ct: color,
+      cf: color,
+      cj: color,
+      cc: color,
+      cv: color,
+    }),
+  ],
   // el piloto (datos/pilotos.js); lo que falta sale de los colores del carro
   pi: [
     campos({

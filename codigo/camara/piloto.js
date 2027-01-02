@@ -1,4 +1,6 @@
-import { soltar } from '../render/recursos.js';
+import { comun, soltar } from '../render/recursos.js';
+import { bulto } from '../vehiculos/malla.js';
+import { HUESOS, TALLA, huesoEn, pielDe, sobre } from '../vehiculos/piel.js';
 import * as T from 'three';
 import { EY } from '../fisica/base.js';
 import { sv } from '../nucleo/guardado.js';
@@ -7,7 +9,7 @@ import { S } from '../render/escena.js';
 import { merge, tex } from '../render/geometria.js';
 import { pilotoDe } from '../datos/pilotos.js';
 import { BM } from '../vehiculos/pintura.js';
-import { adornos, bota, cascoPuesto, manga, mano, pinturaCasco, torno, torso } from '../vehiculos/tripulacion.js';
+import { bota, cascoPuesto, mano, pinturaCasco, torno } from '../vehiculos/tripulacion.js';
 
 export const _ql = new T.Quaternion();
 /* ═════════ EL PILOTO: un muñeco articulado ═════════
@@ -15,7 +17,7 @@ export const _ql = new T.Quaternion();
 const HU = [
   [0, 0.92, 0],
   [0, 1.34, 0],
-  [0, 1.66, 0.02],
+  [0, 1.635, 0.02],
   [0.38, 1.16, 0.05],
   [-0.38, 1.16, 0.05],
   [0.36, 0.92, 0.16],
@@ -53,10 +55,16 @@ const HP = [
   [14, 8],
   [8, 10],
 ].map(([a, b2]) => [a, b2, hypot(HU[a][0] - HU[b2][0], HU[a][1] - HU[b2][1], HU[a][2] - HU[b2][2])]);
+const TELA = comun(
+  new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, side: T.DoubleSide, skinning: true }),
+);
 export let pil = null;
 export const armarPiloto = () => {
-  if (pil) soltar(pil.G);
-  const G = new T.Group(),
+  if (pil) {
+    pil.cu.skeleton.dispose();
+    soltar(pil.G);
+  }
+  const G = Object.assign(new T.Group(), { userData: { piloto: 1 } }),
     q = pilotoDe(sv),
     seg = (P) => {
       const o = new T.Mesh(merge(P), BM.c);
@@ -65,28 +73,72 @@ export const armarPiloto = () => {
       G.add(o);
       return o;
     },
-    al = 0.47,
-    // las mangas y las piernas miden 1 de largo: se estiran hasta donde llegue el hueso
-    largo = (r0, rm, r1, l, e, hombro) =>
-      seg([{ v: 1, g: manga(q, [0, 0, 0], [0, l, 0], r0, rm, r1, e, 20, hombro).scale(1, 1 / l, 1) }]);
-  const to = seg([{ v: 1, g: torso(q, al, 40, 8) }, ...adornos(q, al)]);
-  // número en la espalda y nombre en el pecho
+    piel = pielDe(q, 0.0125);
+  // el traje: una sola piel amarrada a nueve huesos
+  const gp = new T.BufferGeometry();
+  for (const [k, A, n] of [
+    ['position', piel.pos, 3],
+    ['normal', piel.nor, 3],
+    ['color', piel.col, 3],
+    ['skinIndex', piel.si, 4],
+    ['skinWeight', piel.sw, 4],
+  ])
+    gp.setAttribute(k, new T.BufferAttribute(A, n));
+  const hu = HUESOS.map(() => {
+      const b = new T.Bone();
+      G.add(b);
+      return b;
+    }),
+    cu = new T.SkinnedMesh(gp, TELA);
+  cu.castShadow = true;
+  cu.frustumCulled = false;
+  G.add(cu);
+  cu.bind(
+    new T.Skeleton(
+      hu,
+      HUESOS.map(([a]) => new T.Matrix4().makeTranslation(-TALLA[a][0], -TALLA[a][1], -TALLA[a][2])),
+    ),
+    new T.Matrix4(),
+  );
+  // parches, hebilla y el número de la espalda van con el tronco: se apoyan sobre la tela
+  const y0 = TALLA[0][1],
+    sb = (x, y, at) => sobre(piel.F, x, y, at),
+    par = [
+      { c: 0xb5bbc0, g: bulto(0.022, 0.0145, 0.006, 0, 0.972 - y0, sb(0, 0.972) + 0.002, 0.4, 10) },
+      { c: 0xf4efe2, g: bulto(0.034, 0.013, 0.0035, 0.085, 1.3 - y0, sb(0.085, 1.3) + 0.001, 0.35, 10) },
+      { c: 0xff7d1f, g: bulto(0.026, 0.011, 0.0035, -0.085, 1.3 - y0, sb(-0.085, 1.3) + 0.001, 0.35, 10) },
+      // soporte del cuello, con sus dos brazos hacia el pecho
+      { c: 0x202428, g: bulto(0.088, 0.036, 0.022, 0, 1.43 - y0, sb(0, 1.43, 1) - 0.004, 0.6, 14) },
+      ...[-1, 1].map((e) => ({
+        c: 0x202428,
+        g: bulto(0.022, 0.0115, 0.085, 0, 0, 0, 0.6, 12)
+          .rotateX(0.5)
+          .translate(e * 0.082, 1.425 - y0, 0.028),
+      })),
+    ],
+    to = seg(par);
   const t = tex(256, 128, (g) => {
     g.clearRect(0, 0, 256, 128);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    const cl = new T.Color(q.t1),
+    const cl = new T.Color(q.td === 0 ? q.t1 : q.td === 3 ? 0x777777 : q.t1),
       os = cl.r * 0.3 + cl.g * 0.59 + cl.b * 0.11 > 0.5;
     g.fillStyle = os ? '#15181b' : '#f6efdd';
     g.font = 'italic 900 84px Kanit,Arial';
     g.fillText(sv.n, 128, 42);
     g.font = 'italic 900 30px Kanit,Arial';
-    g.fillText(sv.nom || 'CONSTANZA', 128, 108, 240);
+    g.fillText(sv.nom || 'GO RALLY', 128, 108, 240);
   });
+  const gd = new T.PlaneGeometry(0.21, 0.13, 10, 6),
+    Pd = gd.attributes.position;
+  for (let i = 0; i < Pd.count; i++) {
+    const x = -Pd.getX(i),
+      y = 1.185 + Pd.getY(i);
+    Pd.setXYZ(i, x, y - y0, sb(x, y, 1) - 0.0025);
+  }
+  gd.computeVertexNormals();
   const dor = new T.Mesh(
-    new T.CylinderGeometry(0.128, 0.128, 0.17, 12, 1, true, Math.PI - 0.85, 1.7)
-      .scale(1.24, 1, 0.97)
-      .translate(0, al * 0.72, 0.005),
+    gd,
     new T.MeshStandardMaterial({
       map: t,
       transparent: true,
@@ -104,12 +156,7 @@ export const armarPiloto = () => {
   con.castShadow = true;
   con.frustumCulled = false;
   ca.add(con);
-  const k = [0.92, 1, 1.1][q.cu],
-    br = [1, -1].map((e) => largo(0.07 * k, 0.064 * k, 0.05, 0.26, e, 1)),
-    an = [1, -1].map((e) => largo(0.05, 0.053, 0.037, 0.26, e)),
-    mu = [1, -1].map((e) => largo(0.094 * k, 0.088 * k, 0.064, 0.42, e)),
-    pi = [1, -1].map((e) => largo(0.064, 0.064, 0.043, 0.42, e)),
-    mn = [1, -1].map((e) =>
+  const mn = [1, -1].map((e) =>
       seg([
         ...mano(q, e).map((o) => ({ ...o, g: o.g.rotateZ(e * 1.45).translate(0, 0.05, 0) })),
         {
@@ -132,10 +179,8 @@ export const armarPiloto = () => {
     G,
     to,
     ca,
-    br,
-    an,
-    mu,
-    pi,
+    hu,
+    cu,
     mn,
     pe,
     p: HU.map(() => new T.Vector3()),
@@ -144,6 +189,7 @@ export const armarPiloto = () => {
     t: 0,
   };
 };
+const _h = { p: new T.Vector3(), q: new T.Quaternion(), k: 1 };
 const _x = new T.Vector3();
 const _y = new T.Vector3();
 const _z = new T.Vector3();
@@ -151,13 +197,6 @@ const _m4 = new T.Matrix4();
 const _d1 = new T.Vector3();
 const dibujarPiloto = () => {
   const P = pil.p,
-    tubo = (o, a, b2) => {
-      _y.copy(P[b2]).sub(P[a]);
-      const l = _y.length() || 0.01;
-      o.position.copy(P[a]);
-      o.quaternion.setFromUnitVectors(EY, _y.divideScalar(l));
-      o.scale.set(1, l, 1);
-    },
     base = (o, at0, arr) => {
       _y.copy(arr).normalize();
       _x.copy(P[11]).sub(P[12]).normalize();
@@ -166,15 +205,34 @@ const dibujarPiloto = () => {
       o.quaternion.setFromRotationMatrix(_m4.makeBasis(_x, _y, _z));
       o.position.copy(at0);
     };
+  // el brazo mide lo que mide: la mano va hacia donde pide la pose, sin estirarse
+  for (const i of [0, 1])
+    for (const [a, b] of [
+      [11 + i, 3 + i],
+      [3 + i, 5 + i],
+    ]) {
+      const l = hypot(TALLA[a][0] - TALLA[b][0], TALLA[a][1] - TALLA[b][1], TALLA[a][2] - TALLA[b][2]);
+      _y.copy(P[b]).sub(P[a]).setLength(l);
+      if (b < 5) _d1.copy(P[5 + i]).sub(P[b]);
+      P[b].copy(P[a]).add(_y);
+      if (b < 5) P[5 + i].copy(P[b]).add(_d1);
+    }
   base(pil.to, P[0], _d1.copy(P[1]).sub(P[0]));
   base(pil.ca, P[2], _d1.copy(P[2]).sub(P[1]));
+  pil.hu.forEach((h, i) => {
+    huesoEn(i, P, _h);
+    h.position.copy(_h.p);
+    h.quaternion.copy(_h.q);
+  });
   for (const i of [0, 1]) {
-    tubo(pil.br[i], 11 + i, 3 + i);
-    tubo(pil.an[i], 3 + i, 5 + i);
-    tubo(pil.mu[i], 13 + i, 7 + i);
-    tubo(pil.pi[i], 7 + i, 9 + i);
     pil.mn[i].position.copy(P[5 + i]);
-    pil.mn[i].quaternion.copy(pil.an[i].quaternion);
+    pil.mn[i].quaternion.setFromUnitVectors(
+      EY,
+      _y
+        .copy(P[5 + i])
+        .sub(P[3 + i])
+        .normalize(),
+    );
     pil.pe[i].quaternion
       .setFromUnitVectors(
         EY,

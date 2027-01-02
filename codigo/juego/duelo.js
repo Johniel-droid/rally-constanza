@@ -15,7 +15,25 @@ import { DU, campeon, corrido, enSala, finales, hayOtro, jefe, presentes, repart
    de sí, y lo que decide quien manda: pista, reglas, salida y marcador. Todos guardan copia de lo decidido, para que
    si quien manda se va, el siguiente siga donde iban. */
 export const VER = '@@VERSION@@';
-const VISTE = ['c1', 'c2', 'c3', 'rc', 'n', 'nom', 'mod', 'dis', 'ale', 'rn', 'vd', 'emb', 'pat', 'caja', 'guia', 'pi'];
+const VISTE = [
+  'c1',
+  'c2',
+  'c3',
+  'rc',
+  'n',
+  'nom',
+  'mod',
+  'dis',
+  'ale',
+  'rn',
+  'vd',
+  'emb',
+  'pat',
+  'caja',
+  'guia',
+  'pi',
+  'inr',
+];
 const num = (v, a = -1e9, z = 1e9) => (typeof v === 'number' && v >= a && v <= z ? v : null);
 const ent = (v, a, z) => (Number.isInteger(v) && v >= a && v <= z ? v : null);
 const PERSONA = 2 ** 32 - 1;
