@@ -63,8 +63,12 @@ const rebote = (s) => {
       '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*rb;',
     );
 };
-BM.i.onBeforeCompile = rebote;
-BM.i.customProgramCacheKey = () => 'rebote';
+export const conRebote = (m) => {
+  m.onBeforeCompile = rebote;
+  m.customProgramCacheKey = () => 'rebote';
+  return m;
+};
+conRebote(BM.i);
 /* pintura propia de cada carro: su lienzo con colores, calcomanías y huecos de ventanas. `d` es la misma chapa vista
    desde adentro: oscura, pero con los mismos huecos */
 export const PINTAS = new Set();

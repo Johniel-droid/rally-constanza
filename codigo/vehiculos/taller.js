@@ -40,6 +40,7 @@ export function reparar(m) {
       if (i >= 0) trozos.splice(i, 1);
     }
   }
+  m.colaRota = null;
   m.faros.forEach((f) => f.material.color.setRGB(1.05, 1, 0.86));
   m.roto = false;
   if (!m.ghost) m.vid.material = BM.v;

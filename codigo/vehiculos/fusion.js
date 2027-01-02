@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { comun } from '../render/recursos.js';
 import { EST } from '../nucleo/estado.js';
-import { S, cam, col } from '../render/escena.js';
+import { R, S, cam, col, sun } from '../render/escena.js';
 import { rebajar } from './lejano.js';
 
 /* ═════════ MENOS LLAMADAS DE DIBUJO, MISMO CARRO ═════════
@@ -121,7 +121,8 @@ const vaciar = (m) => {
     o.geometry.dispose();
     m.fus.G.remove(o);
   }
-  m.fus.lejos = null;
+  m.fus.lejos = m.fus.sombra = null;
+  m.fus.junto = 0;
 };
 const juntar = (m) => {
   const F = m.fus;
@@ -181,7 +182,7 @@ const rueda = (o) => {
   let I = TANDA.get(o.geometry);
   if (!I) {
     I = new T.InstancedMesh(o.geometry, o.material, MAXR);
-    I.castShadow = true;
+    I.castShadow = false; // la sombra la da `ruedaS`
     I.frustumCulled = false;
     I.count = 0;
     TANDA.set(o.geometry, I);
@@ -233,6 +234,44 @@ const ruedaLejos = (Gi, rc) => {
   I.instanceColor.needsUpdate = true;
   I.setMatrixAt(I.count++, Gi.matrixWorld);
 };
+/* ── figuras que solo hacen sombra ── no se pintan: el dibujo sale de las piezas de verdad, y la sombra de una
+   versión sencilla. En el suelo no se distinguen, y antes cada rueda se dibujaba otra vez con todos sus tacos */
+const SOLO = comun(new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+SOLO.visible = false; // solo existe mientras se calcula el mapa de sombras
+{
+  const sombras = R.shadowMap.render;
+  R.shadowMap.render = (...a) => {
+    SOLO.visible = true;
+    sombras(...a);
+    SOLO.visible = false;
+  };
+}
+const ruedaSG = comun(new T.CylinderGeometry(0.325, 0.325, 0.2, 12).rotateZ(Math.PI / 2));
+const ruedaS = (Gi) => {
+  let I = TANDA.get(ruedaSG);
+  if (!I) {
+    I = new T.InstancedMesh(ruedaSG, SOLO, MAXR);
+    I.castShadow = true;
+    I.frustumCulled = false;
+    I.count = 0;
+    TANDA.set(ruedaSG, I);
+    S.add(I);
+  }
+  if (I.count < MAXR) I.setMatrixAt(I.count++, Gi.matrixWorld);
+};
+const gemelas = (F) => {
+  F.sombra = F.lejos
+    .filter((o) => o.castShadow)
+    .map((o) => {
+      const q = new T.Mesh(o.geometry, SOLO);
+      q.castShadow = true;
+      q.userData.sombra = true;
+      F.G.add(q);
+      return q;
+    });
+  F.dan = F.G.children.filter((o) => o.castShadow && !o.userData.lejos && !o.userData.sombra);
+  for (const o of F.dan) o.castShadow = false;
+};
 /* una vez por cuadro, con todos ya en su sitio */
 export const agrupar = (carros) => {
   for (const I of TANDA.values()) I.count = 0;
@@ -260,12 +299,22 @@ export const agrupar = (carros) => {
       }
     }
     F.cerca = cerca;
+    // en la cuenta se hace de una vez; en carrera se espera, porque a quien están chocando se le separa enseguida
+    if (!m.mio && F.on && sun.castShadow && !F.sombra && ++F.junto > (EST.state === 'run' ? 40 : 0) && turno) {
+      if (!F.lejos) {
+        F.lejos = rebajar(m, F.G.children);
+        for (const o of F.lejos) F.G.add(o);
+      }
+      gemelas(F);
+      turno = false;
+    }
     if (F.lejos) for (const o of F.G.children) o.visible = !!o.userData.lejos !== cerca;
     for (const r of m.rus) {
       if (!r.G.visible) continue;
       if (cerca) {
         r.G.updateWorldMatrix(true, true);
         for (const o of r.Gi.children) rueda(o);
+        ruedaS(r.Gi);
       } else {
         r.Gi.updateWorldMatrix(true, false);
         ruedaLejos(r.Gi, m.rc);

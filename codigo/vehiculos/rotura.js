@@ -421,7 +421,8 @@ export const tabRoto = (m, x) => {
     if (r() < 0.5 * V.falla) {
       const y = r() * 80,
         h = 6 + r() * 18;
-      x.drawImage(x.canvas, 0, y, 256, h, (r() - 0.5) * 46, y, 256, h);
+      const k = x.canvas.width / 256; // el lienzo puede ir al doble
+      x.drawImage(x.canvas, 0, y * k, 256 * k, h * k, (r() - 0.5) * 46, y, 256, h);
     }
     if (((V.fT * 3) | 0) % 2) {
       x.fillStyle = '#d3260f';

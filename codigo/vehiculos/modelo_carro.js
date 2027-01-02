@@ -5,10 +5,10 @@ import { CGY, RU } from '../fisica/base.js';
 import { EST } from '../nucleo/estado.js';
 import { PI, cos, lerp, sin } from '../nucleo/mate.js';
 import { col } from '../render/escena.js';
-import { bola, box, cyl, merge, tex } from '../render/geometria.js';
+import { box, merge, tex } from '../render/geometria.js';
 import { accesorios, aleron, luzFoco, luzFreno } from './accesorios.js';
 import { carroceria, lunas } from './carroceria.js';
-import { luna } from './luna.js';
+import { armarInterior, lata } from './interior.js';
 import { bulto, lisa, unida } from './malla.js';
 import { pintar } from './pintado.js';
 import { BM, GM, LUZ, pinta } from './pintura.js';
@@ -292,7 +292,6 @@ export function hacerCarro({
   const defs = [],
     piezas = {},
     osc = 0x1d2022,
-    cre = 0xf4efe2,
     { S, M, PF, PT, O, K, V } = carroceria(mod, fino),
     eT = emb && !ghost ? embT(emb) : null,
     pin = ghost
@@ -363,6 +362,15 @@ export function hacerCarro({
         l.push(o);
       }
     }
+  if (!ghost) {
+    // tercera luz de freno, al pie del vidrio de atrás
+    const z = S.E.cab.zD - 0.05,
+      o = new T.Mesh(bulto(0.17, 0.014, 0.022, 0, S.h(0, z) + 0.024, z, 0.3, 8), LUZ([0.85, 0.03, 0.02]));
+    caja.add(o);
+    o.geometry.userData.base = o.geometry.attributes.position.array.slice();
+    defs.push(o);
+    stop.push(o);
+  }
   // batería de luces para la noche
   const pod = new T.Group();
   if (!ghost) {
@@ -384,237 +392,28 @@ export function hacerCarro({
       pod.add(new T.Mesh(new T.CircleGeometry(0.1, 18).translate(x, yp, zp + 0.004), LUZ([3, 2.8, 2.1])));
     caja.add(pod);
   }
-  // ── interior: tablero con instrumentos, jaula, volante, palancas y brazos del piloto
-  /* piloto y copiloto sentados: casco con visera, cuello, hombros y brazos */
-  const tripulante = (x, cas, mano) => {
-    const o = [],
-      q = (c, g) => o.push({ c, g }),
-      z = -0.4,
-      y = 1.105;
-    q(c2, new T.CylinderGeometry(0.185, 0.15, 0.42, 10).scale(1, 1, 0.64).rotateX(-0.12).translate(x, 0.75, z));
-    q(
-      0xf4efe2,
-      new T.CylinderGeometry(0.188, 0.178, 0.06, 10)
-        .scale(1, 1, 0.66)
-        .rotateX(-0.12)
-        .translate(x, 0.85, z - 0.01),
-    );
-    q(0x15171a, cyl([x, 0.92, z - 0.02], [x, 1.02, z + 0.01], 0.06, 0.06, 8));
-    q(cas, bola(0.128, x, y, z + 0.015, 1, 1.04, 1.1, 16));
-    q(0x101315, bola(0.115, x, y + 0.002, z + 0.055, 1, 0.5, 1, 12));
-    q(cas, box(0.17, 0.05, 0.07, x, y - 0.085, z + 0.115));
-    q(c2, bola(0.13, x, y + 0.004, z + 0.012, 0.2, 1.04, 1.1, 16));
-    for (const e of [-1, 1]) q(0x15171a, box(0.045, 0.3, 0.012, x + e * 0.085, 0.8, z + 0.118, -0.12));
-    mano.forEach(([mx, my, mz], i) => {
-      const e = i ? 1 : -1,
-        a = [x + e * 0.18, 0.92, z],
-        d = [x + e * 0.25, 0.76, z + 0.26],
-        m = [x + mx, my, mz];
-      q(c2, bola(0.068, ...a, 1, 1, 1, 8));
-      q(c2, cyl(a, d, 0.058, 0.05, 8));
-      q(c2, bola(0.05, ...d, 1, 1, 1, 8));
-      q(c2, cyl(d, m, 0.05, 0.04, 8));
-      q(0x1b1d20, bola(0.045, ...m, 1, 1, 1, 8));
-    });
-    return o;
-  };
-  const In = new T.Group(),
-    casco = new T.Group(),
-    vol = new T.Group(),
-    pal = new T.Group(),
-    manos = [],
-    IM = fino ? BM.i : BM.c, // el interior propio tiene su material, con la luz que rebota adentro
-    lunas3 = [];
-  let tab = null;
-  if (!ghost) {
-    caja.add(In);
-    const P = [],
-      p = (c, g) => P.push({ c, g }),
-      neg = fino ? 0x343a41 : 0x15171a,
-      gri = fino ? 0x4d555d : 0x24282c,
-      met = 0x5d646a;
-    p(neg, box(1.36, 0.05, 2.3, 0, 0.42, -0.3));
-    p(neg, box(1.42, 0.07, 0.42, 0, 0.915, 0.74, 0.1));
-    p(gri, box(1.42, 0.2, 0.1, 0, 0.82, 0.6, -0.18));
-    p(neg, box(0.24, 0.3, 0.95, 0, 0.5, 0.12));
-    p(gri, box(0.3, 0.34, 0.1, 0, 0.74, 0.5, -0.3));
-    p(neg, box(0.35, 0.03, 0.2, 0.36, 0.958, 0.56, 0.1));
-    for (const e of [-1, 1]) p(neg, box(0.022, 0.14, 0.12, 0.36 + e * 0.16, 0.89, 0.55));
-    p(gri, box(0.31, 0.14, 0.02, 0.36, 0.872, 0.545, -0.3));
-    for (let i = 0; i < 4; i++) {
-      p(met, cyl([0.09 - i * 0.06, 0.8, 0.445], [0.09 - i * 0.06, 0.815, 0.425], 0.009, 0.009, 6));
-      p([0xd8321f, 0xf2c21c, 0x58c46a, 0xdfe4e6][i], box(0.028, 0.012, 0.012, 0.09 - i * 0.06, 0.765, 0.455));
-    }
-    for (const x of [-0.3, -0.5, 0.6])
-      p(0x0b0c0d, new T.CylinderGeometry(0.045, 0.045, 0.03, 14).rotateX(PI / 2 - 0.18).translate(x, 0.83, 0.545));
-    p(0x0b0c0d, box(0.2, 0.09, 0.05, -0.38, 0.965, 0.6, -0.25));
-    p(0x9df07a, box(0.13, 0.03, 0.006, -0.38, 0.972, 0.571, -0.25));
-    for (const x of [0.36, -0.36]) {
-      p(0x8f2a22, box(0.44, 0.5, 0.1, x, 0.86, -0.52, -0.18));
-      p(0x8f2a22, box(0.44, 0.12, 0.46, x, 0.56, -0.28));
-      p(0x8f2a22, box(0.24, 0.14, 0.08, x, 1.13, -0.6, -0.12));
-    }
-    for (const e of [1, -1]) {
-      p(met, cyl([e * 0.6, 0.4, -0.7], [e * 0.57, 1.34, -0.66], 0.02, 0.02, 8));
-      p(met, cyl([e * 0.57, 1.34, -0.66], [e * 0.6, 1.345, 0.2], 0.018, 0.018, 8));
-      p(met, cyl([e * 0.6, 1.345, 0.2], [e * 0.735, 0.93, 0.84], 0.016, 0.016, 8));
-      p(met, cyl([e * 0.7, 0.62, -0.6], [e * 0.72, 0.72, 0.6], 0.018, 0.018, 8));
-    }
-    p(met, cyl([-0.57, 1.34, -0.66], [0.57, 1.34, -0.66], 0.02, 0.02, 8));
-    p(met, cyl([-0.58, 0.5, -0.68], [0.57, 1.3, -0.66], 0.018, 0.018, 8));
-    if (fino) {
-      // tablero propio: antirreflejo, franja del color del carro, rejillas, guantera, extintor y forro de las puertas
-      p(0x262a2e, box(1.4, 0.012, 0.34, 0, 0.957, 0.77, 0.1));
-      p(c2, box(1.42, 0.02, 0.012, 0, 0.895, 0.527, 0.1));
-      for (const x of [-0.18, -0.6, 0.65]) {
-        p(0x0e1012, box(0.13, 0.055, 0.012, x, 0.885, 0.542, -0.18));
-        for (const k of [-1, 0, 1]) p(0x565d64, box(0.12, 0.005, 0.016, x, 0.885 + k * 0.015, 0.538, -0.18));
+  // ── interior
+  const {
+    In,
+    casco,
+    vol,
+    pal,
+    manos,
+    lunas: lunas3,
+    tab,
+    muneco,
+  } = ghost
+    ? {
+        In: new T.Group(),
+        casco: new T.Group(),
+        vol: new T.Group(),
+        pal: new T.Group(),
+        manos: [],
+        lunas: [],
+        tab: null,
       }
-      p(0x0e1012, box(0.34, 0.09, 0.01, -0.4, 0.795, 0.548, -0.18));
-      p(met, box(0.05, 0.012, 0.014, -0.4, 0.83, 0.538, -0.18));
-      p(0xc4261c, cyl([-0.02, 0.48, -0.1], [-0.02, 0.48, 0.22], 0.05, 0.05, 12));
-      for (const e of [1, -1]) {
-        p(0x555d65, box(0.02, 0.3, 1.02, e * 0.735, 0.79, 0.1));
-        p(c2, box(0.012, 0.045, 0.98, e * 0.722, 0.9, 0.1));
-        p(met, box(0.03, 0.02, 0.13, e * 0.715, 0.82, 0.28));
-      }
-      // lunas de los retrovisores de las puertas: enseñan el lado que les toca
-      const xe = S.wb(0.6) + 0.13,
-        chico = S.E.cua;
-      for (const e of [1, -1]) {
-        const o = luna(0.166, chico ? 0.088 : 0.096, e > 0 ? 0.6 : 0, e > 0 ? 1 : 0.4, 0, 0.95, chico ? 0.5 : 0.7);
-        o.position.set(e * xe, 1.03, 0.5315);
-        In.add(o);
-        lunas3.push([o, e > 0 ? 'espI' : 'espD']);
-      }
-    }
-    // copiloto con libreta
-    P.push(
-      ...tripulante(-0.36, cre, [
-        [-0.1, 0.84, -0.02],
-        [0.1, 0.84, -0.02],
-      ]),
-    );
-    In.add(new T.Mesh(merge(P), IM));
-    casco.add(
-      new T.Mesh(
-        merge(
-          tripulante(0.36, c1, [
-            [-0.15, 0.93, 0.3],
-            [0.15, 0.93, 0.3],
-          ]),
-        ),
-        IM,
-      ),
-    );
-    In.add(casco);
-    // pantalla del tablero
-    {
-      const cv = document.createElement('canvas');
-      cv.width = 256;
-      cv.height = 104;
-      const t = new T.CanvasTexture(cv);
-      t.encoding = T.sRGBEncoding;
-      const o = new T.Mesh(
-        new T.PlaneGeometry(0.27, 0.11).rotateY(PI).rotateX(-0.3).translate(0.36, 0.872, 0.523),
-        new T.MeshBasicMaterial({ map: t }),
-      );
-      In.add(o);
-      tab = { g: cv.getContext('2d'), t, o };
-    }
-    // volante de competencia: aro fino, base recta y marca naranja arriba
-    const V2 = [],
-      R0 = 0.162;
-    V2.push({ c: 0x131416, g: new T.TorusGeometry(R0, 0.0145, 10, 40, PI * 1.66).rotateZ(-PI * 0.33) });
-    V2.push({
-      c: 0x131416,
-      g: cyl(
-        [R0 * cos(-PI * 0.33), R0 * sin(-PI * 0.33), 0],
-        [-R0 * cos(-PI * 0.33), R0 * sin(-PI * 0.33), 0],
-        0.0145,
-        0.0145,
-        8,
-      ),
-    });
-    V2.push({ c: 0xff7d1f, g: new T.TorusGeometry(R0, 0.0158, 10, 6, 0.2).rotateZ(PI / 2 - 0.1) });
-    for (const a of [0.12, PI - 0.12, -PI / 2])
-      V2.push({
-        c: 0x4a5056,
-        g: cyl(
-          [cos(a) * 0.04, sin(a) * 0.04, 0.012],
-          [cos(a) * (a === -PI / 2 ? 0.135 : 0.155), sin(a) * (a === -PI / 2 ? 0.135 : 0.155), 0],
-          0.011,
-          0.008,
-          6,
-        ),
-      });
-    V2.push(
-      { c: 0x23272b, g: new T.CylinderGeometry(0.05, 0.05, 0.02, 20).rotateX(PI / 2) },
-      { c: 0xf4efe2, g: new T.CylinderGeometry(0.021, 0.021, 0.024, 16).rotateX(PI / 2) },
-    );
-    for (const [x, k] of [
-      [0.034, 0xd8321f],
-      [-0.034, 0x58c46a],
-    ])
-      V2.push({ c: k, g: new T.CylinderGeometry(0.007, 0.007, 0.03, 10).rotateX(PI / 2).translate(x, 0.022, 0) });
-    vol.add(new T.Mesh(merge(V2), IM));
-    vol.position.set(0.36, 0.905, 0.33);
-    vol.rotation.order = 'YXZ';
-    vol.rotation.x = -0.36;
-    In.add(vol);
-    In.add(new T.Mesh(merge([{ c: gri, g: cyl([0.36, 0.9, 0.34], [0.36, 0.84, 0.6], 0.024, 0.03, 10) }]), IM));
-    // palanca de cambios y freno de mano
-    pal.add(
-      new T.Mesh(
-        merge([
-          { c: 0x9aa1a6, g: cyl([0, 0, 0], [0, 0.2, 0], 0.009, 0.007, 8) },
-          { c: 0x1a1c1f, g: bola(0.026, 0, 0.215, 0, 1, 1.15, 1) },
-          { c: neg, g: cyl([0, -0.02, 0], [0, 0.05, 0], 0.05, 0.02, 10) },
-        ]),
-        IM,
-      ),
-    );
-    pal.position.set(0.09, 0.66, 0.3);
-    In.add(pal);
-    In.add(
-      new T.Mesh(
-        merge([
-          { c: 0x9aa1a6, g: cyl([-0.03, 0.62, 0.2], [-0.03, 0.9, 0.12], 0.009, 0.009, 8) },
-          { c: 0xd8321f, g: cyl([-0.03, 0.86, 0.131], [-0.03, 0.98, 0.097], 0.016, 0.015, 10) },
-        ]),
-        IM,
-      ),
-    );
-    // brazos: mano, antebrazo y puño del traje
-    for (const e of [1, -1]) {
-      const G = new T.Group(),
-        gu = 0x1b1d20;
-      G.add(
-        new T.Mesh(
-          merge([
-            { c: gu, g: bola(0.036, 0, 0, -0.004, 1, 1.25, 0.9) },
-            ...[-0.024, -0.008, 0.008, 0.024].map((y) => ({
-              c: 0x26292d,
-              g: bola(0.0125, -e * 0.012, y, 0.02, 1.5, 0.95, 1.1, 8),
-            })),
-            { c: gu, g: bola(0.014, -e * 0.03, 0.026, -0.008, 1.5, 0.9, 1, 8) },
-            { c: 0xff7d1f, g: box(0.03, 0.012, 0.004, e * 0.004, 0.0, -0.037) },
-          ]),
-          IM,
-        ),
-      );
-      const br = new T.Mesh(
-        merge([
-          { c: gu, g: cyl([0, 0, 0], [0, 0.1, 0], 0.029, 0.036, 10) },
-          { c: c2, g: cyl([0, 0.08, 0], [0, 0.55, 0], 0.042, 0.058, 10) },
-          { c: 0xf4efe2, g: cyl([0, 0.1, 0], [0, 0.115, 0], 0.0445, 0.0455, 10) },
-        ]),
-        IM,
-      );
-      In.add(G, br);
-      manos.push({ G, br, e });
-    }
-  }
+    : armarInterior(caja, { S, mod, c1, c2, n, fino });
+  if (pin) pin.d.color.copy(lata(mod, c1));
   // ── ruedas
   const rus = RU.map((r, i) => {
     const G = new T.Group(),
@@ -684,6 +483,7 @@ export function hacerCarro({
     manos,
     lunas: lunas3,
     tab,
+    muneco,
     cuerpo,
     rus,
     vid,

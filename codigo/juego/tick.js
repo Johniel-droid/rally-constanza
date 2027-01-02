@@ -1,6 +1,7 @@
 import { niebla } from '../render/niebla.js';
 import { dato, pisoEn } from '../pistas/piso.js';
 import { agrupar } from '../vehiculos/fusion.js';
+import { resplandores } from '../vehiculos/luces.js';
 import * as T from 'three';
 import { sfx } from '../audio/mezcla.js';
 import { sonar } from '../audio/motor.js';
@@ -402,6 +403,7 @@ export function tick(dt) {
     CPS.value[i + 1].copy(q ? q.P : CPS.value[i + 1].set(0, 0, -9999));
   });
   agrupar([EST.me, ...EST.rm]);
+  resplandores([EST.me, ...EST.rm]);
   dibujaHab(dt);
   ponerSombras([EST.b, ...EST.riv], [EST.me, ...EST.rm]);
   CPS.value[0].copy(EST.b.P);

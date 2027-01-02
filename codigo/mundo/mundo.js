@@ -1,11 +1,12 @@
 import { agua, comarca } from './comarca.js';
 import { soltar } from '../render/recursos.js';
 import * as T from 'three';
-import { O, band, far, inst } from './bandas.js';
+import { O, band, inst } from './bandas.js';
 import { arcen, mezcla } from '../pistas/piso.js';
 import { AGI, campo, caserios, horq, orillas, senales } from './decorado.js';
 import { CART, letrero, malla, rayas } from './letreros.js';
 import { hitos } from './hitos.js';
+import { horizonte, monte } from './horizonte.js';
 import { lugares } from './lugares.js';
 import { VAR, bushG, flowG, parcela, rockG, treeGeo, tuftG } from './plantas.js';
 import { EST } from '../nucleo/estado.js';
@@ -55,7 +56,7 @@ import {
 } from '../pistas/pista.js';
 import { R, S, cc, col, hemi, lamp, mix, sun } from '../render/escena.js';
 import { box, cyl, jig, merge, pegar, std, tex } from '../render/geometria.js';
-import { M, cieloC, landM, roadM } from '../render/materiales.js';
+import { M, cieloC, landM, nubes, roadM } from '../render/materiales.js';
 
 /* normales suaves de una malla de n filas por q columnas */
 const normales = (P, O2, n, q, sg) => {
@@ -113,6 +114,7 @@ export function mundo() {
   hemi.intensity = th.hemi[2];
   sun.color = col(th.sunC);
   sun.intensity = th.sunI;
+  nubes.f.value = th.night || th.llu ? 0 : 0.34;
   lamp.intensity = th.night ? 6 : 0;
   lamp.visible = !!th.night; // una luz apagada se calcula igual en cada punto de la pantalla: de día no existe
   {
@@ -367,113 +369,7 @@ export function mundo() {
         if (ix.length) band(malla(p, c, u, ix, landM, n));
       }
   }
-  // cielo y lomas lejanas
-  while (far.children.length) soltar(far.children[0]);
-  {
-    const sk = tex(1024, 512, (g, w, h) => {
-      const q = g.createLinearGradient(0, 0, 0, h * 0.5),
-        s = th.sky.map((v) => '#' + new T.Color(v).getHexString());
-      q.addColorStop(0, s[0]);
-      q.addColorStop(0.62, s[1]);
-      q.addColorStop(1, s[2]);
-      g.fillStyle = q;
-      g.fillRect(0, 0, w, h);
-      if (th.night) {
-        for (let i = 0; i < 420; i++) {
-          g.fillStyle = `rgba(235,242,255,${0.2 + r() * 0.8})`;
-          const v = r() < 0.08 ? 1.7 : 0.9;
-          g.fillRect(r() * w, r() * h * 0.44, v, v);
-        }
-      }
-      const cl = th.night ? '120,145,190' : '255,250,238',
-        sh = th.night ? '20,30,55' : '150,160,172';
-      for (let k = 0; k < 15; k++) {
-        const x = r() * w,
-          y = h * (0.22 + r() * 0.2),
-          L = 60 + r() * 150;
-        for (let i = 0; i < 26; i++) {
-          const a = x + (r() - 0.5) * L,
-            b = y + (r() - 0.5) * L * 0.1,
-            R2 = 8 + r() * 20;
-          for (const o of [-w, 0, w]) {
-            const G = g.createRadialGradient(a + o, b, 0, a + o, b, R2);
-            G.addColorStop(0, `rgba(${i < 9 ? sh : cl},${th.night ? 0.05 : 0.16})`);
-            G.addColorStop(1, `rgba(${cl},0)`);
-            g.fillStyle = G;
-            g.fillRect(a + o - R2, b - R2, R2 * 2, R2 * 2);
-          }
-        }
-      }
-      if (!th.night) {
-        g.filter = 'blur(4px)';
-        g.drawImage(g.canvas, 0, 0);
-        g.filter = 'none';
-      }
-    });
-    const m = new T.Mesh(
-      new T.SphereGeometry(1900, 40, 20),
-      new T.MeshBasicMaterial({ map: sk, side: T.BackSide, fog: false, toneMapped: false }),
-    );
-    if (EST.FX) m.material.opacity = 0;
-    far.add(m);
-    if (th.night) {
-      const l = new T.Mesh(
-        new T.CircleGeometry(48, 28),
-        new T.MeshBasicMaterial({ color: new T.Color(2.2, 2.3, 2.6), fog: false, toneMapped: false }),
-      );
-      l.position.set(520, 640, 1500);
-      l.lookAt(0, 0, 0);
-      l.scale.setScalar(0.8);
-      far.add(l);
-    }
-    [
-      [1250, 250, 0.58],
-      [860, 150, 0.34],
-      [600, 78, 0.14],
-    ].forEach(([rr, hh, hz], L) => {
-      const p = [],
-        c = [],
-        ix = [],
-        Q = 110,
-        V = 4,
-        A = col(th.hill),
-        F = col(th.sky[2]).lerp(col(th.fog), 0.5),
-        MAR = col([0x5f9fb4, 0x3f8aa6, 0x2f7f9c][L]);
-      for (let i = 0; i <= Q; i++)
-        for (let j = 0; j <= V; j++) {
-          const a = ((i % Q) / Q) * 2 * PI,
-            k = j / V,
-            n = fbm(cos(a) * 3.2 + L * 9 + 20, sin(a) * 3.2 + 20),
-            n2 = hsh(i % Q, j + L * 9),
-            R2 = rr + (1 - k) * -rr * 0.16 + (n2 - 0.5) * 50,
-            mar = th.mar ? ss(0.2, 0.5, cos(a - (th.marA ?? 0.6))) : 0, // hacia ese lado se abre el mar
-            alt = hh * (th.mont || 1) * (1 - mar),
-            y =
-              -40 +
-              (alt * (0.35 + 1.25 * n) + 40 - mar * (14 - L * 4)) * k ** 0.8 * (j === V ? 1 : 0.95) +
-              (n2 - 0.5) * alt * 0.1;
-          p.push(cos(a + (n2 - 0.5) * 0.03) * R2, y, sin(a + (n2 - 0.5) * 0.03) * R2);
-          cc.copy(A)
-            .multiplyScalar(0.8 + 0.45 * n2)
-            .lerp(F, clamp(hz + (1 - k) * 0.22, 0, 1));
-          if (mar) cc.lerp(MAR, mar);
-          c.push(cc.r, cc.g, cc.b);
-          if (i && j) {
-            const q = i * (V + 1) + j;
-            ix.push(q, q - 1, q - V - 1, q - 1, q - V - 2, q - V - 1);
-          }
-        }
-      const o = malla(
-        p,
-        c,
-        null,
-        ix,
-        new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, fog: false }),
-      );
-      o.receiveShadow = false;
-      far.add(o);
-    });
-  }
+  horizonte();
   lugares();
   const used = [],
     libre = (x, z, q) => {
@@ -712,6 +608,7 @@ export function mundo() {
           k: 'arbol',
         });
     }
+    monte(rng(ST.seed + 733), libre);
     for (const q in list) {
       const [a, h] = treeGeo[list[q].k][list[q].v];
       inst(a, M.tree, list[q].l, true, false, 320);
@@ -956,6 +853,13 @@ export function mundo() {
       band(malla(p, null, u, ix, pm), place(o.s, 0).z - 4, place(o.s, 0).z + 8);
     }
   }
+  // casi todo el mundo está quieto: su sitio se calcula una vez. Las señales que se pueden tumbar siguen sueltas
+  const sueltas = new Set(obstacles.map((o) => o.o));
+  for (const { o } of EST.bands)
+    if (!sueltas.has(o)) {
+      o.updateMatrix();
+      o.matrixAutoUpdate = false;
+    }
   EST.obIdx = [];
   for (const o of obstacles) {
     const b = max(0, floor(o.s / 8));

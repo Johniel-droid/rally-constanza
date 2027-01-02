@@ -16,7 +16,7 @@ await p.addInitScript(
       for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'])
         if (K.prototype[k]) K.prototype[k] = () => {};
   },
-  [JSON.stringify({ v: 7, fab: 2, stage: +tr, cal: +cal, modo: 'race' }), !pintar],
+  [JSON.stringify({ v: process.env.V ? +process.env.V : 9, fab: 2, stage: +tr, cal: +cal, modo: 'race' }), !pintar],
 );
 if (!pintar) await (await c.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: 6 });
 let t = Date.now();
@@ -30,7 +30,12 @@ const r = await p.evaluate((pintar) => {
   rally.start('race');
   const arranque = Math.round(performance.now() - t);
   rally.D.auto = 0.85;
-  for (let i = 0; i < 500; i++) rally.tick(1 / 60);
+  for (let i = 0; i < 460; i++) rally.tick(1 / 60);
+  // los carros se juntan y se simplifican uno por cuadro, durante la cuenta
+  for (let i = 0; i < 40; i++) {
+    rally.tick(1 / 60);
+    rally.render();
+  }
   const g = rally.R.getContext(),
     b = new Uint8Array(4),
     L = [],

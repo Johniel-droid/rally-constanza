@@ -4,6 +4,7 @@ import { pisoEn } from '../pistas/piso.js';
 import { CGY, RR, RU, SUSP } from '../fisica/base.js';
 import { PI, clamp, lerp, min, vn } from '../nucleo/mate.js';
 import { TH } from '../pistas/pista.js';
+import { colorCola } from './luces.js';
 
 /* coloca el modelo según la física */
 const EY = new T.Vector3(0, 1, 0);
@@ -54,6 +55,6 @@ export const pose = (m, c, fr, dt = 0.016) => {
     m.pal.rotation.x = lerp(m.pal.rotation.x, gz * 0.3, min(1, dt * 16));
     m.pal.rotation.z = lerp(m.pal.rotation.z, -gx * 0.26, min(1, dt * 16));
   }
-  m.stop.forEach((s) => s.material.color.setRGB(fr ? 3.2 : 0.5, fr ? 0.12 : 0.02, fr ? 0.08 : 0.02));
+  colorCola(m, fr);
   m.pod.visible = (!!TH.night || !!m.far) && !m.ghost;
 };

@@ -76,7 +76,7 @@ const lamas = (q, p, n) => {
   for (let i = 1; i < n; i++) q.lin(ARR, [[lerp(a, b, i / n), c + 0.02], [lerp(a, b, i / n), d - 0.02]], 0.011, '#474e53', true);
 };
 const farol = (q, p, bandas) => {
-  q.pol(COL, p, '#8a120e', { m: true, r: 0.018, borde: 0.012 });
+  q.pol(COL, p, '#a3130e', { m: true, r: 0.018, borde: 0.012 });
   for (const [a, c] of bandas) q.pol(COL, a, c, { m: true, r: 0.012 });
 };
 /* altura del patrocinador en el parachoques de adelante */

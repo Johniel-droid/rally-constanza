@@ -31,6 +31,7 @@ export const M = {
   grass: wind(std({ side: T.DoubleSide }), '.12', 0),
   crowd: wind(std({}), '0.', 1),
   plain: std({ side: T.DoubleSide }),
+  copa: new T.MeshLambertMaterial({ vertexColors: true }),
 };
 /* ── texturas dibujadas aquí mismo: grava, asfalto, yerba y follaje ── */
 const TZ = BAJO ? 256 : coarse ? 512 : 1024;
@@ -337,6 +338,40 @@ export const roadM = BAJO
    como donde el asfalto se acaba de verdad */
 export const cieloC = { value: new T.Color() };
 export const landM = new T.MeshLambertMaterial({ map: sueloT.map, vertexColors: true });
+/* sombras de nube que cruzan el campo: un dibujo suave que se repite cada 420 m y se mueve con el viento */
+export const nubes = { f: { value: 0 }, m: { value: null } };
+const conNubes = (s) => {
+  s.uniforms.nF2 = nubes.f;
+  s.uniforms.nM = nubes.m;
+  s.uniforms.tm = anim;
+  s.vertexShader =
+    'varying vec2 vNu;uniform float tm;\n' +
+    s.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\nvNu=position.xz/420.+vec2(tm*.011,tm*.004);',
+    );
+  s.fragmentShader =
+    'varying vec2 vNu;uniform float nF2;uniform sampler2D nM;\n' +
+    s.fragmentShader.replace(
+      '#include <color_fragment>',
+      '#include <color_fragment>\ndiffuseColor.rgb*=1.-nF2*smoothstep(.46,.6,texture2D(nM,vNu).r);',
+    );
+};
+if (!BAJO) {
+  const n = 128,
+    o = ruidoT(n, 4, 3),
+    q = ruidoT(n, 9, 5),
+    d = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++)
+    d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = d[i * 4 + 3] = (o[i] * 0.72 + q[i] * 0.28) * 255;
+  const t = new T.DataTexture(d, n, n);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.minFilter = t.magFilter = T.LinearFilter;
+  t.needsUpdate = true;
+  nubes.m.value = t;
+  landM.onBeforeCompile = conNubes;
+  landM.customProgramCacheKey = () => 'campo';
+}
 const MEZCLA = `vec4 tG=texture2D(map,vUv),tA=texture2D(mA,vUv),tF=texture2D(mF,vUv*2.);
 pz=max(vMz.xyz,0.)*(vec3(tF.g,tG.g,tA.g)*.9+.1);pz*=pz;pz*=pz;pz/=max(dot(pz,vec3(1.)),1e-5);
 vec4 texelColor=mapTexelToLinear(tF*pz.x+tG*pz.y+tA*pz.z);
@@ -345,6 +380,7 @@ texelColor.rgb*=1.-.3*moj;diffuseColor*=texelColor;`;
 const caminoFino = (m) => {
   m.normalScale.set(0.9, 0.9);
   m.onBeforeCompile = (s) => {
+    conNubes(s);
     Object.assign(s.uniforms, {
       mA: { value: asfT.map },
       nA: { value: asfT.normalMap },

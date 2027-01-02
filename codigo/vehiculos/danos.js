@@ -99,6 +99,7 @@ export function abollar(m, g, c) {
     }
   }
   if (g.sev > 0.3 && g.p.z > 0.8 && m.faros.length) m.faros[g.p.x > 0 ? 0 : 1].material.color.setRGB(0.05, 0.05, 0.05);
+  if (g.sev > 0.3 && g.p.z < -0.8) (m.colaRota = m.colaRota || [])[g.p.x > 0 ? 0 : 1] = true;
   if (g.sev > 0.42 && !m.roto) {
     m.roto = true;
     m.vid.material = vidrioRoto;
