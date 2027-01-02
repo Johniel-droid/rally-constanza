@@ -1,3 +1,4 @@
+import { BAJO } from '../render/equipo.js';
 import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { pilotoDe } from '../datos/pilotos.js';
@@ -337,7 +338,7 @@ export function hacerCarro({
     };
   const AC = accesorios(S, mod, { c1, c2, c3 });
   if (lienzo) {
-    const H = huecos(S, lienzo.huecos, fino);
+    const H = huecos(S, lienzo.huecos, fino && !BAJO);
     for (const k of ['fr', 'tr', 'cap', 'cue']) AC[k].push(...H[k]);
     if (H.vid.length) poner(merge(H.vid), 'l').renderOrder = 2;
   }

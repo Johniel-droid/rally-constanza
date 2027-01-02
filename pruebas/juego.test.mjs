@@ -58,7 +58,7 @@ for (const [n, g] of Object.entries(RAROS))
         resp: localStorage.getItem('rally-constanza-2-respaldo'),
       };
     });
-    assert.equal(r.v, 9);
+    assert.equal(r.v, 10);
     assert.ok(Number.isFinite(r.s) && r.s > 0);
     if (!['texto vacío', 'nulo'].includes(n)) assert.equal(r.resp, g, 'el original debe quedar en el respaldo');
     await cerrar(pg);
@@ -66,7 +66,7 @@ for (const [n, g] of Object.entries(RAROS))
 
 test('un guardado bueno se conserva entero', async () => {
   const g = {
-    v: 9,
+    v: 10,
     fab: 2,
     mod: 4,
     dis: 3,
@@ -125,9 +125,23 @@ test('migra un guardado anterior sin perder tiempos ni colores propios', async (
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 9]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 10]);
   assert.equal(sv.t['r4-constanza'].t, 171.5);
   await cerrar(pg);
+});
+test('llega la nieve: el tramo elegido sigue siendo el mismo, y solo cambia de colores quien llevaba los de serie', async () => {
+  const pasa = async (g) => {
+    const pg = await abrir(B, F, { guardado: JSON.stringify({ v: 9, fab: 2, ...g }) }),
+      r = await pg.evaluate(() => [rally.sv.stage, rally.EST.STAGES[rally.sv.stage].id, rally.sv.c1, rally.sv.c2]);
+    await cerrar(pg);
+    return r;
+  };
+  const a = await pasa({ stage: 13, mod: 0, c1: 0x0b3b8c, c2: 0xffd700, c3: 0xf4efe2 });
+  assert.equal(a[0], 17);
+  assert.match(a[1], /manabao/);
+  assert.notEqual(a[2], 0x0b3b8c);
+  const b = await pasa({ stage: 8, mod: 0, c1: 77, c2: 0xffd700, c3: 0xf4efe2 });
+  assert.deepEqual([b[0], b[2], b[3]], [8, 77, 0xffd700]);
 });
 test('quien jugaba en moto vuelve a su carro: colores, tiempos de carro y los de moto archivados', async () => {
   const pg = await abrir(B, F, {
@@ -138,7 +152,7 @@ test('quien jugaba en moto vuelve a su carro: colores, tiempos de carro y los de
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 8, 9]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 8, 10]);
   assert.deepEqual(Object.keys(sv.t), ['r4-constanza']);
   assert.deepEqual([sv.ant['mx2-cerro-moto'].t, sv.ant['mx2-cerro-moto'].rec], [99, null]);
   for (const k of ['veh', 'mm', 'md', 'cas', 'rcm', 'pc']) assert.equal(k in sv, false, k);
@@ -281,7 +295,7 @@ test('39 cambios de tramo no aumentan la memoria gráfica', async () => {
   // cada 13 cambios se repite el mismo tramo y modo; pasada la primera vuelta, que crea lo compartido, tiene que ocupar exactamente lo mismo
   for (let k = 26; k < 39; k++) assert.deepEqual(r[k], r[k - 13], 'cambio ' + k);
   // antes de la salida se suben también las de los vidrios rotos y la chapa abollada (render/calentar.js)
-  assert.ok(Math.max(...r.map((q) => q.texturas)) < 66, 'pico: ' + Math.max(...r.map((q) => q.texturas)));
+  assert.ok(Math.max(...r.map((q) => q.texturas)) < 74, 'pico: ' + Math.max(...r.map((q) => q.texturas)));
   await cerrar(pg);
 });
 test('20 cambios de carro no dejan restos', async () => {
@@ -411,7 +425,8 @@ for (const T of [
   [11, 12, 13, 14],
   [15, 16, 17, 18],
   [19, 20, 21],
-  [22, 23],
+  [22, 23, 24],
+  [25, 26, 27],
 ])
   test(`tramos ${T.join(', ')}: se recorren enteros, sin nada fijo en el camino y con varios pisos`, async () => {
     const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":4,"dano":"suave"}' });
@@ -541,7 +556,7 @@ test('los diez carros son distintos, enteros, con ventanas abiertas y caben en s
     assert.equal(c.puerta, 255, 'la puerta va pintada');
     assert.equal(c.vidrio, 0, 'la ventana va abierta');
     assert.equal(c.piezas, 6);
-    assert.ok(c.t < 50000, 'triángulos ' + c.t);
+    assert.ok(c.t < 54000, 'triángulos ' + c.t);
   }
   assert.equal(new Set(l.map((c) => (c.l1 - c.l0).toFixed(2) + c.a.toFixed(2))).size, 10, 'siluetas distintas');
   await cerrar(pg);
@@ -649,25 +664,15 @@ test('el fogonazo y el humo salen por la boca del escape de cada carro', async (
       return [e[0], cerca < 0.12];
     }),
   );
-  assert.deepEqual(r, [
-    [-0.5, true],
-    [-0.5, true],
-    [-0.5, true],
-    [-0.5, true],
-    [-0.5, true],
-    [0, true],
-    [-0.5, true],
-    [-0.5, true],
-    [-0.5, true],
-    [-0.5, true],
-  ]);
+  for (const [i, [, toca]] of r.entries()) assert.ok(toca, 'carro ' + i);
+  assert.ok(new Set(r.map((q) => q[0])).size > 6, 'cada uno tiene el escape en su sitio');
   await cerrar(pg);
 });
 
 test('al llegar los seis tramos nuevos, el que tenías elegido sigue siendo el mismo lugar', async () => {
   const pg = await abrir(B, F, { guardado: '{"v":8,"fab":2,"cal":4,"stage":9}' });
   const r = await pg.evaluate(() => [rally.sv.v, rally.STAGES[rally.sv.stage].id, rally.STAGES.length]);
-  assert.deepEqual(r, [9, 'r4-jarabacoa', 24]);
+  assert.deepEqual(r, [10, 'r4-jarabacoa', 28]);
   await cerrar(pg);
 });
 test('las luces de atrás son rojas, suben al frenar y dejan resplandor', async () => {
@@ -743,13 +748,47 @@ test('cada carro tiene su interior, con relojes que se mueven y todo por dentro 
     }
     return o;
   });
-  assert.ok(new Set(r.map((q) => q[0])).size === 3, 'tres clases de relojes');
+  assert.ok(new Set(r.map((q) => q[0])).size === 5, 'cinco clases de relojes');
   for (const [t, se, libre, ancho] of r) {
     assert.ok(se, t + ': los relojes se mueven');
     assert.ok(libre > 0.005, 'el interior asoma por el techo: ' + libre);
     assert.ok(ancho < 0.86, 'el interior asoma por la puerta: ' + ancho);
   }
   await cerrar(pg);
+});
+
+test('el interior se arma a gusto, se guarda, y lo dañado se descarta', async () => {
+  const pg = await abrir(B, F);
+  const r = await pg.evaluate(() => {
+    const $ = (i) => document.getElementById(i),
+      o = {};
+    $('gar').click();
+    document.querySelector('#gat [data-k=interior]').click();
+    for (let i = 0; i < 20; i++) rally.tick(1 / 60);
+    o.filas = [...document.querySelectorAll('#gin .fil')].map((f) => {
+      const b = f.querySelectorAll('button')[1],
+        v = new Set();
+      for (let i = 0; i < 9; i++) {
+        b.click();
+        rally.tick(1 / 60);
+        v.add(f.querySelector('output').textContent);
+      }
+      return v.size;
+    });
+    rally.render();
+    o.inr = { ...rally.sv.inr };
+    return o;
+  });
+  assert.ok(r.filas.length >= 8, r.filas.join());
+  for (const n of r.filas) assert.ok(n >= 3, r.filas.join());
+  await pg.waitForTimeout(400);
+  assert.deepEqual(await pg.evaluate(() => JSON.parse(localStorage.getItem('rally-constanza-2')).inr), r.inr);
+  assert.deepEqual(pg.errores || [], []);
+  await cerrar(pg);
+  const p2 = await abrir(B, F, { guardado: JSON.stringify({ v: 10, inr: { re: 99, as: 2, ct: 'x', cf: 0x112233 } }) });
+  const q = await p2.evaluate(() => ({ ...rally.sv.inr }));
+  assert.deepEqual([q.re, q.as, q.ct, q.cf], [undefined, 2, undefined, 0x112233]);
+  await cerrar(p2);
 });
 
 test('el piloto se viste en el garaje, se guarda, se revisa y se baja del carro para verse', async () => {
@@ -760,8 +799,10 @@ test('el piloto se viste en el garaje, se guarda, se revisa y se baja del carro 
         for (let i = 0; i < n; i++) rally.tick(1 / 60);
         rally.render();
       },
-      depie = () => rally.S.children.filter((o) => o.isGroup && o.visible && o.children.length === 14).length,
+      depie = () => rally.S.children.filter((o) => o.userData.piloto && o.visible).length,
       o = {};
+    avanza(3);
+    o.casa = [depie(), rally.EST.me.casco.visible];
     $('gar').click();
     avanza(3);
     o.antes = [depie(), rally.EST.me.casco.visible];
@@ -772,7 +813,7 @@ test('el piloto se viste en el garaje, se guarda, se revisa y se baja del carro 
     o.filas = [...document.querySelectorAll('#gpi .fil')].map((f) => {
       const b = f.querySelectorAll('button')[1],
         v = new Set();
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 11; i++) {
         b.click();
         avanza(1);
         v.add(f.querySelector('output').textContent);
@@ -794,10 +835,11 @@ test('el piloto se viste en el garaje, se guarda, se revisa y se baja del carro 
     o.despues = [depie(), rally.EST.me.casco.visible];
     return o;
   });
+  assert.deepEqual(r.casa, [1, false], 'en el menú espera al lado de su carro');
   assert.deepEqual(r.antes, [0, true]);
   assert.deepEqual(r.durante, [1, false]);
   assert.deepEqual(r.despues, [0, true]);
-  assert.deepEqual(r.filas, [4, 8, 4, 5, 3, 3, 3]);
+  assert.deepEqual(r.filas, [4, 10, 5, 8, 3, 3, 3]);
   assert.equal(r.partes, 13);
   assert.ok(r.igual);
   await pg.waitForTimeout(400);

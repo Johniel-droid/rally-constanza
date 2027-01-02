@@ -5,6 +5,7 @@ import * as T from 'three';
 import { EY } from '../fisica/base.js';
 import { sv } from '../nucleo/guardado.js';
 import { abs, cos, hypot, lerp, max, sin, ss } from '../nucleo/mate.js';
+import { BAJO } from '../render/equipo.js';
 import { S } from '../render/escena.js';
 import { merge } from '../render/geometria.js';
 import { lienzoTraje, telaTraje } from '../vehiculos/traje.js';
@@ -83,7 +84,7 @@ export const armarPiloto = () => {
       G.add(o);
       return o;
     },
-    piel = pielDe(q, 0.0125);
+    piel = pielDe(q, BAJO ? 0.019 : 0.0145);
   // el traje: una sola piel amarrada a nueve huesos
   const gp = new T.BufferGeometry();
   for (const [k, A, n] of [

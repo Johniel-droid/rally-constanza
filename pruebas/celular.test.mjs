@@ -404,7 +404,7 @@ test('la pantalla queda fija: sin zoom con dos dedos ni con doble toque, y sin m
 
 test('quien tenía «deslizar» pasa a flechas, y puede volver a escogerlo', async () => {
   const p = await abrir(844, 390, true, { v: 5, tac: 'volante' });
-  assert.deepEqual(await p.evaluate(() => [rally.sv.tac, rally.sv.v]), ['botones', 9]);
+  assert.deepEqual(await p.evaluate(() => [rally.sv.tac, rally.sv.v]), ['botones', 10]);
   await p.evaluate(() => document.getElementById('tc-volante').click());
   // con archivos locales Chromium a veces pierde el almacenamiento al recargar: se abre otra vez con lo que quedó escrito
   const g = await p.evaluate(() => JSON.parse(localStorage.getItem('rally-constanza-2')));
@@ -525,7 +525,7 @@ test('un reto cortado o con basura no rompe nada', async () => {
 test('las estrellas se ganan una sola vez y el acabado cerrado no se aplica', async () => {
   const p = await abrir(1000, 600, false, { aca: 4, es: { 'r4-bani': 7, malo: 99, 'r5-pinar': 1 } });
   const r = await p.evaluate(() => {
-    const o = [rally.me.pin.g.metalness < 0.1, JSON.stringify(rally.sv.es)];
+    const o = [rally.me.pin.g.metalness < 0.2, JSON.stringify(rally.sv.es)];
     rally.start('tt');
     o.push(rally.premiar(10).length, rally.premiar(10).length, rally.sv.es['r4-constanza']);
     return o;

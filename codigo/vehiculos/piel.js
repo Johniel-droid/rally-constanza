@@ -101,7 +101,7 @@ const cuerpo = (cu) => {
     d = smin(d, l, lerp(0.02, 0.06, ss(0.74, 0.88, y)));
     if (d > 0.03) return d;
     /* pliegues: la tela sobra donde el cuerpo dobla. Ondas de través, torcidas por un ruido */
-    const ru = vn(x * 9 + 20, y * 9 + z * 7),
+    const ru = vn(ax * 9 + 20, y * 9 + z * 7),
       on = (u, paso, am) => am * sin((u / paso) * 2 * PI + ru * 5);
     let f = 0;
     const brazo = b < l && b < 0.03,
@@ -126,8 +126,10 @@ const cuerpo = (cu) => {
   };
 };
 /* malla de la superficie: un vértice por celda que la superficie atraviesa, y un cuadro por cada arista cruzada */
-export const tallar = (F, cel, [x0, y0, z0, ax, ay, az] = [-0.56, 0.03, -0.19, 1.12, 1.54, 0.4]) => {
-  const nx = Math.ceil(ax / cel) + 1,
+export const tallar = (F, cel, [, y0, z0, ax, ay, az] = [0, 0.03, -0.19, 1.12, 1.54, 0.4]) => {
+  const nx = (Math.ceil(ax / cel) + 1) | 1, // impar: el cuerpo es parejo, así que se mide medio y se copia
+    xi = (-(nx - 1) / 2) * cel,
+    medio = (nx - 1) / 2,
     ny = Math.ceil(ay / cel) + 1,
     nz = Math.ceil(az / cel) + 1,
     V = new Float32Array(nx * ny * nz).fill(1),
@@ -137,13 +139,13 @@ export const tallar = (F, cel, [x0, y0, z0, ax, ay, az] = [-0.56, 0.03, -0.19, 1
   const lejos = cel * B * 0.9 + 0.012;
   for (let k = 0; k < nz; k += B)
     for (let j = 0; j < ny; j += B)
-      for (let i = 0; i < nx; i += B) {
-        const c = F(x0 + (i + B / 2) * cel, y0 + (j + B / 2) * cel, z0 + (k + B / 2) * cel);
+      for (let i = 0; i <= medio; i += B) {
+        const c = F(xi + (i + B / 2) * cel, y0 + (j + B / 2) * cel, z0 + (k + B / 2) * cel);
         const vacio = abs(c) > lejos * 1.75;
         for (let w = k; w < min(nz, k + B); w++)
           for (let v = j; v < min(ny, j + B); v++)
-            for (let u = i; u < min(nx, i + B); u++)
-              V[at(u, v, w)] = vacio ? c : F(x0 + u * cel, y0 + v * cel, z0 + w * cel);
+            for (let u = i; u < min(medio + 1, i + B); u++)
+              V[at(u, v, w)] = V[at(nx - 1 - u, v, w)] = vacio ? c : F(xi + u * cel, y0 + v * cel, z0 + w * cel);
       }
   const id = new Int32Array(nx * ny * nz).fill(-1),
     P = [];
@@ -173,7 +175,7 @@ export const tallar = (F, cel, [x0, y0, z0, ax, ay, az] = [-0.56, 0.03, -0.19, 1
           }
         if (!n) continue;
         id[at(i, j, k)] = P.length / 3;
-        P.push(x0 + (i + sx / n) * cel, y0 + (j + sy / n) * cel, z0 + (k + sz / n) * cel);
+        P.push(xi + (i + sx / n) * cel, y0 + (j + sy / n) * cel, z0 + (k + sz / n) * cel);
       }
   const I = [],
     cuadro = (a, b, c, d, inv) => {

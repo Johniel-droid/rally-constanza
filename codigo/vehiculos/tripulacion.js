@@ -213,7 +213,7 @@ const colorCasco = (q) => {
   const C = [col(q.k1), col(q.k2), col(BL)];
   return (a, e) => {
     const r = dibujo(q.cd, a, e);
-    return r < 3 ? C[r] : col(r);
+    return C[r] || (C[r] = col(r));
   };
 };
 /* punto de la superficie */
@@ -344,11 +344,20 @@ const lienzoCasco = (q) => {
   const g = c.getContext('2d'),
     I = g.createImageData(W, H),
     f = colorCasco(q),
+    ya = new Map(), // son cinco o seis colores: se convierten una vez
     s = new T.Color();
+  const D = new Uint32Array(I.data.buffer);
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
-      s.copy(f((x / W) * 2 * PI - PI, (1 - y / H) * PI - PI / 2)).convertLinearToSRGB();
-      I.data.set([s.r * 255, s.g * 255, s.b * 255, 255], (y * W + x) * 4);
+      const c = f((x / W) * 2 * PI - PI, (1 - y / H) * PI - PI / 2),
+        k = c.getHex();
+      let v = ya.get(k);
+      if (v === undefined) {
+        s.copy(c).convertLinearToSRGB();
+        v = (255 << 24) | (Math.round(s.b * 255) << 16) | (Math.round(s.g * 255) << 8) | Math.round(s.r * 255);
+        ya.set(k, v);
+      }
+      D[y * W + x] = v;
     }
   g.putImageData(I, 0, 0);
   t = new T.CanvasTexture(c);
