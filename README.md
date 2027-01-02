@@ -44,7 +44,7 @@ Diez modelos con peso, motor, turbo, caja, frenos y agarre propios. Las cifras d
 
 Mientras cuenta el semáforo, sostén la aguja en lo verde con el gas. Una salida perfecta arranca 0,35 s antes y con más empuje; si te pasas, quemas gomas. Se quita en **Ajustes, Manejo**, y en una sala lo decide quien manda.
 
-En **Garaje, Piloto** se arma a quien maneja: casco (integral, abierto, con gafas o de visera larga), dibujo, visor, traje, cuerpo, cara, copiloto y el color de cada parte. Se ve en la cabina, a través de los vidrios, en la celebración y en la pantalla de tus amigos.
+En **Garaje, Piloto** se arma a quien maneja: casco (integral, de rally, clásico o de monte), dibujo, visor, traje, cuerpo, cara, copiloto y el color de cada parte. Se ve en la cabina, a través de los vidrios, en la celebración y en la pantalla de tus amigos.
 
 Cada carro suena a su motor: bóxer, cuatro, cinco, tres y seis cilindros, V6 y V8, con su turbo, su caja y sus explosiones al soltar.
 
