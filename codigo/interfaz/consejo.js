@@ -1,6 +1,7 @@
 import { CAJA, RPS, RR } from '../fisica/base.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
+import { PLA, conPalanca } from '../entradas/palanca.js';
 import { coarse, sqrt } from '../nucleo/mate.js';
 import { dato } from '../pistas/piso.js';
 
@@ -11,14 +12,15 @@ export const marchaPara = (v) => {
   return 1;
 };
 const O1 = (g) => g + '.ª';
-const tU = () => (coarse ? '+' : 'E');
-const tD = () => (coarse ? '−' : 'Q');
+const tU = () => (conPalanca() ? 'palanca' : coarse ? '+' : 'E');
+const tD = () => (conPalanca() ? 'palanca' : coarse ? '−' : 'Q');
 export const tE = () => (coarse ? 'el embrague' : 'el embrague (C)');
 export const consejo = () => {
-  if (EST.b.modo === 'auto' || !sv.coach || EST.state !== 'run') return '';
+  if (EST.b.modo === 'auto' || PLA.on || !sv.coach || EST.state !== 'run') return '';
   const g = EST.b.m.g,
     r = EST.b.rpm;
   if (!EST.b.m.on) return 'Se caló. Pisa ' + tE() + ' y espera a que arranque.';
+  if (g === 0 && conPalanca()) return '';
   if (g === 0) return EST.b.modo === 'manual' ? (EST.b.emb > 0.6 ? 'Mete 1.ª con ' + tU() : 'Pisa ' + tE()) : '';
   if (g < 0) return '';
   if (EST.b.modo === 'manual' && EST.b.vel < 3 && g === 1 && EST.b.emb > 0.6)

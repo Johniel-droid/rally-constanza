@@ -172,7 +172,7 @@ export const MOTOR = [
     agu: 1.3,
     rui: 0.9,
   },
-  // Camú: tres cilindros casi de calle; redondo, grave y tranquilo
+  // Camú: tres cilindros trabajador: ronco y abierto, con el medio marcado
   {
     F: parejo(3, [0, 0.01, -0.006]),
     A: [1, 0.74, 0.86],
@@ -180,10 +180,10 @@ export const MOTOR = [
     v: 1.15,
     D: 206,
     res: [
-      [88, 1.5, 1.5],
-      [230, 1.6, 2],
-      [600, 1.3, 1.2],
-      [1500, 1, 0.6],
+      [110, 1.4, 0.9],
+      [360, 1.8, 2.2],
+      [760, 1.5, 2.1],
+      [1500, 1, 0.9],
     ],
     dr: 1.5,
     luz: [4400, 1600],
@@ -193,9 +193,9 @@ export const MOTOR = [
     tono: 0.7,
     caja: 0.9,
     soplo: 0.9,
-    hp: 85,
-    med: 0.2,
-    agu: 0,
+    hp: 190,
+    med: 2.2,
+    agu: 0.5,
     rui: 0.3,
   },
   // Tireo: bóxer bravo, turbo grande y una bancada mucho más fuerte que la otra

@@ -18,7 +18,9 @@ export const ponerCaja = (m) => {
     coarse && m !== 'auto'
       ? m === 'semi'
         ? 'Tú cambias con los botones + y −. El embrague es automático.'
-        : 'Tú cambias con + y −, con el embrague pisado.'
+        : sv.plj
+          ? 'El gas va solo. Arrastra la palanca a la marcha y suéltala cuando la aguja pase por lo verde.'
+          : 'Tú cambias con + y −, con el embrague pisado.'
       : CAJAS[m][1];
 };
 for (const k in CAJAS) $('cj-' + k).onclick = () => ponerCaja(k);

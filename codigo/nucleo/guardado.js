@@ -175,6 +175,7 @@ const CAMPOS = {
   avp: [logico, true],
   avv: [logico, true],
   gasa: [logico, false],
+  plj: [logico, true], // manual en el celular: palanca con gas solo, o todos los pedales
   pant: [logico, true],
   esp: [logico, true],
   noms: [logico, true],

@@ -130,6 +130,49 @@ export function step(c, inp) {
       c.m.on = true;
       c.m.we = 100;
     }
+  } else if (inp.pal) {
+    /* palanca del celular: mientras se arrastra, el embrague va pisado y las vueltas pasan de lo que llevaba el motor a lo
+       que pide la marcha nueva, y se devuelven; soltarla justo ahí empalma sin tirón */
+    const p = inp.pal,
+      R = p.g > 0 ? (max(0, vl) / RR) * CAJA[p.g + 1] * RPS * rl : 0;
+    if (!c.m.on) {
+      c.m.on = true;
+      c.m.we = 105;
+      c.ev2 = 'arranca';
+    }
+    if (p.on) {
+      if (c.sinG !== p.g) {
+        if (c.sinG == null) c.sinD = c.m.g;
+        c.sinG = p.g;
+        c.sinT = 0;
+        c.sin0 = c.rpm;
+      }
+      c.sinT += DT;
+      c.m.g = 0;
+      c.emb = 1;
+      gas = 0;
+      const A = c.sin0 - R,
+        am = (A < 0 ? -1 : 1) * max(1300, min(2600, abs(A)));
+      // arranca de las vueltas que llevaba y, pasado el primer cruce, queda yendo y viniendo sobre lo verde
+      c.m.we = clamp(R + (c.sinT < 0.38 ? A : am) * cos((c.sinT * PI) / 0.76), 1000, 7600) / RPS;
+    } else if (c.sinG != null) {
+      const d = c.rpm - R,
+        sube = c.sinG > c.sinD;
+      c.m.g = c.sinG;
+      c.cd = 0.04;
+      c.ev2 = sube ? 'sube' : 'baja';
+      if (c.sinG > 0 && R > 1500) {
+        c.sinR = abs(d) < p.w ? 'perfecto' : abs(d) < p.w + 620 ? 'bueno' : c.sinT < 0.38 ? 'pronto' : 'tarde';
+        [c.sinE, c.sinK] = c.sinR === 'perfecto' ? [1.1, 1.2] : c.sinR === 'bueno' ? [0, 1] : [0.45, 0.6];
+        if (c.sinR === 'perfecto') c.m.we = R / RPS; // empalmado
+      }
+      c.sinG = null;
+    } else if (c.m.g === 0) c.m.g = 1;
+    if (!p.on) {
+      // el embrague se suelta solo, y a poca velocidad patina para no calarse
+      const lento = rin < 1900 ? clamp(1 - (c.rpm - 1100) / (gas > 0.1 ? 2500 : 900), gas > 0.05 ? 0 : 0.75, 1) : 0;
+      c.emb = inp.quieto || c.cd > 0 ? 1 : max(lento, c.emb - DT * 14);
+    }
   } else {
     const q = clamp(+inp.emb || 0, 0, 1);
     c.emb = c.emb < q ? min(q, c.emb + DT * 9) : max(q, c.emb - DT * (inp.embA ? 20 : 2.1));
@@ -151,7 +194,9 @@ export function step(c, inp) {
   }
   c.gasE = gas;
   const agi = c.agi || 1,
-    pot = empuje(c, gas, DT) * (c.lim || 1) * (1 - 0.6 * c.dn.motor) * (c.apa > 0 ? 0.12 : 1);
+    pot =
+      empuje(c, gas, DT) * (c.lim || 1) * (1 - 0.6 * c.dn.motor) * (c.apa > 0 ? 0.12 : 1) * (c.sinE > 0 ? c.sinK : 1);
+  c.sinE = max(0, (c.sinE || 0) - DT);
   // ── altura del suelo bajo cada rueda y normal del plano
   let ny = 0;
   const gy = c._g || (c._g = [0, 0, 0, 0]),

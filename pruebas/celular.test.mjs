@@ -93,6 +93,7 @@ for (const [w, h] of TAM)
       ['inclina', 'semi', true, 1, false],
       ['botones', 'semi', false, 2, false],
       ['palanca', 'semi', false, 2, false],
+      ['timon', 'manual', false, 1, true],
     ]) {
       await p.evaluate(
         ([tac, caja, tam, zur, letra]) => {
@@ -130,6 +131,7 @@ for (const [w, h] of TAM)
         '#ret2',
         '#repb',
         '#touch button',
+        '#hpl',
       ]);
       assert.ok(
         l.some((q) => q.s === '#repb'),
@@ -414,6 +416,116 @@ test('quien tenía «deslizar» pasa a flechas, y puede volver a escogerlo', asy
   const q = await abrir(844, 390, true, g);
   assert.equal(await q.evaluate(() => rally.sv.tac), 'volante');
   await cerrar(q);
+});
+
+test('manual: acelera solo, y la palanca se arrastra a la marcha y se suelta en lo verde', async () => {
+  const p = await abrir(844, 390, true, { caja: 'manual', coach: true }),
+    M = await manos(p);
+  await p.evaluate(() => {
+    rally.start('tt');
+    for (let i = 0; i < 60 * 6; i++) rally.tick(1 / 60);
+  });
+  const ve = () =>
+    p.evaluate(() => ({
+      g: rally.b.m.g,
+      v: rally.b.v,
+      rpm: rally.b.rpm,
+      emb: rally.b.emb,
+      gas: !!rally.keys.gas,
+      bar: !document.getElementById('sin').hidden,
+      t: document.getElementById('sint').textContent,
+      boton: [...document.querySelectorAll('#touch .gas, #touch .embr, #touch .cam')].filter((b) => b.offsetWidth)
+        .length,
+    }));
+  const pasa = (n) =>
+    p.evaluate((n) => {
+      for (let i = 0; i < n; i++) rally.tick(1 / 120);
+    }, n);
+  let q = await ve();
+  assert.ok(q.gas && q.g === 1 && q.v > 6, 'arranca solo en primera ' + JSON.stringify(q));
+  assert.equal(q.boton, 0, 'ni gas, ni embrague, ni + −');
+  const [x, y] = await centro(p, '#hpl');
+  /* arrastra de la marcha `a` a la `b` y suelta cuando `cuando` lo diga */
+  const S = { 1: [-1, -1], 2: [-1, 1], 3: [0, -1], 4: [0, 1], 5: [1, -1] };
+  const cambio = async (a, b, cuando) => {
+    await M([[7, x, y]]);
+    await M([[7, x + (S[b][0] - S[a][0]) * 43, y + (S[b][1] - S[a][1]) * 36]]);
+    await pasa(2);
+    const m = await ve();
+    assert.ok(
+      m.bar && m.g === 0 && m.emb > 0.9 && !/suelta: reversa/i.test(m.t),
+      'mientras se arrastra va en neutro ' + JSON.stringify(m),
+    );
+    await p.evaluate((c) => {
+      const f = new Function('o', 'return ' + c);
+      let t = 0;
+      for (let i = 0; i < 400; i++) {
+        t += 1 / 120;
+        rally.tick(1 / 120);
+        const s = document.getElementById('sin').style,
+          n = (k) => parseFloat(s.getPropertyValue(k));
+        if (f({ t, x: n('--x'), a: n('--a'), b: n('--b') })) break;
+      }
+    }, cuando);
+    await M([]);
+    await pasa(3);
+    return ve();
+  };
+  const verde = 'o.x > o.a + o.b * 0.25 && o.x < o.a + o.b * 0.75';
+  await pasa(60);
+  q = await cambio(1, 2, verde);
+  assert.ok(q.g === 2 && /Perfecto/.test(q.t), JSON.stringify(q));
+  const v2 = q.v;
+  await pasa(160);
+  q = await ve();
+  assert.ok(q.v > v2 + 2 && q.gas, 'sigue acelerando solo');
+  q = await cambio(2, 3, verde);
+  assert.ok(q.g === 3 && /Perfecto.*×2/.test(q.t), 'racha ' + JSON.stringify(q));
+  await pasa(120);
+  q = await cambio(3, 4, 'o.t > 0.02');
+  assert.ok(q.g === 4 && /pronto/.test(q.t), 'antes de tiempo ' + JSON.stringify(q));
+  // a mucha velocidad no entra primera, y se queda en la que iba
+  await pasa(60);
+  await M([[7, x, y]]);
+  await M([[7, x - 43, y - 72]]);
+  await pasa(4);
+  q = await ve();
+  assert.match(q.t, /muy rápido/);
+  await M([]);
+  await pasa(10);
+  assert.equal((await ve()).g, 4);
+  // bajando: el freno que ibas pisando se queda puesto mientras la mano está en la palanca
+  const [fx, fy] = await centro(p, '#touch .fre');
+  await M([[8, fx, fy]]);
+  await pasa(150);
+  await M([]);
+  await M([[7, x, y]]);
+  const v0 = (await ve()).v;
+  await M([[7, x, y - 72]]);
+  await p.evaluate(() => {
+    for (let i = 0; i < 120; i++) {
+      rally.tick(1 / 120);
+      const s = document.getElementById('sin').style,
+        n = (k) => parseFloat(s.getPropertyValue(k));
+      if (n('--x') > n('--a') + n('--b') * 0.25 && n('--x') < n('--a') + n('--b') * 0.75) break;
+    }
+  });
+  q = await ve();
+  assert.ok(q.v < v0 - 0.5, `sigue frenando: ${v0} → ${q.v}`);
+  await M([]);
+  await pasa(3);
+  q = await ve();
+  assert.ok(q.g === 3 && /Perfecto/.test(q.t), 'baja ' + JSON.stringify(q));
+  // quien quiera todos los pedales los tiene
+  await p.evaluate(() => {
+    document.getElementById('pause').click();
+    document.getElementById('pljb').click();
+    document.getElementById('again').click();
+    for (let i = 0; i < 4; i++) rally.tick(1 / 60);
+  });
+  q = await ve();
+  assert.equal(q.boton, 4);
+  await cerrar(p);
 });
 
 test('inclinar gira hacia el lado correcto con el celular acostado de los dos lados y parado', async () => {

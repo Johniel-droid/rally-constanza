@@ -1,12 +1,12 @@
 import { sfx } from '../audio/mezcla.js';
-import { hayDedo } from '../entradas/tactil.js';
+import { gasAuto, hayDedo } from '../entradas/tactil.js';
 import { vibrar } from '../entradas/vibrar.js';
 import { say } from '../interfaz/avisos.js';
 import { apuntar } from './historial.js';
 import { keys } from '../nucleo/entradas.js';
 import { D, EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
-import { $, clamp, coarse, sin } from '../nucleo/mate.js';
+import { $, clamp, sin } from '../nucleo/mate.js';
 
 /* ═════════ EL ARRANQUE ═════════
    Mientras cuenta el semáforo se sostiene la aguja en lo verde con el acelerador. Lo verde se mueve, y se achica con el
@@ -23,7 +23,7 @@ const SALE = {
   floja: ['Te quedaste corto', 0.05, 0.6, 0.72],
   quemada: ['¡Quemaste gomas!', 0.05, 0.9, 0.5],
 };
-const solo = () => coarse && (sv.gasa || sv.tac === 'lados');
+const solo = gasAuto;
 export const prepararLargada = () => {
   const r = EST.reg,
     si = !D.auto && (r ? r.sal !== 'pareja' : sv.lar) && !(EST.b.para > 0);

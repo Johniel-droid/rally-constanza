@@ -23,6 +23,7 @@ const pinta = (aviso) => {
   $('tcd').textContent = aviso || MODOS[sv.tac];
   pon('gsa', sv.gasa || sv.tac === 'lados' ? 'Sí' : 'No');
   $('gsa').disabled = sv.tac === 'lados';
+  pon('pljb', sv.plj ? 'Palanca' : 'Pedales');
   pon('pco', sv.pant ? 'Sí' : 'No');
   pon('tam', TAM[sv.tam]);
   pon('sen', SEN[sv.sens]);
@@ -55,6 +56,7 @@ const cambia = (id, f) =>
     save();
     pinta();
   });
+cambia('pljb', () => (sv.plj = !sv.plj));
 cambia('gsa', () => (sv.gasa = !sv.gasa));
 cambia('pco', () => (sv.pant = !sv.pant));
 cambia('tam', () => (sv.tam = (sv.tam + 1) % 3));

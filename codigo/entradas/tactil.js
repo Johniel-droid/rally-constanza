@@ -4,6 +4,7 @@ import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
 import { $, PI, abs, clamp, coarse, cos, max, min, sin } from '../nucleo/mate.js';
 import { usarMia } from '../juego/habilidades.js';
+import { agarra, arrastra, conPalanca, sueltaPal } from './palanca.js';
 import { lavar } from '../vehiculos/parabrisas.js';
 
 /* ═════════ PANTALLA TÁCTIL ═════════
@@ -86,6 +87,7 @@ const calcula = () => {
 /* ¿hay algún dedo puesto? Con el gas solo, en la salida cualquier toque hace de acelerador */
 export const hayDedo = () => [...dedos.values()].some((d) => d.r !== 'clic');
 export const soltarTodo = () => {
+  sueltaPal();
   dedos.clear();
   calcula();
 };
@@ -94,7 +96,11 @@ export const soltarTodo = () => {
 const nace = (id, el, x, y) => {
   const b = el.closest ? el.closest('button') : null,
     d = { r: 'nada', b, x, y, x0: x };
-  if (b && b.dataset.s) {
+  if (el.closest && el.closest('#hpl')) {
+    agarra(x, y);
+    d.r = 'palanca';
+    d.b = null;
+  } else if (b && b.dataset.s) {
     marcha(+b.dataset.s);
     pulso();
     b.classList.add('on');
@@ -127,6 +133,7 @@ const nace = (id, el, x, y) => {
 const anda = (d, x, y) => {
   d.x = x;
   d.y = y;
+  if (d.r === 'palanca') arrastra(x, y);
   if (d.r === 'pedal')
     // el pulgar puede pasar de un pedal a otro sin levantarse
     for (const b of PED) {
@@ -148,6 +155,7 @@ const muere = (id, toque) => {
   const d = dedos.get(id);
   if (!d) return;
   dedos.delete(id);
+  if (d.r === 'palanca') sueltaPal();
   if (d.r === 'marcha') d.b.classList.remove('on');
   // con otro dedo en la pantalla el navegador no avisa los toques cortos: pausa y cámara se atienden aquí
   if (d.r === 'clic' && toque) {
@@ -246,11 +254,13 @@ const ajusta = () => {
   caja.style.setProperty('--ha', (a.offsetHeight * k || 82).toFixed(0) + 'px');
   caja.style.setProperty('--an', (a.offsetWidth * k).toFixed(0) + 'px');
 };
+/* ¿el carro acelera solo? También en manual con la palanca: el pulgar derecho está ocupado con los cambios */
+export const gasAuto = () => coarse && (sv.gasa || sv.tac === 'lados' || conPalanca());
 /* en cada cuadro */
 export const gasSolo = () => {
   if (!coarse) return;
   if (dedos.size && !viva()) soltarTodo();
   if (medir && viva()) ajusta();
   // el gas va a fondo mientras no frenes
-  if ((sv.gasa || sv.tac === 'lados') && viva()) keys.gas = !keys.brake;
+  if (gasAuto() && viva()) keys.gas = !keys.brake;
 };

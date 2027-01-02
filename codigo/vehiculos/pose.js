@@ -1,3 +1,4 @@
+import { PLA } from '../entradas/palanca.js';
 import * as T from 'three';
 import { EST } from '../nucleo/estado.js';
 import { pisoEn } from '../pistas/piso.js';
@@ -52,6 +53,7 @@ export const pose = (m, c, fr, dt = 0.016) => {
     ][g + 1] || [0, 0];
   if (c.modo !== 'manual')
     m.pal.rotation.set(m.palR || 0, 0, 0); // secuencial: descansa al centro y da golpes (cabina.js)
+  else if (PLA.on && m.mio) m.pal.rotation.set(-PLA.vy * 0.3, 0, PLA.vx * 0.26);
   else if (g === -1) m.pal.rotation.set(-0.34, 0, 0.3);
   else {
     m.pal.rotation.x = lerp(m.pal.rotation.x, gz * 0.3, min(1, dt * 16));

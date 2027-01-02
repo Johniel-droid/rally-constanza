@@ -1,3 +1,4 @@
+import { pintaPalanca } from '../entradas/palanca.js';
 import { niebla } from '../render/niebla.js';
 import { dato, pisoEn } from '../pistas/piso.js';
 import { agrupar } from '../vehiculos/fusion.js';
@@ -683,6 +684,7 @@ export function tick(dt) {
   }
   pintaReparar();
   pintaHab();
+  pintaPalanca(dt);
   if (!EST.panel) {
     const u = clamp(EST.b.rpm / 8000, 0, 1),
       c = consejo();

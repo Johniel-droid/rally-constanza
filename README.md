@@ -117,6 +117,8 @@ Flechas o WASD para manejar, Espacio para el freno de mano, V para la cámara, R
 
 En el celular se escoge cómo doblar en Ajustes o en la pausa, en **Botones para doblar**: flechas, lados de la pantalla, palanca, volante, deslizar o inclinar. Ahí también se cambian el tamaño, la mano, la rapidez y el gas automático.
 
+Con la caja **Manual**, el carro acelera solo y a la derecha queda una palanca en H: se arrastra a la marcha que se quiere y se suelta cuando la aguja pasa por lo verde. Clavarlo da un empujón y suma racha; soltarla antes o después da el tirón y quita fuerza un momento. Si vienes frenando, el freno se queda puesto mientras la mano está en la palanca. En **Botones para doblar, Caja manual con** se puede volver a todos los pedales.
+
 En **Ajustes** (también desde la pausa) se elige el tamaño de la letra y qué avisa el copiloto: curvas, rampas y saltos, piso y pasos, y si lo dice en voz alta. La página se puede agregar a la pantalla de inicio y funciona sin conexión.
 
 ## Desarrollo
@@ -143,6 +145,7 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - Calidad automática: `render/equipo.js` (qué equipo es), `render/calidad.js` (niveles y medida) y `juego/bucle.js` (ajuste en carrera). `BAJO` (`equipo.js`) se decide antes de crear la gráfica y vale para toda la visita; `sv.baj` recuerda cómo le fue al equipo.
 - Rivales: de cerca van juntos en pocas mallas (`vehiculos/fusion.js`) y de lejos simplificados (`vehiculos/lejano.js`); la distancia es `lod` en `calidad.js`. Lo que es solo adorno se marca con `adorno: true` al llamar a `inst()`, y `den` dice cuánto se dibuja. Algo con choque nunca lleva esa marca.
 - `node pruebas/medir.mjs dist/index.html 4 6` mide procesador con freno de 6 veces (calidad, tramo), y con `pintar` al final, cuánto tarda en pintar.
+- Palanca del manual en el celular: `entradas/palanca.js` (dedo y aguja) y `inp.pal` en `fisica/carro.js` (qué tan bien empalma).
 - Celular: `entradas/tactil.js` (dedos), `entradas/botones.js` (panel) y `entradas/pantalla.js` (pantalla fija). Lo pisado se calcula siempre desde `e.touches`, nunca se guarda por botón; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
 - El cielo, las lomas y el monte lejano en `mundo/horizonte.js`; lo que se ve en un solo lugar (El Morro, el Salto de El Limón) en `mundo/hitos.js`.
 - El interior de cada carro en `vehiculos/interior.js` (cómo es cada uno, en `datos/interiores.js`) y las luces de atrás en `vehiculos/luces.js`.
