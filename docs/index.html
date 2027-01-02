@@ -27715,6 +27715,15 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     i: new MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, side: DoubleSide }),
     m: new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.8 }),
     c: new MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, side: DoubleSide }),
+    // vidrio de los faros: casi no se ve, pero refleja
+    l: new MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.04,
+      metalness: 0.2,
+      transparent: true,
+      opacity: 0.2,
+      depthWrite: false
+    }),
     v: new MeshStandardMaterial({
       vertexColors: true,
       roughness: 0.06,
@@ -27764,11 +27773,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
           vertexColors: true,
           map,
           alphaTest: 0.5,
-          roughness: 0.24,
-          metalness: 0.06,
+          roughness: 0.17,
+          metalness: 0.12,
           side: DoubleSide,
           envMap: env,
-          envMapIntensity: 0.7
+          envMapIntensity: 1.05
         }),
         "p"
       ),
@@ -32141,7 +32150,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
           id[at3(i, j, k3)] = P3.length / 3;
           P3.push(x0 + (i + sx / n) * cel, y0 + (j + sy / n) * cel, z0 + (k3 + sz / n) * cel);
         }
-    const I4 = [], cuadro2 = (a, b2, c, d, inv2) => {
+    const I4 = [], cuadro3 = (a, b2, c, d, inv2) => {
       if (a < 0 || b2 < 0 || c < 0 || d < 0) return;
       inv2 ? I4.push(a, c, b2, a, d, c) : I4.push(a, b2, c, a, c, d);
     };
@@ -32150,11 +32159,11 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
         for (let i = 1; i < nx - 1; i++) {
           const o = V[at3(i, j, k3)] < 0;
           if (o !== V[at3(i + 1, j, k3)] < 0)
-            cuadro2(id[at3(i, j - 1, k3 - 1)], id[at3(i, j, k3 - 1)], id[at3(i, j, k3)], id[at3(i, j - 1, k3)], !o);
+            cuadro3(id[at3(i, j - 1, k3 - 1)], id[at3(i, j, k3 - 1)], id[at3(i, j, k3)], id[at3(i, j - 1, k3)], !o);
           if (o !== V[at3(i, j + 1, k3)] < 0)
-            cuadro2(id[at3(i - 1, j, k3 - 1)], id[at3(i - 1, j, k3)], id[at3(i, j, k3)], id[at3(i, j, k3 - 1)], !o);
+            cuadro3(id[at3(i - 1, j, k3 - 1)], id[at3(i - 1, j, k3)], id[at3(i, j, k3)], id[at3(i, j, k3 - 1)], !o);
           if (o !== V[at3(i, j, k3 + 1)] < 0)
-            cuadro2(id[at3(i - 1, j - 1, k3)], id[at3(i, j - 1, k3)], id[at3(i, j, k3)], id[at3(i - 1, j, k3)], !o);
+            cuadro3(id[at3(i - 1, j - 1, k3)], id[at3(i, j - 1, k3)], id[at3(i, j, k3)], id[at3(i - 1, j, k3)], !o);
         }
     const N2 = [], h2 = 4e-3;
     for (let i = 0; i < P3.length; i += 3) {
@@ -32633,7 +32642,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     return t;
   };
   var cascoPuesto = (q2, fino) => {
-    const P3 = [], p3 = (c, g) => P3.push({ c, g }), t = q2.ca, abre3 = t === 1 || t === 2, hueco = abre3 ? (a, e2) => abs(a) < 1.16 && e2 < 0.34 : null, concha0 = esfera(t, hueco), neg = 1382427;
+    const P3 = [], p3 = (c, g) => P3.push({ c, g }), t = q2.ca, abre3 = t === 1 || t === 2, hueco2 = abre3 ? (a, e2) => abs(a) < 1.16 && e2 < 0.34 : null, concha0 = esfera(t, hueco2), neg = 1382427;
     p3(
       neg,
       aro(1, 0.085, 6, 22).rotateX(PI / 2).scale(0.071, 0.16, 0.083).translate(0, -0.116, t === 0 || t === 3 ? 8e-3 : 2e-3)
@@ -33404,9 +33413,9 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       );
     }
   };
-  var humear = (b2, boca, n = 1, c = 9409172) => {
+  var humear = (b2, boca2, n = 1, c = 9409172) => {
     while (n-- > 0) {
-      const p3 = pt(b2, boca[0], boca[1], boca[2] - Math.random() * 0.12);
+      const p3 = pt(b2, boca2[0], boca2[1], boca2[2] - Math.random() * 0.12);
       dust.add(
         p3.x + rr(0.05),
         p3.y + rr(0.04),
@@ -33421,9 +33430,9 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       );
     }
   };
-  var flama = (b2, boca) => {
+  var flama = (b2, boca2) => {
     for (let i = 0; i < 6; i++) {
-      const p3 = pt(b2, boca[0], boca[1], boca[2] - Math.random() * 0.3);
+      const p3 = pt(b2, boca2[0], boca2[1], boca2[2] - Math.random() * 0.3);
       fire.add(
         p3.x + rr(0.08),
         p3.y + rr(0.08),
@@ -33437,7 +33446,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
         0.08
       );
     }
-    humear(b2, boca, 3);
+    humear(b2, boca2, 3);
   };
   var splash = (b2, n = 60) => {
     for (let i = 0; i < n; i++) {
@@ -35358,7 +35367,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   };
 
   // codigo/juego/duelo.js
-  var VER = "019a9307";
+  var VER = "1896ccfd";
   var VISTE = [
     "c1",
     "c2",
@@ -36813,7 +36822,13 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   var silueta = (mod) => {
     const E3 = FORMAS[mod] || FORMAS[0], w = curva(E3.w), ys = curva(E3.ys), yc = curva(E3.yc), yb = curva(E3.yb), fr = curva(E3.frente), co = curva(E3.cola), yr = curva(E3.cab.yr), zf = E3.zF - E3.bf - E3.rf, zr = E3.zR + E3.br + E3.rr, C = E3.cab, A = E3.ala;
     const med = (z) => w(clamp2(z, zr, zf)) - E3.rT;
-    const h2 = (x, z) => ys(z) + (yc(z) - ys(z)) * (1 - min(1, abs(x) / med(z)) ** 2.3);
+    const nervio = (x, z) => {
+      const q2 = ss(0.98, 1.12, z) * (1 - ss(zf - 0.2, zf - 0.02, z));
+      if (!q2) return 0;
+      const u = abs(x) - lerp2(0.33, 0.5, ss(1.9, 1, z));
+      return q2 * (0.02 * Math.exp(-((u / 0.055) ** 2)) - 9e-3 * (1 - ss(0.1, 0.34, abs(x))));
+    };
+    const h2 = (x, z) => ys(z) + (yc(z) - ys(z)) * (1 - min(1, abs(x) / med(z)) ** 2.3) + nervio(x, z);
     const flor = (z, y) => {
       let f = 0;
       for (const zw of ZR) {
@@ -36835,7 +36850,8 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     };
     const entra2 = (p3, y) => {
       const q2 = p3.nx * p3.nx, f = p3.nz > 0 ? fr(y) : co(y);
-      return q2 * lado3(y) + (1 - q2) * f - A.fl * flor(p3.z, y) * q2 ** 2;
+      const cen = ss(ZR[0] - A.R - 0.02, ZR[0] - A.R - 0.24, p3.z) * ss(ZR[1] + A.R + 0.02, ZR[1] + A.R + 0.24, p3.z), onda = 0.034 * cen * ss(E3.lin[0] - 0.015, E3.lin[0] - 0.05, y) * ss(0.33, 0.5, y);
+      return q2 * (lado3(y) + onda) + (1 - q2) * f - A.fl * flor(p3.z, y) * q2 ** 2;
     };
     const cara2 = (x, y, atras) => {
       x = abs(x);
@@ -36897,7 +36913,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     }
     const L = anillo(E3, S2.w, fino ? [6, 12, 0.09] : [3, 6, 0.18], cortes), M2 = Malla(), PF = Malla(), PT = Malla(), O2 = Malla();
     const nm3 = fino ? 6 : 3, nm22 = fino ? 7 : 4, nt = fino ? 4 : 2, reg2 = (p3, e2) => p3.nx > NX ? e2 > 0 ? IZQ : DER : p3.nz > 0 ? FRE : COL;
-    const Bs = anillo(S2.bas, S2.wb, [6, 6, 8]), hueco = (z) => {
+    const Bs = anillo(S2.bas, S2.wb, [6, 6, 8]), hueco2 = (z) => {
       let x = 0;
       for (let i = 1; i < Bs.length; i++) {
         const a = Bs[i - 1], b2 = Bs[i];
@@ -36921,7 +36937,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
         l.push([y1 - k3 + k3 * sin(f), e1 + k3 * (1 - cos(f))]);
       }
       const pts = l.map(([y2, e2]) => [p3.x - p3.nx * e2, y2, p3.z - p3.nz * e2]);
-      const u = pts[pts.length - 1], X3 = u[0], z = u[2], capo = z < zh0 + 1e-4 && z > zh1 + 3e-3, cab2 = z <= 0.861 && z > C.zD + 1e-4, xm = cab2 ? min(X3, hueco(z) - 0.025) : min(X3, E3.xh * min(1, X3 / S2.med(z)));
+      const u = pts[pts.length - 1], X3 = u[0], z = u[2], capo = z < zh0 + 1e-4 && z > zh1 + 3e-3, cab2 = z <= 0.861 && z > C.zD + 1e-4, xm = cab2 ? min(X3, hueco2(z) - 0.025) : min(X3, E3.xh * min(1, X3 / S2.med(z)));
       const y = (x) => x === X3 ? u[1] : S2.h(x, z), top = [];
       for (let j = 1; j <= 3; j++) {
         const x = lerp2(X3, xm, j / 3);
@@ -37091,16 +37107,16 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   var disco = (r2, gr, x, y, z, q2 = 20, r22 = r2) => new CylinderGeometry(r2, r22, gr, q2).rotateX(PI / 2).translate(x, y, z);
   var luzFreno = (S2, mod, e2) => {
     const p3 = AERO[mod].freno.map(([x, y]) => [x * e2, y]);
-    return parche2(S2, e2 > 0 ? p3 : [p3[1], p3[0], p3[3], p3[2]], 1, 7e-3);
+    return parche2(S2, e2 > 0 ? p3 : [p3[1], p3[0], p3[3], p3[2]], 1, -4e-3);
   };
   var luzFoco = (S2, mod, e2) => {
     const A = AERO[mod], l = A.focos.map(([x, y, r2]) => {
       const n = (S2.cara(x - 0.02, y, 0) - S2.cara(x + 0.02, y, 0)) / 0.04;
-      return new CircleGeometry(r2 * 0.86, 16).rotateY(e2 * Math.atan(n)).translate(x * e2, y, S2.cara(x, y, 0) + 9e-3);
+      return new CircleGeometry(r2 * 0.5, 14).rotateY(e2 * Math.atan(n)).translate(x * e2, y, S2.cara(x, y, 0) - 8e-3);
     });
     if (A.firma) {
       const p3 = A.firma.map(([x, y]) => [min(x, 0.73) * e2, y]);
-      l.push(parche2(S2, e2 > 0 ? p3 : [p3[1], p3[0], p3[3], p3[2]], 0, 0.014, 8));
+      l.push(parche2(S2, e2 > 0 ? p3 : [p3[1], p3[0], p3[3], p3[2]], 0, -8e-3, 8));
     }
     return l;
   };
@@ -37282,6 +37298,216 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     }
     const b0 = bocas[0];
     return { fr, tr: tr2, cap, cue, esp, yp: S2.h(0, S2.zf), escape: [b0[0], b0[1], b0[2] - 0.12] };
+  };
+
+  // codigo/vehiculos/huecos.js
+  var contorno = (p3, r2 = 0.02, paso2 = 0.075) => {
+    const n = p3.length, o = [];
+    for (let i = 0; i < n; i++) {
+      const a = p3[(i + n - 1) % n], b2 = p3[i], c = p3[(i + 1) % n], u = [a[0] - b2[0], a[1] - b2[1]], v2 = [c[0] - b2[0], c[1] - b2[1]], lu = hypot(...u) || 1, lv = hypot(...v2) || 1, q2 = min(r2, lu * 0.42, lv * 0.42), A = [b2[0] + u[0] / lu * q2, b2[1] + u[1] / lu * q2], C = [b2[0] + v2[0] / lv * q2, b2[1] + v2[1] / lv * q2];
+      for (let k3 = 0; k3 <= 3; k3++) {
+        const t = k3 / 3, s = 1 - t;
+        o.push([s * s * A[0] + 2 * s * t * b2[0] + t * t * C[0], s * s * A[1] + 2 * s * t * b2[1] + t * t * C[1]]);
+      }
+    }
+    const l = [];
+    o.forEach((a, i) => {
+      const b2 = o[(i + 1) % o.length], k3 = Math.ceil(hypot(b2[0] - a[0], b2[1] - a[1]) / paso2);
+      if (hypot(b2[0] - a[0], b2[1] - a[1]) < 1e-5) return;
+      for (let j = 0; j < k3; j++) l.push([lerp2(a[0], b2[0], j / k3), lerp2(a[1], b2[1], j / k3)]);
+    });
+    return l;
+  };
+  var area2 = (p3) => p3.reduce((t, [x, y], i) => t + x * p3[(i + 1) % p3.length][1] - p3[(i + 1) % p3.length][0] * y, 0);
+  var cruces = (p3, nx, ny, c) => {
+    const t = [];
+    p3.forEach((a, i) => {
+      const b2 = p3[(i + 1) % p3.length], u = a[0] * nx + a[1] * ny - c, v2 = b2[0] * nx + b2[1] * ny - c;
+      if (u < 0 !== v2 < 0) {
+        const k3 = u / (u - v2);
+        t.push([lerp2(a[0], b2[0], k3), lerp2(a[1], b2[1], k3)]);
+      }
+    });
+    t.sort((a, b2) => a[0] * -ny + a[1] * nx - (b2[0] * -ny + b2[1] * nx));
+    const o = [];
+    for (let i = 0; i + 1 < t.length; i += 2) o.push([t[i], t[i + 1]]);
+    return o;
+  };
+  var vista2 = (S2, R2) => {
+    if (R2 === FRE || R2 === COL) {
+      const at3 = R2 === COL ? 1 : 0, e3 = at3 ? -1 : 1;
+      return {
+        pon: (x, y, h2) => {
+          const d = (S2.cara(x + 0.015, y, at3) - S2.cara(x - 0.015, y, at3)) / 0.03, l = hypot(1, d);
+          return [x - d / l * h2 * (h2 > 0 ? 1 : 0), y, S2.cara(x, y, at3) + e3 * (h2 > 0 ? h2 / l : h2)];
+        },
+        dir: [0, 0, e3]
+      };
+    }
+    if (R2 === ARR) return { pon: (z, x, h2) => [x, S2.h(x, z) + 3e-3 + h2, z], dir: [0, 1, 0] };
+    const e2 = R2 === IZQ ? 1 : -1;
+    return {
+      pon: (z, y, h2) => [e2 * (S2.w(z) - S2.entra({ x: S2.w(z), z, nx: 1, nz: 0 }, y) + h2), y, z],
+      dir: [e2, 0, 0]
+    };
+  };
+  var pieza = () => {
+    const P3 = [], C = [], c = new Color();
+    return {
+      tri(a, b2, d, u) {
+        P3.push(...a, ...b2, ...d);
+        for (let i = 0; i < 3; i++) {
+          c.set(Array.isArray(u) ? u[i] : u);
+          C.push(c.r, c.g, c.b);
+        }
+      },
+      get n() {
+        return P3.length;
+      },
+      geo() {
+        const g = new BufferGeometry();
+        g.setAttribute("position", new Float32BufferAttribute(P3, 3));
+        g.setAttribute("color", new Float32BufferAttribute(C, 3));
+        g.computeVertexNormals();
+        return g;
+      }
+    };
+  };
+  var cuadro2 = (M2, a, b2, c, d, dir, u) => {
+    const n = [
+      (b2[1] - a[1]) * (c[2] - a[2]) - (b2[2] - a[2]) * (c[1] - a[1]),
+      (b2[2] - a[2]) * (c[0] - a[0]) - (b2[0] - a[0]) * (c[2] - a[2]),
+      (b2[0] - a[0]) * (c[1] - a[1]) - (b2[1] - a[1]) * (c[0] - a[0])
+    ], k3 = n[0] * dir[0] + n[1] * dir[1] + n[2] * dir[2] > 0, w = Array.isArray(u) ? u : [u, u, u, u];
+    if (k3) {
+      M2.tri(a, b2, c, [w[0], w[1], w[2]]);
+      M2.tri(a, c, d, [w[0], w[2], w[3]]);
+    } else {
+      M2.tri(a, c, b2, [w[0], w[2], w[1]]);
+      M2.tri(a, d, c, [w[0], w[3], w[2]]);
+    }
+  };
+  var FONDO = {
+    malla: [0.085, 329223, 1513755],
+    barras: [0.07, 329223, 1711391],
+    boca: [0.1, 197636, 1513755],
+    lamas: [0.045, 329223, 1316376],
+    faro: [0.07, 1777442, 3817798],
+    farol: [0.03, 3802629, 5901578]
+  };
+  var armar = (S2, { R: R2, p: p3, tipo, focos: focos2 = [], paso: paso2 = 0.034, n = 5, marco: marco2 = 0 }, fino) => {
+    const v2 = vista2(S2, R2), [prof, neg, pared2] = FONDO[tipo], l = area2(p3) < 0 ? p3.slice().reverse() : p3, N2 = l.length, cx = l.reduce((t, q2) => t + q2[0], 0) / N2, cy = l.reduce((t, q2) => t + q2[1], 0) / N2, fuera2 = l.map((a, i) => {
+      const b2 = l[(i + N2 - 1) % N2], c = l[(i + 1) % N2], x = c[1] - b2[1], y = b2[0] - c[0], k3 = hypot(x, y) || 1;
+      return [x / k3, y / k3];
+    }), borde = (d, h2) => l.map(([x, y], i) => v2.pon(x + fuera2[i][0] * d, y + fuera2[i][1] * d, h2)), brillo = pieza(), mate = pieza(), metal = pieza(), vid = pieza(), L = [], ancho = tipo === "faro" ? 0.011 : tipo === "farol" ? 0.017 : 0.014;
+    const A = borde(ancho, 5e-4), B2 = borde(ancho * 0.45, 75e-4), C = borde(-1e-3, 3e-3), k0 = marco2 || (tipo === "lamas" ? 2369579 : 855825);
+    const D2 = l.map(([x, y]) => v2.pon(lerp2(cx, x, 0.9), lerp2(cy, y, 0.9), -prof));
+    for (let i = 0; i < N2; i++) {
+      const j = (i + 1) % N2, f = fuera2[i], q2 = R2 === ARR ? [f[1], 0, f[0]] : R2 === FRE || R2 === COL ? [f[0], f[1], 0] : [0, f[1], f[0]], sale3 = v2.dir.map((a, m) => a + q2[m] * 0.8), entra2 = v2.dir.map((a, m) => a * 0.3 - q2[m]);
+      cuadro2(brillo, A[i], A[j], B2[j], B2[i], sale3, k0);
+      cuadro2(brillo, B2[i], B2[j], C[j], C[i], entra2, k0);
+      cuadro2(mate, C[i], C[j], D2[j], D2[i], entra2, [pared2, pared2, neg, neg]);
+    }
+    for (const t of ShapeUtils.triangulateShape(
+      l.map(([x, y]) => new Vector2(x, y)),
+      []
+    )) {
+      const [a, b2, c] = t.map((i) => D2[i]);
+      cuadro2(mate, a, b2, c, c, v2.dir, neg);
+    }
+    const cinta2 = (M2, a, b2, an, h2, cae, c) => {
+      const dx = b2[0] - a[0], dy = b2[1] - a[1], k3 = hypot(dx, dy) || 1, nx = -dy / k3 * an * 0.5, ny = dx / k3 * an * 0.5, m = Math.ceil(k3 / 0.16);
+      for (let i = 0; i < m; i++) {
+        const u = i / m, w = (i + 1) / m, p0 = [a[0] + dx * u, a[1] + dy * u], p1 = [a[0] + dx * w, a[1] + dy * w];
+        cuadro2(
+          M2,
+          v2.pon(p0[0] - nx, p0[1] - ny, h2 - cae),
+          v2.pon(p1[0] - nx, p1[1] - ny, h2 - cae),
+          v2.pon(p1[0] + nx, p1[1] + ny, h2),
+          v2.pon(p0[0] + nx, p0[1] + ny, h2),
+          v2.dir,
+          c
+        );
+      }
+    };
+    if (tipo === "malla") {
+      const g = fino ? paso2 : paso2 * 1.9;
+      for (const [nx, ny] of [
+        [0.6, 0.8],
+        [-0.6, 0.8]
+      ]) {
+        const V = l.map(([x, y]) => x * nx + y * ny);
+        for (let c = min(...V) + g * 0.5; c < max(...V); c += g)
+          for (const [a, b2] of cruces(l, nx, ny, c)) cinta2(metal, a, b2, fino ? 62e-4 : 0.011, -0.02, 0, 4015178);
+      }
+    }
+    if (tipo === "boca") {
+      const Y2 = l.map((q2) => q2[1]);
+      for (const [a, b2] of cruces(l, 0, 1, lerp2(min(...Y2), max(...Y2), 0.5)))
+        cinta2(mate, a[0] < b2[0] ? a : b2, a[0] < b2[0] ? b2 : a, 0.012, -0.025, 0.03, 2369837);
+    }
+    if (tipo === "barras" || tipo === "lamas") {
+      const X3 = l.map((q2) => q2[R2 === ARR ? 0 : 1]), [a, b2] = [min(...X3), max(...X3)], w = (b2 - a) / n;
+      for (let i = 0; i < n; i++) {
+        const c = a + w * (i + 0.5);
+        for (const [q2, r2] of R2 === ARR ? cruces(l, 1, 0, c) : cruces(l, 0, 1, c)) {
+          const s = R2 === ARR ? [r2, q2] : q2[0] < r2[0] ? [q2, r2] : [r2, q2];
+          cinta2(mate, s[0], s[1], w * 0.95, -5e-3, 0.026, tipo === "barras" ? 2369837 : 1711392);
+          cinta2(mate, s[0], s[1], 4e-3, -2e-3, 0, 4870487);
+        }
+      }
+    }
+    if (tipo === "faro") {
+      for (const [x, y, r2] of focos2) {
+        const q2 = v2.pon(x, y, -0.03), e2 = v2.dir[2] || 1;
+        L.push(
+          { k: "m", c: 11450043, g: new TorusGeometry(r2 * 1.12, r2 * 0.14, 8, fino ? 26 : 14).translate(...q2) },
+          {
+            k: "c",
+            c: 658188,
+            g: new CylinderGeometry(r2 * 1.12, r2 * 0.9, 0.05, fino ? 22 : 12, 1, true).rotateX(e2 * PI / 2).translate(q2[0], q2[1], q2[2] - e2 * 0.022)
+          },
+          {
+            k: "g",
+            c: 12570070,
+            g: new SphereGeometry(r2, fino ? 20 : 10, fino ? 8 : 4, 0, 7, 0, PI / 2).scale(1, 0.55, 1).rotateX(e2 * PI / 2).translate(q2[0], q2[1], q2[2] - e2 * 0.012)
+          }
+        );
+      }
+      const Y2 = l.map((q2) => q2[1]), y0 = lerp2(min(...Y2), max(...Y2), 0.16);
+      for (const [a, b2] of cruces(l, 0, 1, y0))
+        cinta2(brillo, a[0] < b2[0] ? a : b2, a[0] < b2[0] ? b2 : a, 0.012, -0.022, 0.02, 7042170);
+    }
+    if (tipo === "farol") {
+      const Y2 = l.map((q2) => q2[1]), [a, b2] = [min(...Y2), max(...Y2)], m = max(2, Math.round((b2 - a) / 0.026));
+      for (let i = 0; i < m; i++)
+        for (const [q2, r2] of cruces(l, 0, 1, lerp2(a, b2, (i + 0.5) / m)))
+          cinta2(brillo, q2[0] < r2[0] ? q2 : r2, q2[0] < r2[0] ? r2 : q2, (b2 - a) / m * 0.96, -8e-3, 8e-3, 9376268);
+    }
+    if (tipo === "faro") {
+      const c = v2.pon(cx, cy, 0.014), cl = 14674672, M1 = l.map(([x, y]) => v2.pon(lerp2(cx, x, 0.72), lerp2(cy, y, 0.72), 0.0115));
+      for (let i = 0; i < N2; i++) {
+        const j = (i + 1) % N2;
+        cuadro2(vid, C[i], C[j], M1[j], M1[i], v2.dir, cl);
+        cuadro2(vid, M1[i], M1[j], c, c, v2.dir, cl);
+      }
+    }
+    for (const [M2, k3] of [
+      [brillo, "g"],
+      [mate, "c"],
+      [metal, "m"]
+    ])
+      if (M2.n) L.push({ k: k3, v: 1, g: M2.geo() });
+    return { L, vid: vid.n ? { v: 1, g: vid.geo() } : null };
+  };
+  var huecos = (S2, lista7, fino) => {
+    const o = { fr: [], tr: [], cap: [], cue: [], vid: [] }, { E: E3 } = S2;
+    for (const h2 of lista7) {
+      const Y2 = h2.p.map((q2) => q2[1]), Z2 = h2.p.map((q2) => q2[0]), va2 = h2.R === ARR ? min(...Z2) > 1.02 && max(...Z2) < S2.zf ? "cap" : "cue" : h2.R === FRE && max(...Y2) < E3.yP + 0.04 ? "fr" : h2.R === COL && max(...Y2) < E3.yQ + 0.04 ? "tr" : "cue", { L, vid } = armar(S2, h2, fino);
+      o[va2].push(...L);
+      if (vid) o.vid.push(vid);
+    }
+    return o;
   };
 
   // codigo/vehiculos/interior.js
@@ -37840,7 +38066,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   var armarInterior = (caja4, { S: S2, mod, c1: p1, c2: p22, c3: p3, n, fino, pil: pil2, inr }) => {
     const c1 = fino ? bajar(p1) : p1, c2 = fino ? bajar(p22) : p22;
     let lista7 = null;
-    const I4 = leerInterior(mod, inr, [p1, p22, p3]), In = new Group(), casco = new Group(), vol = new Group(), pal2 = new Group(), manos = [], lunas2 = [], IM = fino ? BM.i : BM.c, jaula = fino ? bajar(I4.jaula) : I4.jaula, tapiz = fino ? I4.asiento.map(bajar) : I4.asiento, P3 = [], D2 = [], p4 = (c, g) => lista7.push({ c, g }), neg = fino ? 2830389 : 1382170, gri = fino ? 4541523 : 2369580, met = 9147032, hueco = 723981;
+    const I4 = leerInterior(mod, inr, [p1, p22, p3]), In = new Group(), casco = new Group(), vol = new Group(), pal2 = new Group(), manos = [], lunas2 = [], IM = fino ? BM.i : BM.c, jaula = fino ? bajar(I4.jaula) : I4.jaula, tapiz = fino ? I4.asiento.map(bajar) : I4.asiento, P3 = [], D2 = [], p4 = (c, g) => lista7.push({ c, g }), neg = fino ? 2830389 : 1382170, gri = fino ? 4541523 : 2369580, met = 9147032, hueco2 = 723981;
     caja4.add(In);
     lista7 = P3;
     let muneco = null, detalle2 = null;
@@ -37901,11 +38127,11 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
           );
       for (const x of [-0.175, -0.645, 0.645]) {
         if (ag) {
-          p4(hueco, cyl([x, 0.9, 0.53], [x, 0.9, 0.56], 0.036, 0.036, 18));
+          p4(hueco2, cyl([x, 0.9, 0.53], [x, 0.9, 0.56], 0.036, 0.036, 18));
           p4(13225682, new TorusGeometry(0.037, 5e-3, 8, 22).translate(x, 0.9, 0.53));
           for (const k3 of [-1, 0, 1]) p4(5660004, box(0.064, 4e-3, 0.012, x, 0.9 + k3 * 0.017, 0.53));
         } else {
-          p4(hueco, box(0.13, 0.055, 0.02, x, 0.902, 0.534));
+          p4(hueco2, box(0.13, 0.055, 0.02, x, 0.902, 0.534));
           for (const k3 of [-1, 0, 1]) p4(5660004, box(0.12, 5e-3, 0.016, x, 0.902 + k3 * 0.015, 0.524, 0.4));
           p4(met, box(0.136, 4e-3, 0.014, x, 0.931, 0.526));
         }
@@ -38129,121 +38355,46 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   var GRIS = "#24282c";
   var LADOS = [IZQ, DER];
   var caja = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-  var recorta = (g, l) => {
-    g.beginPath();
-    l.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
-    g.closePath();
-    g.clip();
-  };
-  var parabola = (g, X3, y, R2) => {
-    g.fillStyle = "#0b0d0f";
-    g.beginPath();
-    g.arc(X3, y, R2 * 1.13, 0, 7);
-    g.fill();
-    const K2 = g.createRadialGradient(X3, y + R2 * 0.25, R2 * 0.06, X3, y, R2);
-    for (const [t, c] of [[0, "#ffffff"], [0.3, "#eef4f7"], [0.55, "#9fb0ba"], [0.8, "#d3dde2"], [1, "#4d5962"]]) K2.addColorStop(t, c);
-    g.fillStyle = K2;
-    g.beginPath();
-    g.arc(X3, y, R2, 0, 7);
-    g.fill();
+  var hueco = (q2, R2, p3, o = {}) => {
+    if (Array.isArray(R2)) return R2.forEach((v2) => hueco(q2, v2, p3, o));
+    const { m = false, r: r2 = 0.02, ...x } = o;
+    for (const e2 of m ? [1, -1] : [1]) {
+      let l = p3;
+      if (R2 === FRE || R2 === COL) {
+        const tope = R2 === FRE ? q2.esq : q2.esqT;
+        l = p3.map(([a, b2]) => [Math.sign(a) * min(Math.abs(a), tope(b2)[0] - 0.012), b2]);
+      }
+      l = contorno(l.map(([a, b2]) => R2 === ARR ? [a, b2 * e2] : [a * e2, b2]), r2);
+      q2.pol(R2, l, "#000", { borra: true });
+      q2.huecos.push({ R: R2, p: l, ...x, focos: (x.focos || []).map(([a, b2, c]) => [a * e2, b2, c]) });
+    }
   };
   var redondo2 = (q2, x, y, R2) => {
-    for (const e2 of [1, -1]) q2.en(FRE, (g) => parabola(g, x * e2, y, R2));
+    const p3 = Array.from({ length: 10 }, (_, i) => [x + Math.cos(i * 0.6283) * R2 * 1.3, y + Math.sin(i * 0.6283) * R2 * 1.3]);
+    hueco(q2, FRE, p3, { m: true, r: 0.02, tipo: "faro", focos: [[x, y, R2 * 0.85]] });
   };
-  var dobla = (q2, p3, [zt, yt]) => {
-    const Y2 = [];
-    for (let k3 = 0; k3 < 2; k3++) {
-      const x = q2.esq(k3 ? 0.76 : 0.66)[0], h2 = [];
-      p3.forEach((a, i) => {
-        const b2 = p3[(i + 1) % p3.length];
-        if ((a[0] - x) * (b2[0] - x) < 0) h2.push(lerp2(a[1], b2[1], (x - a[0]) / (b2[0] - a[0])));
-      });
-      if (h2.length > 1) Y2.push(k3 ? max(...h2) : min(...h2));
-    }
-    if (Y2.length < 2) return null;
-    const z = q2.esq(0.7)[1];
-    return [[z + 0.12, Y2[0]], [z, Y2[0]], [lerp2(z, zt, 0.7), lerp2(Y2[0], yt, 0.62)], [zt, yt], [lerp2(z, zt, 0.55), lerp2(Y2[1], yt, 0.2)], [z, Y2[1]], [z + 0.12, Y2[1]]];
-  };
-  var optica = (q2, p3, focos2, { r: r2 = 0.02, claro = 0.5, punta = null } = {}) => {
-    const lado3 = punta && dobla(q2, p3, punta);
-    const vidrio = (R2, l) => q2.en(R2, (g) => {
-      recorta(g, l);
-      const Y2 = l.map((v2) => v2[1]), y0 = min(...Y2), y1 = max(...Y2), G3 = g.createLinearGradient(0, y1, 0, y0);
-      G3.addColorStop(0, `rgba(240,247,250,${claro})`);
-      G3.addColorStop(0.45, `rgba(140,156,166,${claro * 0.75})`);
-      G3.addColorStop(1, `rgba(50,60,68,${claro * 0.7})`);
-      g.fillStyle = G3;
-      g.fillRect(-3, y0, 6, y1 - y0);
-      g.strokeStyle = "rgba(255,255,255,.55)";
-      g.lineWidth = 7e-3;
-      g.beginPath();
-      l.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
-      g.closePath();
-      g.stroke();
-    });
-    q2.pol(FRE, p3, "#15181b", { m: true, r: r2, borde: 7e-3 });
-    for (const e2 of [1, -1]) {
-      vidrio(FRE, p3.map(([x, y]) => [x * e2, y]));
-      q2.en(FRE, (g) => focos2.forEach(([x, y, R2]) => parabola(g, x * e2, y, R2)));
-    }
-    if (lado3) {
-      q2.pol(LADOS, lado3, "#15181b", { r: 0.012, borde: 7e-3 });
-      for (const R2 of LADOS) vidrio(R2, lado3);
-    }
-  };
+  var optica = (q2, p3, focos2, { r: r2 = 0.02 } = {}) => hueco(q2, FRE, p3, { m: true, r: r2, tipo: "faro", focos: focos2 });
   var rejilla = (q2, R2, p3, o = {}) => {
-    if (Array.isArray(R2)) return R2.forEach((v2) => rejilla(q2, v2, p3, o));
-    const { r: r2 = 0.015, m = false, paso: paso2 = 0.03, barras: barras2 = 0, c = "#0a0b0c", marco: marco2 = 0, tono = 0 } = o;
-    q2.pol(R2, p3, c, { r: r2, m, borde: marco2, cb: tono || "#8b9297" });
-    for (const e2 of m ? [1, -1] : [1])
-      q2.en(R2, (g) => {
-        const l = p3.map(([x, y]) => R2 === ARR ? [x, y * e2] : [x * e2, y]), X3 = l.map((v2) => v2[0]), Y2 = l.map((v2) => v2[1]);
-        const [a, b2, d, f] = [min(...X3), max(...X3), min(...Y2), max(...Y2)];
-        recorta(g, l);
-        g.strokeStyle = barras2 ? "#4c5358" : "rgba(110,120,128,.5)";
-        g.lineWidth = barras2 ? 0.011 : 45e-4;
-        g.beginPath();
-        if (barras2) for (let i = 1; i < barras2; i++) {
-          const y = lerp2(d, f, i / barras2);
-          g.moveTo(a, y);
-          g.lineTo(b2, y);
-        }
-        else for (let i = a - (f - d); i < b2; i += paso2) {
-          g.moveTo(i, d);
-          g.lineTo(i + (f - d), f);
-          g.moveTo(i, f);
-          g.lineTo(i + (f - d), d);
-        }
-        g.stroke();
-      });
+    const { r: r2 = 0.015, m = false, paso: paso2 = 0.03, barras: barras2 = 0, marco: marco2 = 0 } = o;
+    hueco(q2, R2, p3, { r: r2, m, tipo: barras2 ? "barras" : "malla", paso: paso2, n: barras2 || 5, marco: marco2 ? 10133926 : 0 });
   };
-  var lamas = (q2, p3, n) => {
-    q2.pol(ARR, p3, NEG2, { m: true, r: 0.015, borde: 4e-3, cb: "rgba(0,0,0,.5)" });
-    const Z2 = p3.map((v2) => v2[0]), X3 = p3.map((v2) => v2[1]), [a, b2, c, d] = [min(...Z2), max(...Z2), min(...X3), max(...X3)];
-    for (let i = 1; i < n; i++) q2.lin(ARR, [[lerp2(a, b2, i / n), c + 0.02], [lerp2(a, b2, i / n), d - 0.02]], 0.011, "#474e53", true);
-  };
-  var farol = (q2, p3, bandas) => {
-    q2.pol(COL, p3, "#a3130e", { m: true, r: 0.018, borde: 0.012 });
-    for (const [a, c] of bandas) q2.pol(COL, a, c, { m: true, r: 0.012 });
-  };
-  var branquia = (q2, p3, n, c = NEG2) => {
-    q2.pol(LADOS, p3, c, { r: 0.014, borde: 6e-3, cb: "rgba(0,0,0,.55)" });
-    const Y2 = p3.map((v2) => v2[1]), Z2 = p3.map((v2) => v2[0]), [a, b2, d, f] = [min(...Z2), max(...Z2), min(...Y2), max(...Y2)];
-    for (let i = 1; i < n; i++) q2.lin(LADOS, [[a + 0.012, lerp2(d, f, i / n) - 0.012], [b2 - 0.012, lerp2(d, f, i / n) + 0.012]], 0.01, "#4c5358");
-  };
-  var TXF = [0.585, 0.6, 0.585, 0.6, 0.59, 0.69, 0.63, 0.6, 0.7, 0.6];
+  var boca = (q2, R2, p3, o = {}) => hueco(q2, R2, p3, { ...o, tipo: "boca" });
+  var lamas = (q2, p3, n) => hueco(q2, ARR, p3, { m: true, r: 0.02, tipo: "lamas", n });
+  var farol = (q2, p3) => hueco(q2, COL, p3, { m: true, r: 0.018, tipo: "farol" });
+  var branquia = (q2, p3, n) => hueco(q2, LADOS, p3, { r: 0.016, tipo: "lamas", n });
+  var TXF = [0.585, 0.6, 0.585, 0.53, 0.59, 0.69, 0.63, 0.6, 0.7, 0.6];
   var ROSTRO = [
     // Duarte R1: boca enorme de esquina a esquina, faros finos bien arriba y salidas de aire largas en el capó
     (q2, C22) => {
-      optica(q2, [[0.44, 0.645], [0.8, 0.66], [0.95, 0.76], [0.95, 0.815], [0.7, 0.785], [0.47, 0.73]], [[0.55, 0.676, 0.032], [0.66, 0.694, 0.032]], { claro: 0.5, punta: [1.66, 0.82] });
+      optica(q2, [[0.44, 0.645], [0.8, 0.66], [0.95, 0.76], [0.95, 0.815], [0.7, 0.785], [0.47, 0.73]], [[0.55, 0.676, 0.032], [0.66, 0.694, 0.032]], {});
       rejilla(q2, FRE, [[-0.3, 0.655], [0.3, 0.655], [0.36, 0.72], [-0.36, 0.72]], { r: 0.01, paso: 0.026 });
       rejilla(q2, FRE, [[-0.48, 0.24], [0.48, 0.24], [0.56, 0.535], [-0.56, 0.535]], { r: 0.02, paso: 0.036 });
       q2.lin(FRE, [[-0.54, 0.4], [0.54, 0.4]], 0.022, C22);
-      q2.pol(FRE, [[0.62, 0.25], [0.95, 0.26], [0.95, 0.56], [0.68, 0.53]], NEG2, { m: true, r: 0.02 });
+      boca(q2, FRE, [[0.62, 0.25], [0.95, 0.26], [0.95, 0.56], [0.68, 0.53]], { m: true, r: 0.02 });
       q2.pol(FRE, caja(-0.95, 0.95, 0.16, 0.222), GRIS);
       farol(q2, [[0.5, 0.775], [0.86, 0.755], [0.86, 0.855], [0.46, 0.865]], [[[[0.5, 0.782], [0.58, 0.778], [0.58, 0.855], [0.48, 0.858]], "#e9dfd6"]]);
       q2.pol(COL, caja(-0.46, 0.46, 0.79, 0.84), NEG2, { r: 0.01 });
-      q2.pol(COL, [[-0.7, 0.36], [0.7, 0.36], [0.62, 0.54], [-0.62, 0.54]], NEG2, { r: 0.02 });
+      boca(q2, COL, [[-0.7, 0.36], [0.7, 0.36], [0.62, 0.54], [-0.62, 0.54]], { r: 0.02 });
       rejilla(q2, COL, caja(0.66, 0.86, 0.42, 0.66), { m: true, r: 0.02 });
       branquia(q2, [[0.84, 0.36], [0.72, 0.38], [0.7, 0.7], [0.82, 0.74]], 7);
       branquia(q2, [[-0.66, 0.5], [-0.78, 0.52], [-0.8, 0.8], [-0.7, 0.82]], 5);
@@ -38251,69 +38402,67 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     },
     // Yaque W: cara redonda con tres ranuras verticales a cada lado y una boca baja en arco
     (q2, C22) => {
-      optica(q2, [[0.34, 0.64], [0.72, 0.66], [0.95, 0.77], [0.95, 0.85], [0.62, 0.79], [0.37, 0.72]], [[0.5, 0.7, 0.04], [0.62, 0.722, 0.034]], { claro: 0.8, punta: [1.5, 0.86] });
+      optica(q2, [[0.34, 0.64], [0.72, 0.66], [0.95, 0.77], [0.95, 0.85], [0.62, 0.79], [0.37, 0.72]], [[0.5, 0.7, 0.04], [0.62, 0.722, 0.034]], {});
       rejilla(q2, FRE, [[-0.34, 0.25], [0.34, 0.25], [0.5, 0.34], [0.46, 0.5], [0.3, 0.56], [-0.3, 0.56], [-0.46, 0.5], [-0.5, 0.34]], { r: 0.05, paso: 0.034, marco: 0.012, tono: C22 });
-      for (let i = 0; i < 3; i++) q2.pol(FRE, [[0.56 + i * 0.1, 0.27], [0.62 + i * 0.1, 0.27], [0.64 + i * 0.1, 0.56], [0.58 + i * 0.1, 0.56]], NEG2, { m: true, r: 0.02 });
-      q2.pol(FRE, caja(-0.28, 0.28, 0.66, 0.69), NEG2, { r: 0.012 });
+      for (let i = 0; i < 2; i++) boca(q2, FRE, [[0.56 + i * 0.1, 0.27], [0.62 + i * 0.1, 0.27], [0.64 + i * 0.1, 0.56], [0.58 + i * 0.1, 0.56]], { m: true, r: 0.02 });
+      boca(q2, FRE, caja(-0.28, 0.28, 0.66, 0.69), { r: 0.012 });
       q2.pol(FRE, caja(-0.95, 0.95, 0.16, 0.22), GRIS);
       farol(q2, [[0.52, 0.81], [0.84, 0.77], [0.84, 0.93], [0.62, 0.945]], [[[[0.56, 0.83], [0.66, 0.815], [0.67, 0.86], [0.59, 0.87]], "#e9dfd6"]]);
-      q2.pol(COL, [[-0.66, 0.43], [0.66, 0.43], [0.56, 0.6], [-0.56, 0.6]], NEG2, { r: 0.04 });
-      for (let i = 0; i < 2; i++) q2.pol(COL, [[0.7 + i * 0.07, 0.5], [0.74 + i * 0.07, 0.5], [0.76 + i * 0.07, 0.74], [0.72 + i * 0.07, 0.74]], NEG2, { m: true, r: 0.012 });
+      boca(q2, COL, [[-0.66, 0.43], [0.66, 0.43], [0.56, 0.6], [-0.56, 0.6]], { r: 0.04 });
+      for (let i = 0; i < 2; i++) boca(q2, COL, [[0.7 + i * 0.07, 0.5], [0.74 + i * 0.07, 0.5], [0.76 + i * 0.07, 0.74], [0.72 + i * 0.07, 0.74]], { m: true, r: 0.012 });
       branquia(q2, [[0.85, 0.34], [0.74, 0.36], [0.64, 0.6], [0.78, 0.66]], 6);
-      branquia(q2, [[-1.76, 0.5], [-1.9, 0.52], [-1.9, 0.74], [-1.78, 0.74]], 5);
       lamas(q2, [[1.62, 0.1], [1.42, 0.1], [1.34, 0.5], [1.5, 0.52]], 6);
       lamas(q2, [[1.3, 0.3], [1.16, 0.3], [1.14, 0.58], [1.26, 0.58]], 4);
     },
     // Jánico R2: limpio; faro de dos lámparas y parrilla en trapecio
     (q2) => {
-      optica(q2, [[0.43, 0.635], [0.79, 0.645], [0.95, 0.68], [0.95, 0.785], [0.76, 0.782], [0.45, 0.758]], [[0.545, 0.702, 0.044], [0.67, 0.712, 0.039]], { r: 0.03, claro: 0.7, punta: [1.68, 0.775] });
+      optica(q2, [[0.43, 0.635], [0.79, 0.645], [0.95, 0.68], [0.95, 0.785], [0.76, 0.782], [0.45, 0.758]], [[0.545, 0.702, 0.044], [0.67, 0.712, 0.039]], { r: 0.03 });
       rejilla(q2, FRE, [[-0.44, 0.27], [0.44, 0.27], [0.34, 0.54], [-0.34, 0.54]], { r: 0.03, paso: 0.032 });
-      q2.pol(FRE, caja(-0.36, 0.36, 0.665, 0.712), NEG2, { r: 0.014 });
-      q2.pol(FRE, [[0.56, 0.3], [0.8, 0.31], [0.8, 0.47], [0.52, 0.5]], NEG2, { m: true, r: 0.03 });
+      boca(q2, FRE, caja(-0.36, 0.36, 0.665, 0.712), { r: 0.014 });
+      boca(q2, FRE, [[0.56, 0.3], [0.8, 0.31], [0.8, 0.47], [0.52, 0.5]], { m: true, r: 0.03 });
       redondo2(q2, 0.67, 0.39, 0.06);
       q2.pol(FRE, caja(-0.95, 0.95, 0.19, 0.238), GRIS);
       farol(q2, [[0.59, 0.72], [0.82, 0.715], [0.82, 0.88], [0.63, 0.89]], [[caja(0.64, 0.76, 0.735, 0.77), "#e9dfd6"]]);
-      q2.pol(COL, [[-0.58, 0.33], [0.58, 0.33], [0.5, 0.48], [-0.5, 0.48]], NEG2, { r: 0.03 });
+      boca(q2, COL, [[-0.58, 0.33], [0.58, 0.33], [0.5, 0.48], [-0.5, 0.48]], { r: 0.03 });
       branquia(q2, [[0.84, 0.5], [0.76, 0.51], [0.73, 0.69], [0.81, 0.7]], 5);
       lamas(q2, [[1.58, 0.16], [1.34, 0.16], [1.34, 0.5], [1.54, 0.5]], 6);
     },
     // Guaraguao 23: frente ancho y plano, parrilla baja de barras y doble salida junto al faro
     (q2, C22) => {
-      optica(q2, [[0.42, 0.65], [0.84, 0.66], [0.95, 0.72], [0.95, 0.795], [0.8, 0.79], [0.44, 0.775]], [[0.55, 0.69, 0.041], [0.68, 0.7, 0.041]], { claro: 0.45, punta: [1.7, 0.82] });
+      optica(q2, [[0.42, 0.65], [0.84, 0.66], [0.95, 0.72], [0.95, 0.795], [0.8, 0.79], [0.44, 0.775]], [[0.55, 0.69, 0.041], [0.68, 0.7, 0.041]], {});
       rejilla(q2, FRE, [[-0.37, 0.6], [0.37, 0.6], [0.38, 0.74], [-0.38, 0.74]], { barras: 5, r: 0.02, marco: 0.01, tono: "#3a4045" });
       rejilla(q2, FRE, [[-0.5, 0.25], [0.5, 0.25], [0.56, 0.5], [-0.56, 0.5]], { r: 0.025, paso: 0.036 });
-      for (const y of [0.28, 0.4]) q2.pol(FRE, [[0.64, y], [0.95, y + 0.01], [0.95, y + 0.1], [0.67, y + 0.09]], NEG2, { m: true, r: 0.016 });
+      for (const y of [0.28, 0.4]) boca(q2, FRE, [[0.64, y], [0.95, y + 0.01], [0.95, y + 0.1], [0.67, y + 0.09]], { m: true, r: 0.016 });
       q2.pol(FRE, caja(-0.95, 0.95, 0.17, 0.23), GRIS);
       q2.lin(FRE, [[-0.62, 0.53], [0.62, 0.53]], 0.016, C22);
       farol(q2, [[0.42, 0.785], [0.84, 0.765], [0.84, 0.87], [0.38, 0.885]], [[[[0.42, 0.795], [0.5, 0.79], [0.5, 0.87], [0.4, 0.875]], "#e9dfd6"]]);
-      q2.pol(COL, [[-0.68, 0.38], [0.68, 0.38], [0.6, 0.56], [-0.6, 0.56]], NEG2, { r: 0.02 });
+      boca(q2, COL, [[-0.68, 0.38], [0.68, 0.38], [0.6, 0.56], [-0.6, 0.56]], { r: 0.02 });
       rejilla(q2, COL, caja(0.68, 0.86, 0.46, 0.66), { m: true, r: 0.015 });
       branquia(q2, [[0.85, 0.34], [0.73, 0.36], [0.7, 0.66], [0.83, 0.72]], 8);
-      branquia(q2, [[-1.78, 0.44], [-1.98, 0.48], [-1.98, 0.66], [-1.78, 0.68]], 4);
       lamas(q2, [[1.78, 0.24], [1.5, 0.26], [1.5, 0.58], [1.74, 0.6]], 6);
     },
     // Cigua H: faro grande en gota, parrilla fina y boca ancha; de la época de los parachoques profundos
     (q2) => {
-      optica(q2, [[0.33, 0.64], [0.66, 0.65], [0.95, 0.74], [0.95, 0.83], [0.68, 0.805], [0.37, 0.745]], [[0.47, 0.7, 0.054], [0.61, 0.722, 0.05]], { r: 0.04, claro: 0.95, punta: [1.58, 0.84] });
+      optica(q2, [[0.33, 0.64], [0.66, 0.65], [0.95, 0.74], [0.95, 0.83], [0.68, 0.805], [0.37, 0.745]], [[0.47, 0.7, 0.054], [0.61, 0.722, 0.05]], { r: 0.04 });
       rejilla(q2, FRE, [[-0.24, 0.66], [0.24, 0.66], [0.27, 0.735], [-0.27, 0.735]], { r: 0.03, marco: 0.012, barras: 3 });
       rejilla(q2, FRE, [[-0.46, 0.28], [0.46, 0.28], [0.5, 0.49], [-0.5, 0.49]], { r: 0.05, paso: 0.034 });
-      q2.pol(FRE, [[0.56, 0.29], [0.82, 0.31], [0.82, 0.47], [0.58, 0.49]], NEG2, { m: true, r: 0.045 });
+      boca(q2, FRE, [[0.56, 0.29], [0.82, 0.31], [0.82, 0.47], [0.58, 0.49]], { m: true, r: 0.045 });
       redondo2(q2, 0.68, 0.39, 0.066);
       q2.pol(FRE, caja(-0.95, 0.95, 0.19, 0.24), GRIS);
       farol(q2, [[0.52, 0.7], [0.78, 0.7], [0.8, 0.885], [0.57, 0.9]], [[caja(0.58, 0.68, 0.715, 0.755), "#e9dfd6"], [caja(0.68, 0.77, 0.715, 0.755), "#d8761f"]]);
-      q2.pol(COL, [[-0.5, 0.32], [0.5, 0.32], [0.44, 0.45], [-0.44, 0.45]], NEG2, { r: 0.03 });
+      boca(q2, COL, [[-0.5, 0.32], [0.5, 0.32], [0.44, 0.45], [-0.44, 0.45]], { r: 0.03 });
       branquia(q2, [[0.83, 0.56], [0.74, 0.56], [0.7, 0.71], [0.79, 0.72]], 4);
       lamas(q2, [[1.6, 0.34], [1.36, 0.32], [1.34, 0.58], [1.56, 0.58]], 5);
     },
     // Macao R1: faros ovalados altos, nariz lisa y toda la entrada de aire abajo
     (q2, C22) => {
-      optica(q2, [[0.43, 0.7], [0.5, 0.665], [0.66, 0.665], [0.95, 0.72], [0.95, 0.83], [0.66, 0.83], [0.48, 0.81]], [[0.56, 0.745, 0.066]], { r: 0.05, claro: 0.85, punta: [1.56, 0.85] });
+      optica(q2, [[0.43, 0.7], [0.5, 0.665], [0.66, 0.665], [0.95, 0.72], [0.95, 0.83], [0.66, 0.83], [0.48, 0.81]], [[0.56, 0.745, 0.066]], { r: 0.05 });
       rejilla(q2, FRE, [[-0.66, 0.25], [0.66, 0.25], [0.56, 0.5], [0.4, 0.6], [-0.4, 0.6], [-0.56, 0.5]], { r: 0.05, paso: 0.04 });
       for (const x of [0.2, 0.42]) q2.lin(FRE, [[x, 0.24], [x * 0.9, 0.58]], 0.018, "#3a4045", true);
-      q2.pol(FRE, [[0.74, 0.28], [0.95, 0.28], [0.95, 0.6], [0.7, 0.56]], NEG2, { m: true, r: 0.02 });
+      boca(q2, FRE, [[0.74, 0.28], [0.95, 0.28], [0.95, 0.6], [0.7, 0.56]], { m: true, r: 0.02 });
       q2.pol(FRE, caja(-0.95, 0.95, 0.17, 0.23), GRIS);
       farol(q2, [[0.5, 0.775], [0.83, 0.745], [0.83, 0.88], [0.53, 0.91]], [[[[0.54, 0.785], [0.64, 0.775], [0.645, 0.815], [0.55, 0.825]], "#e9dfd6"]]);
-      q2.pol(COL, [[-0.72, 0.42], [0.72, 0.42], [0.6, 0.58], [-0.6, 0.58]], NEG2, { r: 0.05 });
+      boca(q2, COL, [[-0.72, 0.42], [0.72, 0.42], [0.6, 0.58], [-0.6, 0.58]], { r: 0.05 });
       branquia(q2, [[0.84, 0.32], [0.7, 0.34], [0.6, 0.66], [0.76, 0.76]], 7);
       branquia(q2, [[-0.58, 0.56], [-0.76, 0.6], [-0.8, 0.86], [-0.68, 0.88]], 6);
       lamas(q2, [[1.58, 0.06], [1.34, 0.06], [1.28, 0.3], [1.5, 0.3]], 5);
@@ -38323,60 +38472,56 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     // Camú C5: antifaz negro de faro a faro y parrilla cuadrada abajo
     (q2) => {
       q2.pol(FRE, caja(-0.95, 0.95, 0.685, 0.79), NEG2, { r: 0.015 });
-      optica(q2, [[0.5, 0.69], [0.95, 0.695], [0.95, 0.79], [0.48, 0.785]], [[0.6, 0.72, 0.031], [0.71, 0.726, 0.031]], { r: 0.01, claro: 0.4, punta: [1.8, 0.78] });
+      optica(q2, [[0.5, 0.69], [0.95, 0.695], [0.95, 0.79], [0.48, 0.785]], [[0.6, 0.72, 0.031], [0.71, 0.726, 0.031]], { r: 0.01 });
       rejilla(q2, FRE, [[-0.5, 0.26], [0.5, 0.26], [0.46, 0.585], [-0.46, 0.585]], { r: 0.03, paso: 0.034 });
-      q2.pol(FRE, [[0.58, 0.28], [0.86, 0.29], [0.86, 0.55], [0.56, 0.57]], NEG2, { m: true, r: 0.02 });
+      boca(q2, FRE, [[0.58, 0.28], [0.86, 0.29], [0.86, 0.55], [0.56, 0.57]], { m: true, r: 0.02 });
       for (const y of [0.37, 0.46]) q2.lin(FRE, [[0.58, y], [0.86, y]], 0.014, "#5d656b", true);
       q2.pol(FRE, caja(-0.95, 0.95, 0.19, 0.24), GRIS);
       q2.pol(COL, caja(-0.84, 0.84, 0.77, 0.855), NEG2, { r: 0.012 });
       farol(q2, [[0.44, 0.775], [0.82, 0.765], [0.82, 0.845], [0.44, 0.85]], [[caja(0.45, 0.53, 0.782, 0.84), "#e9dfd6"]]);
-      q2.pol(COL, [[-0.64, 0.33], [0.64, 0.33], [0.58, 0.49], [-0.58, 0.49]], NEG2, { r: 0.02 });
+      boca(q2, COL, [[-0.64, 0.33], [0.64, 0.33], [0.58, 0.49], [-0.58, 0.49]], { r: 0.02 });
       branquia(q2, [[0.83, 0.42], [0.74, 0.42], [0.74, 0.68], [0.83, 0.68]], 6);
       lamas(q2, [[1.66, 0.2], [1.42, 0.2], [1.42, 0.54], [1.66, 0.54]], 6);
     },
     // Tireo S: faro en trapecio, parrilla ancha de malla y tomas verticales en la punta
     (q2, C22) => {
-      optica(q2, [[0.44, 0.66], [0.82, 0.675], [0.95, 0.74], [0.95, 0.815], [0.8, 0.81], [0.48, 0.785]], [[0.55, 0.725, 0.05], [0.69, 0.735, 0.044]], { claro: 0.6, punta: [1.74, 0.83] });
+      optica(q2, [[0.44, 0.66], [0.82, 0.675], [0.95, 0.74], [0.95, 0.815], [0.8, 0.81], [0.48, 0.785]], [[0.55, 0.725, 0.05], [0.69, 0.735, 0.044]], {});
       rejilla(q2, FRE, [[-0.4, 0.63], [0.4, 0.63], [0.36, 0.78], [-0.36, 0.78]], { paso: 0.03, marco: 0.01, r: 0.015 });
       rejilla(q2, FRE, [[-0.56, 0.24], [0.56, 0.24], [0.5, 0.52], [-0.5, 0.52]], { r: 0.03, paso: 0.036 });
-      q2.pol(FRE, [[0.72, 0.26], [0.95, 0.26], [0.95, 0.58], [0.66, 0.54]], NEG2, { m: true, r: 0.02 });
+      boca(q2, FRE, [[0.72, 0.26], [0.95, 0.26], [0.95, 0.58], [0.66, 0.54]], { m: true, r: 0.02 });
       q2.pol(FRE, caja(-0.95, 0.95, 0.18, 0.23), GRIS);
       farol(q2, [[0.53, 0.745], [0.83, 0.735], [0.83, 0.885], [0.57, 0.895]], [[caja(0.6, 0.7, 0.75, 0.785), "#e9dfd6"], [caja(0.7, 0.78, 0.75, 0.785), "#d8761f"]]);
-      q2.pol(COL, [[-0.6, 0.34], [0.6, 0.34], [0.54, 0.5], [-0.54, 0.5]], NEG2, { r: 0.02 });
+      boca(q2, COL, [[-0.6, 0.34], [0.6, 0.34], [0.54, 0.5], [-0.54, 0.5]], { r: 0.02 });
       branquia(q2, [[0.84, 0.4], [0.74, 0.4], [0.7, 0.66], [0.81, 0.7]], 6);
       lamas(q2, [[1.7, 0.36], [1.42, 0.34], [1.42, 0.6], [1.66, 0.62]], 6);
       q2.lin(LADOS, [[2.1, 0.62], [0.9, 0.58], [-0.7, 0.58], [-2.1, 0.66]], 0.018, C22);
     },
     // Bonao W: luz en dos pisos, raya fina arriba y foco hondo abajo; cara casi vertical
     (q2, C22) => {
-      q2.pol(FRE, [[0.44, 0.768], [0.95, 0.772], [0.95, 0.822], [0.44, 0.818]], "#15181b", { m: true, r: 0.012, borde: 6e-3 });
-      q2.pol(LADOS, [[2.1, 0.772], [1.62, 0.79], [1.62, 0.818], [2.1, 0.822]], "#15181b", { r: 0.01 });
-      q2.pol(FRE, caja(0.46, 0.79, 0.52, 0.68), "#15181b", { m: true, r: 0.035, borde: 8e-3 });
-      redondo2(q2, 0.56, 0.6, 0.06);
-      redondo2(q2, 0.69, 0.6, 0.046);
+      hueco(q2, FRE, [[0.44, 0.768], [0.95, 0.772], [0.95, 0.822], [0.44, 0.818]], { m: true, r: 0.012, tipo: "faro" });
+      hueco(q2, FRE, caja(0.46, 0.79, 0.52, 0.68), { m: true, r: 0.035, tipo: "faro", focos: [[0.56, 0.6, 0.055], [0.69, 0.6, 0.042]] });
       rejilla(q2, FRE, [[-0.4, 0.5], [0.4, 0.5], [0.4, 0.66], [-0.4, 0.66]], { r: 0.02, barras: 4 });
       rejilla(q2, FRE, [[-0.54, 0.22], [0.54, 0.22], [0.5, 0.45], [-0.5, 0.45]], { r: 0.03, paso: 0.036 });
-      q2.pol(FRE, [[0.64, 0.24], [0.95, 0.24], [0.95, 0.47], [0.6, 0.46]], NEG2, { m: true, r: 0.02 });
+      boca(q2, FRE, [[0.64, 0.24], [0.95, 0.24], [0.95, 0.47], [0.6, 0.46]], { m: true, r: 0.02 });
       q2.lin(FRE, [[0.66, 0.35], [0.95, 0.36]], 0.018, C22, true);
       q2.pol(FRE, caja(-0.95, 0.95, 0.16, 0.212), GRIS);
       farol(q2, caja(0.58, 0.83, 0.67, 0.82), [[caja(0.6, 0.66, 0.69, 0.8), "#e9dfd6"]]);
-      q2.pol(COL, [[-0.7, 0.42], [0.7, 0.42], [0.62, 0.6], [-0.62, 0.6]], NEG2, { r: 0.02 });
+      boca(q2, COL, [[-0.7, 0.42], [0.7, 0.42], [0.62, 0.6], [-0.62, 0.6]], { r: 0.02 });
       rejilla(q2, COL, caja(0.7, 0.88, 0.46, 0.64), { m: true, r: 0.02 });
       branquia(q2, [[0.86, 0.32], [0.68, 0.34], [0.66, 0.76], [0.82, 0.78]], 9);
-      branquia(q2, [[-1.72, 0.44], [-1.88, 0.46], [-1.88, 0.78], [-1.72, 0.78]], 7);
       lamas(q2, [[1.52, 0.12], [1.24, 0.12], [1.24, 0.56], [1.48, 0.58]], 7);
     },
     // Moca R5: una sola raya cruza la parrilla de faro a faro; todo recto
     (q2, C22) => {
-      optica(q2, [[0.42, 0.645], [0.95, 0.655], [0.95, 0.775], [0.44, 0.768]], [[0.54, 0.716, 0.044], [0.67, 0.72, 0.044]], { r: 0.012, claro: 0.55, punta: [1.74, 0.77] });
+      optica(q2, [[0.42, 0.645], [0.95, 0.655], [0.95, 0.775], [0.44, 0.768]], [[0.54, 0.716, 0.044], [0.67, 0.72, 0.044]], { r: 0.012 });
       rejilla(q2, FRE, caja(-0.42, 0.42, 0.65, 0.762), { paso: 0.024, r: 6e-3 });
       q2.lin(FRE, [[-0.95, 0.66], [0.95, 0.66]], 0.014, C22);
       rejilla(q2, FRE, caja(-0.5, 0.5, 0.27, 0.53), { r: 0.02, paso: 0.032 });
-      q2.pol(FRE, [[0.58, 0.28], [0.84, 0.29], [0.84, 0.52], [0.58, 0.52]], NEG2, { m: true, r: 0.015 });
+      boca(q2, FRE, [[0.58, 0.28], [0.84, 0.29], [0.84, 0.52], [0.58, 0.52]], { m: true, r: 0.015 });
       q2.lin(FRE, [[0.58, 0.4], [0.84, 0.4]], 0.016, "#5d656b", true);
       q2.pol(FRE, caja(-0.95, 0.95, 0.2, 0.245), GRIS);
       farol(q2, [[0.49, 0.72], [0.82, 0.715], [0.82, 0.855], [0.49, 0.86]], [[caja(0.51, 0.6, 0.73, 0.77), "#e9dfd6"]]);
-      q2.pol(COL, caja(-0.6, 0.6, 0.32, 0.47), NEG2, { r: 0.015 });
+      boca(q2, COL, caja(-0.6, 0.6, 0.32, 0.47), { r: 0.015 });
       branquia(q2, [[0.83, 0.52], [0.74, 0.52], [0.74, 0.7], [0.83, 0.7]], 5);
       lamas(q2, [[1.62, 0.22], [1.36, 0.22], [1.36, 0.52], [1.62, 0.52]], 6);
       q2.lin(LADOS, [[2, 0.7], [-1.9, 0.72]], 0.01, "rgba(0,0,0,.4)");
@@ -38921,6 +39066,8 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     const s = (fino ? 340 : 176) * (BAJO ? 0.6 : 1), q2 = Lienzo(s), { E: E3, C } = S2, LN = lunas(S2), C1 = hex3(c1), C22 = hex3(c2), C3 = hex3(c3);
     for (const r2 of [IZQ, DER, ARR, FRE, COL]) q2.todo(r2, C1);
     q2.esq = esquina(S2, 0);
+    q2.esqT = esquina(S2, 1);
+    q2.huecos = [];
     disenos(q2, dis, C1, C22, C3, q2.esq(0.55)[1], esquina(S2, 1)(0.6)[1]);
     q2.g.fillStyle = "#fff";
     q2.g.fillRect(4.28 * s, 5.14 * s, 0.4 * s, 1.5 * s);
@@ -39055,7 +39202,6 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     q2.pol(FRE, luna2(0.95, 0.07, 0.94), "#000", { borra: true, r: 0.03 });
     q2.pol(COL, luna2(0.9, 0.1, 0.9, 1), NEG3, { borde: 0.02 });
     q2.pol(COL, luna2(0.88, 0.13, 0.88, 1), "#000", { borra: true, r: 0.04 });
-    (ROSTRO[mod] || ROSTRO[0])(q2, C22);
     q2.pol(COL, caja(-0.2, 0.2, E3.yQ + 0.075, E3.yQ + 0.165), "#e9e6da", { r: 8e-3 });
     q2.txt(COL, 0, E3.yQ + 0.12, 0.06, "RC " + String(n).padStart(3, "0"), "#15110d", { max: 0.36, fuente: "700" });
     const claro = (c) => lum(c) > 0.55 ? "#14181b" : "#ffffff", zn = E3.puertas === 4 ? 0.28 : 0.2;
@@ -39095,7 +39241,9 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     const zt = (C.zC - 0.3) / 2, lt = Math.min(0.2, (-0.32 - C.zC) / 2);
     q2.pol(ARR, caja(zt - lt, zt + lt, -0.24, 0.24), "#f6f4ec", { r: 0.02, borde: 6e-3 });
     q2.txt(ARR, zt, 0, lt * 1.45, n, "#15110d", { max: 0.42, giro: PI / 2 });
+    (ROSTRO[mod] || ROSTRO[0])(q2, C22);
     const t = new CanvasTexture(q2.cv);
+    t.huecos = q2.huecos;
     t.encoding = sRGBEncoding;
     t.anisotropy = BAJO ? 1 : fino ? 8 : 4;
     return t;
@@ -39358,7 +39506,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
     const root = new Group(), caja4 = new Group();
     caja4.position.y = -CGY;
     root.add(caja4);
-    const defs = [], piezas2 = {}, osc = 1908770, { S: S2, M: M2, PF, PT, O: O2, K: K2, V } = carroceria(mod, fino), eT = emb && !ghost ? embT(emb) : null, pin = ghost ? null : pinta(pintar2({ mod, S: S2, c1, c2, c3, dis, n, cart, emblema: eT && eT.image, fino }), EST.env);
+    const defs = [], piezas2 = {}, osc = 1908770, { S: S2, M: M2, PF, PT, O: O2, K: K2, V } = carroceria(mod, fino), eT = emb && !ghost ? embT(emb) : null, lienzo4 = ghost ? null : pintar2({ mod, S: S2, c1, c2, c3, dis, n, cart, emblema: eT && eT.image, fino }), pin = ghost ? null : pinta(lienzo4, EST.env);
     const mat = (k3) => ghost ? GM : k3 === "g" ? pin.g : BM[k3], poner = (g, k3, G3 = caja4, def = true) => {
       const o = new Mesh(g, mat(k3));
       o.castShadow = !ghost && k3 !== "v";
@@ -39375,7 +39523,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
         const l = P3.filter((p3) => (p3.k || "g") === q2);
         if (l.length) poner(q2 === "g" ? lisa(merge(l)) : merge(l), q2, G3, def);
       }
-    }, pieza = (id, P3, anc2, hp, chapa) => {
+    }, pieza2 = (id, P3, anc2, hp, chapa) => {
       const G3 = new Group();
       caja4.add(G3);
       const l = P3.filter((p3) => (p3.k || "g") === "g");
@@ -39390,18 +39538,23 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       return G3;
     };
     const AC = accesorios(S2, mod, { c1, c2, c3 });
+    if (lienzo4) {
+      const H2 = huecos(S2, lienzo4.huecos, fino);
+      for (const k3 of ["fr", "tr", "cap", "cue"]) AC[k3].push(...H2[k3]);
+      if (H2.vid.length) poner(merge(H2.vid), "l").renderOrder = 2;
+    }
     const deG = AC.cue.filter((p3) => p3.k === "g");
     const cuerpo2 = poner(unida(M2.geo(), lisa(merge(deG))), "g");
     poner(O2.geo(0.62, col(1053204)), "c");
     const vid = poner(V.geo(0.62, col(VID[vd][1])), "v");
-    pieza("paraF", AC.fr, [0, 0.4, 2], 0.42, PF);
-    pieza("paraT", AC.tr, [0, 0.4, -2], 0.42, PT);
-    pieza("capo", AC.cap, [0, 0.88, 1.4], 0.5, K2);
+    pieza2("paraF", AC.fr, [0, 0.4, 2], 0.42, PF);
+    pieza2("paraT", AC.tr, [0, 0.4, -2], 0.42, PT);
+    pieza2("capo", AC.cap, [0, 0.88, 1.4], 0.5, K2);
     if (ale) {
       const L = aleron(S2, mod, ale, { c1, c2, c3 });
-      pieza("aleron", L, [0, 1.25, -1.8], 0.34);
+      pieza2("aleron", L, [0, 1.25, -1.8], 0.34);
     }
-    for (const e2 of [1, -1]) pieza(e2 > 0 ? "espI" : "espD", AC.esp[e2], [e2 * 0.88, 1.02, 0.6], 0.12);
+    for (const e2 of [1, -1]) pieza2(e2 > 0 ? "espI" : "espD", AC.esp[e2], [e2 * 0.88, 1.02, 0.6], 0.12);
     varias(AC.cue.filter((p3) => !deG.includes(p3)));
     const faros = [], stop = [];
     if (!ghost)
@@ -45080,7 +45233,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     return mallas[k3] = I4;
   };
   var flechas = null;
-  var armar = () => {
+  var armar2 = () => {
     malla2("caja", pinata(), basico({ vertexColors: true }), 48);
     malla2("coco", coco(), basico({ vertexColors: true }), 10);
     flechas = tex(
@@ -45202,7 +45355,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var dibujaHab = (dt) => {
     if (!mallas.caja) {
       if (!EST.hab) return;
-      armar();
+      armar2();
     }
     const si = EST.hab && EST.state !== "menu" && EST.state !== "replay";
     for (const k3 in mallas) mallas[k3].userData.n = 0;
@@ -45292,7 +45445,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var C2 = new Color();
   var muestraHab = (si) => {
     if (!EST.hab) return;
-    if (!mallas.caja) armar();
+    if (!mallas.caja) armar2();
     for (const k3 in mallas) {
       mallas[k3].visible = si;
       mallas[k3].count = si ? 1 : 0;
@@ -47385,7 +47538,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   // codigo/vehiculos/luces.js
   var MAX = 40;
   var I2 = null;
-  var armar2 = () => {
+  var armar3 = () => {
     const t = tex(64, 64, (g) => {
       const G3 = g.createRadialGradient(32, 32, 0, 32, 32, 32);
       G3.addColorStop(0, "rgba(255,255,255,1)");
@@ -47433,7 +47586,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var acostado = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
   var color3 = new Color();
   var resplandores = (carros) => {
-    if (!I2) armar2();
+    if (!I2) armar3();
     let n = 0;
     const pon5 = (q2, x, y, k3) => {
       if (n >= MAX || k3 < 0.02) return;
@@ -48208,7 +48361,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var q = new Quaternion();
   var arr = new Vector3(0, 1, 0);
   var k2 = new Vector3();
-  var armar3 = () => {
+  var armar4 = () => {
     I3 = new InstancedMesh(
       new PlaneGeometry(2.5, 5.1).rotateX(-Math.PI / 2),
       comun(
@@ -48233,7 +48386,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       if (I3) I3.visible = false;
       return;
     }
-    if (!I3) armar3();
+    if (!I3) armar4();
     let n = 0;
     carros.forEach((c, i) => {
       const m = modelos[i];
@@ -48254,7 +48407,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   };
 
   // codigo/render/golpe.js
-  var vista2 = (dt) => {
+  var vista3 = (dt) => {
     const e2 = $("golpeV"), pv = esPov();
     if (EST.golpeT > 90) {
       return;
@@ -48985,7 +49138,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
           moverCapo(EST.me, EST.b, lt);
         }
         for (const q2 of EST.me.rot.p) q2.o.visible = q2.E.length > 0 && (cab2 || EST.camM !== 3 || !esPov());
-        vista2(dt);
+        vista3(dt);
         nF.value = EST.b.muerto && esPov() ? 1 : 0;
       }
     }
@@ -49991,7 +50144,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var rt2 = null;
   var conFX = null;
   var turno2 = 0;
-  var armar4 = () => {
+  var armar5 = () => {
     if (rt2 && conFX === !!EST.FX) return;
     if (rt2) rt2.dispose();
     conFX = !!EST.FX;
@@ -50002,7 +50155,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   };
   var hayEspejos = () => cal < (coarse ? 3 : 4);
   var dibujaAtras = () => {
-    armar4();
+    armar5();
     if (turno2++ % (cal > 2 ? 6 : coarse ? 4 : 3)) return;
     const b2 = EST.b, m = EST.me.root, era = m.visible, som = [R.shadowMap.autoUpdate, R.shadowMap.needsUpdate];
     ojo.position.set(0, 1.28, -0.9).applyMatrix4(m.matrixWorld);
@@ -50074,7 +50227,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         REFLEJO.color.copy(APAGADO);
         return;
       }
-      armar4();
+      armar5();
       if (REFLEJO.map !== rt2.texture) {
         REFLEJO.map = rt2.texture;
         REFLEJO.needsUpdate = true;

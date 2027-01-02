@@ -66,18 +66,18 @@ const disco = (r, gr, x, y, z, q = 20, r2 = r) =>
 /* luces de freno: cuadrilátero x, y */
 export const luzFreno = (S, mod, e) => {
   const p = AERO[mod].freno.map(([x, y]) => [x * e, y]);
-  return parche(S, e > 0 ? p : [p[1], p[0], p[3], p[2]], 1, 0.007);
+  return parche(S, e > 0 ? p : [p[1], p[0], p[3], p[2]], 1, -0.004);
 };
 /* focos y tira de luz diurna */
 export const luzFoco = (S, mod, e) => {
   const A = AERO[mod],
     l = A.focos.map(([x, y, r]) => {
       const n = (S.cara(x - 0.02, y, 0) - S.cara(x + 0.02, y, 0)) / 0.04;
-      return new T.CircleGeometry(r * 0.86, 16).rotateY(e * Math.atan(n)).translate(x * e, y, S.cara(x, y, 0) + 0.009);
+      return new T.CircleGeometry(r * 0.5, 14).rotateY(e * Math.atan(n)).translate(x * e, y, S.cara(x, y, 0) - 0.008);
     });
   if (A.firma) {
     const p = A.firma.map(([x, y]) => [min(x, 0.73) * e, y]);
-    l.push(parche(S, e > 0 ? p : [p[1], p[0], p[3], p[2]], 0, 0.014, 8));
+    l.push(parche(S, e > 0 ? p : [p[1], p[0], p[3], p[2]], 0, -0.008, 8));
   }
   return l;
 };

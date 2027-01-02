@@ -575,6 +575,8 @@ export const pintar = ({ mod, S, c1, c2, c3, dis, n, cart, emblema, fino }) => {
     C3 = hex(c3);
   for (const r of [IZQ, DER, ARR, FRE, COL]) q.todo(r, C1);
   q.esq = esquina(S, 0);
+  q.esqT = esquina(S, 1);
+  q.huecos = [];
   disenos(q, dis, C1, C2, C3, q.esq(0.55)[1], esquina(S, 1)(0.6)[1]);
   // esquina blanca para las piezas de color liso
   q.g.fillStyle = '#fff';
@@ -720,8 +722,6 @@ export const pintar = ({ mod, S, c1, c2, c3, dis, n, cart, emblema, fino }) => {
   q.pol(FRE, luna(0.95, 0.07, 0.94), '#000', { borra: true, r: 0.03 });
   q.pol(COL, luna(0.9, 0.1, 0.9, 1), NEG, { borde: 0.02 });
   q.pol(COL, luna(0.88, 0.13, 0.88, 1), '#000', { borra: true, r: 0.04 });
-  // ── cara propia
-  (ROSTRO[mod] || ROSTRO[0])(q, C2);
   q.pol(COL, caja(-0.2, 0.2, E.yQ + 0.075, E.yQ + 0.165), '#e9e6da', { r: 0.008 });
   q.txt(COL, 0, E.yQ + 0.12, 0.06, 'RC ' + String(n).padStart(3, '0'), '#15110d', { max: 0.36, fuente: '700' });
   // ── número, patrocinadores y calcomanías
@@ -767,7 +767,10 @@ export const pintar = ({ mod, S, c1, c2, c3, dis, n, cart, emblema, fino }) => {
     lt = Math.min(0.2, (-0.32 - C.zC) / 2);
   q.pol(ARR, caja(zt - lt, zt + lt, -0.24, 0.24), '#f6f4ec', { r: 0.02, borde: 0.006 });
   q.txt(ARR, zt, 0, lt * 1.45, n, '#15110d', { max: 0.42, giro: PI / 2 });
+  // ── cara propia: al final, porque recorta la chapa
+  (ROSTRO[mod] || ROSTRO[0])(q, C2);
   const t = new T.CanvasTexture(q.cv);
+  t.huecos = q.huecos;
   t.encoding = T.sRGBEncoding;
   t.anisotropy = BAJO ? 1 : fino ? 8 : 4;
   return t;

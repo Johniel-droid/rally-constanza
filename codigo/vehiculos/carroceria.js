@@ -72,7 +72,14 @@ export const silueta = (mod) => {
     C = E.cab,
     A = E.ala;
   const med = (z) => w(clamp(z, zr, zf)) - E.rT;
-  const h = (x, z) => ys(z) + (yc(z) - ys(z)) * (1 - min(1, abs(x) / med(z)) ** 2.3);
+  /* nervios del capó: dos lomos que se abren hacia el parabrisas, con el centro apenas hundido */
+  const nervio = (x, z) => {
+    const q = ss(0.98, 1.12, z) * (1 - ss(zf - 0.2, zf - 0.02, z));
+    if (!q) return 0;
+    const u = abs(x) - lerp(0.33, 0.5, ss(1.9, 1, z));
+    return q * (0.02 * Math.exp(-((u / 0.055) ** 2)) - 0.009 * (1 - ss(0.1, 0.34, abs(x))));
+  };
+  const h = (x, z) => ys(z) + (yc(z) - ys(z)) * (1 - min(1, abs(x) / med(z)) ** 2.3) + nervio(x, z);
   /* guardabarros: 1 en el borde del arco, 0 lejos */
   const flor = (z, y) => {
     let f = 0;
@@ -99,7 +106,10 @@ export const silueta = (mod) => {
   const entra = (p, y) => {
     const q = p.nx * p.nx,
       f = p.nz > 0 ? fr(y) : co(y);
-    return q * lado(y) + (1 - q) * f - A.fl * flor(p.z, y) * q ** 2;
+    /* la puerta se hunde bajo la línea de cintura y vuelve a salir en el zócalo */
+    const cen = ss(ZR[0] - A.R - 0.02, ZR[0] - A.R - 0.24, p.z) * ss(ZR[1] + A.R + 0.02, ZR[1] + A.R + 0.24, p.z),
+      onda = 0.034 * cen * ss(E.lin[0] - 0.015, E.lin[0] - 0.05, y) * ss(0.33, 0.5, y);
+    return q * (lado(y) + onda) + (1 - q) * f - A.fl * flor(p.z, y) * q ** 2;
   };
   /* z de la cara del frente (o de la cola) en x, y */
   const cara = (x, y, atras) => {

@@ -8,6 +8,7 @@ import { PI, clamp, cos, lerp, sin } from '../nucleo/mate.js';
 import { col } from '../render/escena.js';
 import { box, merge, tex } from '../render/geometria.js';
 import { accesorios, aleron, luzFoco, luzFreno } from './accesorios.js';
+import { huecos } from './huecos.js';
 import { ZR, carroceria, lunas } from './carroceria.js';
 import { armarInterior, lata } from './interior.js';
 import { bulto, lisa, unida } from './malla.js';
@@ -297,7 +298,8 @@ export function hacerCarro({
     osc = 0x1d2022,
     { S, M, PF, PT, O, K, V } = carroceria(mod, fino),
     eT = emb && !ghost ? embT(emb) : null,
-    pin = ghost ? null : pinta(pintar({ mod, S, c1, c2, c3, dis, n, cart, emblema: eT && eT.image, fino }), EST.env);
+    lienzo = ghost ? null : pintar({ mod, S, c1, c2, c3, dis, n, cart, emblema: eT && eT.image, fino }),
+    pin = ghost ? null : pinta(lienzo, EST.env);
   const mat = (k) => (ghost ? GM : k === 'g' ? pin.g : BM[k]),
     poner = (g, k, G = caja, def = true) => {
       const o = new T.Mesh(g, mat(k));
@@ -334,6 +336,11 @@ export function hacerCarro({
       return G;
     };
   const AC = accesorios(S, mod, { c1, c2, c3 });
+  if (lienzo) {
+    const H = huecos(S, lienzo.huecos, fino);
+    for (const k of ['fr', 'tr', 'cap', 'cue']) AC[k].push(...H[k]);
+    if (H.vid.length) poner(merge(H.vid), 'l').renderOrder = 2;
+  }
   const deG = AC.cue.filter((p) => p.k === 'g');
   const cuerpo = poner(unida(M.geo(), lisa(merge(deG))), 'g');
   poner(O.geo(0.62, col(0x101214)), 'c');
