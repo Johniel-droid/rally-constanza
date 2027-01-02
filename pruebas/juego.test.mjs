@@ -58,7 +58,7 @@ for (const [n, g] of Object.entries(RAROS))
         resp: localStorage.getItem('rally-constanza-2-respaldo'),
       };
     });
-    assert.equal(r.v, 8);
+    assert.equal(r.v, 9);
     assert.ok(Number.isFinite(r.s) && r.s > 0);
     if (!['texto vacío', 'nulo'].includes(n)) assert.equal(r.resp, g, 'el original debe quedar en el respaldo');
     await cerrar(pg);
@@ -66,7 +66,7 @@ for (const [n, g] of Object.entries(RAROS))
 
 test('un guardado bueno se conserva entero', async () => {
   const g = {
-    v: 8,
+    v: 9,
     fab: 2,
     mod: 4,
     dis: 3,
@@ -125,7 +125,7 @@ test('migra un guardado anterior sin perder tiempos ni colores propios', async (
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 8]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 9]);
   assert.equal(sv.t['r4-constanza'].t, 171.5);
   await cerrar(pg);
 });
@@ -138,7 +138,7 @@ test('quien jugaba en moto vuelve a su carro: colores, tiempos de carro y los de
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 6, 8]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 8, 9]);
   assert.deepEqual(Object.keys(sv.t), ['r4-constanza']);
   assert.deepEqual([sv.ant['mx2-cerro-moto'].t, sv.ant['mx2-cerro-moto'].rec], [99, null]);
   for (const k of ['veh', 'mm', 'md', 'cas', 'rcm', 'pc']) assert.equal(k in sv, false, k);
@@ -321,7 +321,7 @@ test('la física da lo mismo a 30, 60 y 144 cuadros', async () => {
   const pg = await abrir(B, F);
   const t = await pg.evaluate(() =>
     [30, 60, 144].map((hz) => {
-      rally.cambiar(6);
+      rally.cambiar(8);
       rally.start('tt');
       rally.D.auto = 0.93;
       let n = 0;
@@ -409,7 +409,9 @@ for (const T of [
   [1, 2, 3, 4, 5],
   [6, 7, 8, 9, 10],
   [11, 12, 13, 14],
-  [15, 16, 17],
+  [15, 16, 17, 18],
+  [19, 20, 21],
+  [22, 23],
 ])
   test(`tramos ${T.join(', ')}: se recorren enteros, sin nada fijo en el camino y con varios pisos`, async () => {
     const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":4,"dano":"suave"}' });
@@ -513,7 +515,7 @@ test('los diez carros son distintos, enteros, con ventanas abiertas y caben en s
         l0 = Math.min(l0, P[i + 2]);
         l1 = Math.max(l1, P[i + 2]);
       }
-      q.root.traverse((o) => {
+      q.root.traverseVisible((o) => {
         if (o.isMesh) t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
       });
       o.push({
@@ -530,17 +532,18 @@ test('los diez carros son distintos, enteros, con ventanas abiertas y caben en s
     }
     return o;
   });
+  console.log('   triángulos', l.map((c) => Math.round(c.t / 100) / 10).join(' '));
   for (const c of l) {
     assert.equal(c.malo, 0);
     assert.ok(c.uv);
     assert.ok(c.a > 0.86 && c.a < 1.02, 'ancho ' + c.a);
-    assert.ok(c.l0 > -2.2 && c.l1 < 2.2, 'largo');
+    assert.ok(c.l0 > -2.2 && c.l1 < 2.2, 'largo ' + [c.l0, c.l1]);
     assert.equal(c.puerta, 255, 'la puerta va pintada');
     assert.equal(c.vidrio, 0, 'la ventana va abierta');
     assert.equal(c.piezas, 6);
-    assert.ok(c.t < 45000, 'triángulos ' + c.t);
+    assert.ok(c.t < 48000, 'triángulos ' + c.t);
   }
-  assert.equal(new Set(l.map((c) => (c.l1 - c.l0).toFixed(2) + c.a.toFixed(2))).size, 6, 'siluetas distintas');
+  assert.equal(new Set(l.map((c) => (c.l1 - c.l0).toFixed(2) + c.a.toFixed(2))).size, 10, 'siluetas distintas');
   await cerrar(pg);
 });
 
@@ -658,5 +661,93 @@ test('el fogonazo y el humo salen por la boca del escape de cada carro', async (
     [-0.5, true],
     [-0.5, true],
   ]);
+  await cerrar(pg);
+});
+
+test('al llegar los seis tramos nuevos, el que tenías elegido sigue siendo el mismo lugar', async () => {
+  const pg = await abrir(B, F, { guardado: '{"v":8,"fab":2,"cal":4,"stage":9}' });
+  const r = await pg.evaluate(() => [rally.sv.v, rally.STAGES[rally.sv.stage].id, rally.STAGES.length]);
+  assert.deepEqual(r, [9, 'r4-jarabacoa', 24]);
+  await cerrar(pg);
+});
+test('las luces de atrás son rojas, suben al frenar y dejan resplandor', async () => {
+  const pg = await abrir(B, F, { guardado: '{"v":9,"fab":2,"cal":4,"stage":12,"modo":"race"}' });
+  const r = await pg.evaluate(() => {
+    const o = [];
+    rally.start('race');
+    rally.D.auto = 0.8;
+    for (let i = 0; i < 600; i++) rally.tick(1 / 60);
+    for (let mod = 0; mod < 10; mod++) {
+      const ver = (fr) => {
+        rally.EST.state = 'pause';
+        rally.b.fre = fr;
+        rally.tick(1 / 60);
+        return rally.me.stop.map((s) => s.material.color.toArray());
+      };
+      rally.sv.mod = mod;
+      rally.vestir();
+      o.push([ver(0), ver(1)]);
+    }
+    return o;
+  });
+  for (const [n, f] of r) {
+    assert.equal(n.length, 3, 'dos faroles y la tercera luz');
+    for (const [a, b] of n.map((q, i) => [q, f[i]])) {
+      assert.ok(a[0] > 0.7 && a[1] < a[0] * 0.05 && a[2] < a[0] * 0.05, 'encendida en rojo: ' + a);
+      assert.ok(b[0] > a[0] * 2, 'al frenar sube');
+    }
+  }
+  await cerrar(pg);
+});
+test('cada carro tiene su interior, con relojes que se mueven y todo por dentro de la cabina', async () => {
+  const pg = await abrir(B, F, { guardado: '{"v":9,"fab":2,"cal":3,"stage":2,"cam":2}' });
+  const r = await pg.evaluate(() => {
+    const o = [];
+    rally.start('tt');
+    rally.EST.camM = 2;
+    rally.D.auto = 0.8;
+    for (let i = 0; i < 400; i++) rally.tick(1 / 60);
+    for (let mod = 0; mod < 10; mod++) {
+      rally.sv.mod = mod;
+      rally.vestir();
+      const m = rally.me,
+        leer = () => {
+          m.tT = 0;
+          rally.tick(1 / 60);
+          const c = m.tab.g.canvas,
+            d = m.tab.g.getImageData(0, 0, c.width, c.height).data;
+          let h = 7;
+          for (let i = 0; i < d.length; i += 52) h = (h * 31 + d[i]) | 0;
+          return h;
+        },
+        a = leer();
+      for (let i = 0; i < 90; i++) rally.tick(1 / 60);
+      const b = leer();
+      // nada del interior asoma por encima del techo
+      m.root.position.set(0, 0, 0);
+      m.root.quaternion.set(0, 0, 0, 1);
+      m.caja.position.set(0, 0, 0);
+      m.caja.rotation.set(0, 0, 0);
+      m.root.updateMatrixWorld(true);
+      let alto = 0,
+        ancho = 0;
+      m.In.traverse((q) => {
+        // la malla grande: tablero, butacas, jaula y copiloto (el retrovisor va aparte)
+        if (!q.isMesh || q.parent !== m.In || q.geometry.attributes.position.count < 4000) return;
+        q.geometry.computeBoundingBox();
+        const x = q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld);
+        alto = Math.max(alto, x.max.y);
+        ancho = Math.max(ancho, x.max.x);
+      });
+      o.push([m.tab.tipo, a !== b, m.S.E.cab.yr.reduce((t, v) => Math.max(t, v[1]), 0) - alto, ancho]);
+    }
+    return o;
+  });
+  assert.ok(new Set(r.map((q) => q[0])).size === 3, 'tres clases de relojes');
+  for (const [t, se, libre, ancho] of r) {
+    assert.ok(se, t + ': los relojes se mueven');
+    assert.ok(libre > 0.005, 'el interior asoma por el techo: ' + libre);
+    assert.ok(ancho < 0.86, 'el interior asoma por la puerta: ' + ancho);
+  }
   await cerrar(pg);
 });

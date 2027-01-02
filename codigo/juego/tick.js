@@ -354,6 +354,7 @@ export function tick(dt) {
   }
   {
     EST.me.casco.visible = !cab && !(pil && pil.on);
+    EST.me.detalle.visible = cab;
     for (const q of EST.me.manos) q.G.visible = q.br.visible = cab;
     EST.me.cuerpo.material = EST.me.pin[cab ? 'd' : EST.me.abo ? 'gf' : 'g'];
     if (cab) cabina(EST.me, EST.b, dt);

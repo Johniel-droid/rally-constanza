@@ -37,7 +37,7 @@ test('cada carro corre como dice su ficha, son bien distintos y ninguno gana en 
   const mejor = [0, 1, 2, 3, 4].map((k) => col(k).indexOf((k === 0 || k === 2 ? Math.min : Math.max)(...col(k))));
   assert.ok(new Set(mejor).size >= 3, 'hay mejores distintos: ' + mejor);
   // con el mismo piloto, en cuatro tramos bien distintos la suma queda pareja
-  const T = await p.evaluate(() => [1, 3, 7, 10].map((k) => rally.cronos(k))),
+  const T = await p.evaluate(() => [1, 3, 9, 12].map((k) => rally.cronos(k))),
     suma = T[0].map((_, i) => i).map((i) => T.reduce((s, t) => s + t[i], 0));
   assert.ok(Math.max(...suma) / Math.min(...suma) < 1.03, suma.map((x) => x.toFixed(1)).join(' '));
   assert.ok(new Set(T.map((t) => t.indexOf(Math.min(...t)))).size >= 2, 'el mejor cambia según el tramo');

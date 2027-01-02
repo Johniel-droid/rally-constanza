@@ -465,6 +465,7 @@ const gallito = () =>
 export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino }) => {
   const c1 = fino ? bajar(p1) : p1,
     c2 = fino ? bajar(p2) : p2;
+  let lista = null;
   const I = INTERIOR[mod] || INTERIOR[0],
     cre = 0xf4efe2,
     In = new T.Group(),
@@ -476,13 +477,16 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino }) => {
     IM = fino ? BM.i : BM.c, // el interior propio tiene su material, con la luz que rebota adentro
     jaula = I.jaula === 'c1' ? c1 : I.jaula === 'c2' ? c2 : I.jaula,
     P = [],
-    p = (c, g) => P.push({ c, g }),
+    D = [], // lo que solo se distingue desde el asiento: se dibuja nada más en esa cámara
+    p = (c, g) => lista.push({ c, g }),
     neg = fino ? 0x2b3035 : 0x15171a,
     gri = fino ? 0x454c53 : 0x24282c,
     met = 0x8b9298,
     hueco = 0x0b0c0d;
   caja.add(In);
-  let muneco = null;
+  lista = P;
+  let muneco = null,
+    detalle = null;
   // piso, túnel, consola y patas de la columna
   p(neg, box(1.36, 0.05, 2.3, 0, 0.42, -0.3));
   p(neg, box(0.24, 0.3, 0.95, 0, 0.5, 0.12));
@@ -529,6 +533,7 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino }) => {
   if (fino) {
     forros = forro(I, p1, p2, n, MOD[mod].n);
     In.add(...forros);
+    lista = D;
     // visera de los relojes
     const ag = I.reloj === 'agujas';
     p(
@@ -576,10 +581,11 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino }) => {
     // pedales y descansapiés del copiloto
     for (const x of [0.25, 0.35, 0.46]) p(met, box(0.06, 0.1, 0.012, x, 0.55, 0.72, 0.5));
     p(0x4a5056, box(0.5, 0.01, 0.3, -0.36, 0.52, 0.62, -0.5));
-    // en el techo: caja de los audífonos, con su luz, y el cable rizado del copiloto
-    p(0x1b1e21, box(0.13, 0.035, 0.09, 0, 1.325, -0.02));
-    p(0x58c46a, box(0.01, 0.006, 0.004, 0.04, 1.318, -0.067));
-    for (const x of [0.02, -0.02]) p(met, cyl([x, 1.318, -0.064], [x, 1.318, -0.078], 0.008, 0.008, 8));
+    // en el techo: caja de los audífonos, con su luz
+    const yc = techo(-0.02) - 0.06;
+    p(0x1b1e21, box(0.13, 0.035, 0.09, 0, yc, -0.02));
+    p(0x58c46a, box(0.01, 0.006, 0.004, 0.04, yc - 0.007, -0.067));
+    for (const x of [0.02, -0.02]) p(met, cyl([x, yc - 0.007, -0.064], [x, yc - 0.007, -0.078], 0.008, 0.008, 8));
     // tiradores de las puertas
     for (const e of [1, -1]) {
       p(met, box(0.014, 0.02, 0.13, e * 0.712, 0.86, 0.3));
@@ -589,10 +595,14 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino }) => {
     p(0x14171a, box(0.19, 0.085, 0.05, -0.36, 1.005, 0.6, -0.25));
     p(met, cyl([-0.36, 0.955, 0.63], [-0.36, 0.985, 0.62], 0.012, 0.012, 8));
     for (const x of [-0.29, -0.43]) p(0xf2c21c, cyl([x, 0.976, 0.578], [x, 0.976, 0.568], 0.007, 0.007, 8));
+    lista = P;
+    detalle = new T.Group();
+    detalle.add(new T.Mesh(merge(D), IM));
     muneco = new T.Group();
     muneco.add(new T.Mesh(gallito(), IM));
     muneco.position.set(0.02, 0.965, 0.66);
-    In.add(muneco);
+    detalle.add(muneco);
+    In.add(detalle);
     // lunas de los retrovisores de las puertas: enseñan el lado que les toca
     const xe = S.wb(0.6) + 0.13,
       chico = S.E.cua;
@@ -731,7 +741,7 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, n, fino }) => {
     In.add(G, br);
     manos.push({ G, br, e });
   }
-  return { In, casco, vol, pal, manos, lunas, tab, muneco, forros };
+  return { In, casco, vol, pal, manos, lunas, tab, muneco, detalle };
 };
 /* de qué color se ve la lata por dentro */
 export const lata = (mod, c1) => {

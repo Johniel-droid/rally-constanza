@@ -402,6 +402,7 @@ export function hacerCarro({
     lunas: lunas3,
     tab,
     muneco,
+    detalle,
   } = ghost
     ? {
         In: new T.Group(),
@@ -484,6 +485,7 @@ export function hacerCarro({
     lunas: lunas3,
     tab,
     muneco,
+    detalle,
     cuerpo,
     rus,
     vid,
