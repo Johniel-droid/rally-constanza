@@ -144,9 +144,9 @@ export const cine = (dt) => {
     const d = cam.position.distanceTo(look);
     EST.fov = clamp((2 * Math.atan(3.4 / max(d, 1)) * 180) / PI, 24, 62);
   } else if (cineS === 1) {
-    if (giro1 == null) giro1 = despeja(EST.b.h + PI * 0.82, EST.b.h + PI * 0.66, 5.6);
+    if (giro1 == null) giro1 = despeja(EST.b.h + PI * 0.82, EST.b.h + PI * 0.82 - 0.85, 5.6);
     const u = cineT - 1.9,
-      a = EST.b.h + PI * 0.82 + giro1 - u * 0.34,
+      a = EST.b.h + PI * 0.82 + giro1 - Math.min(u, 2.5) * 0.34,
       D2 = 5.6;
     cam.position.set(
       EST.b.x + sin(a) * D2,

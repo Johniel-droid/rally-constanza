@@ -412,6 +412,9 @@ export function hacerCarro({
     tab,
     muneco,
     detalle,
+    lev = [],
+    stk,
+    paletas,
   } = ghost
     ? {
         In: new T.Group(),
@@ -498,6 +501,9 @@ export function hacerCarro({
     tab,
     muneco,
     detalle,
+    lev,
+    stk,
+    paletas,
     cuerpo,
     rus,
     vid,

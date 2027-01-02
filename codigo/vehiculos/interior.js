@@ -1,3 +1,4 @@
+import { comun } from '../render/recursos.js';
 import * as T from 'three';
 import { TONOS, interiorDe } from '../datos/interiores.js';
 import { MOD } from '../datos/vehiculos.js';
@@ -10,7 +11,9 @@ import { copilotoDe } from '../datos/pilotos.js';
 import { luna } from './luna.js';
 import { BM, conRebote } from './pintura.js';
 import { lienzoTraje, telaTraje } from './traje.js';
-import { manga, mano, pinturaCasco, redondez, sentado, torno } from './tripulacion.js';
+import { armarMano } from './mano.js';
+import { chivo, diablo, perrito, pilotico } from './munecos.js';
+import { manga, pinturaCasco, redondez, sentado, torno } from './tripulacion.js';
 
 /* ═════════ EL CARRO POR DENTRO ═════════
    Tablero, volante, palancas, butacas, jaula, piloto y copiloto. El del jugador (`fino`) lleva además un forro pintado
@@ -36,6 +39,7 @@ const leerInterior = (mod, inr, cs) => {
     butaca: q.as,
     barras: q.ja,
     palanca: q.pa,
+    paletas: q.cm,
     adorno: q.ad,
     luz: TONOS[q.lu],
     chapa: q.ca === 2 || q.ca === 3,
@@ -458,6 +462,18 @@ const butaca = (x, [tela, franja], tipo, hilo) => {
   }
   return o;
 };
+/* el guante tiene huesos, así que lleva su propio material */
+export const GUANTE = comun(
+  conRebote(
+    new T.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.74,
+      metalness: 0,
+      side: T.DoubleSide,
+      skinning: true,
+    }),
+  ),
+);
 const R0 = 0.162; // las manos van siempre a este radio
 const aroDe = (tipo, c2) => {
   const V = [],
@@ -478,7 +494,6 @@ const aroDe = (tipo, c2) => {
       q(0x23272b, box(0.05, 0.036, 0.02, e * 0.088, -0.006, -0.002));
       q(e > 0 ? 0xf2c21c : 0x3f8fd8, cyl([e * 0.1, 0.0, 0], [e * 0.1, 0.0, -0.02], 0.0065, 0.0065, 10));
       q(e > 0 ? 0xe8e6df : 0xd8321f, cyl([e * 0.078, -0.012, 0], [e * 0.078, -0.012, -0.02], 0.0065, 0.0065, 10));
-      q(0x2f353b, box(0.07, 0.03, 0.005, e * 0.11, -0.035, 0.035, 0, 0, -e * 0.3));
     }
   } else if (tipo === 'mariposa') {
     // sin arco arriba ni abajo: dos puños unidos por un puente con pantalla
@@ -501,7 +516,6 @@ const aroDe = (tipo, c2) => {
       ])
         q(c, cyl([e * 0.078, y, 0], [e * 0.078, y, -0.014], 0.0075, 0.0075, 10));
       q(0x9aa1a6, cyl([e * 0.035, -0.022, 0], [e * 0.035, -0.022, -0.018], 0.011, 0.011, 12));
-      q(0x2f353b, box(0.07, 0.03, 0.005, e * 0.11, -0.035, 0.035, 0, 0, -e * 0.3));
     }
   } else if (tipo === 'hondo') {
     // de gamuza y plato hondo: los brazos se meten hacia la columna
@@ -631,6 +645,7 @@ const ADORNO = [
       { c: 0x6b4326, g: bola(0.005, 0.009, 0.068, 0.003, 1, 1, 1, 6) },
     ]),
 ];
+ADORNO.push(perrito, null, chivo, diablo);
 const gallito = () =>
   merge([
     { c: 0x8f1f14, g: bola(0.021, 0, 0.032, 0, 0.9, 1, 1.25, 12) },
@@ -792,9 +807,15 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, c3: p3, n, fino, p
     detalle = new T.Group();
     detalle.add(new T.Mesh(merge(D), IM));
     muneco = new T.Group();
-    if (ADORNO[I.adorno]) muneco.add(new T.Mesh(ADORNO[I.adorno](), IM));
+    const A = I.adorno === 6 ? pilotico(bajar(pil.k1), bajar(pil.k2)) : ADORNO[I.adorno] && ADORNO[I.adorno]();
+    if (Array.isArray(A)) {
+      // cabezón: el cuerpo va fijo al tablero y solo se mueve la cabeza
+      detalle.add(new T.Mesh(A[0].translate(0.02, 0.965, 0.66), IM));
+      muneco.add(new T.Mesh(A[1], IM));
+    } else if (A) muneco.add(new T.Mesh(A, IM));
     // los dados cuelgan del retrovisor; lo demás va pegado al tablero
     if (I.adorno === 2) muneco.position.set(0.0, techo(0.3) - 0.135, 0.33);
+    else if (Array.isArray(A)) muneco.position.set(0.02 + A[2][0], 0.965 + A[2][1], 0.66 + A[2][2]);
     else muneco.position.set(0.02, 0.965, 0.66);
     detalle.add(muneco);
     if (I.luz) {
@@ -903,14 +924,63 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, c3: p3, n, fino, p
   vol.rotation.order = 'YXZ';
   vol.rotation.x = -0.36;
   In.add(vol);
+  /* la palanquita de la izquierda es la de las luces y va fija; la de la derecha, la del agua, baja cuando se usa */
+  const agua = [],
+    stk = new T.Group();
   const columna = [{ c: gri, g: cyl([0.36, 0.9, 0.34], [0.36, 0.84, 0.6], 0.024, 0.03, 10) }];
   if (fino)
     for (const e of [1, -1])
-      columna.push(
-        { c: 0x15181b, g: cyl([0.36, 0.885, 0.4], [0.36 + e * 0.13, 0.9, 0.385], 0.005, 0.006, 6) },
-        { c: 0xc9ced2, g: bola(0.008, 0.36 + e * 0.132, 0.9, 0.385, 1, 1, 1, 8) },
+      (e > 0 ? columna : agua).push(
+        { c: 0x15181b, g: cyl([0, 0, 0], [e * 0.18, 0.05, -0.02], 0.0055, 0.007, 8) },
+        { c: 0x2b3036, g: cyl([e * 0.18, 0.05, -0.02], [e * 0.232, 0.0645, -0.026], 0.009, 0.0105, 12) },
+        {
+          c: e > 0 ? 0xf2a516 : 0x3f8fd8,
+          g: cyl([e * 0.232, 0.0645, -0.026], [e * 0.241, 0.067, -0.027], 0.0107, 0.0085, 12),
+        },
       );
-  In.add(new T.Mesh(merge(columna), IM));
+  In.add(new T.Mesh(merge(columna.map((o, i) => (i ? { ...o, g: o.g.translate(0.36, 0.885, 0.4) } : o))), IM));
+  if (agua.length) {
+    stk.add(new T.Mesh(merge(agua), IM));
+    stk.position.set(0.36, 0.885, 0.4);
+    In.add(stk);
+  }
+  /* paletas: dos hojas de carbono detrás del aro que giran con él; la derecha sube y la izquierda baja */
+  const lev = [];
+  if (fino && I.paletas)
+    for (const e of [1, -1]) {
+      const G = new T.Group(),
+        f = new T.Shape();
+      f.moveTo(0.028, -0.014);
+      f.lineTo(0.085, -0.03);
+      f.quadraticCurveTo(0.136, -0.036, 0.139, -0.004);
+      f.quadraticCurveTo(0.14, 0.046, 0.118, 0.052);
+      f.quadraticCurveTo(0.1, 0.05, 0.088, 0.018);
+      f.lineTo(0.028, 0.012);
+      const g = new T.ExtrudeGeometry(f, {
+        depth: 0.004,
+        bevelEnabled: true,
+        bevelThickness: 0.0015,
+        bevelSize: 0.0015,
+        bevelSegments: 2,
+        curveSegments: 8,
+      });
+      g.translate(0, 0, 0.03);
+      if (e < 0) g.rotateY(PI).translate(0, 0, 0.064);
+      G.add(
+        new T.Mesh(
+          merge([
+            { c: 0x2b3036, g },
+            { c: bajar(I.marca), g: bulto(0.0035, 0.018, 0.0016, e * 0.1295, 0.012, 0.0275, 0.6, 8) },
+            { c: 0xe9e6df, g: box(0.014, 0.0026, 0.0012, e * 0.108, 0.006, 0.0277) },
+            ...(e < 0 ? [{ c: 0xe9e6df, g: box(0.0026, 0.014, 0.0012, e * 0.108, 0.006, 0.0277) }] : []),
+            { c: 0x9aa1a6, g: cyl([e * 0.034, -0.016, 0.034], [e * 0.034, 0.014, 0.034], 0.004, 0.004, 8) },
+          ]),
+          IM,
+        ),
+      );
+      vol.add(G);
+      lev.push({ G, e });
+    }
   {
     const k = I.palanca,
       to = [
@@ -966,8 +1036,8 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, c3: p3, n, fino, p
   );
   // brazos: la mano cerrada sobre el aro y la manga, que se estira hacia el hombro
   for (const e of fino ? [1, -1] : []) {
-    const G = new T.Group();
-    G.add(new T.Mesh(merge(mano(Q, e)), IM));
+    const M = armarMano(Q, e, GUANTE, { cel: BAJO ? 0.006 : 0.0042 }),
+      { G } = M;
     const br = new T.Mesh(
       merge([
         {
@@ -990,10 +1060,10 @@ export const armarInterior = (caja, { S, mod, c1: p1, c2: p2, c3: p3, n, fino, p
       IM,
     );
     In.add(G, br);
-    manos.push({ G, br, e });
+    manos.push({ ...M, br });
   }
   redondez(2);
-  return { In, casco, vol, pal, manos, lunas, tab, muneco, detalle };
+  return { In, casco, vol, pal, manos, lunas, tab, muneco, detalle, lev, stk, paletas: I.paletas };
 };
 /* de qué color se ve la lata por dentro */
 export const lata = (mod, c1, inr) => {

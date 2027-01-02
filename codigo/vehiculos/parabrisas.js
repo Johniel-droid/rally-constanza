@@ -6,6 +6,7 @@ import { PI, abs, cos, hypot, lerp, max, min, sin } from '../nucleo/mate.js';
 import { ST, TH } from '../pistas/pista.js';
 import { mix } from '../render/escena.js';
 import { box, cyl, merge } from '../render/geometria.js';
+import { DURA } from './mano.js';
 import { BM } from './pintura.js';
 import { PANES } from './rotura.js';
 
@@ -153,10 +154,16 @@ export const manchar = (m, n, c, agua) => {
 /* chorro de agua: ablanda lo pegado y las plumillas dan tres pasadas */
 export const lavar = (m) => {
   const q = m && m.pb;
-  if (!q || EST.state !== 'run' || q.lava > 0) return;
-  q.lava = 0.7;
-  q.ciclos = max(q.ciclos, 3);
-  sfx('agua', { v: 0.12, r: 2.2, eco: 0 });
+  if (!q || EST.state !== 'run' || q.lava > 0 || q.pide) return;
+  q.pide = 1;
+  q.espera = estira(m);
+};
+/* desde la cabina, el piloto lleva la mano a la palanquita, y el agua y las plumillas salen cuando la baja */
+const LLEGA = 0.24;
+const estira = (m) => {
+  if (EST.camM !== 2 || !m.manos.length || m.rot.apag > 0) return 0;
+  m.tA = DURA.agua;
+  return LLEGA;
 };
 const ANG0 = -1.42;
 const ANG1 = 0.42;
@@ -206,6 +213,13 @@ export const moverParabrisas = (m, c, dt, ver) => {
       }
     }
   }
+  if (q.pide && !(q.espera > 0)) {
+    q.pide = 0;
+    q.toco = 1;
+    q.lava = 0.7;
+    q.ciclos = max(q.ciclos, 3);
+    sfx('agua', { v: 0.12, r: 2.2, eco: 0 });
+  }
   // chorritos del lavaparabrisas: salen de abajo y suben en abanico
   if (q.lava > 0) {
     q.lava -= dt;
@@ -220,9 +234,16 @@ export const moverParabrisas = (m, c, dt, ver) => {
     q.lg.globalCompositeOperation = 'source-over';
     q.muda = 1;
   }
-  // plumillas
-  const an0 = q.an;
-  if (!rt && (q.mov || q.ciclos > 0 || (llu && run))) {
+  // plumillas. Cuando arrancan solas por el sucio o la lluvia, también las enciende el piloto
+  const an0 = q.an,
+    quiere = q.ciclos > 0 || (llu && run);
+  if (!quiere && !q.mov) q.toco = 0;
+  if (quiere && !q.mov && !q.toco) {
+    q.toco = 1;
+    if (!(q.espera > 0) && run) q.espera = estira(m);
+  }
+  if (q.espera > 0) q.espera -= dt;
+  if (!rt && !(q.espera > 0) && (q.mov || q.ciclos > 0 || (llu && run))) {
     q.mov = true;
     q.fa = (q.fa || 0) + dt / (llu ? 1.25 : 1.05);
     if (q.fa >= 1) {

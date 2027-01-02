@@ -48,4 +48,5 @@ export const vestir = () => {
   // el interior, el capó, el parabrisas y la carrocería cambian según la cámara y los golpes
   fundir(EST.me, [EST.me.In, EST.me.piezas.capo && EST.me.piezas.capo.G, EST.me.vid, EST.me.cuerpo, EST.me.banda]);
   S.add(EST.me.root);
+  if (EST.alVestir) EST.alVestir();
 };

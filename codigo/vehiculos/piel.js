@@ -126,10 +126,10 @@ const cuerpo = (cu) => {
   };
 };
 /* malla de la superficie: un vértice por celda que la superficie atraviesa, y un cuadro por cada arista cruzada */
-export const tallar = (F, cel, [, y0, z0, ax, ay, az] = [0, 0.03, -0.19, 1.12, 1.54, 0.4]) => {
+export const tallar = (F, cel, [, y0, z0, ax, ay, az] = [0, 0.03, -0.19, 1.12, 1.54, 0.4], parejo = true) => {
   const nx = (Math.ceil(ax / cel) + 1) | 1, // impar: el cuerpo es parejo, así que se mide medio y se copia
     xi = (-(nx - 1) / 2) * cel,
-    medio = (nx - 1) / 2,
+    medio = parejo ? (nx - 1) / 2 : nx - 1,
     ny = Math.ceil(ay / cel) + 1,
     nz = Math.ceil(az / cel) + 1,
     V = new Float32Array(nx * ny * nz).fill(1),
@@ -144,8 +144,11 @@ export const tallar = (F, cel, [, y0, z0, ax, ay, az] = [0, 0.03, -0.19, 1.12, 1
         const vacio = abs(c) > lejos * 1.75;
         for (let w = k; w < min(nz, k + B); w++)
           for (let v = j; v < min(ny, j + B); v++)
-            for (let u = i; u < min(medio + 1, i + B); u++)
-              V[at(u, v, w)] = V[at(nx - 1 - u, v, w)] = vacio ? c : F(xi + u * cel, y0 + v * cel, z0 + w * cel);
+            for (let u = i; u < min(medio + 1, i + B); u++) {
+              const q = vacio ? c : F(xi + u * cel, y0 + v * cel, z0 + w * cel);
+              V[at(u, v, w)] = q;
+              if (parejo) V[at(nx - 1 - u, v, w)] = q;
+            }
       }
   const id = new Int32Array(nx * ny * nz).fill(-1),
     P = [];
@@ -195,7 +198,7 @@ export const tallar = (F, cel, [, y0, z0, ax, ay, az] = [0, 0.03, -0.19, 1.12, 1
       }
   // normales: hacia donde crece la distancia, que trae los pliegues aunque la malla sea gruesa
   const N = [],
-    h = 0.004;
+    h = min(0.004, cel * 0.7);
   for (let i = 0; i < P.length; i += 3) {
     const [x, y, z] = [P[i], P[i + 1], P[i + 2]];
     let a = F(x + h, y, z) - F(x - h, y, z),

@@ -43,7 +43,7 @@ export const pilotoDe = ({ pi = {}, c1, c2 }) => ({
   k2: pi.k2 ?? 0xe9e6df,
   t1: pi.t1 ?? 0xe9e6df,
   t2: pi.t2 ?? c2,
-  gu: pi.gu ?? 0x1b1d20,
+  gu: pi.gu ?? 0x2b2f34,
   pl: pi.pl ?? PIELES[2],
 });
 export const rivalDe = (i, c1, c2) => {

@@ -757,6 +757,77 @@ test('cada carro tiene su interior, con relojes que se mueven y todo por dentro 
   await cerrar(pg);
 });
 
+test('el piloto hace lo que se oye y se ve: paletas, palanca, bocina y agua', async () => {
+  const pg = await abrir(B, F, { guardado: '{"v":10,"fab":2,"cal":3,"stage":5,"cam":2,"caja":"semi","inr":{"cm":1}}' });
+  const r = await pg.evaluate(() => {
+    const o = {},
+      an = (n) => {
+        for (let i = 0; i < n; i++) rally.tick(1 / 60);
+      },
+      mano = (e) => rally.EST.me.manos.find((q) => q.e === e).G.position.clone(),
+      // lo más lejos que llegó cada mano y lo más que se movió algo durante el gesto
+      mira = (n, f) => {
+        const a = [mano(1), mano(-1)],
+          m = [0, 0, 0];
+        for (let i = 0; i < n; i++) {
+          rally.tick(1 / 60);
+          m[0] = Math.max(m[0], mano(1).distanceTo(a[0]));
+          m[1] = Math.max(m[1], mano(-1).distanceTo(a[1]));
+          m[2] = Math.max(m[2], f ? Math.abs(f()) : 0);
+        }
+        return m.map((x) => +x.toFixed(3));
+      },
+      entra = () => {
+        rally.start('tt');
+        rally.D.auto = 0.5;
+        an(60 * 6);
+        rally.D.auto = 0;
+        an(50);
+      };
+    entra();
+    const me = () => rally.EST.me,
+      lev = (e) => () => me().lev.find((l) => l.e === e).G.rotation.y;
+    o.nada = mira(20);
+    rally.b.m.g++;
+    o.sube = mira(16, lev(-1));
+    o.otra = lev(1)();
+    an(20);
+    rally.b.m.g--;
+    o.baja = mira(16, lev(1));
+    an(20);
+    document.getElementById('boc').dispatchEvent(new PointerEvent('pointerdown', { cancelable: true }));
+    o.boc = mira(14);
+    an(60);
+    o.vuelve = [mano(1), mano(-1)].map((v) => v.distanceTo(me().vol.position) < 0.2);
+    const pb = me().pb;
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyN' }));
+    an(4);
+    o.antes = pb.lava > 0; // todavía no llegó la mano
+    o.agua = mira(20, () => me().stk.rotation.z);
+    o.luego = pb.lava > 0;
+    // con palanca se mueve la mano entera
+    rally.sv.inr = { cm: 0 };
+    rally.vestir();
+    entra();
+    rally.b.m.g++;
+    o.palanca = mira(16, () => me().pal.rotation.x);
+    o.sinPaletas = me().lev.length;
+    return o;
+  });
+  assert.ok(r.sube[2] > 0.08 && Math.abs(r.otra) < 0.01, 'sube con la paleta derecha ' + JSON.stringify(r));
+  assert.ok(r.baja[2] > 0.08, 'baja con la izquierda');
+  assert.ok(r.sube[1] < 0.1, 'con paletas la mano no suelta el aro: ' + r.sube);
+  assert.ok(r.boc[0] > 0.1 && r.boc[1] < 0.1, 'la izquierda va a la bocina: ' + r.boc);
+  assert.deepEqual(r.vuelve, [true, true]);
+  assert.deepEqual([r.antes, r.luego], [false, true], 'el agua sale cuando llega la mano');
+  assert.ok(r.agua[1] > 0.05 && r.agua[2] > 0.15, 'la derecha baja la palanquita: ' + r.agua);
+  assert.ok(
+    r.palanca[1] > 0.15 && r.palanca[2] > 0.15 && r.sinPaletas === 0,
+    'con palanca va la mano entera: ' + r.palanca,
+  );
+  await cerrar(pg);
+});
+
 test('el interior se arma a gusto, se guarda, y lo dañado se descarta', async () => {
   const pg = await abrir(B, F);
   const r = await pg.evaluate(() => {
@@ -780,7 +851,7 @@ test('el interior se arma a gusto, se guarda, y lo dañado se descarta', async (
     return o;
   });
   assert.ok(r.filas.length >= 8, r.filas.join());
-  for (const n of r.filas) assert.ok(n >= 3, r.filas.join());
+  for (const n of r.filas) assert.ok(n >= 2, r.filas.join());
   await pg.waitForTimeout(400);
   assert.deepEqual(await pg.evaluate(() => JSON.parse(localStorage.getItem('rally-constanza-2')).inr), r.inr);
   assert.deepEqual(pg.errores || [], []);

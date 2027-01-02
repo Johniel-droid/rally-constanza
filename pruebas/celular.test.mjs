@@ -91,6 +91,8 @@ for (const [w, h] of TAM)
       ['timon', 'semi', false, 2, false],
       ['timon', 'auto', false, 1, true],
       ['inclina', 'semi', true, 1, false],
+      ['botones', 'semi', false, 2, false],
+      ['palanca', 'semi', false, 2, false],
     ]) {
       await p.evaluate(
         ([tac, caja, tam, zur, letra]) => {

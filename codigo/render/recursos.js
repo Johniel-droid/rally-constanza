@@ -27,6 +27,7 @@ export const soltar = (raiz) => {
   if (raiz.parent) raiz.parent.remove(raiz);
   raiz.traverse((o) => {
     if (o.isInstancedMesh) o.dispose();
+    if (o.skeleton) o.skeleton.dispose();
     if (o.geometry && !COMUN.has(o.geometry)) o.geometry.dispose();
     if (o.material) [].concat(o.material).forEach(tirarMaterial);
   });

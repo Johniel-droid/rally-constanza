@@ -11,7 +11,9 @@ import { merge } from '../render/geometria.js';
 import { lienzoTraje, telaTraje } from '../vehiculos/traje.js';
 import { pilotoDe } from '../datos/pilotos.js';
 import { BM } from '../vehiculos/pintura.js';
-import { bota, cascoPuesto, mano, pinturaCasco, torno } from '../vehiculos/tripulacion.js';
+import { armarMano, posar } from '../vehiculos/mano.js';
+import { GUANTE } from '../vehiculos/interior.js';
+import { bota, cascoPuesto, pinturaCasco, torno } from '../vehiculos/tripulacion.js';
 
 export const _ql = new T.Quaternion();
 /* ═════════ EL PILOTO: un muñeco articulado ═════════
@@ -58,7 +60,12 @@ const HP = [
   [8, 10],
 ].map(([a, b2]) => [a, b2, hypot(HU[a][0] - HU[b2][0], HU[a][1] - HU[b2][1], HU[a][2] - HU[b2][2])]);
 /* brazos cruzados: el derecho pasa por debajo */
-const CRUZADO = { 3: [0.225, 1.13, 0.115], 5: [-0.015, 1.145, 0.235], 4: [-0.225, 1.13, 0.1], 6: [0.01, 1.2, 0.168] };
+const CRUZADO = { 3: [0.195, 1.12, 0.12], 5: [-0.05, 1.155, 0.212], 4: [-0.195, 1.12, 0.085], 6: [0.055, 1.17, 0.148] };
+/* hacia dónde se doblan las muñecas: cada mano, al brazo contrario */
+const APOYA = [
+  [-0.24, 1.2, 0.1],
+  [0.2, 1.215, 0.075],
+];
 /* el cristal de las gafas */
 const ESPEJO = comun(
   new T.MeshStandardMaterial({
@@ -134,22 +141,34 @@ export const armarPiloto = () => {
   con.frustumCulled = false;
   ca.add(con);
   if (K.lente) ca.add(Object.assign(new T.Mesh(K.lente, ESPEJO), { frustumCulled: false }));
-  const mn = [1, -1].map((e) =>
-      seg([
-        ...mano(q, e).map((o) => ({ ...o, g: o.g.rotateZ(e * 1.45).translate(0, 0.05, 0) })),
-        {
-          c: q.gu,
-          g: torno(
-            [
-              [-0.07, 0.05, 0.05],
-              [-0.02, 0.043, 0.043],
-              [0.03, 0.03, 0.031],
-            ],
-            12,
-          ),
-        },
-      ]),
-    ),
+  // manos con dedos: se doblan según lo que esté haciendo. El puño del guante tapa la manga
+  const mn = [1, -1].map((e) => {
+      const M = armarMano(q, e, GUANTE, { cel: BAJO ? 0.006 : 0.0045 });
+      M.o.quaternion.set(0, 0, 0, 1);
+      M.o.position.set(0, 0, 0);
+      M.o.castShadow = true;
+      const pu = new T.Mesh(
+        merge([
+          {
+            c: q.gu,
+            g: torno(
+              [
+                [-0.065, 0.046, 0.046],
+                [-0.02, 0.04, 0.038],
+                [0.012, 0.03, 0.026],
+              ],
+              14,
+            ),
+          },
+          { c: q.t2, g: bulto(0.031, 0.0085, 0.029, 0, -0.004, 0, 0.7, 14) },
+        ]),
+        BM.c,
+      );
+      pu.frustumCulled = false;
+      M.G.add(pu);
+      G.add(M.G);
+      return M;
+    }),
     pe = [0, 1].map(() => seg(bota(q)));
   G.visible = false;
   S.add(G);
@@ -165,6 +184,8 @@ export const armarPiloto = () => {
     q: HU.map(() => new T.Vector3()),
     on: 0,
     t: 0,
+    cruz: 0,
+    apoya: [new T.Vector3(), new T.Vector3()],
   };
 };
 const _h = { p: new T.Vector3(), q: new T.Quaternion(), k: 1 };
@@ -173,6 +194,14 @@ const _y = new T.Vector3();
 const _z = new T.Vector3();
 const _m4 = new T.Matrix4();
 const _d1 = new T.Vector3();
+const _z2 = new T.Vector3();
+const _x2 = new T.Vector3();
+/* orienta `o` con +y hacia `y` y +z lo más parecido a `z` */
+const base2 = (z, y, o) => {
+  z.addScaledVector(y, -z.dot(y)).normalize();
+  _x2.crossVectors(y, z);
+  o.quaternion.setFromRotationMatrix(_m4.makeBasis(_x2, y, z));
+};
 const dibujarPiloto = () => {
   const P = pil.p,
     base = (o, at0, arr) => {
@@ -203,14 +232,32 @@ const dibujarPiloto = () => {
     h.quaternion.copy(_h.q);
   });
   for (const i of [0, 1]) {
-    pil.mn[i].position.copy(P[5 + i]);
-    pil.mn[i].quaternion.setFromUnitVectors(
-      EY,
-      _y
-        .copy(P[5 + i])
-        .sub(P[3 + i])
-        .normalize(),
-    );
+    // los dedos siguen al antebrazo y la palma mira al cuerpo; con los brazos en alto, hacia adelante
+    const M = pil.mn[i],
+      alto = ss(
+        0.1,
+        0.6,
+        _y
+          .copy(P[5 + i])
+          .sub(P[3 + i])
+          .normalize().y,
+      );
+    // con los brazos cruzados la muñeca se dobla y la mano descansa en el otro brazo
+    if (pil.cruz > 0.01)
+      _y.lerp(
+        _d1
+          .copy(pil.apoya[i])
+          .sub(P[5 + i])
+          .normalize(),
+        pil.cruz,
+      ).normalize();
+    _d1
+      .copy(P[1])
+      .sub(P[5 + i])
+      .normalize();
+    base2(_z2.copy(_z).lerp(_d1, 1 - alto), _y, M.G);
+    M.G.position.copy(P[5 + i]);
+    posar(M, (pil.ges && pil.ges[i]) || 'floja', 0.25);
     pil.pe[i].quaternion
       .setFromUnitVectors(
         EY,
@@ -230,6 +277,17 @@ export const dePie = (o, x, y, z, h, t, modo) => {
     j = modo === 'fiesta' ? abs(sin(t * 5.2)) * 0.2 : 0,
     ag = modo === 'fiesta' ? 0.05 + 0.07 * max(0, -sin(t * 10.4)) : 0,
     w = sin(t * 9) * 0.1;
+  const saluda = modo === 'garaje' ? ss(0, 0.35, sin(t * 0.42 - 0.6) - 0.62) : 0;
+  if (pil) {
+    pil.cruz = modo === 'garaje' ? 1 - ss(0, 0.5, saluda) : 0;
+    APOYA.forEach(([a, b2, d], i) => pil.apoya[i].set(x + a * c + d * s, y + b2, z - a * s + d * c));
+    pil.ges =
+      modo === 'fiesta'
+        ? ['puno', 'puno']
+        : modo === 'ok'
+          ? ['pulgar', 'floja']
+          : [saluda > 0.4 ? 'plana' : 'floja', 'floja'];
+  }
   HU.forEach((q, i) => {
     let [a, b2, d] = q;
     if (i < 3 || i > 10) b2 -= ag;
@@ -253,7 +311,7 @@ export const dePie = (o, x, y, z, h, t, modo) => {
     } else if (modo === 'garaje') {
       // de pie junto al carro con los brazos cruzados: respira, mira a los lados y de vez en cuando saluda
       const re = sin(t * 1.6) * 0.006,
-        sa = ss(0, 0.35, sin(t * 0.42 - 0.6) - 0.62),
+        sa = saluda,
         e = i % 2 ? 1 : -1,
         v = CRUZADO[i];
       if (i < 3 || (i > 10 && i < 13)) b2 += re;

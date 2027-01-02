@@ -581,26 +581,6 @@ export const manga = (q, a, b, r0, rm, r1, lado, seg = 12, hombro = 0) => {
   return telas(tramo(a, b, r0, rm, r1, seg), f, col(q.t1), col(q.t2));
 };
 
-/* ── la mano ── cerrada sobre un aro que pasa de arriba abajo por el origen. `e` = 1 la izquierda.
-   La palma empuja desde afuera, los dedos dan la vuelta por detrás y el pulgar por delante */
-export const mano = (q, e) => {
-  const P = [],
-    p = (c, g) => P.push({ c, g }),
-    gu = q.gu,
-    os = new T.Color(gu).lerp(new T.Color(0xffffff), 0.14).getHex();
-  p(gu, bulto(0.018, 0.04, 0.03, e * 0.026, -0.002, 0.0, 0.72, 12));
-  p(os, bulto(0.006, 0.033, 0.022, e * 0.0425, 0.0, 0.0, 0.7, 10)); // dorso acolchado
-  for (let i = 0; i < 4; i++) {
-    const y = 0.029 - i * 0.0185,
-      r = [0.0092, 0.0098, 0.0094, 0.0082][i];
-    p(gu, tramo([e * 0.032, y, 0.016], [e * 0.008, y * 0.96, 0.0275], r * 1.05, r * 1.05, r, 8));
-    p(gu, tramo([e * 0.008, y * 0.96, 0.0275], [-e * 0.016, y * 0.94, 0.014], r, r * 0.98, r * 0.86, 8));
-    p(os, bola(r * 0.95, e * 0.034, y, 0.0185, 0.7, 0.9, 0.8, 7)); // nudillo
-  }
-  p(gu, tramo([e * 0.022, 0.026, -0.014], [e * 0.006, 0.04, -0.0225], 0.0115, 0.0115, 0.0104, 8));
-  p(gu, tramo([e * 0.006, 0.04, -0.0225], [-e * 0.014, 0.046, -0.0165], 0.0102, 0.0102, 0.0085, 8));
-  return P;
-};
 /* bota, con el talón en el origen y la punta hacia +z */
 export const bota = (q) => {
   const P = [{ c: 0x0d0e0f, g: bulto(0.043, 0.012, 0.118, 0, -0.036, 0.052, 0.6, 12) }];

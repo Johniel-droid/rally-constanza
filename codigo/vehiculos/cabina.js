@@ -1,3 +1,4 @@
+import { DURA, agarrar, posar } from './mano.js';
 import * as T from 'three';
 import { EST } from '../nucleo/estado.js';
 import { EY } from '../fisica/base.js';
@@ -181,44 +182,82 @@ const medidor = (x, c) => {
   x.textAlign = 'left';
   x.fillText('ANDADO km', 12, 116);
 };
-/* brazos y tablero, solo cuando se ve la cabina */
+/* ── las manos ── cada gesto dura lo suyo y la mano llega antes de que pase lo que provoca:
+   los cambios con paleta (solo los dedos) o con palanca (la mano entera), el freno de mano, la bocina y el agua */
 const _h = new T.Vector3();
 const _k = new T.Vector3();
 const _u = new T.Vector3();
+const _e = new T.Euler();
+const sube_baja = (t, a, b, c, d) => ss(a, b, t) * (1 - ss(c, d, t));
 export const cabina = (m, c, dt) => {
-  const g = c.m ? c.m.g : 0;
+  const g = c.m ? c.m.g : 0,
+    mano = c.modo === 'manual',
+    paletas = m.paletas && !mano;
   if (g !== m.gA) {
+    if (m.gA0) {
+      m.sen = g > m.gA ? -1 : 1; // qué mano tira: la derecha sube, la izquierda baja
+      if (paletas) m.tL = DURA.paleta;
+      else m.tP = DURA.palanca;
+    }
     m.gA = g;
-    if (m.gA0) m.tP = 0.42;
     m.gA0 = 1;
   }
   m.tP = max(0, (m.tP || 0) - dt);
-  const pide = (c.modo === 'manual' && c.emb > 0.55 && c.m.g === 0) || m.tP > 0;
-  m.pP = lerp(m.pP || 0, pide ? 1 : 0, min(1, dt * 13));
+  m.tL = max(0, (m.tL || 0) - dt);
+  m.tA = max(0, (m.tA || 0) - dt);
+  const pide = (mano && c.emb > 0.55 && c.m.g === 0) || m.tP > 0;
+  m.pP = lerp(m.pP || 0, pide ? 1 : 0, min(1, dt * 15));
+  // la secuencial da el golpe hacia atrás para subir y hacia adelante para bajar, y vuelve al centro
+  m.palR = mano || !m.tP ? 0 : -m.sen * -0.3 * sube_baja(DURA.palanca - m.tP, 0.07, 0.15, 0.2, 0.32);
+  const tira = m.tL > 0 ? sube_baja(DURA.paleta - m.tL, 0, 0.06, 0.11, 0.22) : 0,
+    ta = m.tA > 0 ? DURA.agua - m.tA : 9,
+    va = m.tA > 0 ? sube_baja(ta, 0, 0.17, 0.42, 0.64) : 0;
+  if (m.stk) m.stk.rotation.z = 0.3 * sube_baja(ta, 0.16, 0.24, 0.3, 0.42);
+  for (const l of m.lev || []) l.G.rotation.y = l.e === m.sen ? l.e * 0.13 * tira : 0;
+  const gz = clamp(m.gv, -1.25, 1.25);
   for (const q of m.manos) {
-    const a = q.e > 0 ? PI / 2 + PI / 2 - 0.28 - 0 : 0.28,
-      gz = clamp(m.gv, -1.25, 1.25),
-      t = (q.e > 0 ? 0.22 : PI - 0.22) + 0,
-      R0 = 0.162;
-    const an = t + gz;
-    _h.set(cos(an) * R0, sin(an) * R0, -0.01)
-      .applyEuler(new T.Euler(m.vol.rotation.x, 0, 0))
+    const izq = q.e > 0,
+      an = (izq ? 0.22 : PI - 0.22) + gz;
+    let pose = paletas ? 'paleta' : 'aro',
+      palma = 0, // cuánto empuja de frente
+      suelta = 0; // cuánto dejó el aro
+    _h.set(cos(an) * 0.162, sin(an) * 0.162, -0.002)
+      .applyEuler(_e.set(m.vol.rotation.x, 0, 0))
       .add(m.vol.position);
-    if (q.e < 0 && m.pP > 0.01) {
-      _k.set(0, 0.222, 0).applyEuler(m.pal.rotation).add(m.pal.position);
-      _h.lerp(_k, m.pP);
-    }
-    if (q.e < 0) {
+    if (tira > 0.05 && m.sen === q.e) pose = 'tira';
+    if (!izq) {
+      if (m.pP > 0.01) {
+        _k.set(0, 0.215, 0).applyEuler(m.pal.rotation).add(m.pal.position);
+        _h.lerp(_k, m.pP);
+        suelta = m.pP;
+        if (m.pP > 0.3) pose = m.pP > 0.8 ? 'puno' : 'floja';
+      }
+      if (va > 0) {
+        // dos dedos a la palanquita del agua, que baja con ellos
+        const z = m.stk ? m.stk.rotation.z : 0;
+        _k.set(0.36 - 0.222 * cos(z) + 0.062 * sin(z), 0.887 + 0.062 * cos(z) - 0.222 * sin(z), 0.366);
+        _h.lerp(_k, va);
+        suelta = max(suelta, va);
+        pose = 'pinza';
+      }
       m.fmP = lerp(m.fmP || 0, (c.mn || 0) > 0.5 ? 1 : 0, min(1, dt * 16));
       if (m.fmP > 0.01) {
-        _k.set(-0.03, 0.965, 0.075);
-        _h.lerp(_k, m.fmP);
+        _h.lerp(_k.set(-0.03, 0.945, 0.105), m.fmP);
+        suelta = max(suelta, m.fmP);
+        if (m.fmP > 0.3) pose = m.fmP > 0.75 ? 'puno' : 'floja';
       }
-    }
-    if (q.e > 0) {
-      // la izquierda baja a tocar la bocina
-      m.boP = lerp(m.boP || 0, EST.boc > 0.12 ? 1 : 0, min(1, dt * 20));
-      if (m.boP > 0.01) _h.lerp(_k.copy(m.vol.position).add(_u.set(0.01, 0.012, -0.045)), m.boP);
+    } else {
+      // la izquierda se abre y empuja el centro del volante con la palma
+      m.boP = lerp(m.boP || 0, EST.boc > 0.14 ? 1 : 0, min(1, dt * (EST.boc > 0.14 ? 26 : 11)));
+      if (m.boP > 0.01) {
+        const hunde = ss(0.7, 1, m.boP) * 0.012;
+        _k.set(0.012, 0, -0.062 - 0.05 * sin(m.boP * PI) + hunde)
+          .applyEuler(_e.set(m.vol.rotation.x, 0, 0))
+          .add(m.vol.position);
+        _h.lerp(_k, m.boP);
+        suelta = palma = m.boP;
+        pose = 'plana';
+      }
     }
     {
       const V = m.rot,
@@ -227,18 +266,24 @@ export const cabina = (m, c, dt) => {
       if (s > 0 && !ca) {
         _k.set(0.36 + q.e * (0.13 + 0.05 * sin(anim.value * 21)), 1.17 + 0.03 * sin(anim.value * 27 + q.e), 0.23);
         _h.lerp(_k, s * 0.85);
+        if (s > 0.5) pose = 'plana';
       }
       if (ca) {
         _k.set(0.36 + q.e * 0.17, 0.76, 0.1);
-        _h.lerp(_k, ca * (q.e < 0 ? 1 : 0.55));
+        _h.lerp(_k, ca * (izq ? 0.55 : 1));
+        if (ca > 0.4) pose = 'floja';
       }
     }
+    posar(q, pose, min(1, dt * (pose === 'tira' ? 42 : 20)));
+    agarrar(q, palma);
     q.G.position.copy(_h);
-    q.G.rotation.set(m.vol.rotation.x, 0, gz * (q.e < 0 ? 1 - m.pP : 1));
+    q.G.rotation.set(m.vol.rotation.x, 0, gz * (1 - suelta));
+    // el brazo sale de la muñeca, esté donde esté
+    _k.copy(q.mu).applyQuaternion(q.G.quaternion).add(_h);
     _u.set(0.36 + q.e * 0.3, 0.74, -0.16)
-      .sub(_h)
+      .sub(_k)
       .normalize();
-    q.br.position.copy(_h).addScaledVector(_u, 0.018);
+    q.br.position.copy(_k).addScaledVector(_u, 0.012);
     q.br.quaternion.setFromUnitVectors(EY, _u);
   }
   if (m.muneco) {
@@ -251,7 +296,7 @@ export const cabina = (m, c, dt) => {
     q.vz += (-q.z * 240 - q.vz * 4.2 + fz * 4) * h;
     q.x = clamp(q.x + q.vx * h, -0.6, 0.6);
     q.z = clamp(q.z + q.vz * h, -0.6, 0.6);
-    m.muneco.rotation.set(q.x, 0, q.z);
+    m.muneco.rotation.set(q.x, q.z * 0.35, q.z);
   }
   m.tT = (m.tT || 0) - dt;
   if (m.tT <= 0 && m.tab) {

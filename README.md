@@ -41,7 +41,11 @@ En Contrarreloj y Carrera se escoge el clima (normal, lluvia, noche o las dos). 
 
 Diez carros de rally moderno, de diseño propio y sin marcas: Duarte R1, Yaque W, Jánico R2, Guaraguao 23, Cigua H, Macao R1, Camú C5, Tireo S, Bonao W y Moca R5. Cada uno tiene su peso, motor, turbo, caja, frenos y agarre. Las cifras del garaje (0 a 100, velocidad máxima, metros para frenar, agarre) salen de medir cada carro en pista con la misma física del juego, y una prueba vigila que sigan siendo ciertas. Ninguno gana en todo: el Bonao llega a 100 en 3,6 s y es nervioso en tierra; el Moca es el que frena más corto en asfalto y sufre en lo suelto; el Cigua es noble donde los demás resbalan.
 
-En **Garaje, Interior** se arma la cabina: relojes, tablero, volante, butacas, jaula, palanca, adorno, luz de ambiente y el color de cada parte.
+En **Garaje, Interior** se arma la cabina: relojes, tablero, volante, butacas, jaula, palanca, el muñeco del tablero (gallito, dados, pelota, palmita, perrito, pilotico, chivo o diablo cojuelo), luz de ambiente y el color de cada parte.
+
+Los cambios se pasan con las **paletas** de detrás del volante o con la **palanca**: se escoge ahí mismo o en Ajustes, Manejo. En el celular, con paletas y caja secuencial, bajar queda en el pulgar izquierdo y subir en el derecho. En manual, con embrague, siempre es la palanca.
+
+Desde la cabina se ven las manos del piloto hacer cada cosa: tirar de la paleta o dar el golpe de palanca, empujar la bocina, tirar del freno de mano y bajar la palanquita del agua. El agua y las plumillas salen cuando la mano llega.
 
 ## El arranque
 
@@ -148,6 +152,7 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - Carnaval: la lista en `datos/habilidades.js`, la lógica en `juego/habilidades.js`, lo que se ve en `render/habil.js` y el botón en `interfaz/habil.js`. La física solo lee segundos que quedan (`tur`, `apa`, `tro`…). Por la red viaja qué se usó y desde dónde; cada quien decide si le dio a su propio carro. Arranque en `juego/largada.js`.
 - Faros, parrillas, tomas y salidas de aire son huecos de verdad: `rostros.js` los recorta y `vehiculos/huecos.js` arma lo de adentro.
 - Pilotos: opciones en `datos/pilotos.js`; el cuerpo de una sola piel en `vehiculos/piel.js`, el traje impreso en `traje.js`, el casco de monte en `enduro.js`, los que van sentados en `tripulacion.js` y el que está de pie en `camara/piloto.js`.
+- Manos: `vehiculos/mano.js`, un guante con dieciséis huesos y sus poses; los gestos de la cabina, en `cabina.js`. Los muñecos, en `munecos.js`.
 - Nieve: pisos en `datos/pisos.js`, temas en `datos/temas.js`, el manto en `render/materiales.js`.
 - Voz entre amigos: `audio/charla.js`; viaja por la misma conexión de `red/directo.js`.
 - Motores: `audio/motores.js` calcula el sonido de cada uno según sus cilindros y su orden de encendido; los efectos salen de `audio/sintesis.js`.

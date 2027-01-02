@@ -9,6 +9,7 @@ import {
   ADORNOS,
   AROS,
   BUTACAS,
+  CAMBIOS,
   FRENTES,
   JAULAS,
   LUCES,
@@ -228,6 +229,7 @@ $('azar').onclick = () => {
       ja: r(JAULAS.length),
       pa: r(PALANCAS.length),
       ad: r(ADORNOS.length),
+      cm: r(2),
       lu: r(LUCES.length),
       ct: [...CO, ...NEGROS][r(17)],
       cf: CO[r(15)],
@@ -350,10 +352,11 @@ const pintaInterior = panel({
     ['re', 'Relojes', RELOJES],
     ['ca', 'Tablero', FRENTES],
     ['ar', 'Volante', AROS],
+    ['cm', 'Cambios', CAMBIOS],
     ['pa', 'Palanca', PALANCAS],
     ['as', 'Butacas', BUTACAS],
     ['ja', 'Jaula', JAULAS],
-    ['ad', 'Adorno', ADORNOS],
+    ['ad', 'Muñeco', ADORNOS],
     ['lu', 'Luz', LUCES],
   ],
   partes: PARTES_IN,
@@ -364,14 +367,26 @@ const pintaInterior = panel({
   },
   colores: () => [...CO, ...NEGROS],
 });
+/* paletas o palanca: es del interior de cada carro, pero también se cambia en Ajustes, y en el celular mueve los botones */
+const pintaCambios = () => {
+  const q = interiorDe(sv.mod, sv.inr, []).cm;
+  $('cmb').firstElementChild.textContent = CAMBIOS[q];
+  document.body.dataset.cm = q;
+};
 const ponInterior = (q) => {
   sv.inr = q;
   save();
   vestir();
   pintaInterior();
 };
+$('cmb').onclick = () => {
+  ponInterior({ ...sv.inr, cm: 1 - interiorDe(sv.mod, sv.inr, []).cm });
+};
+mirarInterior.cerca = () => EST.parteG === 'ad';
 mirarInterior.atras = () => ATRAS.has(EST.parteG);
 $('ser').onclick = () =>
   EST.hojaG === 'piloto' ? ponPiloto({}) : EST.hojaG === 'interior' ? ponInterior({}) : serie();
 pintaPiloto();
 pintaInterior();
+pintaCambios();
+EST.alVestir = pintaCambios; // cada carro trae lo suyo

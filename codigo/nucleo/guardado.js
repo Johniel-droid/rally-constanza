@@ -1,7 +1,7 @@
 import { VOL } from '../datos/ajustes.js';
 import { CLIMAS } from '../datos/climas.js';
 import { limpiaNormas } from '../datos/normas.js';
-import { ADORNOS, AROS, BUTACAS, FRENTES, JAULAS, LUCES, PALANCAS, RELOJES } from '../datos/interiores.js';
+import { ADORNOS, AROS, BUTACAS, CAMBIOS, FRENTES, JAULAS, LUCES, PALANCAS, RELOJES } from '../datos/interiores.js';
 import { CARAS, CASCOS, COPILOTOS, CUERPOS, DISENOS, TRAJES, VISORES } from '../datos/pilotos.js';
 import { ALE, DIS, EMB, MOD, RINN, VID } from '../datos/vehiculos.js';
 import { EST } from './estado.js';
@@ -126,6 +126,7 @@ const CAMPOS = {
       ja: entero(0, JAULAS.length - 1),
       pa: entero(0, PALANCAS.length - 1),
       ad: entero(0, ADORNOS.length - 1),
+      cm: entero(0, CAMBIOS.length - 1),
       lu: entero(0, LUCES.length - 1),
       ct: color,
       cf: color,

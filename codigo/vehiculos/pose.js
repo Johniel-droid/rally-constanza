@@ -50,7 +50,9 @@ export const pose = (m, c, fr, dt = 0.016) => {
       [0, -1],
       [-1, 1],
     ][g + 1] || [0, 0];
-  if (g === -1) m.pal.rotation.set(-0.34, 0, 0.3);
+  if (c.modo !== 'manual')
+    m.pal.rotation.set(m.palR || 0, 0, 0); // secuencial: descansa al centro y da golpes (cabina.js)
+  else if (g === -1) m.pal.rotation.set(-0.34, 0, 0.3);
   else {
     m.pal.rotation.x = lerp(m.pal.rotation.x, gz * 0.3, min(1, dt * 16));
     m.pal.rotation.z = lerp(m.pal.rotation.z, -gx * 0.26, min(1, dt * 16));

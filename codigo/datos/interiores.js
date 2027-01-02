@@ -2,6 +2,7 @@
    Cómo es por dentro cada carro de serie, en el orden de datos/vehiculos.js, y todo lo que se le puede cambiar en el garaje.
    re reloj · ca frente del tablero · ar volante · as butaca · ja jaula · pa palanca · ad adorno · lu luz de ambiente
    colores: ct tela · cf franja de la butaca · cj jaula · cc costuras y marcos · cv detalles del volante
+   cm con qué se pasan los cambios
    Un color puede ser 1 o 2: el del carro. */
 export const RELOJES = ['Pantalla', 'Agujas', 'Números', 'Barra de luces', 'Radar'];
 export const FRENTES = ['Carbono', 'Vinil', 'Pintado', 'Madera', 'Aluminio', 'Gamuza'];
@@ -9,7 +10,10 @@ export const AROS = ['Competencia', 'Cuero', 'Madera', 'Mariposa', 'Hondo'];
 export const BUTACAS = ['Con orejas', 'De competencia', 'Clásica', 'Acolchada'];
 export const JAULAS = ['Completa', 'Con cruces', 'Sencilla'];
 export const PALANCAS = ['Secuencial', 'Pomo redondo', 'De madera', 'Larga'];
-export const ADORNOS = ['Nada', 'Gallito', 'Dados', 'Pelota', 'Palmita'];
+export const ADORNOS = ['Nada', 'Gallito', 'Dados', 'Pelota', 'Palmita', 'Perrito', 'Pilotico', 'Chivo', 'Diablo cojuelo'];
+/* con qué se pasan los cambios. Con embrague (caja manual) siempre es la palanca */
+export const CAMBIOS = ['Palanca', 'Paletas'];
+const DE_PALETAS = [0, 1, 3, 5, 7, 8]; // los carros que las traen de serie
 export const LUCES = ['Apagada', 'Roja', 'Azul', 'Verde', 'Ámbar', 'Violeta'];
 export const TONOS = [0, 0xff2a12, 0x2a7bff, 0x22ff7a, 0xffa326, 0xa44bff];
 export const PARTES_IN = [
@@ -34,7 +38,7 @@ export const SERIE = [
 ];
 /* el interior que le toca: el de serie de ese carro con lo que la persona cambió encima */
 export const interiorDe = (mod, inr, col) => {
-  const q = { ...(SERIE[mod] || SERIE[0]), ...inr },
+  const q = { ...(SERIE[mod] || SERIE[0]), cm: +DE_PALETAS.includes(mod), ...inr },
     r = { ...q };
   for (const [k] of PARTES_IN) if (q[k] > 0 && q[k] < 4) r[k] = col[q[k] - 1];
   return r;

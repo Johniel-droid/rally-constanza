@@ -46,6 +46,9 @@ export const mirarInterior = (dt) => {
   if (k) {
     cam.position.copy(q(-0.02 + m, 1.19, 0.5));
     look.copy(q(ancho ? -0.34 : 0, ancho ? 0.82 : 0.56, -0.6));
+  } else if (mirarInterior.cerca()) {
+    cam.position.copy(q(0.1 + m, 1.09, 0.3));
+    look.copy(q(ancho ? 0.17 : 0.02, ancho ? 1.0 : 0.93, 0.66));
   } else {
     cam.position.copy(q(ancho ? -0.16 + m : 0.02 + m, 1.17, -0.38));
     look.copy(q(ancho ? 0.86 : 0.16, ancho ? 0.84 : 0.66, 0.6));
@@ -55,6 +58,7 @@ export const mirarInterior = (dt) => {
   for (const o of EST.me.manos) o.G.visible = o.br.visible = false;
 };
 mirarInterior.atras = () => false;
+mirarInterior.cerca = () => false; // de cerca, el muñeco del tablero
 let gira = 0;
 /* menú: el piloto en primer plano y el carro detrás, los dos del lado libre de la pantalla */
 const portada = (dt) => {
@@ -64,7 +68,7 @@ const portada = (dt) => {
   EST.orbit += dt * 0.1;
   const e = alto(0.62, 6) > alto(-0.62, 6) + 0.4 ? -1 : 1, // del lado donde el terreno deja ver
     a = b.h + e * (0.78 + 0.09 * sin(EST.orbit * 1.3)),
-    D = ancho ? 7.3 : 9,
+    D = ancho ? 7.3 : 10.5,
     // hacia la cámara y al costado del carro que da al panel
     px = e * 0.42,
     pz = 3.15,
@@ -74,7 +78,7 @@ const portada = (dt) => {
     cz = b.z + cos(a) * D;
   dePie(pil.p, x, ground(x, z, b.i).y, z, Math.atan2(cx - x, cz - z) + 0.12 * sin(gira * 0.8), pil.t, 'garaje');
   cam.position.set(cx, max(b.y + (ancho ? 1.3 : 1.9), ground(cx, cz, b.i).y + 0.6), cz);
-  const k = ancho ? min(2, 1.02 * cam.aspect) : 0;
+  const k = ancho ? min(2, 1.02 * cam.aspect) : 0.75;
   look.set(b.x - cos(a) * k + sin(b.h) * 0.9, b.y + (ancho ? 0.95 : -0.9), b.z + sin(a) * k + cos(b.h) * 0.9);
   cam.lookAt(look);
   EST.fov = ancho ? 40 : 46;

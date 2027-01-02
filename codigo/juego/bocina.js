@@ -30,9 +30,10 @@ const corre = () => (EST.state === 'run' || EST.state === 'count') && !EST.b.mue
 export const tocar = () => {
   if (!corre() || espera > 0) return;
   espera = 0.4;
-  EST.boc = 0.5; // la mano va al centro del volante, las luces destellan y el amigo la oye
+  EST.boc = 0.62; // la mano va al centro del volante, las luces destellan y el amigo la oye
   const [k, r] = bocinaDe(sv.mod);
-  sfx(k, { v: 0.55, r, eco: 0.3 });
+  // desde la cabina, suena cuando la mano llega
+  sfx(k, { v: 0.55, r, eco: 0.3, t: EST.camM === 2 ? 0.09 : 0 });
   if (EST.state !== 'run') return;
   for (const q of EST.riv) {
     const ds = q.s - EST.b.s;
