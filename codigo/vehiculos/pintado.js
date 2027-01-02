@@ -731,7 +731,7 @@ export const pintar = ({ mod, S, c1, c2, c3, dis, n, cart, emblema, fino }) => {
     q.pol(r, caja(zn - 0.24, zn + 0.24, 0.4, 0.84), '#f6f4ec', { r: 0.018, borde: 0.006 });
     q.pol(r, caja(zn - 0.24, zn + 0.24, 0.765, 0.84), '#0b211d', { r: 0.012 });
     q.pol(r, caja(zn - 0.24, zn + 0.24, 0.4, 0.45), '#ff7d1f', { r: 0.01 });
-    q.txt(r, zn, 0.803, 0.045, 'RALLY CONSTANZA', '#fff3da', { max: 0.42 });
+    q.txt(r, zn, 0.803, 0.045, 'GO RALLY', '#fff3da', { max: 0.42 });
     q.txt(r, zn, 0.607, 0.25, n, '#15110d', { max: 0.42 });
     const d = PATRO[cart % 4],
       zt = E.puertas === 4 ? -0.4 : -0.56;

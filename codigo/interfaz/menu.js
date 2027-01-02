@@ -1,3 +1,4 @@
+import { MOD } from '../datos/vehiculos.js';
 import { RUTAS } from '../datos/reglas.js';
 import { ESC } from './escuela.js';
 import { show } from './paneles.js';
@@ -82,6 +83,13 @@ for (const k in MODOS)
 if (!MODOS[sv.modo]) sv.modo = 'tt';
 ponerModo(sv.modo);
 $('aju').onclick = () => show('ajustes');
+/* el carro que va a correr, abajo a la derecha; al tocarlo se abre el garaje */
+EST.alMio = () => {
+  const [, n, d] = [0, MOD[sv.mod].n, MOD[sv.mod].d];
+  $('mio').querySelector('b').textContent = n;
+  $('mio').querySelector('span').textContent = d.split(/[.:;]/)[0] + '.';
+};
+$('mio').onclick = () => $('gar').click();
 $('go').onclick = () => {
   if (sv.modo === 'amigo') return abrirSala();
   cerrarSala();

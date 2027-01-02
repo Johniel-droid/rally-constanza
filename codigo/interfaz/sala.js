@@ -332,7 +332,7 @@ $('sacp').onclick = () => copiar($('sacp'));
 $('salk').onfocus = () => $('salk').select();
 $('sash').hidden = !navigator.share;
 $('sash').onclick = () =>
-  navigator.share({ title: 'Rally Constanza', text: 'Te reto a una carrera', url: $('salk').value }).catch(() => {});
+  navigator.share({ title: 'Go Rally', text: 'Te reto a una carrera', url: $('salk').value }).catch(() => {});
 $('sali').onclick = () => {
   audio(); // el sonido solo se puede encender con un toque
   listo();

@@ -62,7 +62,7 @@ $('retar').onclick = async () => {
   const b = $('retar');
   if (coarse && navigator.share && !AFUERA) {
     try {
-      return await navigator.share({ title: 'Rally Constanza', text: preparado.txt, url: preparado.url });
+      return await navigator.share({ title: 'Go Rally', text: preparado.txt, url: preparado.url });
     } catch (e) {
       if (e.name === 'AbortError') return;
     }

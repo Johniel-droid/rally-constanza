@@ -466,7 +466,7 @@ export function hacerCarro({
       q.font = `italic 900 ${h * 0.74}px Kanit,Arial`;
       q.textAlign = 'center';
       q.textBaseline = 'middle';
-      q.fillText(nom || 'RALLY CONSTANZA', w / 2, h * 0.56, w * 0.9);
+      q.fillText(nom || 'GO RALLY', w / 2, h * 0.56, w * 0.9);
     });
     banda = new T.Mesh(g, new T.MeshStandardMaterial({ map: t, roughness: 0.4 }));
     caja.add(banda);

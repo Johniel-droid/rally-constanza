@@ -451,6 +451,7 @@ const go = () => {
   arranque.quitar();
   $('go').disabled = false;
   textoGo();
+  show('home');
   entrarPorEnlace();
   recibirReto();
   requestAnimationFrame(loop);

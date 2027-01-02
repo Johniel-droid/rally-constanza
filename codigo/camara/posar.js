@@ -3,12 +3,15 @@ import { armarPiloto, dePie, pil } from './piloto.js';
 import { look } from '../nucleo/entradas.js';
 import { EST } from '../nucleo/estado.js';
 import { cos, max, min, sin } from '../nucleo/mate.js';
+import { BAJO } from '../render/equipo.js';
 import { ground } from '../pistas/pista.js';
 import { cam } from '../render/escena.js';
 
-/* el piloto de pie al lado de su carro, mientras se viste en el garaje */
+/* en el menú el piloto espera al lado de su carro. En equipos de bajos recursos se queda sentado */
+const enCasa = () => EST.panel === 'home' && !BAJO && !!EST.me;
+/* el piloto de pie al lado de su carro: en el menú, y mientras se viste en el garaje */
 export const posando = () => {
-  const si = EST.panel === 'garage' && EST.hojaG === 'piloto' && !!EST.b;
+  const si = !!EST.b && (enCasa() || (EST.panel === 'garage' && EST.hojaG === 'piloto'));
   if (!si && pil && pil.pose) {
     pil.pose = 0;
     pil.on = 0;
@@ -53,6 +56,29 @@ export const mirarInterior = (dt) => {
 };
 mirarInterior.atras = () => false;
 let gira = 0;
+/* menú: el piloto en primer plano y el carro detrás, los dos del lado libre de la pantalla */
+const portada = (dt) => {
+  const b = EST.b,
+    ancho = innerWidth > 640,
+    alto = (e, d) => ground(b.x + sin(b.h + e) * d, b.z + cos(b.h + e) * d, b.i).y;
+  EST.orbit += dt * 0.1;
+  const e = alto(0.62, 6) > alto(-0.62, 6) + 0.4 ? -1 : 1, // del lado donde el terreno deja ver
+    a = b.h + e * (0.78 + 0.09 * sin(EST.orbit * 1.3)),
+    D = ancho ? 7.3 : 9,
+    // hacia la cámara y al costado del carro que da al panel
+    px = e * 0.42,
+    pz = 3.15,
+    x = b.x + cos(b.h) * px + sin(b.h) * pz,
+    z = b.z - sin(b.h) * px + cos(b.h) * pz;
+  const cx = b.x + sin(a) * D,
+    cz = b.z + cos(a) * D;
+  dePie(pil.p, x, ground(x, z, b.i).y, z, Math.atan2(cx - x, cz - z) + 0.12 * sin(gira * 0.8), pil.t, 'garaje');
+  cam.position.set(cx, max(b.y + (ancho ? 1.3 : 1.9), ground(cx, cz, b.i).y + 0.6), cz);
+  const k = ancho ? min(2, 1.02 * cam.aspect) : 0;
+  look.set(b.x - cos(a) * k + sin(b.h) * 0.9, b.y + (ancho ? 0.95 : -0.9), b.z + sin(a) * k + cos(b.h) * 0.9);
+  cam.lookAt(look);
+  EST.fov = ancho ? 40 : 46;
+};
 export const posar = (dt) => {
   if (!pil || !pil.pose) pararPiloto();
   pil.on = 1;
@@ -60,6 +86,7 @@ export const posar = (dt) => {
   EST.me.casco.visible = false; // se bajó del carro
   pil.t += dt;
   gira += dt * 0.35;
+  if (EST.panel === 'home') return portada(dt);
   const b = EST.b,
     h = b.h,
     // a la izquierda del frente, mirando hacia afuera
