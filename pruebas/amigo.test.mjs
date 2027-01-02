@@ -133,7 +133,10 @@ test('voz entre amigos: se enciende con un toque, se oye del otro lado y al apag
     await espera(p, () => rally.DU.sala.directa, 30000);
   }
   // nadie enciende el micrófono por su cuenta
-  assert.deepEqual(await A.evaluate(() => [rally.CH.on, document.getElementById('samic').getAttribute('aria-pressed')]), [false, 'false']);
+  assert.deepEqual(
+    await A.evaluate(() => [rally.CH.on, document.getElementById('samic').getAttribute('aria-pressed')]),
+    [false, 'false'],
+  );
   await C.waitForTimeout(1200);
   assert.deepEqual(await C.evaluate(() => rally.hablando()), []);
   await toca(A, 'samic');

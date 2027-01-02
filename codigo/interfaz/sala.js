@@ -180,7 +180,7 @@ const pintaVoz = (hay) => {
     (l.length
       ? `Con ${lista(l)} no hay conexión directa todavía, y sin ella no se oye la voz. Pasa en algunas redes de celular.`
       : CH.on
-        ? 'Te están oyendo. En carrera se apaga con el botón del micrófono' + (coarse ? '.' : ' o con la tecla M.')
+        ? 'Te están oyendo.' + (coarse ? '' : ' La tecla M lo apaga.')
         : 'Tu micrófono está apagado.');
 };
 const pintaHabla = () => {
