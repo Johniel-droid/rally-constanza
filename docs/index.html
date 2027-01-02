@@ -25578,7 +25578,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       lat: 1.52,
       lon: 1.32,
       pk: 1,
-      der: 0.29,
+      der: 0.345,
       rod: 0.012,
       bac: 0.9,
       tex: [1, 0.25, 0],
@@ -25593,7 +25593,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       lat: 1.36,
       lon: 1.1,
       pk: 1.18,
-      der: 0.35,
+      der: 0.41,
       rod: 0.03,
       ser: 0.04,
       bac: 1.25,
@@ -25610,7 +25610,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       lat: 1.27,
       lon: 0.98,
       pk: 1.32,
-      der: 0.4,
+      der: 0.465,
       rod: 0.034,
       ser: 0.05,
       bac: 1.35,
@@ -25627,7 +25627,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       lat: 1.3,
       lon: 1.02,
       pk: 1.4,
-      der: 0.34,
+      der: 0.39,
       rod: 0.075,
       ser: 0.07,
       bac: 0.95,
@@ -25645,7 +25645,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       lat: 1.14,
       lon: 0.84,
       pk: 1.36,
-      der: 0.45,
+      der: 0.5,
       rod: 0.085,
       ser: 0.15,
       bac: 1.6,
@@ -25664,7 +25664,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       lat: 1.32,
       lon: 1.06,
       pk: 1.12,
-      der: 0.36,
+      der: 0.42,
       rod: 0.028,
       ser: 0.05,
       bac: 1.05,
@@ -25682,7 +25682,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       lat: 1.04,
       lon: 0.68,
       pk: 0.95,
-      der: 0.46,
+      der: 0.5,
       rod: 0.01,
       ser: 0.06,
       bac: 0.8,
@@ -25739,7 +25739,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       lat: 1.1,
       lon: 0.84,
       pk: 1.5,
-      der: 0.46,
+      der: 0.5,
       rod: 0.085,
       ser: 0.1,
       bac: 0.9,
@@ -25792,7 +25792,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
       lat: 1.2,
       lon: 0.92,
       pk: 1.32,
-      der: 0.42,
+      der: 0.48,
       rod: 0.038,
       ser: 0.06,
       bac: 1.35,
@@ -34824,7 +34824,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   };
 
   // codigo/juego/duelo.js
-  var VER = "a3c22a61";
+  var VER = "1cb74d12";
   var VISTE = ["c1", "c2", "c3", "rc", "n", "nom", "mod", "dis", "ale", "rn", "vd", "emb", "pat", "caja", "guia", "pi"];
   var num2 = (v2, a = -1e9, z = 1e9) => typeof v2 === "number" && v2 >= a && v2 <= z ? v2 : null;
   var ent = (v2, a, z) => Number.isInteger(v2) && v2 >= a && v2 <= z ? v2 : null;
@@ -40152,7 +40152,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       }
       vE.copy(vB).multiplyScalar(m * sp * c.wv * w * car);
       FT.add(vE);
-      TT.add(vF.copy(up).multiplyScalar(-0.16).cross(vE));
+      TT.add(vF.copy(up).multiplyScalar(-0.4).cross(vE));
       FT.addScaledVector(
         vA,
         -m * w * car * min(7, abs(B2) * (inp.mano ? 2.6 : 2.3 - 1.3 * mn) + (inp.mano ? 1.1 * ss(5, 11, sp) : 0))

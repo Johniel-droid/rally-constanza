@@ -83,7 +83,7 @@ if (process.argv[1].endsWith('pistas.mjs')) {
   const pg = await abrir(B, process.argv[2] || 'dist/index.html', {
     guardado: '{"v":7,"fab":2,"cal":4,"dano":"suave"}',
   });
-  for (const t of (process.env.TRAMOS || '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23')
+  for (const t of (process.env.TRAMOS || '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27')
     .split(',')
     .map(Number)) {
     const r = await revisar(pg, t);

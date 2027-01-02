@@ -353,7 +353,7 @@ export function step(c, inp) {
     } // lo que la goma gasta doblando no lo tiene para empujar
     vE.copy(vB).multiplyScalar(m * sp * c.wv * w * car);
     FT.add(vE);
-    TT.add(vF.copy(up).multiplyScalar(-0.16).cross(vE));
+    TT.add(vF.copy(up).multiplyScalar(-0.4).cross(vE));
     FT.addScaledVector(
       vA,
       -m * w * car * min(7, abs(B) * (inp.mano ? 2.6 : 2.3 - 1.3 * mn) + (inp.mano ? 1.1 * ss(5, 11, sp) : 0)),
