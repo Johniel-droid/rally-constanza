@@ -39,7 +39,7 @@ export const sesion = () => {
   const suena = EST.sound && !document.hidden;
   try {
     if (navigator.audioSession) {
-      const t = EST.sound ? 'playback' : 'ambient';
+      const t = EST.hablo ? 'play-and-record' : EST.sound ? 'playback' : 'ambient';
       if (navigator.audioSession.type !== t) navigator.audioSession.type = t;
       return;
     }
@@ -127,7 +127,8 @@ for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
 
 export const ocultar = () => {
   muestra = null;
-  if (ac && ac.state === 'running') ac.suspend().catch(() => {});
+  // hablando con alguien se sigue oyendo aunque se cambie de pestaña
+  if (ac && ac.state === 'running' && !EST.hablo) ac.suspend().catch(() => {});
   sesion();
 };
 export const mostrar = () => {

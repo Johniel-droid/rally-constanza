@@ -67,6 +67,8 @@ export const EST = {
   last: 0,
   fov: 60,
   orbit: 0,
+  hablo: false, // mi micrófono está encendido
+  hablan: false, // un amigo está hablando
   shake: 0,
   order: 1,
   wait: 0,

@@ -1,10 +1,11 @@
 /* Conexión directa entre los dos navegadores (WebRTC): menos espera que pasando por un servidor. Se acuerda con
-   mensajes de la sala. Muchas redes de celular no la permiten; en ese caso la sala sigue por los servidores. */
+   mensajes de la sala. La misma conexión lleva la voz: su sitio se aparta desde el principio, así que encender o apagar
+   el micrófono no obliga a acordar nada de nuevo. Muchas redes de celular no la permiten; en ese caso la sala sigue por los servidores. */
 const HIELO = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const INTENTOS = 3;
 export class Directo {
-  constructor(anfitrion, manda, llega) {
-    Object.assign(this, { anfitrion, manda, llega, n: 0, oido: 0, pc: null, dc: null });
+  constructor(anfitrion, manda, llega, voz = () => {}) {
+    Object.assign(this, { anfitrion, manda, llega, voz, mic: null, n: 0, oido: 0, pc: null, dc: null });
   }
   get abierto() {
     return !!this.dc && this.dc.readyState === 'open';
@@ -23,9 +24,16 @@ export class Directo {
       if (e.data instanceof ArrayBuffer) this.llega(new Uint8Array(e.data));
     };
     dc.onopen = () => (this.oido = performance.now());
+    pc.ontrack = (e) => this.pc === pc && this.voz(e.track);
     this.pc = pc;
     this.dc = dc;
     return pc;
+  }
+  /* mi micrófono, o null para callar */
+  habla(pista) {
+    this.mic = pista;
+    const t = this.pc && this.pc.getTransceivers && this.pc.getTransceivers()[0];
+    if (t && t.sender) t.sender.replaceTrack(pista).catch(() => {});
   }
   /* la descripción sale completa, con todas las direcciones, para mandarla en un solo mensaje */
   async junta(pc) {
@@ -44,6 +52,8 @@ export class Directo {
     this.t0 = performance.now();
     try {
       const pc = this.nueva();
+      if (pc.addTransceiver) pc.addTransceiver('audio', { direction: 'sendrecv' });
+      this.habla(this.mic);
       await pc.setLocalDescription(await pc.createOffer());
       const sdp = await this.junta(pc);
       if (this.pc !== pc) return;
@@ -62,6 +72,9 @@ export class Directo {
         this.haciendo = m.n;
         const pc = this.nueva();
         await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
+        const t = pc.getTransceivers && pc.getTransceivers()[0];
+        if (t) t.direction = 'sendrecv';
+        this.habla(this.mic);
         await pc.setLocalDescription(await pc.createAnswer());
         const sdp = await this.junta(pc);
         if (this.pc !== pc) return;
@@ -90,6 +103,7 @@ export class Directo {
       try {
         this.pc.close();
       } catch (e) {}
+    if (this.pc) this.voz(null);
     this.pc = this.dc = null;
   }
   reinicia() {

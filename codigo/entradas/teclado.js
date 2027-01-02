@@ -2,6 +2,8 @@ import { mostrar, ocultar } from '../audio/encender.js';
 import { camara } from '../camara/cambiar.js';
 import { cineFn, cineSalta } from '../camara/meta.js';
 import { ESC } from '../interfaz/escuela.js';
+import { hablar } from '../audio/charla.js';
+import { enSala } from '../juego/mesa.js';
 import { tocar } from '../juego/bocina.js';
 import { marcha, volver } from '../juego/acciones.js';
 import { cajaDe } from '../juego/normas.js';
@@ -65,6 +67,7 @@ addEventListener('keydown', (e) => {
     if (e.code === 'KeyH') tocar();
     if (e.code === 'KeyF' || e.code === 'Enter') usarMia();
     if (e.code === 'KeyN') lavar(EST.me);
+    if (e.code === 'KeyM' && enSala()) hablar();
   }
   if (e.code === 'KeyP' || e.code === 'Escape')
     EST.state === 'pause' || EST.abierto ? resume() : EST.state === 'menu' ? inicio() : pause();

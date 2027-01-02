@@ -26,6 +26,7 @@ import { CHA } from './mundo/decorado.js';
 import { textoGo } from './interfaz/arrancar.js';
 import { entrarPorEnlace } from './interfaz/sala.js';
 import { di, ropas } from './juego/duelo.js';
+import { CH, hablando } from './audio/charla.js';
 import { DU, clasif, rivales } from './juego/mesa.js';
 import { show } from './interfaz/paneles.js';
 import { serie } from './interfaz/taller.js';
@@ -100,6 +101,8 @@ window.rally = {
     return EST.FIN;
   },
   DU,
+  CH,
+  hablando,
   ropa: () => ropas(DU.otros.map((q) => q.yo))[0],
   ropas: () => ropas(rivales()),
   serie: () => serie(),

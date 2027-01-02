@@ -240,6 +240,11 @@ export class Sala {
     for (const p of this.gente.values()) if (!para || p.id === para) p.dir.envia(b);
     this.cifra(b);
   }
+  /* mi micrófono, para todos los que tengan camino directo */
+  microfono(t) {
+    this.mic = t;
+    for (const p of this.gente.values()) p.dir.habla(t);
+  }
   /* posición del vehículo: por el camino directo a quien se pueda; si alguien no lo tiene, también por los servidores,
      donde un solo envío les llega a todos */
   foto(datos) {
@@ -390,7 +395,9 @@ export class Sala {
         this.yo < y,
         (x) => this.texto(x, p.id),
         (b) => this.abre(b),
+        (t) => this.al.voz && this.al.voz(p, t),
       );
+      p.dir.habla(this.mic || null);
       this.gente.set(y, p);
       if (y === this.jefe) this.ecos = [];
       this.al.llega(p, !!a);

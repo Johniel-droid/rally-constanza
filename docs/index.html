@@ -161,6 +161,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #ui.medio{background:linear-gradient(101deg,#0b211df7 0 70%,#0b211de0)!important}#rut{grid-template-columns:repeat(4,1fr)!important}
 @media (min-width:641px) and (min-height:521px){#tramo #stages{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}#tramo .st svg{height:clamp(40px,7.6vh,92px)!important}#tramo .st div{padding:4px 8px 5px}#tramo .st b{font-size:calc(15px*var(--f))}#tramo:has(#ruta:not([hidden])){width:min(700px,100%)!important}}
 @media (max-width:640px){#rut{grid-template-columns:repeat(3,1fr)!important}}
+/* ── hablar con los amigos ── */
+#charla{position:fixed;z-index:5;right:var(--sr);top:calc(var(--st) + 50px);display:flex;align-items:center;gap:8px;pointer-events:none}#quien{font-size:calc(15px*var(--f));font-weight:700;text-shadow:0 1px 5px #06120f,0 0 3px #06120f;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#quien:not(:empty){padding:2px 10px;border-radius:12px;background:#0b211dd0;border:1px solid var(--hot)}
+#mic{--n:0;pointer-events:auto;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:#0b211dc9;border:2px solid #fff3da80}#mic svg,#samic svg{width:24px;height:24px;fill:currentColor}#mic[aria-pressed=true]{border-color:#9df07a;box-shadow:0 0 0 calc(var(--n)*9px) #58c46a8c}[aria-pressed=true]>svg .no{display:none}#mic[aria-pressed=false] svg{opacity:.8}
+#savo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center}#savo p{margin:0;font-size:calc(15px*var(--f));color:#c8d8cd;line-height:1.25}#samic{padding-inline:14px}#samic svg{flex:none;transform:skewX(10deg);margin-right:8px}#samic[aria-pressed=true]{background:#2f7d3d;border-color:#9df07a}
+#saga li.habla{box-shadow:inset 0 0 0 2px #9df07a}#saga b small.mic{background:#2f7d3d}#saga li>button.voz{grid-column:4;font-size:calc(14px*var(--f));padding:0 10px;color:var(--cream);border:1px solid var(--line)}#saga li{grid-template-columns:minmax(0,1fr) auto auto auto}#noms span.habla{background:#2f7d3de6}
+@media (max-height:520px) and (min-width:560px){#sala #savo{grid-column:1/-1;grid-row:7}#samic{min-height:40px}#savo p{font-size:calc(14px*var(--f))}#mic{width:42px;height:42px}}
 </style>
 </head>
 <body>
@@ -242,7 +248,7 @@ body.run #mini{top:calc(var(--st) + 88px*var(--f));height:20vh;width:20vw}#msg:n
 <div id="cine" hidden><i></i><i></i><div><span id="cn" class="k"></span><b id="ct" class="k"></b><span id="cs"></span></div><em>Toca o pulsa Enter para seguir</em></div>
 <div id="foto" hidden><p>Arrastra para girar. Acerca con dos dedos o con la rueda.</p><div><button class="b" id="fos"><span>Volver</span></button><button class="b main" id="fod"><span>Tomar foto</span></button></div><div id="fov1" hidden><img id="foi" alt="Tu foto"><p id="fot2"></p><div><button class="b" id="foo"><span>Otra</span></button><button class="b main" id="fog"><span>Guardar</span></button></div></div></div>
 <div id="rep" hidden><i></i><i></i><b class="k">Repetición</b><button class="b" id="rx"><span>Salir</span></button></div>
-<div id="noms" aria-hidden="true"></div><div id="dicho" role="status" hidden></div>
+<div id="noms" aria-hidden="true"></div><div id="charla" hidden><span id="quien" role="status"></span><button id="mic" aria-pressed="false" aria-label="Micrófono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a3.300 3.300 0 0 1 3.300 3.300v5.400a3.300 3.300 0 0 1-6.600 0V5.800A3.300 3.300 0 0 1 12 2.500zM5.500 11h2a4.500 4.500 0 0 0 9 0h2a6.500 6.500 0 0 1-5.500 6.400V19.500h3v2H8v-2h3v-2.100A6.500 6.500 0 0 1 5.500 11z"/><path class="no" d="M4.200 2.800L21 19.600l-1.600 1.600L2.600 4.400z"/></svg></button></div><div id="dicho" role="status" hidden></div>
 <div id="mirar" hidden><b class="k" id="min"></b><span><button class="b" id="mis"><span>Siguiente</span></button><button class="b" id="mix"><span>Volver</span></button></span></div>
 <div id="touch"><div id="zona" aria-label="Volante: desliza a los lados"></div><div id="aro" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5v14L6 12z"/></svg><i></i><svg viewBox="0 0 24 24"><path d="M9 5v14l9-7z"/></svg></div>
   <button id="boc" aria-label="Bocina"><svg viewBox="0 0 24 24"><path d="M3 9h4l9-5v16l-9-5H3zM18.5 8.5a5 5 0 0 1 0 7M21 6a8.5 8.5 0 0 1 0 12" fill-rule="evenodd"/></svg></button><button id="lav" aria-label="Lavar parabrisas"><svg viewBox="0 0 24 24"><path d="M12 3C9 7.500 7 10 7 13.500a5 5 0 0 0 10 0C17 10 15 7.500 12 3z"/></svg></button>
@@ -331,6 +337,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     <label id="sanl" hidden>Tu nombre<input id="sanm" maxlength="14" autocomplete="off" placeholder="Para que sepan quién eres"></label>
     <ul id="saga"></ul><p id="sama" hidden></p>
     <div class="frases" id="safr" role="group" aria-label="Decir algo" hidden></div>
+    <div id="savo" hidden><button class="b" id="samic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a3.300 3.300 0 0 1 3.300 3.300v5.400a3.300 3.300 0 0 1-6.600 0V5.800A3.300 3.300 0 0 1 12 2.500zM5.500 11h2a4.500 4.500 0 0 0 9 0h2a6.500 6.500 0 0 1-5.500 6.400V19.500h3v2H8v-2h3v-2.100A6.500 6.500 0 0 1 5.500 11z"/><path class="no" d="M4.200 2.800L21 19.600l-1.600 1.600L2.600 4.400z"/></svg><span>Hablar</span></button><p id="savn" role="status"></p></div>
     <button class="b main" id="sali" hidden><span>Estoy listo</span></button><button class="b" id="saya" hidden><span></span></button>
     <div id="sain"><p id="sapi"></p><ul id="sare" aria-label="Reglas de la carrera"></ul></div>
     <div class="row"><button class="b" id="sainv" hidden><span>Invitar</span></button><button class="b" id="sarb"><span>Reglas</span></button><button class="b" id="sacb"><span>Pista</span></button><button class="b" id="saca"><span>Garaje</span></button><button class="b" id="saaj"><span>Ajustes</span></button></div>
@@ -374,7 +381,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     </section>
     <section data-hoja="ayuda" aria-label="Controles">
       <p class="solo-t">Giras con la izquierda y aceleras y frenas con la derecha. Los pedales se pueden pisar a la vez. En Ajustes, o desde la pausa, eliges cómo doblar: flechas, lados de la pantalla, palanca, volante, deslizar o inclinar.</p>
-    <table class="solo-k"><tbody><tr><td>Gas, freno y reversa</td><td>↑ ↓ o W S</td></tr><tr><td>Girar</td><td>← → o A D</td></tr><tr><td>Freno de mano para derrapar</td><td>Espacio</td></tr><tr><td>Subir y bajar marcha</td><td>E y Q</td></tr><tr><td>Embrague (manual)</td><td>C o Mayús</td></tr><tr><td>Marcha directa (manual)</td><td>1 a 5, 0 neutro</td></tr><tr><td>Usar la habilidad (Carnaval)</td><td>F o Enter</td></tr><tr><td>Volver a la pista, +5 s</td><td>R</td></tr><tr><td>Reparar el carro</td><td>T</td></tr><tr><td>Cámara, mirar atrás</td><td>V, B</td></tr><tr><td>Bocina: pide paso al de adelante</td><td>H</td></tr><tr><td>Lavar el parabrisas (cabina)</td><td>N</td></tr><tr><td>Pausa</td><td>P</td></tr><tr><td>Control de consola</td><td>Gatillos, A, RB y LB, X; B repara; bocina con la cruceta arriba</td></tr></tbody></table>
+    <table class="solo-k"><tbody><tr><td>Gas, freno y reversa</td><td>↑ ↓ o W S</td></tr><tr><td>Girar</td><td>← → o A D</td></tr><tr><td>Freno de mano para derrapar</td><td>Espacio</td></tr><tr><td>Encender o apagar el micrófono</td><td>M</td></tr><tr><td>Subir y bajar marcha</td><td>E y Q</td></tr><tr><td>Embrague (manual)</td><td>C o Mayús</td></tr><tr><td>Marcha directa (manual)</td><td>1 a 5, 0 neutro</td></tr><tr><td>Usar la habilidad (Carnaval)</td><td>F o Enter</td></tr><tr><td>Volver a la pista, +5 s</td><td>R</td></tr><tr><td>Reparar el carro</td><td>T</td></tr><tr><td>Cámara, mirar atrás</td><td>V, B</td></tr><tr><td>Bocina: pide paso al de adelante</td><td>H</td></tr><tr><td>Lavar el parabrisas (cabina)</td><td>N</td></tr><tr><td>Pausa</td><td>P</td></tr><tr><td>Control de consola</td><td>Gatillos, A, RB y LB, X; B repara; bocina con la cruceta arriba</td></tr></tbody></table>
     <p>Con daños reales, un choque fuerte o un vuelco te deja fuera. Con daños suaves puedes seguir.</p><p>Notas del copiloto: 1 es la curva más cerrada y 6 la más abierta. Para las horquillas: suelta el gas, gira y da un toque corto al freno de mano (Espacio). Cuando el carro se cruce, suéltalo y acelera. Si lo aguantas mucho, pierdes velocidad.</p>
     <p class="cred">Trazados: © colaboradores de OpenStreetMap (ODbL). Relieve: SRTM y Copernicus GLO-90.</p>
     </section>
@@ -26263,6 +26270,10 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     last: 0,
     fov: 60,
     orbit: 0,
+    hablo: false,
+    // mi micrófono está encendido
+    hablan: false,
+    // un amigo está hablando
     shake: 0,
     order: 1,
     wait: 0,
@@ -26321,7 +26332,7 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
   var ESCUELA = { q: { on: false } };
 
   // codigo/datos/ajustes.js
-  var VOL = { motor: 0.9, efectos: 0.95, ambiente: 0.8, musica: 0.4, voz: 1 };
+  var VOL = { motor: 0.9, efectos: 0.95, ambiente: 0.8, musica: 0.4, voz: 1, amigos: 1 };
   var CV = { dist: 1, alt: 1, vib: 0.5, fov: 1 };
 
   // codigo/datos/climas.js
@@ -26864,7 +26875,14 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
     lh: [(v2) => Array.isArray(v2) && v2.length < 40 ? v2.map((q2) => q2 ? 1 : 0) : void 0],
     cv: [campos({ dist: entre(0.65, 1.6), alt: entre(0.6, 1.7), vib: entre(0, 1), fov: entre(0.85, 1.2) })],
     vol: [
-      campos({ motor: entre(0, 1), efectos: entre(0, 1), ambiente: entre(0, 1), musica: entre(0, 1), voz: entre(0, 1) })
+      campos({
+        motor: entre(0, 1),
+        efectos: entre(0, 1),
+        ambiente: entre(0, 1),
+        musica: entre(0, 1),
+        voz: entre(0, 1),
+        amigos: entre(0, 1)
+      })
     ],
     fab: [entero(0, 99)],
     v: [entero(0, 1e6)]
@@ -27717,10 +27735,10 @@ h2{margin:0;font-size:calc(clamp(34px,6vw,46px)*var(--f))}.pan p{margin:0;max-wi
   var premiar = (tt) => {
     const st = EST.STAGES[sv.stage];
     if (st.hoy || !isFinite(tt) || EST.mode === "amigo") return [];
-    const antes2 = estrellasDe(st.id), n0 = total(), limpio = EST.b.dn.tot < 0.05 && !EST.repN, si = EST.hab ? [false, false, false] : [EST.mode === "tt" && tt <= EST.oro, EST.mode === "race" && EST.order === 1 && sv.level > 0, limpio], ya = si.reduce((b2, v2, i) => b2 | (v2 ? 1 << i : 0), antes2);
-    if (ya === antes2) return [];
+    const antes3 = estrellasDe(st.id), n0 = total(), limpio = EST.b.dn.tot < 0.05 && !EST.repN, si = EST.hab ? [false, false, false] : [EST.mode === "tt" && tt <= EST.oro, EST.mode === "race" && EST.order === 1 && sv.level > 0, limpio], ya = si.reduce((b2, v2, i) => b2 | (v2 ? 1 << i : 0), antes3);
+    if (ya === antes3) return [];
     sv.es = { ...sv.es, [st.id]: ya };
-    const L2 = RETOS, o = L2.filter((_, i) => ya & ~antes2 & 1 << i).map((x) => ["\u2605 Reto cumplido", x]), n1 = total();
+    const L2 = RETOS, o = L2.filter((_, i) => ya & ~antes3 & 1 << i).map((x) => ["\u2605 Reto cumplido", x]), n1 = total();
     for (const [n, p3] of ACABADOS) if (p3 > n0 && p3 <= n1) o.push(["Acabado nuevo en el garaje", n]);
     return o;
   };
@@ -29519,7 +29537,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
   var mezclar = () => {
     if (!ac || !B.motor) return;
     for (const k3 in VOL) if (B[k3]) sua(B[k3].gain, VOL[k3] ** 1.4 * 1.35, 0.05);
-    sua(B.todo.gain, EST.sound && !callado() ? 0.6 : 0, 0.04);
+    sua(B.todo.gain, EST.sound && !callado() ? EST.hablan ? 0.3 : 0.6 : 0, EST.hablan ? 0.06 : 0.16);
   };
   function montarAudio(ctx) {
     ac = ctx;
@@ -29539,6 +29557,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     lim.attack.value = 4e-3;
     lim.release.value = 0.16;
     lim.connect(G2(0.8, ac.destination));
+    B.lim = lim;
     B.todo = G2(0.6, lim);
     if (!BAJO) eco();
     for (const k3 of ["motor", "efectos", "ambiente", "musica"]) B[k3] = G2(0, B.todo);
@@ -29843,6 +29862,9 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     },
     dicen: () => {
     },
+    voz: () => {
+    },
+    // la pone audio/charla.js
     get otro() {
       return this.otros[0] || null;
     }
@@ -31356,12 +31378,12 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
       let o = null;
       for (const c of all) if (c !== q2.de && !c.muerto && c.s > q2.s - 1 && c.s - q2.s < 55 && (!o || c.s < o.s)) o = c;
       if (o) q2.d += clamp2(o.d - q2.d, -2.6 * dt, 2.6 * dt);
-      const antes2 = q2.s;
+      const antes3 = q2.s;
       q2.s += q2.v * dt;
       Object.assign(q2, sitio(min(q2.s, EST.N - 4), q2.d));
       q2.y += 0.42 + abs(sin(q2.a * 7)) * 0.35;
       const da = all.find(
-        (c) => c !== q2.de && !c.muerto && c.s > antes2 - 2.2 && c.s < q2.s + 2.2 && abs(c.d - q2.d) < 1.7 && c.y - q2.y < 2
+        (c) => c !== q2.de && !c.muerto && c.s > antes3 - 2.2 && c.s < q2.s + 2.2 && abs(c.d - q2.d) < 1.7 && c.y - q2.y < 2
       );
       if (da || q2.t <= 0 || q2.s > EST.FIN) {
         q2.t = 0;
@@ -33343,7 +33365,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
     }
     return [x * k3, y * k3 + (k3 - 1) * 0.01, z * k3];
   };
-  var esfera = (tipo, quita) => {
+  var esfera = (tipo, quita2) => {
     const na = [14, 24, 36][det], ne = [9, 15, 24][det];
     const p3 = [], u = [], ix2 = [];
     for (let j = 0; j <= ne; j++)
@@ -33351,7 +33373,7 @@ float su=0.;if(mg>.004){float n=mn(vO*9.)*.6+mn(vO*31.)*.4,al=1.-smoothstep(.25,
         const a = i / na * 2 * PI - PI, e2 = j / ne * PI - PI / 2;
         p3.push(...concha(tipo, a, e2));
         u.push(i / na, j / ne);
-        if (i && j && !(quita && quita(a - PI / na, e2 - PI / 2 / ne))) {
+        if (i && j && !(quita2 && quita2(a - PI / na, e2 - PI / 2 / ne))) {
           const q2 = j * (na + 1) + i, b2 = q2 - na - 1;
           ix2.push(b2 - 1, b2, q2 - 1, q2 - 1, b2, q2);
         }
@@ -34780,8 +34802,9 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   var HIELO = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
   var INTENTOS = 3;
   var Directo = class {
-    constructor(anfitrion, manda2, llega2) {
-      Object.assign(this, { anfitrion, manda: manda2, llega: llega2, n: 0, oido: 0, pc: null, dc: null });
+    constructor(anfitrion, manda2, llega2, voz2 = () => {
+    }) {
+      Object.assign(this, { anfitrion, manda: manda2, llega: llega2, voz: voz2, mic: null, n: 0, oido: 0, pc: null, dc: null });
     }
     get abierto() {
       return !!this.dc && this.dc.readyState === "open";
@@ -34799,9 +34822,17 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
         if (e2.data instanceof ArrayBuffer) this.llega(new Uint8Array(e2.data));
       };
       dc.onopen = () => this.oido = performance.now();
+      pc.ontrack = (e2) => this.pc === pc && this.voz(e2.track);
       this.pc = pc;
       this.dc = dc;
       return pc;
+    }
+    /* mi micrófono, o null para callar */
+    habla(pista2) {
+      this.mic = pista2;
+      const t = this.pc && this.pc.getTransceivers && this.pc.getTransceivers()[0];
+      if (t && t.sender) t.sender.replaceTrack(pista2).catch(() => {
+      });
     }
     /* la descripción sale completa, con todas las direcciones, para mandarla en un solo mensaje */
     async junta(pc) {
@@ -34820,6 +34851,8 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       this.t0 = performance.now();
       try {
         const pc = this.nueva();
+        if (pc.addTransceiver) pc.addTransceiver("audio", { direction: "sendrecv" });
+        this.habla(this.mic);
         await pc.setLocalDescription(await pc.createOffer());
         const sdp = await this.junta(pc);
         if (this.pc !== pc) return;
@@ -34838,6 +34871,9 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
           this.haciendo = m.n;
           const pc = this.nueva();
           await pc.setRemoteDescription({ type: "offer", sdp: m.sdp });
+          const t = pc.getTransceivers && pc.getTransceivers()[0];
+          if (t) t.direction = "sendrecv";
+          this.habla(this.mic);
           await pc.setLocalDescription(await pc.createAnswer());
           const sdp = await this.junta(pc);
           if (this.pc !== pc) return;
@@ -34869,6 +34905,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
           this.pc.close();
         } catch (e2) {
         }
+      if (this.pc) this.voz(null);
       this.pc = this.dc = null;
     }
     reinicia() {
@@ -35231,6 +35268,11 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       for (const p3 of this.gente.values()) if (!para || p3.id === para) p3.dir.envia(b2);
       this.cifra(b2);
     }
+    /* mi micrófono, para todos los que tengan camino directo */
+    microfono(t) {
+      this.mic = t;
+      for (const p3 of this.gente.values()) p3.dir.habla(t);
+    }
     /* posición del vehículo: por el camino directo a quien se pueda; si alguien no lo tiene, también por los servidores,
        donde un solo envío les llega a todos */
     foto(datos2) {
@@ -35367,8 +35409,10 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
         p3.dir = new Directo(
           this.yo < y,
           (x) => this.texto(x, p3.id),
-          (b2) => this.abre(b2)
+          (b2) => this.abre(b2),
+          (t) => this.al.voz && this.al.voz(p3, t)
         );
+        p3.dir.habla(this.mic || null);
         this.gente.set(y, p3);
         if (y === this.jefe) this.ecos = [];
         this.al.llega(p3, !!a);
@@ -36251,7 +36295,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   };
 
   // codigo/juego/duelo.js
-  var VER = "ee37b170";
+  var VER = "e9c0ca52";
   var VISTE = [
     "c1",
     "c2",
@@ -36287,6 +36331,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
   var mio = () => ({
     as: Object.fromEntries(VISTE.map((k3) => [k3, sv[k3]])),
     ver: VER,
+    mi: +!!EST.hablo,
     n: DU.n,
     cor: DU.cor,
     lis: DU.lis,
@@ -36370,6 +36415,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       as: Object.fromEntries(VISTE.map((k3) => [k3, as[k3]])),
       igual: m.ver === VER,
       sin: !!m.sin,
+      mi: !!m.mi,
       sig: ent(m.sig, 1, STC.length - 1),
       fin: f && ent(f.n, 1, 1e6) != null ? { n: f.n, t: num2(f.t, 0, 36e3), s: num2(f.s, 0, 1e5) || 0 } : null,
       gs: Array.isArray(m.gs) ? m.gs.slice(0, 6).map(golpe).filter(Boolean) : [],
@@ -36570,6 +36616,7 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       mio,
       estado,
       foto: llegaFoto,
+      voz: (p3, t) => DU.voz(p3.yo, t),
       cambio: () => {
         arbitra();
         DU.avisa();
@@ -37048,8 +37095,8 @@ c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));gl_FragCo
       const on = (EST.mode === "race" || amigo()) && EST.state === "run" && EST.t > 3;
       $("ga").textContent = on ? f(a, "\u2212") : "";
       $("gz").textContent = on ? f(z, "+") : "";
-      const mudo2 = on && amigo() && EST.riv.find((q2) => q2.edad > 2.5 && !q2.muerto && q2.s < EST.FIN);
-      if (mudo2) $("gz").textContent = nombre(mudo2.de) + (vivo(de2(mudo2.de)) ? ": sin se\xF1al" : " se fue");
+      const mudo3 = on && amigo() && EST.riv.find((q2) => q2.edad > 2.5 && !q2.muerto && q2.s < EST.FIN);
+      if (mudo3) $("gz").textContent = nombre(mudo3.de) + (vivo(de2(mudo3.de)) ? ": sin se\xF1al" : " se fue");
     }
   };
 
@@ -41221,9 +41268,9 @@ ${hop ? `float br=fract(ph*.371);transformed.y+=.13*max(0.,sin(tm*(5.5+br*2.)+ph
   };
   var NIEVE = { value: 0 };
   var nevar = (m, base4 = 0) => {
-    const antes2 = m.onBeforeCompile, clave = m.customProgramCacheKey;
+    const antes3 = m.onBeforeCompile, clave = m.customProgramCacheKey;
     m.onBeforeCompile = function(s, r2) {
-      antes2.call(m, s, r2);
+      antes3.call(m, s, r2);
       s.uniforms.nvK = NIEVE;
       s.vertexShader = "varying float vNv;\n" + s.vertexShader.replace(
         "#include <begin_vertex>",
@@ -41265,7 +41312,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.87,.95),nvK*clamp(${base4.toFixed
     }
     return o;
   };
-  var textura = (n, pix, mano2, fuerza) => {
+  var textura = (n, pix, mano2, fuerza2) => {
     const c = document.createElement("canvas");
     c.width = c.height = n;
     const g = c.getContext("2d", { willReadFrequently: true }), I4 = g.createImageData(n, n);
@@ -41291,7 +41338,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.87,.95),nvK*clamp(${base4.toFixed
     const h2 = d.getContext("2d"), J = h2.createImageData(n, n), L2 = (x, y) => D2[((y + n) % n * n + (x + n) % n) * 4 + 1];
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
-        const a = (L2(x - 1, y) - L2(x + 1, y)) * fuerza, b2 = (L2(x, y + 1) - L2(x, y - 1)) * fuerza, q2 = 1 / hypot(a, b2, 1), k3 = (y * n + x) * 4;
+        const a = (L2(x - 1, y) - L2(x + 1, y)) * fuerza2, b2 = (L2(x, y + 1) - L2(x, y - 1)) * fuerza2, q2 = 1 / hypot(a, b2, 1), k3 = (y * n + x) * 4;
         J.data[k3] = 127.5 + 127.5 * a * q2;
         J.data[k3 + 1] = 127.5 + 127.5 * b2 * q2;
         J.data[k3 + 2] = 127.5 + 127.5 * q2;
@@ -42091,13 +42138,13 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         c.chispa = max(c.chispa || 0, min(1, sp / 18));
       }
     }
-    const antes2 = c.air;
+    const antes3 = c.air;
     c.air = suel === 0;
     if (c.air) {
       if (raspa > 0.05 || up.y < 0.5) c.airT = 0;
       else c.airT += DT;
     } else {
-      if (antes2 && c.airT > 0.35) {
+      if (antes3 && c.airT > 0.35) {
         c.ev = c.ev || "cae";
         c.hit = max(c.hit, min(14, tot / m / 6));
         c.lastAir = c.airT;
@@ -44501,11 +44548,11 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       }
     }
     const p3 = [], ix2 = [];
-    let antes2 = false;
+    let antes3 = false;
     D2.forEach((d, i) => {
       const c = corte[i], moja = !c.seco, punta = !moja && c.T && (corte[i - 1] && !corte[i - 1].seco || corte[i + 1] && !corte[i + 1].seco);
       if (!moja && !punta) {
-        antes2 = false;
+        antes3 = false;
         return;
       }
       const n = p3.length / 3;
@@ -44513,8 +44560,8 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         const u = punta ? c.b - LADO2 : lerp2(c.a, c.z, [0, 0.34, 0.66, 1][j]), w = place(q2.s + u, d);
         p3.push(w.x, punta ? c.T[c.b] - 0.1 : c.L + (j % 3 ? 0.012 * sin(d * 1.7 + j * 5) : 0), w.z);
       }
-      if (antes2) for (let j = 1; j < 4; j++) ix2.push(n + j, n + j - 4, n + j - 1, n + j - 1, n + j - 4, n + j - 5);
-      antes2 = true;
+      if (antes3) for (let j = 1; j < 4; j++) ix2.push(n + j, n + j - 4, n + j - 1, n + j - 1, n + j - 4, n + j - 5);
+      antes3 = true;
     });
     return [p3, ix2];
   };
@@ -45757,12 +45804,12 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     s.add(l);
     if (lienzo) lienzo.dispose();
     lienzo = pm.fromScene(s, 0.03);
-    const antes2 = EST.env;
+    const antes3 = EST.env;
     EST.env = lienzo.texture;
-    if (antes2)
+    if (antes3)
       S.traverse((o) => {
         if (o.material) {
-          for (const m of [].concat(o.material)) if (m.envMap === antes2) m.envMap = EST.env;
+          for (const m of [].concat(o.material)) if (m.envMap === antes3) m.envMap = EST.env;
         }
       });
     s.children.slice().forEach(soltar);
@@ -47289,6 +47336,333 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     return "";
   };
 
+  // codigo/audio/voz.js
+  var voz = null;
+  var buscar = () => {
+    voz = speechSynthesis.getVoices().find((q2) => /^es/i.test(q2.lang)) || null;
+  };
+  try {
+    buscar();
+    speechSynthesis.onvoiceschanged = buscar;
+  } catch (e2) {
+  }
+  var abierta = false;
+  var desbloquearVoz = () => {
+    if (abierta) return;
+    abierta = true;
+    try {
+      if (!voz) buscar();
+      const u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    } catch (e2) {
+    }
+  };
+  var hablar = (x, cola2) => {
+    if (EST.alHablar) EST.alHablar(x);
+    if (!EST.sound) return;
+    try {
+      if (!voz) buscar();
+      if (!voz) return;
+      if (!cola2 || speechSynthesis.pending) speechSynthesis.cancel();
+      if (VOL.voz < 0.02) return;
+      agachar(1.1);
+      const u = new SpeechSynthesisUtterance(x);
+      u.voice = voz;
+      u.lang = voz.lang;
+      u.rate = 1.32;
+      u.volume = VOL.voz;
+      speechSynthesis.speak(u);
+    } catch (e2) {
+    }
+  };
+
+  // codigo/audio/encender.js
+  var esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  var silencio = () => {
+    const n = 8e3, b2 = new Uint8Array(44 + n).fill(128), d = new DataView(b2.buffer), t = (i, s2) => [...s2].forEach((c, k3) => b2[i + k3] = c.charCodeAt(0));
+    t(0, "RIFF");
+    d.setUint32(4, 36 + n, true);
+    t(8, "WAVEfmt ");
+    d.setUint32(16, 16, true);
+    d.setUint16(20, 1, true);
+    d.setUint16(22, 1, true);
+    d.setUint32(24, 8e3, true);
+    d.setUint32(28, 8e3, true);
+    d.setUint16(32, 1, true);
+    d.setUint16(34, 8, true);
+    t(36, "data");
+    d.setUint32(40, n, true);
+    let s = "";
+    for (const q2 of b2) s += String.fromCharCode(q2);
+    return "data:audio/wav;base64," + btoa(s);
+  };
+  var mudo = null;
+  var sesion = () => {
+    const suena3 = EST.sound && !document.hidden;
+    try {
+      if (navigator.audioSession) {
+        const t = EST.hablo ? "play-and-record" : EST.sound ? "playback" : "ambient";
+        if (navigator.audioSession.type !== t) navigator.audioSession.type = t;
+        return;
+      }
+      if (!esIOS) return;
+      if (!suena3) return mudo && mudo.pause();
+      if (!mudo) {
+        mudo = document.createElement("audio");
+        mudo.setAttribute("playsinline", "");
+        mudo.setAttribute("x-webkit-airplay", "deny");
+        mudo.disableRemotePlayback = true;
+        mudo.loop = true;
+        mudo.src = silencio();
+      }
+      if (mudo.paused) {
+        const p3 = mudo.play();
+        if (p3) p3.catch(() => {
+        });
+      }
+    } catch (e2) {
+    }
+  };
+  var sigue = () => {
+    const p3 = ac && ac.state !== "closed" && ac.resume();
+    if (p3) p3.catch(() => {
+    });
+  };
+  var visto = null;
+  var fallos = 0;
+  var reloj = 0;
+  var muestra = null;
+  var aviso = () => {
+    const mal = EST.sound && !!ac && ac.state !== "running";
+    $("sonq").hidden = !mal;
+  };
+  var revisar = () => {
+    if (document.hidden || !ac) return;
+    fallos = ac.state === "running" ? 0 : fallos + 1;
+    aviso();
+  };
+  var toque = (e2) => {
+    if (e2.type === "keydown" && !ac) return;
+    sesion();
+    if (fallos > 1) {
+      fallos = 0;
+      rehacer();
+    }
+    audio();
+    if (!ac) return;
+    if (ac !== visto) {
+      visto = ac;
+      muestra = null;
+      ac.onstatechange = () => {
+        aviso();
+        if (ac === visto && ac.state === "interrupted" && !document.hidden) setTimeout(sigue, 400);
+      };
+    }
+    if (e2.type === "touchend" || e2.type === "click") desbloquearVoz();
+    const ya = performance.now();
+    if (ac.state === "running") {
+      if (muestra && ya - muestra[1] > 1e3) {
+        if (hora() - muestra[0] < 0.02) {
+          ac.suspend().then(sigue, sigue);
+          muestra = null;
+          return;
+        }
+        muestra = null;
+      }
+      if (!muestra) muestra = [hora(), ya];
+      return;
+    }
+    muestra = null;
+    try {
+      const s = ac.createBufferSource();
+      s.buffer = ac.createBuffer(1, 1, 22050);
+      s.connect(ac.destination);
+      s.start(0);
+    } catch (x) {
+    }
+    clearTimeout(reloj);
+    if (e2.type !== "pointerdown") reloj = setTimeout(revisar, 900);
+  };
+  for (const n of ["pointerdown", "pointerup", "touchend", "click", "keydown"])
+    addEventListener(n, toque, { capture: true, passive: true });
+  var ocultar = () => {
+    muestra = null;
+    if (ac && ac.state === "running" && !EST.hablo) ac.suspend().catch(() => {
+    });
+    sesion();
+  };
+  var mostrar = () => {
+    sesion();
+    sigue();
+  };
+  addEventListener("pageshow", (e2) => e2.persisted && mostrar());
+
+  // codigo/audio/charla.js
+  var CH = {
+    on: false,
+    pidiendo: false,
+    nota: "",
+    // qué pasó, si no se pudo
+    yo: 0,
+    // qué tan fuerte hablo ahora, de 0 a 1
+    mudos: /* @__PURE__ */ new Set(),
+    // a quién no quiero oír
+    cambia: () => {
+    }
+  };
+  var puedeHablar = () => typeof RTCPeerConnection !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  var GENTE = /* @__PURE__ */ new Map();
+  var flujo = null;
+  var mia = null;
+  var buf2 = new Uint8Array(512);
+  var fuerza = (an) => {
+    an.getByteTimeDomainData(buf2);
+    let s = 0;
+    for (const v2 of buf2) s += (v2 - 128) ** 2;
+    return Math.min(1, Math.sqrt(s / buf2.length) / 26);
+  };
+  var oidor = (s) => {
+    const f = ac.createMediaStreamSource(s), an = ac.createAnalyser();
+    an.fftSize = 512;
+    f.connect(an);
+    return { f, an, ac };
+  };
+  var suelta2 = (o) => {
+    if (o)
+      try {
+        o.f.disconnect();
+        if (o.g) o.g.disconnect();
+      } catch (e2) {
+      }
+  };
+  var reparte2 = () => {
+    const t = flujo ? flujo.getAudioTracks()[0] : null;
+    if (DU.sala) DU.sala.microfono(t);
+  };
+  var avisa2 = () => {
+    if (DU.sala) DU.sala.empuja();
+    CH.cambia();
+  };
+  var callar = () => {
+    if (flujo) flujo.getTracks().forEach((t) => t.stop());
+    flujo = null;
+    suelta2(mia);
+    mia = null;
+    const era = CH.on;
+    CH.on = false;
+    EST.hablo = false;
+    CH.yo = 0;
+    reparte2();
+    sesion();
+    if (era) avisa2();
+  };
+  var hablar2 = async () => {
+    if (CH.on) return callar();
+    if (CH.pidiendo || !DU.sala) return;
+    CH.nota = "";
+    if (!puedeHablar()) {
+      CH.nota = "Este navegador no deja usar el micr\xF3fono aqu\xED.";
+      return CH.cambia();
+    }
+    audio();
+    CH.pidiendo = true;
+    CH.cambia();
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+      });
+      if (!DU.sala) return s.getTracks().forEach((t) => t.stop());
+      flujo = s;
+      CH.on = true;
+      EST.hablo = true;
+      s.getAudioTracks()[0].onended = callar;
+      sesion();
+      reparte2();
+    } catch (e2) {
+      CH.nota = e2 && (e2.name === "NotAllowedError" || e2.name === "SecurityError") ? "No diste permiso para el micr\xF3fono. Puedes cambiarlo en los ajustes de la p\xE1gina, en el navegador." : e2 && e2.name === "NotFoundError" ? "No encuentro ning\xFAn micr\xF3fono." : "No se pudo encender el micr\xF3fono. Quiz\xE1s otra aplicaci\xF3n lo est\xE1 usando.";
+    } finally {
+      CH.pidiendo = false;
+    }
+    avisa2();
+  };
+  DU.voz = (y, pista2) => {
+    quita(y);
+    if (!pista2) return;
+    const s = new MediaStream([pista2]), el = document.createElement("audio");
+    el.autoplay = true;
+    el.setAttribute("playsinline", "");
+    el.srcObject = s;
+    el.muted = !esIOS;
+    const p3 = el.play();
+    if (p3) p3.catch(() => {
+    });
+    GENTE.set(y, { s, el, o: null, n: 0, habla: 0 });
+  };
+  var quita = (y) => {
+    const q2 = GENTE.get(y);
+    if (!q2) return;
+    suelta2(q2.o);
+    q2.el.srcObject = null;
+    GENTE.delete(y);
+  };
+  var mudo2 = (y) => {
+    CH.mudos.has(y) ? CH.mudos.delete(y) : CH.mudos.add(y);
+    CH.cambia();
+  };
+  var habla = (y) => {
+    const q2 = GENTE.get(y);
+    return !!q2 && q2.habla > 0 && !CH.mudos.has(y);
+  };
+  var hablando = () => [...GENTE.keys()].filter(habla).map(nombre);
+  var sinVoz = () => presentes().filter((q2) => !q2.p.dir.vivo);
+  var antes = "";
+  var late = () => {
+    if (!DU.sala) {
+      if (CH.on) callar();
+      for (const y of [...GENTE.keys()]) quita(y);
+      if (EST.hablan) {
+        EST.hablan = false;
+        mezclar();
+      }
+      return;
+    }
+    for (const y of [...GENTE.keys()]) if (!DU.sala.gente.has(y)) quita(y);
+    if (!ac || ac.state === "closed") return;
+    if (CH.on && flujo) {
+      if (!mia || mia.ac !== ac) mia = oidor(flujo);
+      CH.yo = Math.max(fuerza(mia.an), CH.yo * 0.7);
+    }
+    for (const [y, q2] of GENTE) {
+      if (!q2.o || q2.o.ac !== ac) {
+        q2.o = oidor(q2.s);
+        if (!esIOS) {
+          q2.o.g = G2(0, B.lim || ac.destination);
+          q2.o.f.connect(q2.o.g);
+        }
+      }
+      const v2 = CH.mudos.has(y) ? 0 : VOL.amigos;
+      if (q2.o.g) q2.o.g.gain.setTargetAtTime(v2 ** 1.4 * 1.5, ac.currentTime, 0.05);
+      else {
+        q2.el.muted = !v2;
+        q2.el.volume = Math.min(1, v2);
+      }
+      q2.n = fuerza(q2.o.an);
+      q2.habla = q2.n > 0.07 ? 5 : Math.max(0, q2.habla - 1);
+    }
+    const hay = [...GENTE.keys()].some(habla);
+    if (hay !== !!EST.hablan) {
+      EST.hablan = hay;
+      mezclar();
+    }
+    const k3 = hablando().join() + (CH.on ? CH.yo > 0.07 ? 2 : 1 : 0);
+    if (k3 !== antes) {
+      antes = k3;
+      CH.cambia();
+    }
+  };
+  setInterval(late, 110);
+
   // codigo/interfaz/opciones.js
   var filaRegla = ([k3, t, ops], al) => {
     const d = document.createElement("div"), p3 = document.createElement("span");
@@ -47438,9 +47812,10 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   };
   var sacar = 0;
   var dicho = {};
-  var fila = ({ y, n, det: det2, est, ok, manda: manda2, saca }) => {
-    const li = nodo("li", null, ok ? "ya" : ""), b2 = nodo("b", n);
+  var fila = ({ y, n, det: det2, est, ok, manda: manda2, saca, mi, ha }) => {
+    const li = nodo("li", null, (ok ? "ya" : "") + (ha ? " habla" : "")), b2 = nodo("b", n);
     if (manda2) b2.append(nodo("small", "Manda"));
+    if (mi) b2.append(nodo("small", "Micr\xF3fono", "mic"));
     li.append(b2, nodo("span", dicho[y] || det2, dicho[y] ? "dice" : ""), nodo("i", est));
     if (saca) {
       const x = nodo("button", sacar === y ? "Sacar" : "\u2715", sacar === y ? "seguro" : "");
@@ -47460,10 +47835,16 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       };
       li.append(x);
     }
+    if (mi && y !== yo()) {
+      const x = nodo("button", CH.mudos.has(y) ? "O\xEDr" : "Callar", "voz");
+      x.setAttribute("aria-label", (CH.mudos.has(y) ? "Volver a o\xEDr a " : "Dejar de o\xEDr a ") + n);
+      x.onclick = () => mudo2(y);
+      li.append(x);
+    }
     return li;
   };
   var pintaGente = (l) => {
-    const v2 = JSON.stringify([l, l.map((q2) => dicho[q2.y]), sacar]);
+    const v2 = JSON.stringify([l, l.map((q2) => dicho[q2.y]), sacar, [...CH.mudos]]);
     if ($("saga").dataset.v === v2) return;
     $("saga").dataset.v = v2;
     $("saga").replaceChildren(...l.map(fila));
@@ -47474,6 +47855,31 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     $("sama").hidden = !DU.mar.k;
     $("sama").textContent = (c ? c === yo() ? "Ganaste la serie. " : nombre(c) + " gan\xF3 la serie. " : p3 ? "Puntos: " : "Ganadas: ") + t.map(([y, g, x]) => (y === yo() ? "t\xFA" : nombre(y)) + " " + (p3 ? x : g)).join(", ") + ".";
   };
+  var pintaVoz = (hay) => {
+    const si = hay && puedeHablar(), l = si && CH.on ? sinVoz().map((q2) => nombre(q2.yo)) : [];
+    $("savo").hidden = !si;
+    $("charla").hidden = !si || EST.panel === "sala" || EST.panel === "reglas" || !$("cine").hidden;
+    for (const k3 of ["mic", "samic"]) $(k3).setAttribute("aria-pressed", CH.on);
+    $("mic").setAttribute("aria-label", CH.on ? "Apagar el micr\xF3fono" : "Encender el micr\xF3fono");
+    $("samic").querySelector("span").textContent = CH.pidiendo ? "Espera\u2026" : CH.on ? "Apagar micr\xF3fono" : "Hablar";
+    $("savn").textContent = CH.nota || (l.length ? `Con ${lista4(l)} no hay conexi\xF3n directa todav\xEDa, y sin ella no se oye la voz. Pasa en algunas redes de celular.` : CH.on ? "Te est\xE1n oyendo. En carrera se apaga con el bot\xF3n del micr\xF3fono" + (coarse ? "." : " o con la tecla M.") : "Tu micr\xF3fono est\xE1 apagado.");
+  };
+  var pintaHabla = () => {
+    $("mic").style.setProperty("--n", CH.on ? CH.yo.toFixed(2) : 0);
+    const t = CH.nota && EST.panel !== "sala" ? CH.nota : hablando().join(", ");
+    if ($("quien").textContent !== t) $("quien").textContent = t;
+  };
+  CH.cambia = () => {
+    if (!enSala()) return $("charla").hidden = true;
+    if (EST.panel === "sala") pintaSala();
+    else pintaVoz(hayOtro());
+    pintaHabla();
+  };
+  setInterval(() => {
+    if (enSala()) pintaVoz(hayOtro()), pintaHabla();
+    else if (!$("charla").hidden) $("charla").hidden = true;
+  }, 400);
+  for (const k3 of ["mic", "samic"]) $(k3).onclick = () => hablar2();
   var creada = 0;
   var invita = false;
   var pintaSala = () => {
@@ -47488,7 +47894,16 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     pintaReglas();
     $("sacb").hidden = $("sarb").hidden = !h2;
     pintaGente([
-      { y: yo(), n: sv.nom || "T\xFA", det: vehiculo(sv), est: listoYo ? "Listo" : "Falta", ok: listoYo, manda: h2 && hay },
+      {
+        y: yo(),
+        n: sv.nom || "T\xFA",
+        det: vehiculo(sv),
+        est: listoYo ? "Listo" : "Falta",
+        ok: listoYo,
+        manda: h2 && hay,
+        mi: CH.on,
+        ha: CH.on && CH.yo > 0.07
+      },
       ...DU.otros.map((q2) => ({
         y: q2.yo,
         n: nombre(q2.yo),
@@ -47496,12 +47911,15 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
         est: !vivo(q2) ? "Sin se\xF1al" : !q2.igual ? "Otra versi\xF3n" : van.includes(q2) ? "Listo" : q2.cor === DU.n && DU.n && !DU.fines[q2.yo] && DU.sal && DU.sal.q.includes(q2.yo) ? "En pista" : q2.px !== DU.c ? "Preparando la pista" : "Falta",
         ok: van.includes(q2),
         manda: q2.yo === s.jefe,
-        saca: h2
+        saca: h2,
+        mi: q2.mi,
+        ha: habla(q2.yo)
       }))
     ]);
     $("saga").hidden = !DU.otros.length;
     if (EST.panel === "sala" && !sv.nom) $("sanl").hidden = false;
     pintaMarcador();
+    pintaVoz(hay);
     $("safr").hidden = !hay;
     $("saq").textContent = DU.echado ? "Te sacaron de esta sala." : DU.llena ? `Esta sala ya tiene ${MAXIMO} personas. Pide un enlace nuevo.` : corre4 ? "\xA1Arrancan ya!" : hay && !igual2 ? "Tienen versiones distintas del juego. Recarguen la p\xE1gina todos." : hay ? armando || DU.px !== DU.c ? "Preparando la pista\u2026" : otra ? "Hay una carrera en marcha. T\xFA entras en la pr\xF3xima." : listoYo && faltan.length ? "Falta que " + lista4(faltan.map((q2) => nombre(q2.yo))) + (faltan.length > 1 ? " digan" : " diga") + " listo." : DU.nuevas.length ? nj + " cambi\xF3 las reglas. M\xEDralas y di listo." : "Cuando todos digan listo, arranca la cuenta." : !s.enlinea ? tarde ? "No hay conexi\xF3n con la sala. Revisa tu internet; sigo intentando." : "Conectando\u2026" : h2 ? `M\xE1ndales este enlace a tus amigos, hasta ${MAXIMO - 1}, y deja esta p\xE1gina abierta.` : tarde ? "Tu amigo no aparece. Dile que abra la p\xE1gina donde cre\xF3 la sala." : "Buscando a tu amigo\u2026";
     const m = $("sali");
@@ -47698,10 +48116,10 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     const m = /#sala=(\w+)/.exec(location.hash);
     if (!m || !claveBuena(m[1]) || enSala() && DU.sala.clave === m[1]) return;
     if (EST.state !== "menu") aparcar();
-    const mia = deQuien() === m[1];
+    const mia2 = deQuien() === m[1];
     creada = performance.now();
     EST.mode = "amigo";
-    entra(m[1], mia);
+    entra(m[1], mia2);
     show("sala");
     DU.avisa();
   };
@@ -48525,47 +48943,6 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     I2.instanceMatrix.needsUpdate = I2.instanceColor.needsUpdate = true;
   };
 
-  // codigo/audio/voz.js
-  var voz = null;
-  var buscar = () => {
-    voz = speechSynthesis.getVoices().find((q2) => /^es/i.test(q2.lang)) || null;
-  };
-  try {
-    buscar();
-    speechSynthesis.onvoiceschanged = buscar;
-  } catch (e2) {
-  }
-  var abierta = false;
-  var desbloquearVoz = () => {
-    if (abierta) return;
-    abierta = true;
-    try {
-      if (!voz) buscar();
-      const u = new SpeechSynthesisUtterance(" ");
-      u.volume = 0;
-      speechSynthesis.speak(u);
-    } catch (e2) {
-    }
-  };
-  var hablar = (x, cola2) => {
-    if (EST.alHablar) EST.alHablar(x);
-    if (!EST.sound) return;
-    try {
-      if (!voz) buscar();
-      if (!voz) return;
-      if (!cola2 || speechSynthesis.pending) speechSynthesis.cancel();
-      if (VOL.voz < 0.02) return;
-      agachar(1.1);
-      const u = new SpeechSynthesisUtterance(x);
-      u.voice = voz;
-      u.lang = voz.lang;
-      u.rate = 1.32;
-      u.volume = VOL.voz;
-      speechSynthesis.speak(u);
-    } catch (e2) {
-    }
-  };
-
   // codigo/camara/choque.js
   var camChoque = (dt) => {
     if (EST.caA == null) {
@@ -48978,6 +49355,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
           puestos.push([x, y]);
           const t = nombre(q2.de);
           if (e2.textContent !== t) e2.textContent = t;
+          e2.className = habla(q2.de) ? "habla" : "";
           e2.style.opacity = clamp2(1.45 - d / LEJOS, 0.45, 1).toFixed(2);
           e2.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${clamp2(1.2 - d / 260, 0.8, 1).toFixed(2)})`;
         }
@@ -50381,7 +50759,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       fpsT = n;
     }
   };
-  var fallos = 0;
+  var fallos2 = 0;
   var rafA = 0;
   var rafM = 16;
   var turno = 0;
@@ -50405,10 +50783,10 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       tick(min(0.05, ritmo(cr)));
       dibujar();
       cuadros(n);
-      fallos = 0;
+      fallos2 = 0;
     } catch (e2) {
-      if (++fallos === 1) console.error(e2);
-      if (fallos === 40)
+      if (++fallos2 === 1) console.error(e2);
+      if (fallos2 === 40)
         arranque.mostrar("Algo fall\xF3", "El juego no puede seguir. Vuelve a cargar; tus tiempos est\xE1n guardados.", true);
     }
   };
@@ -50513,15 +50891,15 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   // codigo/juego/contexto.js
   var lienzo3 = R.domElement;
   var veces = 0;
-  var reloj = 0;
+  var reloj2 = 0;
   lienzo3.addEventListener("webglcontextlost", (e2) => {
     e2.preventDefault();
     EST.sinGL = true;
     veces++;
     pause();
     arranque.mostrar("Se cort\xF3 la imagen", "Recuperando la gr\xE1fica. Tu carrera qued\xF3 en pausa.", false);
-    clearTimeout(reloj);
-    reloj = setTimeout(
+    clearTimeout(reloj2);
+    reloj2 = setTimeout(
       () => arranque.mostrar(
         "La gr\xE1fica no volvi\xF3",
         "Vuelve a cargar la p\xE1gina para seguir. Tus tiempos y tu garaje est\xE1n guardados.",
@@ -50531,7 +50909,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     );
   });
   lienzo3.addEventListener("webglcontextrestored", () => {
-    clearTimeout(reloj);
+    clearTimeout(reloj2);
     try {
       EST.sinGL = false;
       reflejos();
@@ -50548,127 +50926,6 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       );
     }
   });
-
-  // codigo/audio/encender.js
-  var esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-  var silencio = () => {
-    const n = 8e3, b2 = new Uint8Array(44 + n).fill(128), d = new DataView(b2.buffer), t = (i, s2) => [...s2].forEach((c, k3) => b2[i + k3] = c.charCodeAt(0));
-    t(0, "RIFF");
-    d.setUint32(4, 36 + n, true);
-    t(8, "WAVEfmt ");
-    d.setUint32(16, 16, true);
-    d.setUint16(20, 1, true);
-    d.setUint16(22, 1, true);
-    d.setUint32(24, 8e3, true);
-    d.setUint32(28, 8e3, true);
-    d.setUint16(32, 1, true);
-    d.setUint16(34, 8, true);
-    t(36, "data");
-    d.setUint32(40, n, true);
-    let s = "";
-    for (const q2 of b2) s += String.fromCharCode(q2);
-    return "data:audio/wav;base64," + btoa(s);
-  };
-  var mudo = null;
-  var sesion = () => {
-    const suena3 = EST.sound && !document.hidden;
-    try {
-      if (navigator.audioSession) {
-        const t = EST.sound ? "playback" : "ambient";
-        if (navigator.audioSession.type !== t) navigator.audioSession.type = t;
-        return;
-      }
-      if (!esIOS) return;
-      if (!suena3) return mudo && mudo.pause();
-      if (!mudo) {
-        mudo = document.createElement("audio");
-        mudo.setAttribute("playsinline", "");
-        mudo.setAttribute("x-webkit-airplay", "deny");
-        mudo.disableRemotePlayback = true;
-        mudo.loop = true;
-        mudo.src = silencio();
-      }
-      if (mudo.paused) {
-        const p3 = mudo.play();
-        if (p3) p3.catch(() => {
-        });
-      }
-    } catch (e2) {
-    }
-  };
-  var sigue = () => {
-    const p3 = ac && ac.state !== "closed" && ac.resume();
-    if (p3) p3.catch(() => {
-    });
-  };
-  var visto = null;
-  var fallos2 = 0;
-  var reloj2 = 0;
-  var muestra = null;
-  var aviso = () => {
-    const mal = EST.sound && !!ac && ac.state !== "running";
-    $("sonq").hidden = !mal;
-  };
-  var revisar = () => {
-    if (document.hidden || !ac) return;
-    fallos2 = ac.state === "running" ? 0 : fallos2 + 1;
-    aviso();
-  };
-  var toque = (e2) => {
-    if (e2.type === "keydown" && !ac) return;
-    sesion();
-    if (fallos2 > 1) {
-      fallos2 = 0;
-      rehacer();
-    }
-    audio();
-    if (!ac) return;
-    if (ac !== visto) {
-      visto = ac;
-      muestra = null;
-      ac.onstatechange = () => {
-        aviso();
-        if (ac === visto && ac.state === "interrupted" && !document.hidden) setTimeout(sigue, 400);
-      };
-    }
-    if (e2.type === "touchend" || e2.type === "click") desbloquearVoz();
-    const ya = performance.now();
-    if (ac.state === "running") {
-      if (muestra && ya - muestra[1] > 1e3) {
-        if (hora() - muestra[0] < 0.02) {
-          ac.suspend().then(sigue, sigue);
-          muestra = null;
-          return;
-        }
-        muestra = null;
-      }
-      if (!muestra) muestra = [hora(), ya];
-      return;
-    }
-    muestra = null;
-    try {
-      const s = ac.createBufferSource();
-      s.buffer = ac.createBuffer(1, 1, 22050);
-      s.connect(ac.destination);
-      s.start(0);
-    } catch (x) {
-    }
-    clearTimeout(reloj2);
-    if (e2.type !== "pointerdown") reloj2 = setTimeout(revisar, 900);
-  };
-  for (const n of ["pointerdown", "pointerup", "touchend", "click", "keydown"])
-    addEventListener(n, toque, { capture: true, passive: true });
-  var ocultar = () => {
-    muestra = null;
-    if (ac && ac.state === "running") ac.suspend().catch(() => {
-    });
-    sesion();
-  };
-  var mostrar = () => {
-    sesion();
-    sigue();
-  };
-  addEventListener("pageshow", (e2) => e2.persisted && mostrar());
 
   // codigo/interfaz/ajustes.js
   EST.camM = (sv.cam | 0) % 4;
@@ -50821,7 +51078,8 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     ["efectos", "Efectos"],
     ["ambiente", "Ambiente"],
     ["musica", "M\xFAsica"],
-    ["voz", "Copiloto"]
+    ["voz", "Copiloto"],
+    ["amigos", "Voz de amigos"]
   ].forEach(([k3, n]) => {
     const l = document.createElement("label"), i = document.createElement("input");
     l.textContent = n;
@@ -50928,6 +51186,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       if (e2.code === "KeyH") tocar();
       if (e2.code === "KeyF" || e2.code === "Enter") usarMia();
       if (e2.code === "KeyN") lavar(EST.me);
+      if (e2.code === "KeyM" && enSala()) hablar2();
     }
     if (e2.code === "KeyP" || e2.code === "Escape")
       EST.state === "pause" || EST.abierto ? resume() : EST.state === "menu" ? inicio() : pause();
@@ -51010,14 +51269,14 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   };
   for (const k3 in MODOS2)
     $("tc-" + k3).onclick = async () => {
-      const antes2 = sv.tac;
+      const antes3 = sv.tac;
       sv.tac = k3;
       EST.tac.steer = 0;
       keys.gas = false;
       soltarTodo();
       let av = "";
       if (!await pedirInclinar()) {
-        sv.tac = antes2 === "inclina" ? "botones" : antes2;
+        sv.tac = antes3 === "inclina" ? "botones" : antes3;
         av = "Este celular no dio permiso para leer la inclinaci\xF3n.";
       }
       save();
@@ -51097,7 +51356,7 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
   var EP = new Scene().add(plano3);
   var camP = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   var queda = 0;
-  var antes = 0;
+  var antes2 = 0;
   var caja3 = null;
   addEventListener("resize", () => caja3 = null);
   var pegado = () => {
@@ -51108,8 +51367,8 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
     });
   };
   var enPantalla = () => {
-    const dt = min(0.25, max(0, anim.value - antes));
-    antes = anim.value;
+    const dt = min(0.25, max(0, anim.value - antes2));
+    antes2 = anim.value;
     const puede2 = sv.esp && !EST.cabina && !EST.foto && EST.state === "run" && !EST.panel && !keys.back && !EST.b.muerto && hayEspejos();
     queda = !puede2 ? 0 : pegado() ? 1.6 : queda - dt;
     const si = queda > 0;
@@ -51176,6 +51435,8 @@ mapN.xy*=normalScale*(1.-.75*moj);normal=perturbNormal2Arb(-vViewPosition,normal
       return EST.FIN;
     },
     DU,
+    CH,
+    hablando,
     ropa: () => ropas(DU.otros.map((q2) => q2.yo))[0],
     ropas: () => ropas(rivales()),
     serie: () => serie(),

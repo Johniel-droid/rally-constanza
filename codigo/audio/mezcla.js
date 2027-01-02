@@ -105,7 +105,8 @@ export class Motor {
 export const mezclar = () => {
   if (!ac || !B.motor) return;
   for (const k in VOL) if (B[k]) sua(B[k].gain, VOL[k] ** 1.4 * 1.35, 0.05);
-  sua(B.todo.gain, EST.sound && !callado() ? 0.6 : 0, 0.04);
+  // mientras un amigo habla, el juego baja para que se le entienda
+  sua(B.todo.gain, EST.sound && !callado() ? (EST.hablan ? 0.3 : 0.6) : 0, EST.hablan ? 0.06 : 0.16);
 };
 export function montarAudio(ctx) {
   ac = ctx;
@@ -125,6 +126,7 @@ export function montarAudio(ctx) {
   lim.attack.value = 0.004;
   lim.release.value = 0.16;
   lim.connect(G(0.8, ac.destination));
+  B.lim = lim;
   B.todo = G(0.6, lim);
   // el eco es lo más caro del sonido: en equipos de bajos recursos no se monta
   if (!BAJO) eco();

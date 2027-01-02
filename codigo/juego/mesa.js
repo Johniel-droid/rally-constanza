@@ -32,6 +32,7 @@ export const DU = {
   alSalir: () => {},
   alMandar: () => {},
   dicen: () => {},
+  voz: () => {}, // la pone audio/charla.js
   get otro() {
     return this.otros[0] || null;
   },

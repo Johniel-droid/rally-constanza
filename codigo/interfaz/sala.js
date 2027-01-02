@@ -1,4 +1,5 @@
 import { audio } from '../audio/mezcla.js';
+import { CH, habla, hablando, hablar, mudo, puedeHablar, sinVoz } from '../audio/charla.js';
 import { ESTILOS, GRUPOS, resumen } from '../datos/normas.js';
 import { STC, deHoy } from '../datos/tramos.js';
 import { MOD } from '../datos/vehiculos.js';
@@ -27,7 +28,7 @@ import { preparar } from '../juego/preparar.js';
 import { start } from '../juego/salida.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
-import { $ } from '../nucleo/mate.js';
+import { $, coarse } from '../nucleo/mate.js';
 import { MAXIMO, claveBuena, claveNueva } from '../red/sala.js';
 
 /* ═════════ LA SALA EN PANTALLA ═════════ el enlace, quién está y el botón de «listo» */
@@ -116,10 +117,11 @@ const nodo = (t, x, c) => {
 /* una línea por persona: nombre, carro (o lo que acaba de decir) y si está lista. Quien manda puede sacar a alguien */
 let sacar = 0; // a quién se le tocó «sacar» una vez; hace falta tocar dos
 const dicho = {};
-const fila = ({ y, n, det, est, ok, manda, saca }) => {
-  const li = nodo('li', null, ok ? 'ya' : ''),
+const fila = ({ y, n, det, est, ok, manda, saca, mi, ha }) => {
+  const li = nodo('li', null, (ok ? 'ya' : '') + (ha ? ' habla' : '')),
     b = nodo('b', n);
   if (manda) b.append(nodo('small', 'Manda'));
+  if (mi) b.append(nodo('small', 'Micrófono', 'mic'));
   li.append(b, nodo('span', dicho[y] || det, dicho[y] ? 'dice' : ''), nodo('i', est));
   if (saca) {
     const x = nodo('button', sacar === y ? 'Sacar' : '✕', sacar === y ? 'seguro' : '');
@@ -139,10 +141,16 @@ const fila = ({ y, n, det, est, ok, manda, saca }) => {
     };
     li.append(x);
   }
+  if (mi && y !== yo()) {
+    const x = nodo('button', CH.mudos.has(y) ? 'Oír' : 'Callar', 'voz');
+    x.setAttribute('aria-label', (CH.mudos.has(y) ? 'Volver a oír a ' : 'Dejar de oír a ') + n);
+    x.onclick = () => mudo(y);
+    li.append(x);
+  }
   return li;
 };
 const pintaGente = (l) => {
-  const v = JSON.stringify([l, l.map((q) => dicho[q.y]), sacar]);
+  const v = JSON.stringify([l, l.map((q) => dicho[q.y]), sacar, [...CH.mudos]]);
   if ($('saga').dataset.v === v) return; // no se rehace si no cambió: se perdería un toque a medias
   $('saga').dataset.v = v;
   $('saga').replaceChildren(...l.map(fila));
@@ -158,6 +166,39 @@ const pintaMarcador = () => {
     t.map(([y, g, x]) => (y === yo() ? 'tú' : nombre(y)) + ' ' + (p ? x : g)).join(', ') +
     '.';
 };
+/* el micrófono: un botón aquí y otro en la pista. Lo que dice al lado es lo que está pasando de verdad */
+const pintaVoz = (hay) => {
+  const si = hay && puedeHablar(),
+    l = si && CH.on ? sinVoz().map((q) => nombre(q.yo)) : [];
+  $('savo').hidden = !si;
+  $('charla').hidden = !si || EST.panel === 'sala' || EST.panel === 'reglas' || !$('cine').hidden;
+  for (const k of ['mic', 'samic']) $(k).setAttribute('aria-pressed', CH.on);
+  $('mic').setAttribute('aria-label', CH.on ? 'Apagar el micrófono' : 'Encender el micrófono');
+  $('samic').querySelector('span').textContent = CH.pidiendo ? 'Espera…' : CH.on ? 'Apagar micrófono' : 'Hablar';
+  $('savn').textContent =
+    CH.nota ||
+    (l.length
+      ? `Con ${lista(l)} no hay conexión directa todavía, y sin ella no se oye la voz. Pasa en algunas redes de celular.`
+      : CH.on
+        ? 'Te están oyendo. En carrera se apaga con el botón del micrófono' + (coarse ? '.' : ' o con la tecla M.')
+        : 'Tu micrófono está apagado.');
+};
+const pintaHabla = () => {
+  $('mic').style.setProperty('--n', CH.on ? CH.yo.toFixed(2) : 0);
+  const t = CH.nota && EST.panel !== 'sala' ? CH.nota : hablando().join(', ');
+  if ($('quien').textContent !== t) $('quien').textContent = t;
+};
+CH.cambia = () => {
+  if (!enSala()) return ($('charla').hidden = true);
+  if (EST.panel === 'sala') pintaSala();
+  else pintaVoz(hayOtro());
+  pintaHabla();
+};
+setInterval(() => {
+  if (enSala()) (pintaVoz(hayOtro()), pintaHabla());
+  else if (!$('charla').hidden) $('charla').hidden = true;
+}, 400);
+for (const k of ['mic', 'samic']) $(k).onclick = () => hablar();
 let creada = 0,
   invita = false;
 export const pintaSala = () => {
@@ -184,7 +225,16 @@ export const pintaSala = () => {
   pintaReglas();
   $('sacb').hidden = $('sarb').hidden = !h;
   pintaGente([
-    { y: yo(), n: sv.nom || 'Tú', det: vehiculo(sv), est: listoYo ? 'Listo' : 'Falta', ok: listoYo, manda: h && hay },
+    {
+      y: yo(),
+      n: sv.nom || 'Tú',
+      det: vehiculo(sv),
+      est: listoYo ? 'Listo' : 'Falta',
+      ok: listoYo,
+      manda: h && hay,
+      mi: CH.on,
+      ha: CH.on && CH.yo > 0.07,
+    },
     ...DU.otros.map((q) => ({
       y: q.yo,
       n: nombre(q.yo),
@@ -203,11 +253,14 @@ export const pintaSala = () => {
       ok: van.includes(q),
       manda: q.yo === s.jefe,
       saca: h,
+      mi: q.mi,
+      ha: habla(q.yo),
     })),
   ]);
   $('saga').hidden = !DU.otros.length;
   if (EST.panel === 'sala' && !sv.nom) $('sanl').hidden = false;
   pintaMarcador();
+  pintaVoz(hay);
   $('safr').hidden = !hay;
   $('saq').textContent = DU.echado
     ? 'Te sacaron de esta sala.'

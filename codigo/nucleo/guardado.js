@@ -213,7 +213,14 @@ const CAMPOS = {
   lh: [(v) => (Array.isArray(v) && v.length < 40 ? v.map((q) => (q ? 1 : 0)) : undefined)],
   cv: [campos({ dist: entre(0.65, 1.6), alt: entre(0.6, 1.7), vib: entre(0, 1), fov: entre(0.85, 1.2) })],
   vol: [
-    campos({ motor: entre(0, 1), efectos: entre(0, 1), ambiente: entre(0, 1), musica: entre(0, 1), voz: entre(0, 1) }),
+    campos({
+      motor: entre(0, 1),
+      efectos: entre(0, 1),
+      ambiente: entre(0, 1),
+      musica: entre(0, 1),
+      voz: entre(0, 1),
+      amigos: entre(0, 1),
+    }),
   ],
   fab: [entero(0, 99)],
   v: [entero(0, 1e6)],

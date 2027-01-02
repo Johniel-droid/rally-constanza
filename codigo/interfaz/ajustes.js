@@ -179,6 +179,7 @@ $('mute').onclick = () => {
   ['ambiente', 'Ambiente'],
   ['musica', 'Música'],
   ['voz', 'Copiloto'],
+  ['amigos', 'Voz de amigos'],
 ].forEach(([k, n]) => {
   const l = document.createElement('label'),
     i = document.createElement('input');

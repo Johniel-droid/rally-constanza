@@ -25,6 +25,8 @@ export async function navegador() {
       '--ignore-gpu-blocklist',
       '--autoplay-policy=no-user-gesture-required',
       '--enable-precise-memory-info',
+      '--use-fake-ui-for-media-stream',
+      '--use-fake-device-for-media-stream',
       '--js-flags=--expose-gc ' + (process.env.JS || ''),
     ],
   });

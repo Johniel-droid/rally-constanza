@@ -126,6 +126,48 @@ for (const [n, red, o] of [
     await cierra(A, C);
   });
 
+test('voz entre amigos: se enciende con un toque, se oye del otro lado y al apagarla se suelta el micrófono', async () => {
+  const { A, C } = await juntos({}, { directo: true });
+  for (const p of [A, C]) {
+    await p.mouse.click(5, 5); // el sonido solo se enciende con un toque de verdad
+    await espera(p, () => rally.DU.sala.directa, 30000);
+  }
+  // nadie enciende el micrófono por su cuenta
+  assert.deepEqual(await A.evaluate(() => [rally.CH.on, document.getElementById('samic').getAttribute('aria-pressed')]), [false, 'false']);
+  await C.waitForTimeout(1200);
+  assert.deepEqual(await C.evaluate(() => rally.hablando()), []);
+  await toca(A, 'samic');
+  await espera(A, () => rally.CH.on, 8000);
+  // al otro lado: sale que tiene micrófono, y se oye (el micrófono de mentira da un pitido por segundo)
+  await espera(C, () => /Micrófono/.test(document.getElementById('saga').textContent), 8000);
+  await espera(C, () => rally.hablando().includes('ANA'), 15000);
+  assert.equal(await A.evaluate(() => rally.hablando().length), 0, 'BETO no ha encendido el suyo');
+  // dejar de oír a alguien
+  await C.evaluate(() => [...document.querySelectorAll('#saga .voz')][0].click());
+  await C.waitForTimeout(400);
+  assert.deepEqual(await C.evaluate(() => [rally.hablando().length, rally.CH.mudos.size]), [0, 1]);
+  await C.evaluate(() => [...document.querySelectorAll('#saga .voz')][0].click());
+  // en carrera el botón sigue a mano y la voz no se corta
+  await arranca(A, C);
+  assert.ok(await A.evaluate(() => !document.getElementById('charla').hidden));
+  await espera(C, () => rally.hablando().includes('ANA'), 15000);
+  await toca(A, 'mic');
+  await espera(A, () => !rally.CH.on, 3000);
+  await C.waitForTimeout(2500);
+  const calla = [];
+  for (let i = 0; i < 12; i++) {
+    calla.push(await C.evaluate(() => rally.hablando().length));
+    await C.waitForTimeout(120);
+  }
+  assert.ok(!calla.some(Boolean), 'apagado no se oye nada');
+  // salir de la sala con el micrófono encendido también lo apaga
+  await toca(A, 'mic');
+  await espera(A, () => rally.CH.on, 5000);
+  await A.evaluate(() => rally.DU.sala && (rally.DU.sala.cierra(), (rally.DU.sala = null)));
+  await espera(A, () => !rally.CH.on, 3000);
+  for (const p of [A, C]) assert.deepEqual(p.errores, []);
+});
+
 test('conexión directa cuando la red la permite', async () => {
   const { A, C } = await juntos({}, { directo: true });
   const ok = await espera(A, () => rally.DU.sala.directa, 20000).then(

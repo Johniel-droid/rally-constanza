@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { habla } from '../audio/charla.js';
 import { amigo, nombre } from '../juego/mesa.js';
 import { EST } from '../nucleo/estado.js';
 import { sv } from '../nucleo/guardado.js';
@@ -43,6 +44,7 @@ export const nombres = () => {
         puestos.push([x, y]);
         const t = nombre(q.de);
         if (e.textContent !== t) e.textContent = t;
+        e.className = habla(q.de) ? 'habla' : '';
         e.style.opacity = clamp(1.45 - d / LEJOS, 0.45, 1).toFixed(2);
         e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${clamp(1.2 - d / 260, 0.8, 1).toFixed(2)})`;
       }

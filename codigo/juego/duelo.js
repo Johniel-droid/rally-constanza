@@ -53,6 +53,7 @@ const config = () => ({ tr: sv.stage, dia: DU.dia || DIA, reg: reglas() });
 const mio = () => ({
   as: Object.fromEntries(VISTE.map((k) => [k, sv[k]])),
   ver: VER,
+  mi: +!!EST.hablo,
   n: DU.n,
   cor: DU.cor,
   lis: DU.lis,
@@ -152,6 +153,7 @@ const leer = (m) => {
       as: Object.fromEntries(VISTE.map((k) => [k, as[k]])),
       igual: m.ver === VER,
       sin: !!m.sin,
+      mi: !!m.mi,
       sig: ent(m.sig, 1, STC.length - 1),
       fin: f && ent(f.n, 1, 1e6) != null ? { n: f.n, t: num(f.t, 0, 36000), s: num(f.s, 0, 1e5) || 0 } : null,
       gs: Array.isArray(m.gs) ? m.gs.slice(0, 6).map(golpe).filter(Boolean) : [],
@@ -377,6 +379,7 @@ export const entra = (clave, anfitrion) => {
     mio,
     estado,
     foto: llegaFoto,
+    voz: (p, t) => DU.voz(p.yo, t),
     cambio: () => {
       arbitra(); // si alguien se cayó, los demás pueden estar esperando por él
       DU.avisa();
