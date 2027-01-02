@@ -100,6 +100,16 @@ export const FOCOS = [
     [0.57, 0.684, 0.024],
     [0.665, 0.712, 0.025],
   ],
+  [[0.56, 0.69, 0.1]],
+  [[0.61, 0.75, 0.07]],
+  [
+    [0.52, 0.675, 0.066],
+    [0.7, 0.675, 0.066],
+  ],
+  [
+    [0.58, 0.55, 0.03],
+    [0.71, 0.55, 0.03],
+  ],
 ];
 /* luces de freno: cuadrilátero x, y */
 export const FRENOS = [
@@ -138,6 +148,30 @@ export const FRENOS = [
     [0.81, 0.785],
     [0.82, 0.87],
     [0.66, 0.87],
+  ],
+  [
+    [0.575, 0.65],
+    [0.665, 0.65],
+    [0.665, 0.73],
+    [0.575, 0.73],
+  ],
+  [
+    [0.695, 0.72],
+    [0.815, 0.72],
+    [0.815, 0.86],
+    [0.695, 0.86],
+  ],
+  [
+    [0.51, 0.68],
+    [0.745, 0.68],
+    [0.745, 0.755],
+    [0.51, 0.755],
+  ],
+  [
+    [0.535, 0.755],
+    [0.775, 0.755],
+    [0.775, 0.825],
+    [0.535, 0.825],
   ],
 ];
 export const luzFreno = (S, mod, e) => {
@@ -337,6 +371,78 @@ const alerones = {
       { c: c.c1, g: ala(1.1, 0.3, 0.05, 0, 1.4, -1.3, 0.03, { comba: 0.02 }) },
     ];
   },
+  // chiquito: portaequipajes de rally con la goma de repuesto
+  6: (c) => [
+    ...[-0.34, 0, 0.34].map((x) => ({ k: 'c', c: OSC, g: cyl([x, 1.455, -0.52], [x, 1.415, -1.08], 0.012, 0.012, 6) })),
+    ...[-0.56, -0.8, -1.04].map((z) => ({ k: 'c', c: OSC, g: cyl([-0.4, 1.45, z], [0.4, 1.45, z], 0.013, 0.013, 6) })),
+    { k: 'c', c: 0x141516, g: new T.TorusGeometry(0.19, 0.075, 8, 20).rotateX(PI / 2).translate(0, 1.52, -0.8) },
+    { c: c.c1, g: new T.CylinderGeometry(0.14, 0.14, 0.07, 18).translate(0, 1.52, -0.8) },
+  ],
+  // camioneta: barra antivuelco con faros y goma de repuesto en la caja
+  7: (c) => [
+    ...[1, -1].flatMap((e) => [
+      { k: 'c', c: OSC, g: cyl([e * 0.66, 0.98, -1.02], [e * 0.6, 1.56, -1.0], 0.032, 0.032, 9) },
+      { k: 'c', c: OSC, g: cyl([e * 0.62, 1.5, -1.01], [e * 0.68, 1.0, -1.72], 0.026, 0.026, 8) },
+    ]),
+    { k: 'c', c: OSC, g: cyl([-0.61, 1.56, -1.0], [0.61, 1.56, -1.0], 0.032, 0.032, 9) },
+    { k: 'c', c: 0x141516, g: new T.TorusGeometry(0.24, 0.085, 8, 22).rotateX(PI / 2 - 0.1).translate(0, 1.12, -1.66) },
+    { c: c.c2, g: new T.CylinderGeometry(0.17, 0.17, 0.09, 18).rotateX(-0.1).translate(0, 1.12, -1.66) },
+  ],
+  // motor grande: labio que sigue la cola, levantado
+  8: (c) => [
+    { c: c.c2, g: ala(1.5, 0.26, 0.032, 0, 1.1, -2.1, 0.2, { comba: 0.02 }) },
+    ...[1, -1].map((e) => ({
+      c: c.c1,
+      g: placa(
+        [
+          [-1.94, 0.95],
+          [-2.0, 1.08],
+          [-2.2, 1.12],
+          [-2.2, 0.93],
+        ],
+        e * 0.7,
+        0.04,
+      ),
+    })),
+  ],
+  // cuña: ala enorme a la altura del techo, sobre dos costillas
+  9: (c) => {
+    const y = 1.34,
+      z = -1.9;
+    return [
+      { c: c.c1, g: ala(1.62, 0.36, 0.036, 0, y, z, 0.12, { flecha: 0.04 }) },
+      { c: c.c2, g: ala(1.6, 0.14, 0.02, 0, y + 0.07, z - 0.2, 0.4, { flecha: 0.04 }) },
+      ...[1, -1].flatMap((e) => [
+        {
+          c: c.c2,
+          g: placa(
+            [
+              [z + 0.24, y - 0.02],
+              [z + 0.1, y - 0.2],
+              [z - 0.2, y - 0.2],
+              [z - 0.32, y + 0.12],
+              [z - 0.1, y + 0.08],
+            ],
+            e * 0.815,
+            0.02,
+          ),
+        },
+        {
+          c: OSC,
+          g: placa(
+            [
+              [-1.3, 1.0],
+              [z + 0.14, y - 0.01],
+              [z - 0.08, y - 0.01],
+              [-1.86, 0.98],
+            ],
+            e * 0.46,
+            0.026,
+          ),
+        },
+      ]),
+    ];
+  },
 };
 /* alerones del catálogo del garaje, sobre cualquier carro */
 const aleronG = (S, ale, c) => {
@@ -459,20 +565,20 @@ export const accesorios = (S, mod, c) => {
   for (const e of [1, -1]) {
     const x = S.w(0) - 0.03;
     cue.push({
-      k: mod === 2 || mod === 5 ? 'g' : 'c',
-      c: mod === 5 ? OSC : mod === 2 ? c.c1 : OSC,
+      k: mod === 2 || mod === 5 || mod === 9 ? 'g' : 'c',
+      c: mod === 2 || mod === 9 ? c.c1 : OSC,
       g: bulto(mod === 5 ? 0.1 : 0.05, 0.05, 0.74, e * (x + (mod === 5 ? 0.03 : 0)), 0.262, 0.02, 0.3, 10),
     });
-    cue.push({ k: 'c', c: mod === 1 || mod === 2 ? OSC : c.c2, g: box(0.27, 0.27, 0.014, e * 0.76, 0.2, -1.69, 0.14) });
+    cue.push({ k: 'c', c: E.cua ? OSC : c.c2, g: box(0.27, 0.27, 0.014, e * 0.76, 0.2, -1.69, 0.14) });
     cue.push({
       k: 'c',
-      c: mod === 1 || mod === 2 ? OSC : c.c2,
+      c: E.cua ? OSC : c.c2,
       g: box(0.24, 0.19, 0.014, e * 0.74, 0.19, 0.805, 0.14),
     });
     // espejos: carcasa redondeada, brazo y luna
     const xe = S.wb(0.6) + 0.13,
       l = esp[e],
-      cu = mod === 1 || mod === 2;
+      cu = E.cua;
     l.push(
       {
         k: 'g',
@@ -501,6 +607,43 @@ export const accesorios = (S, mod, c) => {
         g: cyl([e * 0.155, 0.47, zF(0.15, 0.45) + 0.06], [e * 0.155, 0.6, zF(0.15, 0.45) + 0.07], 0.012, 0.012, 5),
       });
     }
+  }
+  if (mod === 6)
+    for (const e of [1, -1]) {
+      for (const [x, y, r] of FOCOS[6]) lampara(cue, x * e, y, zF(x, y) + 0.03, r, 0xe6edf0);
+      lampara(fr, e * 0.25, 0.58, zF(0.25, 0.45) + 0.1, 0.085, 0xf3e9b8);
+    }
+  if (mod === 7) {
+    // fondo de la caja, mate y con costillas
+    cue.push({ k: 'c', c: 0x1a1d1f, g: box(1.46, 0.012, 1.16, 0, 1.032, -1.58) });
+    for (let i = -5; i <= 5; i++) cue.push({ k: 'c', c: 0x2e3337, g: box(0.05, 0.014, 1.12, i * 0.125, 1.042, -1.58) });
+    const z = zF(0.3, 0.5) + 0.09;
+    // defensa de tubo, y faros sobre la barra
+    for (const e of [1, -1]) {
+      fr.push({ k: 'c', c: OSC, g: cyl([e * 0.3, 0.36, z - 0.06], [e * 0.28, 0.9, z], 0.024, 0.024, 8) });
+      for (const x of [0.17, 0.45]) lampara(cue, e * x, 1.66, -0.96, 0.092, 0xf3f1ea);
+      lampara(fr, e * 0.17, 0.66, z + 0.05, 0.088, 0xf3f1ea);
+      // estribos
+      cue.push({ k: 'c', c: OSC, g: cyl([e * 0.9, 0.3, 0.74], [e * 0.9, 0.3, -0.7], 0.03, 0.03, 8) });
+    }
+    fr.push({ k: 'c', c: OSC, g: cyl([-0.56, 0.9, z], [0.56, 0.9, z], 0.024, 0.024, 8) });
+    fr.push({ k: 'c', c: OSC, g: cyl([-0.56, 0.52, z], [0.56, 0.52, z], 0.024, 0.024, 8) });
+  }
+  if (mod === 8) {
+    mete(cap, toma(yh, 0.24, 0.085, 1.3, 0.5), c.c1);
+    for (const e of [1, -1]) lampara(fr, e * 0.3, 0.44, zF(0.3, 0.44) + 0.06, 0.08, 0xf3e9b8);
+  }
+  if (mod === 9) {
+    // persianas mates sobre el motor
+    for (let i = 0; i < 6; i++) {
+      const zp = -1.34 - i * 0.095;
+      cue.push({ k: 'c', c: 0x1a1d1f, g: box(0.96, 0.012, 0.1, 0, S.h(0, zp) + 0.014, zp, 0.35) });
+    }
+    // cajón de faros sobre la trompa
+    const z = 1.9,
+      y = S.h(0, z) + 0.05;
+    fr.push({ c: c.c1, g: bulto(0.5, 0.075, 0.14, 0, y, z - 0.06, 0.25, 12) });
+    for (const x of [-0.36, -0.12, 0.12, 0.36]) lampara(fr, x, y + 0.01, z + 0.09, 0.078, 0xf3f1ea);
   }
   if (mod === 4) for (const e of [1, -1]) lampara(fr, e * 0.65, 0.4, zF(0.65, 0.4) + 0.02, 0.078, 0xe3e9ec);
   return { fr, tr, cap, cue, esp, yp: S.h(0, S.zf), escape: [boca[0], boca[1], boca[2] - 0.12] };

@@ -481,11 +481,11 @@ test('fuera de la pista y trabado siempre se ofrece volver, y funciona', async (
   await cerrar(pg);
 });
 
-test('los seis carros son distintos, enteros, con ventanas abiertas y caben en su caja de choque', async () => {
+test('los diez carros son distintos, enteros, con ventanas abiertas y caben en su caja de choque', async () => {
   const pg = await abrir(B, F);
   const l = await pg.evaluate(() => {
     const o = [];
-    for (let m = 0; m < 6; m++) {
+    for (let m = 0; m < 10; m++) {
       rally.sv.mod = m;
       rally.serie();
       for (let i = 0; i < 3; i++) rally.tick(1 / 60);
@@ -621,7 +621,7 @@ test('ríos, charcos y salinas quedan acostados en el terreno, nunca en el aire'
 test('el fogonazo y el humo salen por la boca del escape de cada carro', async () => {
   const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":4,"stage":1}' });
   const r = await pg.evaluate(() =>
-    [0, 1, 2, 3, 4, 5].map((mod) => {
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((mod) => {
       rally.sv.mod = mod;
       rally.vestir();
       const e = rally.me.escape,
@@ -653,6 +653,10 @@ test('el fogonazo y el humo salen por la boca del escape de cada carro', async (
     [-0.5, true],
     [-0.5, true],
     [0, true],
+    [-0.5, true],
+    [-0.5, true],
+    [-0.5, true],
+    [-0.5, true],
   ]);
   await cerrar(pg);
 });

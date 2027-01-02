@@ -5,6 +5,7 @@ import { O, band, far, inst } from './bandas.js';
 import { arcen, mezcla } from '../pistas/piso.js';
 import { AGI, campo, caserios, horq, orillas, senales } from './decorado.js';
 import { CART, letrero, malla, rayas } from './letreros.js';
+import { hitos } from './hitos.js';
 import { lugares } from './lugares.js';
 import { VAR, bushG, flowG, parcela, rockG, treeGeo, tuftG } from './plantas.js';
 import { EST } from '../nucleo/estado.js';
@@ -467,7 +468,7 @@ export function mundo() {
         c,
         null,
         ix,
-        new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: T.DoubleSide, fog: false }),
+        new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, fog: false }),
       );
       o.receiveShadow = false;
       far.add(o);
@@ -481,6 +482,7 @@ export function mundo() {
     };
   if (ST.real != null) {
     caserios(r, used);
+    hitos(r, used, libre);
     comarca(r, used, libre);
   } else {
   }

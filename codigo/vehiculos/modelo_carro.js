@@ -297,10 +297,7 @@ export function hacerCarro({
     eT = emb && !ghost ? embT(emb) : null,
     pin = ghost
       ? null
-      : pinta(
-          pintar({ mod, S, c1, c2, c3, dis, n, cart, emblema: eT && eT.image, fino, retro: mod === 1 || mod === 2 }),
-          EST.env,
-        );
+      : pinta(pintar({ mod, S, c1, c2, c3, dis, n, cart, emblema: eT && eT.image, fino, retro: S.E.cua }), EST.env);
   const mat = (k) => (ghost ? GM : k === 'g' ? pin.g : BM[k]),
     poner = (g, k, G = caja, def = true) => {
       const o = new T.Mesh(g, mat(k));
@@ -483,7 +480,7 @@ export function hacerCarro({
       }
       // lunas de los retrovisores de las puertas: enseñan el lado que les toca
       const xe = S.wb(0.6) + 0.13,
-        chico = mod === 1 || mod === 2;
+        chico = S.E.cua;
       for (const e of [1, -1]) {
         const o = luna(0.166, chico ? 0.088 : 0.096, e > 0 ? 0.6 : 0, e > 0 ? 1 : 0.4, 0, 0.95, chico ? 0.5 : 0.7);
         o.position.set(e * xe, 1.03, 0.5315);

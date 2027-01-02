@@ -1,10 +1,11 @@
 import * as T from 'three';
 import { inst } from './bandas.js';
+import { faro } from './hitos.js';
 import { choca, monta, pone } from './sitio.js';
 import { rockG, treeGeo } from './plantas.js';
 import { EST } from '../nucleo/estado.js';
 import { PI, abs, cos, floor, hsh, max, sin, vn } from '../nucleo/mate.js';
-import { K, START, Y, at, enPueblo, hole, near, place, rios } from '../pistas/pista.js';
+import { K, ST, START, Y, at, enPueblo, hole, near, place, rios } from '../pistas/pista.js';
 import { mix } from '../render/escena.js';
 import { bola, box, cyl, jig, merge } from '../render/geometria.js';
 import { M } from '../render/materiales.js';
@@ -130,6 +131,7 @@ const cabe = (x, z, ry, w, f, m) => {
   return true;
 };
 const colonialCiudad = (r, used, libre) => {
+  const tinta = ST.tinta || TINTA;
   const G = CASAS.map(() => [[], []]),
     F = [],
     B = [];
@@ -156,7 +158,8 @@ const colonialCiudad = (r, used, libre) => {
     11,
     iglesia().map((p) => ({ ...p, g: p.g.translate(0, 0, 9) })),
   );
-  solar(0.55, 0.9, -1, 15, 5, 5, torre());
+  if (ST.hito === 'faro') solar(0.6, 0.95, -1, 14, 4, 4, faro());
+  else solar(0.55, 0.9, -1, 15, 5, 5, torre());
   let k = 0;
   const casa = (s, e, d, m) => {
     const q = place(s, e * d),
@@ -164,7 +167,7 @@ const colonialCiudad = (r, used, libre) => {
     if (!cabe(q.x, q.z, ry, 4.2, 3, m) || !libre(q.x, q.z, 3.9)) return false;
     const t = floor(hsh(k, s) * 4),
       o = { x: q.x, y: Y(q.x, q.z), z: q.z, ry };
-    G[t][0].push({ ...o, c: TINTA[floor(hsh(s, e + 3) * TINTA.length)] });
+    G[t][0].push({ ...o, c: tinta[floor(hsh(s, e + 3) * tinta.length)] });
     G[t][1].push(o);
     used.push({ x: q.x, z: q.z, r: 4.3 });
     k++;

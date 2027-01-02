@@ -2,8 +2,8 @@
 import { abrir, navegador } from './comun.mjs';
 const B = await navegador();
 const pg = await abrir(B, process.argv[2] || 'dist/index.html', { guardado: '{"v":7,"fab":2,"cal":4}' });
-const n = ['Cordillera', 'Jíbaro', 'Huracán', 'Yaque', 'Cibao', 'Ciclón'];
-for (let i = 0; i < 6; i++) {
+const n = ['Cordillera', 'Jíbaro', 'Huracán', 'Yaque', 'Cibao', 'Ciclón', 'Colibrí', 'Conuco', 'Malecón', 'Cometa'];
+for (let i = 0; i < n.length; i++) {
   const a = JSON.parse(await pg.evaluate((i) => rally.banco('asfalto', i), i)),
     t = JSON.parse(await pg.evaluate((i) => rally.banco('tierra', i), i));
   console.log(
@@ -20,7 +20,7 @@ if (process.argv[3]) {
       if (!L || L.includes(k)) o.push([rally.STAGES[k].name, rally.cronos(k)]);
     return o;
   }, L);
-  const g = [0, 0, 0, 0, 0, 0];
+  const g = n.map(() => 0);
   for (const [nom, t] of r) {
     const m = Math.min(...t);
     t.forEach((x, i) => (g[i] += x));

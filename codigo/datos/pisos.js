@@ -250,6 +250,10 @@ export const ORILLA = {
   coco: ['suelta', 'hierba'],
   roja: ['suelta', 'suelta'],
   cana: ['hierba', 'hierba'],
+  salitre: ['suelta', 'arena'],
+  azul: ['suelta', 'hierba'],
+  frontera: ['suelta', 'hierba'],
+  rio: ['hierba', 'hierba'],
   ciudad: ['adoquin', 'adoquin'],
 };
 /* si nadie dice otra cosa, el piso propio de cada ambiente */
@@ -263,6 +267,10 @@ export const PROPIO = {
   coco: 'tierra',
   roja: 'suelta',
   cana: 'tierra',
+  salitre: 'grava',
+  azul: 'suelta',
+  frontera: 'tierra',
+  rio: 'asfalto',
   ciudad: 'adoquin',
 };
 /* en qué se convierte cada piso cuando llueve; los que no están siguen igual */

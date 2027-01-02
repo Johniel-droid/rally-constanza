@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { ALE, DIS, EMB, MOD, RINN, VID } from '../datos/vehiculos.js';
+import { FORMAS } from '../datos/formas.js';
 import { ACABADOS, TOPE, total } from '../juego/estrellas.js';
 import { vestir } from '../juego/garaje.js';
 import { pestanas } from './pestanas.js';
@@ -12,7 +13,7 @@ const CO = [
 ];
 const CR3 = [0xd9a13a, 0xe8e6df, 0x2a2c2e, 0xc92f2f, 0x1d5fb8, 0x2f8f3a, 0xe8431c, 0x9aa1a6];
 /* garaje: cada fila cambia una pieza y el carro se rearma al momento. Las cifras son las medidas en pista con ese carro;
-   la barra lo compara con los otros cinco, y la marca es el promedio */
+   la barra lo compara con los demás, y la marca es el promedio */
 const CIFRAS = [
   ['0 a 100 km/h', (m) => m.m[0], (v) => coma(v) + ' s', -1],
   ['Velocidad máxima', (m) => m.m[1], (v) => v + ' km/h', 1],
@@ -43,7 +44,7 @@ export const barras = () => {
       me = l.reduce((x, v) => x + u(v), 0) / l.length;
     return `<span>${n}</span><i style="--m:${me.toFixed(0)}%"><b style="width:${u(f(m)).toFixed(0)}%"></b></i><em>${t(f(m))}</em>`;
   }).join('');
-  $('gde').textContent = m.d;
+  $('gde').innerHTML = `<b>${m.n}.</b> ${m.d}`;
 };
 /* colores de serie: se ponen solos al cambiar de modelo, salvo que ya hayas pintado el carro a tu gusto */
 const deSerie = () =>
@@ -63,7 +64,6 @@ export const serie = () => {
 };
 export let pinG = () => {};
 const FIL = [
-  ['mod', 'Modelo', MOD.map((m) => m.n)],
   ['dis', 'Diseño', DIS],
   ['ale', 'Alerón', ALE],
   ['rn', 'Rines', RINN],
@@ -95,17 +95,54 @@ for (const [k, n, L] of FIL) {
       save();
       pin();
       vestir();
-      if (k === 'mod') {
-        barras();
-        if (deSerie()) serie();
-      }
     };
   a.onclick = () => go(-1);
   z.onclick = () => go(1);
   pin();
-  $(k === 'mod' ? 'gmo' : 'gfi').append(d);
+  $('gfi').append(d);
   if (k === 'aca') $('gar').addEventListener('click', pin);
 }
+/* tira de modelos: la silueta sale de la misma forma con la que se arma el carro */
+const silueta = (F) => {
+  const x = (z) => ((2.35 - z) * 20).toFixed(1),
+    y = (h) => ((1.52 - h) * 20).toFixed(1),
+    p = (L) => L.map(([z, h]) => x(z) + ' ' + y(h)).join('L'),
+    C = F.cab,
+    en = (L, z) => L.reduce((a, q) => (Math.abs(q[0] - z) < Math.abs(a[0] - z) ? q : a))[1],
+    alza = (L) => [...L].sort((a, b) => b[0] - a[0]),
+    capo = alza(F.yc).filter((q) => q[0] > C.zA),
+    techo = alza(C.yr).filter((q) => q[0] <= C.zB + 0.05 && q[0] >= C.zC - 0.1),
+    cola = alza(F.yc).filter((q) => q[0] < C.zD),
+    R = F.ala.R,
+    bajo = en(F.yb, 0),
+    arco = (c) => `L${x(c - R)} ${y(bajo)}A${R * 20} ${R * 20} 0 0 1 ${x(c + R)} ${y(bajo)}`;
+  return `<svg viewBox="0 0 94 31" aria-hidden="true"><path d="M${p([[F.zF, en(F.yb, F.zF)], ...capo, [C.zA, en(F.yc, C.zA)], ...techo, [C.zD, en(F.yc, C.zD)], ...cola, [F.zR, en(F.yb, F.zR)]])}${arco(-1.23)}${arco(1.27)}Z"/><path class="v" d="M${p(
+    [
+      [C.zA - 0.16, en(F.ys, C.zA) + 0.06],
+      [C.zB - 0.02, en(C.yr, C.zB) - 0.07],
+      [C.zC, en(C.yr, C.zC) - 0.08],
+      [C.zD + 0.2, en(F.ys, C.zD) + 0.06],
+    ],
+  )}Z"/><circle cx="${x(1.27)}" cy="${y(0.36)}" r="6.6"/><circle cx="${x(-1.23)}" cy="${y(0.36)}" r="6.6"/></svg>`;
+};
+const MO = MOD.map((m, i) => {
+  const b = document.createElement('button');
+  b.innerHTML = silueta(FORMAS[i]) + `<span>${m.n.split(' ')[0]}</span>`;
+  b.setAttribute('aria-label', m.n);
+  b.onclick = () => {
+    const de = deSerie();
+    sv.mod = i;
+    save();
+    marca();
+    barras();
+    if (de) serie();
+    else vestir();
+  };
+  $('gmo').append(b);
+  return b;
+});
+const marca = () => MO.forEach((b, i) => b.setAttribute('aria-pressed', i === sv.mod));
+marca();
 barras();
 pestanas('gat', 'garage');
 [
@@ -145,7 +182,7 @@ $('nom').oninput = () => {
 };
 pinG = () => {
   {
-    const F = FIL.filter((q) => q[0] !== 'mod');
+    const F = FIL;
     document
       .querySelectorAll('#gfi .fil')
       .forEach((d, i) => (d.querySelector('output').textContent = F[i][2][sv[F[i][0]]]));

@@ -8,7 +8,7 @@ import { $, abs, clamp, cos, hypot, sin } from '../nucleo/mate.js';
 /* ═════════ BOCINA Y CAMBIO DE LUCES ═════════
    Sirve para pedir paso: el rival que llevas pegado adelante se abre hacia el lado contrario, si te oye y le da la gana
    (en Duro, menos). Y al revés: si le estorbas a uno que viene más rápido, te la toca él. */
-const TONO = [1, 0.92, 1.12, 0.86, 1.05, 0.8];
+const TONO = [1, 0.92, 1.12, 0.86, 1.05, 0.8, 1.35, 0.66, 0.72, 1.18];
 export const PASO = 26; // metros hasta donde te oyen
 let espera = 0;
 let pide = 0; // segundos que lleva alguien pegado atrás sin poder pasar
