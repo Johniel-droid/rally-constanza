@@ -10,7 +10,7 @@ export const DIA = hoy();
 /* cada camino real, con la región a la que pertenece */
 const reg = (i) => {
   const r = REGIONES[DONDE[i]];
-  return { ...r, reg: DONDE[i] };
+  return { ...r, reg: r.como || DONDE[i] };
 };
 const LUG = [
   'Padre Las Casas',
@@ -28,6 +28,11 @@ const LUG = [
   'El Rincón',
   'San Rafael',
   'El Platón',
+  'La Vega',
+  'Isabel de Torres',
+  'Jamao',
+  'Miches',
+  'Polo',
 ];
 const hoyC = (dia) => {
   const dr = rng(dia),
@@ -52,13 +57,18 @@ export const STC = (() => {
     t('r5-pinar', 'Pinar Quemado', 9, 37, 'Carretera Pinar Quemado, Jarabacoa'),
     t('r5-mercedes', 'Las Mercedes', 10, 66, 'Carretera Las Mercedes, Pedernales'),
     t('r5-morquecho', 'Morquecho', 11, 83, 'Caminos de caña de Morquecho'),
+    t('r6-vega', 'La Vega', 15, 27, 'Calles del centro de La Vega, la ruta del Carnaval'),
     t('r4-constanza', 'Constanza', 0, 725, 'Camino Constanza a Padre Las Casas'),
     t('r4-casabito', 'Casabito', 1, 58, 'RD-12, subida de Casabito'),
     t('r4-bani', 'Dunas de Baní', 2, 91, 'Caminos al oeste de Baní'),
     t('r4-jarabacoa', 'Jarabacoa', 3, 4, 'RD-28, Jarabacoa a Constanza'),
     t('r4-valle', 'Valle Nuevo', 4, 33, 'RD-41, Constanza a Ocoa'),
+    t('r6-isabel', 'Isabel de Torres', 16, 52, 'Subida a la loma Isabel de Torres, Puerto Plata'),
+    t('r6-jamao', 'Jamao', 17, 19, 'Carretera Moca a Jamao al Norte, Espaillat'),
     t('r5-rincon', 'El Rincón', 12, 21, 'Camino de Cabo Cabrón a El Rincón, Samaná'),
+    t('r6-miches', 'Miches', 18, 61, 'Camino de El Seibo a Miches'),
     t('r5-rafael', 'San Rafael', 13, 47, 'Carretera San Rafael a Paraíso, Barahona'),
+    t('r6-polo', 'Polo', 19, 88, 'Carretera Los Cocos a Polo, Barahona'),
     t('r5-platon', 'El Platón', 14, 78, 'Bajada de El Platón a La Ciénaga, Barahona'),
   ];
 })();

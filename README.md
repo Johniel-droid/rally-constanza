@@ -8,7 +8,7 @@ Juego de rally en caminos dominicanos reales. Se juega en el navegador, en compu
 
 ## Tramos
 
-Doce tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distinto cada día.
+Diecisiete tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distinto cada día.
 
 | Tramo | Largo | Dónde |
 | --- | --- | --- |
@@ -16,14 +16,45 @@ Doce tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distint
 | Pinar Quemado | 1,6 km | Jarabacoa |
 | Las Mercedes | 2,2 km | Pedernales |
 | Morquecho | 2,7 km | Caminos de caña |
+| La Vega | 3,0 km | Centro de La Vega |
 | Constanza, Casabito, Dunas de Baní, Jarabacoa, Valle Nuevo | 3,2 km | Cordillera y sur |
+| Isabel de Torres | 3,8 km | Subida a la loma, Puerto Plata |
+| Jamao | 4,2 km | Moca a Jamao al Norte |
 | El Rincón | 4,3 km | Samaná |
+| Miches | 4,6 km | El Seibo a Miches |
 | San Rafael | 5,1 km | Barahona |
+| Polo | 5,2 km | Los Cocos a Polo, Barahona |
 | El Platón | 6,4 km | Barahona |
 
-**Rally completo** los corre seguidos: Cordillera, Costa o Todo el país. El daño pasa de un tramo al siguiente y entre uno y otro hay 20 minutos de asistencia: si el golpe fue grande, toca escoger qué se arregla. El clima cambia de un tramo a otro y el rally se guarda al terminar cada uno, para seguir otro día. Las dos cosas se pueden quitar.
+**Rally completo** los corre seguidos: Cordillera, Costa, Norte y este, o Todo el país. El daño pasa de un tramo al siguiente y entre uno y otro hay 20 minutos de asistencia: si el golpe fue grande, toca escoger qué se arregla. El clima cambia de un tramo a otro y el rally se guarda al terminar cada uno, para seguir otro día. Las dos cosas se pueden quitar.
 
 En Contrarreloj y Carrera se escoge el clima (normal, lluvia, noche o las dos). Los rivales van de Suave a Experto, y en **Historial** está lo corrido y el mejor tiempo de cada tramo.
+
+## Carros
+
+Seis modelos con peso, motor, turbo, caja, frenos y agarre propios. Las cifras del garaje (0 a 100, velocidad máxima, metros para frenar, agarre) salen de medir cada carro en pista con la misma física del juego, y una prueba vigila que sigan siendo ciertas. Ninguno gana en todo: el Huracán B llega a 100 en 3,1 s pero frena largo y su turbo tarda; el Jíbaro 16 es lento en recta y el que más rápido gira.
+
+## El arranque
+
+Mientras cuenta el semáforo, sostén la aguja en lo verde con el gas. Una salida perfecta arranca 0,35 s antes y con más empuje; si te pasas, quemas gomas. Se quita en **Ajustes, Manejo**, y en una sala lo decide quien manda.
+
+En todas las carreras hay **rebufo**: detrás de otro carro y alineado vas más rápido, para preparar el adelanto.
+
+## Carnaval
+
+Carrera de ocho con habilidades que salen de las piñatas del camino. Se usan con F o Enter, con el botón redondo en el celular, o con X o B en el control.
+
+| Habilidad | Qué hace |
+| --- | --- |
+| Turbo, Triple turbo | Uno largo o tres cortos |
+| Coco explosivo | Rueda por el camino y revienta al primero que alcance |
+| Aceite | Un charco detrás de ti |
+| Escudo | Aguanta un golpe durante 7 segundos |
+| Vejigazo | Explosión a tu alrededor |
+| Apagón | Apaga un momento a todos los que van delante |
+| Imán | Te arrastra hacia el que va delante |
+
+Quien va atrás recibe las más fuertes. Las franjas naranjas dan turbo, y un derrape largo también, al enderezar. Los carros no se dañan y no cuenta para récords ni estrellas. Con amigos se activa en **Reglas, Modo**.
 
 ## Reparar en carrera
 
@@ -97,6 +128,8 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - Celular: `entradas/tactil.js` (dedos), `entradas/botones.js` (panel) y `entradas/pantalla.js` (pantalla fija). Lo pisado se calcula siempre desde `e.touches`, nunca se guarda por botón; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
 - Reparar en `juego/reparar.js` (las reglas, en `datos/normas.js`). Rally completo: `juego/campeonato.js`, daño entre tramos en `dano_rally.js`, asistencia en `asistencia.js` y lo guardado en `rally_guardado.js`.
 - `render/calentar.js` prepara todos los materiales antes de la salida. Uno nuevo que aparezca en plena carrera da un tirón: la prueba `rally.test.mjs` lo detecta.
+- Carros: lo que usa la física está en `datos/vehiculos.js` (`ficha()`); `node pruebas/carros.mjs dist/index.html todos` mide cada uno en llano y en todos los tramos. Si cambias un valor, corre eso y copia las cifras en `m`.
+- Carnaval: la lista en `datos/habilidades.js`, la lógica en `juego/habilidades.js`, lo que se ve en `render/habil.js` y el botón en `interfaz/habil.js`. La física solo lee segundos que quedan (`tur`, `apa`, `tro`…). Por la red viaja qué se usó y desde dónde; cada quien decide si le dio a su propio carro. Arranque en `juego/largada.js`.
 - Sonido: se arma en `audio/mezcla.js` y se enciende en `audio/encender.js`, que se encarga de las reglas del iPhone (interruptor de silencio, llamadas, solo al levantar el dedo). `pruebas/sonido.test.mjs` mide lo que sale de verdad, en modo ligero y completo.
 - Espejos en `vehiculos/retrovisor.js`; retos por enlace en `juego/reto*.js`; estrellas en `juego/estrellas.js`; bocina en `juego/bocina.js`.
 - La física va a 120 pasos por segundo fijos y no importa nada de la pantalla ni del sonido.

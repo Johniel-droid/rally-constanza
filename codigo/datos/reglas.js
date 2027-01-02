@@ -21,5 +21,6 @@ export const RUTAS = [
   ['Cordillera', ids('pinar', 'constanza', 'jarabacoa', 'casabito', 'valle')],
   ['Costa', ids('colonial', 'morquecho', 'bani', 'rincon', 'rafael')],
   ['Todo el país', STC.map((_, i) => i).slice(1)],
+  ['Norte y este', ids('vega', 'isabel', 'jamao', 'miches', 'rincon')],
 ];
 export const LVF = [1.17, 1.07, 0.995, 0.955];

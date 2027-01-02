@@ -83,7 +83,7 @@ if (process.argv[1].endsWith('pistas.mjs')) {
   const pg = await abrir(B, process.argv[2] || 'dist/index.html', {
     guardado: '{"v":7,"fab":2,"cal":4,"dano":"suave"}',
   });
-  for (const t of (process.env.TRAMOS || '1,2,3,4,5,6,7,8,9,10,11,12').split(',').map(Number)) {
+  for (const t of (process.env.TRAMOS || '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17').split(',').map(Number)) {
     const r = await revisar(pg, t);
     console.log(
       `${r.nombre}: fijos dentro ${r.dentro.length} ${r.dentro.slice(0, 5).join(', ')} · mayor escalón ${r.escalon.toFixed(2)} m/m en ${r.enEscalon} · vuelven ${r.vuelve}/40 ${r.noVuelve.slice(0, 12).join('; ')}`,

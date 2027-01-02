@@ -128,6 +128,8 @@ export function tick(dt) {
     }
     if (EST.cd <= 0.2) {
       EST.state = 'run';
+      // la salida cae en medio de este cuadro: se empieza a contar desde donde de verdad va la física
+      if (!amigo()) EST.t = Math.round((0.2 - EST.cd - EST.acc - dt) / DT) * DT;
       EST.shake = 0.1;
       $('clock').style.opacity = 1;
       if (!EST.b.para) say('¡Dale!', 0.8);
@@ -153,8 +155,8 @@ export function tick(dt) {
         (c.Q0 = c.Q0 || new T.Quaternion()).copy(c.Q);
       }
       // segundos desde la salida: negativos mientras cuenta. Quien sale bien arranca un poco antes
-      const ya = EST.state === 'done' ? 99 : EST.state === 'count' ? 0.2 - EST.cd : EST.t,
-        qu = ya < (EST.b.sal || 0);
+      const ya = EST.state === 'done' ? 99 : EST.state === 'count' ? 0.2 - EST.cd - EST.acc - DT : EST.t,
+        qu = ya < (EST.b.sal || 0) - 1e-6;
       rebufo(all);
       const inp0 =
         qu || parado()

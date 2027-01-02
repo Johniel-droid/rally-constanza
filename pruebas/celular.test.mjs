@@ -404,7 +404,7 @@ test('la pantalla queda fija: sin zoom con dos dedos ni con doble toque, y sin m
 
 test('quien tenía «deslizar» pasa a flechas, y puede volver a escogerlo', async () => {
   const p = await abrir(844, 390, true, { v: 5, tac: 'volante' });
-  assert.deepEqual(await p.evaluate(() => [rally.sv.tac, rally.sv.v]), ['botones', 7]);
+  assert.deepEqual(await p.evaluate(() => [rally.sv.tac, rally.sv.v]), ['botones', 8]);
   await p.evaluate(() => document.getElementById('tc-volante').click());
   // con archivos locales Chromium a veces pierde el almacenamiento al recargar: se abre otra vez con lo que quedó escrito
   const g = await p.evaluate(() => JSON.parse(localStorage.getItem('rally-constanza-2')));

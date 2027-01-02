@@ -58,7 +58,7 @@ for (const [n, g] of Object.entries(RAROS))
         resp: localStorage.getItem('rally-constanza-2-respaldo'),
       };
     });
-    assert.equal(r.v, 7);
+    assert.equal(r.v, 8);
     assert.ok(Number.isFinite(r.s) && r.s > 0);
     if (!['texto vacío', 'nulo'].includes(n)) assert.equal(r.resp, g, 'el original debe quedar en el respaldo');
     await cerrar(pg);
@@ -66,7 +66,7 @@ for (const [n, g] of Object.entries(RAROS))
 
 test('un guardado bueno se conserva entero', async () => {
   const g = {
-    v: 7,
+    v: 8,
     fab: 2,
     mod: 4,
     dis: 3,
@@ -125,7 +125,7 @@ test('migra un guardado anterior sin perder tiempos ni colores propios', async (
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 7]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.copas, sv.v], [111, 222, 333, 2, 8]);
   assert.equal(sv.t['r4-constanza'].t, 171.5);
   await cerrar(pg);
 });
@@ -138,7 +138,7 @@ test('quien jugaba en moto vuelve a su carro: colores, tiempos de carro y los de
     }),
   });
   const sv = await pg.evaluate(() => rally.sv);
-  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 5, 7]);
+  assert.deepEqual([sv.c1, sv.c2, sv.c3, sv.mod, sv.stage, sv.v], [1, 2, 3, 3, 6, 8]);
   assert.deepEqual(Object.keys(sv.t), ['r4-constanza']);
   assert.deepEqual([sv.ant['mx2-cerro-moto'].t, sv.ant['mx2-cerro-moto'].rec], [99, null]);
   for (const k of ['veh', 'mm', 'md', 'cas', 'rcm', 'pc']) assert.equal(k in sv, false, k);
@@ -321,7 +321,7 @@ test('la física da lo mismo a 30, 60 y 144 cuadros', async () => {
   const pg = await abrir(B, F);
   const t = await pg.evaluate(() =>
     [30, 60, 144].map((hz) => {
-      rally.cambiar(5);
+      rally.cambiar(6);
       rally.start('tt');
       rally.D.auto = 0.93;
       let n = 0;
@@ -330,6 +330,18 @@ test('la física da lo mismo a 30, 60 y 144 cuadros', async () => {
     }),
   );
   assert.ok(Math.max(...t) - Math.min(...t) < 0.2, t.join(' '));
+  // y la salida: cada rival arranca en el mismo instante, también los que se adelantan
+  const r = await pg.evaluate(() =>
+    [30, 60, 144].map((hz) => {
+      rally.semilla = 12;
+      rally.sv.level = 3;
+      rally.D.auto = 0.93;
+      rally.start('race');
+      for (let i = 0; i < hz * 9; i++) rally.tick(1 / hz);
+      return [rally.b, ...rally.riv].map((q) => q.s);
+    }),
+  );
+  for (const q of r) q.forEach((s, i) => assert.ok(Math.abs(s - r[0][i]) < 0.6, `carro ${i}: ${s} y ${r[0][i]}`));
   await cerrar(pg);
 });
 
@@ -394,9 +406,10 @@ test('cada piso frena, acelera y agarra distinto', async () => {
   await cerrar(pg);
 });
 for (const T of [
-  [1, 2, 3, 4],
-  [5, 6, 7, 8, 9],
-  [10, 11, 12],
+  [1, 2, 3, 4, 5],
+  [6, 7, 8, 9, 10],
+  [11, 12, 13, 14],
+  [15, 16, 17],
 ])
   test(`tramos ${T.join(', ')}: se recorren enteros, sin nada fijo en el camino y con varios pisos`, async () => {
     const pg = await abrir(B, F, { guardado: '{"v":7,"fab":2,"cal":4,"dano":"suave"}' });
@@ -537,7 +550,7 @@ test('ríos, charcos y salinas quedan acostados en el terreno, nunca en el aire'
     const mal = [],
       cuenta = { rios: 0, charcos: 0, salinas: 0 };
     for (const modo of ['tt', 'race'])
-      for (let t = 1; t < 13; t++) {
+      for (let t = 1; t < rally.STAGES.length; t++) {
         rally.EST.mode = modo;
         rally.cambiar(t);
         const { X, Z } = rally.arreglos(),

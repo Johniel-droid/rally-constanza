@@ -3,6 +3,27 @@
    La primera opción es la de fábrica. */
 export const GRUPOS = [
   [
+    'Modo',
+    [
+      [
+        'hab',
+        'Habilidades',
+        [
+          ['no', 'Sin habilidades', 'Una carrera de rally, solo manejar.'],
+          ['si', 'Modo Carnaval', 'Piñatas con turbo, cocos explosivos, escudos y más. Los carros no se dañan.'],
+        ],
+      ],
+      [
+        'sal',
+        'Arranque',
+        [
+          ['juego', 'Con minijuego', 'Quien mejor sostenga la aguja arranca un poco antes.'],
+          ['pareja', 'Parejo', 'Todos arrancan en el mismo instante.'],
+        ],
+      ],
+    ],
+  ],
+  [
     'Conducción',
     [
       [
@@ -52,22 +73,6 @@ export const GRUPOS = [
           ['suave', 'Suaves', 'Los golpes afectan el carro, pero nadie queda fuera.'],
           ['real', 'Reales', 'Un choque fuerte o un vuelco te deja fuera.'],
           ['no', 'Sin daños', 'Los golpes no le hacen nada al carro.'],
-        ],
-      ],
-      [
-        'hab',
-        'Habilidades',
-        [
-          ['no', 'Sin habilidades', 'Una carrera de rally, solo manejar.'],
-          ['si', 'Modo Carnaval', 'Piñatas con turbo, cocos explosivos, escudos y más. Los carros no se dañan.'],
-        ],
-      ],
-      [
-        'sal',
-        'Arranque',
-        [
-          ['juego', 'Con minijuego', 'Quien mejor sostenga la aguja arranca un poco antes.'],
-          ['pareja', 'Parejo', 'Todos arrancan en el mismo instante.'],
         ],
       ],
       [

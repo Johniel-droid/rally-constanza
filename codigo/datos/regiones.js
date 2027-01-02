@@ -186,6 +186,90 @@ export const REGIONES = {
     niebla: [[0.02, 0.26, 0.5]],
     puente: 0.8,
   },
+  /* ── los de 2027 ── `como`: con qué comarca comparte el paisaje */
+  vega: {
+    arboles: ['palm', 'broad'],
+    tema: 'ciudad',
+    como: 'colonial',
+    pisos: [
+      [0, 'asfalto'],
+      [0.3, 'adoquin'],
+      [0.52, 'asfalto'],
+      [0.8, 'asfaltoM'],
+    ],
+    claro: [[0, 1]],
+    niebla: [],
+    pueblos: 0,
+  },
+  isabel: {
+    arboles: ['broad', 'helecho', 'broad', 'palm', 'helecho'],
+    tema: 'asfalto',
+    como: 'casabito',
+    pisos: [
+      [0, 'asfalto'],
+      [0.26, 'grava'],
+      [0.4, 'asfalto'],
+      [0.66, 'asfaltoM'],
+      [0.86, 'humeda'],
+    ],
+    claro: [],
+    niebla: [[0.58, 0.98, 0.42]],
+    pueblos: 0,
+  },
+  jamao: {
+    arboles: ['broad', 'platano', 'palm', 'broad', 'bambu'],
+    tema: 'costa',
+    como: 'platon',
+    pisos: [
+      [0, 'asfalto'],
+      [0.3, 'suelta'],
+      [0.44, 'asfalto'],
+      [0.7, 'humeda'],
+      [0.82, 'asfalto'],
+    ],
+    claro: [
+      [0.3, 0.44],
+      [0.72, 0.84],
+    ],
+    niebla: [],
+    puente: 0.86,
+  },
+  miches: {
+    arboles: ['palm', 'palm', 'broad', 'palm', 'guaza'],
+    tema: 'coco',
+    como: 'samana',
+    pisos: [
+      [0, 'tierra'],
+      [0.22, 'grava'],
+      [0.4, 'suelta'],
+      [0.58, 'humeda'],
+      [0.74, 'tierra'],
+    ],
+    claro: [
+      [0.1, 0.3],
+      [0.46, 0.66],
+    ],
+    niebla: [],
+    puente: 0.62,
+  },
+  polo: {
+    arboles: ['broad', 'pine', 'helecho', 'broad', 'platano', 'bambu'],
+    tema: 'lodo',
+    como: 'jarabacoa',
+    pisos: [
+      [0, 'suelta'],
+      [0.16, 'humeda'],
+      [0.34, 'barro'],
+      [0.5, 'grava'],
+      [0.66, 'tierra'],
+      [0.84, 'humeda'],
+    ],
+    claro: [
+      [0.3, 0.46],
+      [0.64, 0.8],
+    ],
+    niebla: [[0.44, 0.7, 0.55]],
+  },
 };
 /* a qué región pertenece cada trazado de datos/reales.js */
 export const DONDE = [
@@ -204,4 +288,9 @@ export const DONDE = [
   'samana',
   'barahona',
   'platon',
+  'vega',
+  'isabel',
+  'jamao',
+  'miches',
+  'polo',
 ];
