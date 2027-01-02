@@ -8,31 +8,37 @@ Juego de rally en caminos dominicanos reales. Se juega en el navegador, en compu
 
 ## Tramos
 
-Diecisiete tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distinto cada día.
+Veintitrés tramos de 1,4 a 6,4 km con el trazado real de cada camino, más uno distinto cada día.
 
 | Tramo | Largo | Dónde |
 | --- | --- | --- |
 | Zona Colonial | 1,4 km | Santo Domingo |
 | Pinar Quemado | 1,6 km | Jarabacoa |
 | Las Mercedes | 2,2 km | Pedernales |
+| Puerto Plata | 2,5 km | Centro histórico |
 | Morquecho | 2,7 km | Caminos de caña |
+| El Morro | 2,8 km | Montecristi a la loma de El Morro |
 | La Vega | 3,0 km | Centro de La Vega |
 | Constanza, Casabito, Dunas de Baní, Jarabacoa, Valle Nuevo | 3,2 km | Cordillera y sur |
+| Manabao | 3,6 km | Jarabacoa a Manabao |
 | Isabel de Torres | 3,8 km | Subida a la loma, Puerto Plata |
 | Jamao | 4,2 km | Moca a Jamao al Norte |
+| Mina de Larimar | 4,3 km | Bahoruco, subiendo 400 m |
 | El Rincón | 4,3 km | Samaná |
 | Miches | 4,6 km | El Seibo a Miches |
+| El Limón | 4,7 km | El Limón a Las Terrenas, Samaná |
 | San Rafael | 5,1 km | Barahona |
 | Polo | 5,2 km | Los Cocos a Polo, Barahona |
+| Restauración | 5,7 km | Carretera Internacional, Dajabón |
 | El Platón | 6,4 km | Barahona |
 
-**Rally completo** los corre seguidos: Cordillera, Costa, Norte y este, o Todo el país. El daño pasa de un tramo al siguiente y entre uno y otro hay 20 minutos de asistencia: si el golpe fue grande, toca escoger qué se arregla. El clima cambia de un tramo a otro y el rally se guarda al terminar cada uno, para seguir otro día. Las dos cosas se pueden quitar.
+**Rally completo** los corre seguidos: Cordillera, Costa, Norte y este, Ciudades, Frontera y sur, o Todo el país. El daño pasa de un tramo al siguiente y entre uno y otro hay 20 minutos de asistencia: si el golpe fue grande, toca escoger qué se arregla. El clima cambia de un tramo a otro y el rally se guarda al terminar cada uno, para seguir otro día. Las dos cosas se pueden quitar.
 
 En Contrarreloj y Carrera se escoge el clima (normal, lluvia, noche o las dos). Los rivales van de Suave a Experto, y en **Historial** está lo corrido y el mejor tiempo de cada tramo.
 
 ## Carros
 
-Seis modelos con peso, motor, turbo, caja, frenos y agarre propios. Las cifras del garaje (0 a 100, velocidad máxima, metros para frenar, agarre) salen de medir cada carro en pista con la misma física del juego, y una prueba vigila que sigan siendo ciertas. Ninguno gana en todo: el Huracán B llega a 100 en 3,1 s pero frena largo y su turbo tarda; el Jíbaro 16 es lento en recta y el que más rápido gira.
+Diez modelos con peso, motor, turbo, caja, frenos y agarre propios. Las cifras del garaje (0 a 100, velocidad máxima, metros para frenar, agarre) salen de medir cada carro en pista con la misma física del juego, y una prueba vigila que sigan siendo ciertas. Ninguno gana en todo: el Huracán B llega a 100 en 3,1 s pero frena largo y su turbo tarda; el Colibrí 60 es lento en recta y el que más rápido gira; el Conuco 4x4 manda en arena y barro.
 
 ## El arranque
 
@@ -126,6 +132,8 @@ JavaScript con Three.js 0.128, empaquetado en un solo archivo. `npm run construi
 - Rivales: de cerca van juntos en pocas mallas (`vehiculos/fusion.js`) y de lejos simplificados (`vehiculos/lejano.js`); la distancia es `lod` en `calidad.js`. Lo que es solo adorno se marca con `adorno: true` al llamar a `inst()`, y `den` dice cuánto se dibuja. Algo con choque nunca lleva esa marca.
 - `node pruebas/medir.mjs dist/index.html 4 6` mide procesador con freno de 6 veces (calidad, tramo), y con `pintar` al final, cuánto tarda en pintar.
 - Celular: `entradas/tactil.js` (dedos), `entradas/botones.js` (panel) y `entradas/pantalla.js` (pantalla fija). Lo pisado se calcula siempre desde `e.touches`, nunca se guarda por botón; la prueba `celular.test.mjs` comprueba que nada se pise en cinco tamaños de pantalla.
+- El cielo, las lomas y el monte lejano en `mundo/horizonte.js`; lo que se ve en un solo lugar (El Morro, el Salto de El Limón) en `mundo/hitos.js`.
+- El interior de cada carro en `vehiculos/interior.js` (cómo es cada uno, en `datos/interiores.js`) y las luces de atrás en `vehiculos/luces.js`.
 - Reparar en `juego/reparar.js` (las reglas, en `datos/normas.js`). Rally completo: `juego/campeonato.js`, daño entre tramos en `dano_rally.js`, asistencia en `asistencia.js` y lo guardado en `rally_guardado.js`.
 - `render/calentar.js` prepara todos los materiales antes de la salida. Uno nuevo que aparezca en plena carrera da un tirón: la prueba `rally.test.mjs` lo detecta.
 - Carros: lo que usa la física está en `datos/vehiculos.js` (`ficha()`); `node pruebas/carros.mjs dist/index.html todos` mide cada uno en llano y en todos los tramos. Si cambias un valor, corre eso y copia las cifras en `m`.
