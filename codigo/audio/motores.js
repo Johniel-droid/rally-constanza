@@ -1,5 +1,5 @@
 import { FS, ar, filtro, norm, rz } from './sintesis.js';
-import { exp, max, sin } from '../nucleo/mate.js';
+import { exp, max, min, sin } from '../nucleo/mate.js';
 
 /* ═════════ UN MOTOR POR CARRO ═════════
    Lo que distingue un motor de otro no es si suena más agudo: es cuántos cilindros tiene, cada cuánto explota cada uno,
@@ -12,6 +12,7 @@ import { exp, max, sin } from '../nucleo/mate.js';
    res  por dónde resuena: [frecuencia, ancho, cuánto]
    dr   cuánto raspa a fondo · luz: hasta qué agudo llega, con gas y sin gas
    adm  rugido de la admisión · tac golpeteo de válvulas · golpe martilleo del diésel
+   hp   dónde se cortan los graves · med, agu: cuerpo a 560 Hz y brillo · rui: cuánto soplido lleva cada explosión
    pops cuánto petardea al soltar, y a qué tono · caja cuánto canta la caja · soplo turbo */
 const parejo = (n, o = []) => [...Array(n)].map((_, i) => i / n + (o[i] || 0));
 export const MOTOR = [
@@ -36,6 +37,10 @@ export const MOTOR = [
     tono: 1.05,
     caja: 2.4,
     soplo: 1,
+    hp: 150,
+    med: 1.5,
+    agu: 1.3,
+    rui: 0.8,
   },
   // Yaque: 1.6 turbo que nunca deja caer la presión: petardea sin parar al soltar
   {
@@ -58,6 +63,10 @@ export const MOTOR = [
     tono: 1.1,
     caja: 1.5,
     soplo: 1.3,
+    hp: 150,
+    med: 1.0,
+    agu: 1.1,
+    rui: 0.95,
   },
   // Jánico: tres cilindros; palpita, ronca y canta la caja
   {
@@ -80,6 +89,10 @@ export const MOTOR = [
     tono: 0.95,
     caja: 1.8,
     soplo: 1,
+    hp: 140,
+    med: 1.3,
+    agu: 1.1,
+    rui: 0.8,
   },
   // Guaraguao: bóxer moderno, caños parejos: grave y limpio, sin gorgoteo
   {
@@ -102,6 +115,10 @@ export const MOTOR = [
     tono: 0.85,
     caja: 1.6,
     soplo: 1.2,
+    hp: 95,
+    med: 0.6,
+    agu: 0.0,
+    rui: 0.3,
   },
   // Cigua: bóxer de caños desparejos; de ahí el gorgoteo
   {
@@ -124,6 +141,10 @@ export const MOTOR = [
     tono: 0.85,
     caja: 0.8,
     soplo: 0.8,
+    hp: 95,
+    med: 0.8,
+    agu: 0.0,
+    rui: 0.25,
   },
   // Macao: 1.6 turbo híbrido de escape largo; más ronco que su rival
   {
@@ -146,6 +167,10 @@ export const MOTOR = [
     tono: 0.85,
     caja: 2.1,
     soplo: 1.1,
+    hp: 135,
+    med: 0.9,
+    agu: 1.3,
+    rui: 0.9,
   },
   // Camú: tres cilindros casi de calle; redondo, grave y tranquilo
   {
@@ -168,6 +193,10 @@ export const MOTOR = [
     tono: 0.7,
     caja: 0.9,
     soplo: 0.9,
+    hp: 85,
+    med: 0.2,
+    agu: 0,
+    rui: 0.3,
   },
   // Tireo: bóxer bravo, turbo grande y una bancada mucho más fuerte que la otra
   {
@@ -190,6 +219,10 @@ export const MOTOR = [
     tono: 0.7,
     caja: 1.2,
     soplo: 1.6,
+    hp: 85,
+    med: 0.3,
+    agu: 0,
+    rui: 0.45,
   },
   // Bonao: 1.6 que vive arriba; metálico y gritón
   {
@@ -212,6 +245,10 @@ export const MOTOR = [
     tono: 1.3,
     caja: 1.4,
     soplo: 1.2,
+    hp: 160,
+    med: 1.0,
+    agu: 0.8,
+    rui: 0.95,
   },
   // Moca: 1.6 turbo de clientes; parejo, contenido, con la admisión al frente
   {
@@ -234,6 +271,10 @@ export const MOTOR = [
     tono: 1.15,
     caja: 1.1,
     soplo: 0.7,
+    hp: 150,
+    med: 1.5,
+    agu: 1.2,
+    rui: 0.7,
   },
 ];
 
@@ -262,7 +303,7 @@ export const lazoMotor = (t, rpm, gas) => {
     for (let i = 0; i < cil; i++) {
       const am = Q.A[i] * (gas ? 1 + rz() * 0.08 : (ar() < 0.12 ? 0.4 : 0.72) + rz() * 0.18),
         p0 = Math.round((c + Q.F[i]) * ci + rz() * (ci / cil) * (gas ? 0.012 : 0.03)),
-        ru = (gas ? 0.42 : 0.18) * am;
+        ru = (gas ? Q.rui : 0.18) * am;
       for (let j = 0; j < dur; j++) e[(((p0 + j) % L) + L) % L] += am * P[j] + ru * rz() * R[j];
       // golpe seco del diésel: la mezcla prende de un tirón
       if (Q.golpe)
@@ -282,7 +323,12 @@ export const lazoMotor = (t, rpm, gas) => {
     l2 = new Float32Array(D2),
     res = Q.res.map(([f, q]) => filtro('bp', f, q)),
     peso = Q.res.map(([, , a], i) => a * (gas ? 1 : [1, 0.8, 0.5, 0.25][i])),
-    hp = filtro('hp', 44),
+    // por debajo de la explosión casi no hay nada: eso es lo que limpia el sonido a muchas vueltas
+    fe = ((rpm * Q.k) / 120) * cil,
+    hp = filtro('hp', max(44, min(Q.hp, fe * 0.72)), 0.8),
+    hp2 = filtro('hp', max(40, min(Q.hp, fe * 0.66)), 0.8),
+    md = filtro('bp', 560, 0.8),
+    ag = filtro('hp', 2600),
     pz = filtro('bp', 1250, 0.5),
     pq = filtro('hp', 300),
     ad = filtro('bp', 320 + 90 * cil * Q.k, 1.1),
@@ -313,7 +359,8 @@ export const lazoMotor = (t, rpm, gas) => {
       // la admisión: aire que entra a golpes, uno por cilindro
       fa = (i + 0.5) * paso;
       if (gas && Q.adm) y += Q.adm * ad(rz()) * (0.35 + 0.65 * max(0, sin(fa))) * 1.6;
-      y = lo(hp(y));
+      y += Q.med * md(y) + Q.agu * (gas ? 1 : 0.4) * ag(y);
+      y = lo(hp2(hp(y)));
       if (v) o[i] = y;
     }
   // el lazo cierra solo: la segunda pasada empieza con la cola de la primera
